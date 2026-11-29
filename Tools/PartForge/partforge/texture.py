@@ -27,7 +27,7 @@ import zlib
 import bpy
 import numpy as np
 
-from . import palette, runtime, skins, surface
+from . import switchyard, palette, panels, runtime, skins, surface
 
 # density: normal-map pixels per metre; skin_scale: size of the skin maps (colour, metal/smoothness, emission) and
 # the occlusion map against the normal map (0.5 = half: a quarter of the file size, the paint is soft-edged anyway).
@@ -56,6 +56,9 @@ class TextureSet:
         self.height_range = (0.0, 1.0)  # model-space y of the lowest and highest texel (synthwave and livery bands)
         self.markings = None   # chassis: (tail code, unit number) stencilled on the hull (surface.markings)
         self.interior = False  # cockpits: no skin paint; only the faces marked BAKED are in the set (mark_baked)
+        self.panel_options = None
+        self.fleet_body = None
+        self.panel_seed = 0
         self.seams = True      # the regular seam grid and rivets (surface.apply); off for hulls with planned lines
         self.texel = 0.004     # size of one texel on the surface (m), set by the bake
 
@@ -74,9 +77,23 @@ def texture_sets(state):
     # A chassis set holds the hull and its landing gear legs (child meshes, GEAR_<i>).
     sets = [TextureSet(part.name.replace("Chassis_", ""), [obj] + _legs(obj), _size([obj] + _legs(obj), values), scale)
             for part, obj in chassis]
+    body_by_name = {spec["name"]: spec.get("body") for spec in state.specs}
     for texture_set, (part, _obj) in zip(sets, chassis):
         texture_set.markings = _tail_code(texture_set.name, part.seed)
-        texture_set.seams = not part.planned_lines
+        options = dict(panels.DEFAULTS, **state.style.get("baked_panels", {}))
+        if options["profile"] == "maker":
+            options["profile"] = "streamline" if part.planned_lines else "industrial"
+        texture_set.panel_options = options if options["profile"] != "legacy" and values["seams"] else None
+        if texture_set.panel_options and body_by_name[texture_set.name] == "halo":
+            options["layout"] = "halo"
+            texture_set.markings = None  # Halo carries its own cargo identification and fin livery.
+        if body_by_name[texture_set.name] in switchyard.BODIES:
+            texture_set.fleet_body = body_by_name[texture_set.name]
+            if texture_set.panel_options:
+                options["fleet_body"] = texture_set.fleet_body
+            texture_set.markings = None
+        texture_set.panel_seed = part.seed
+        texture_set.seams = not part.planned_lines and texture_set.panel_options is None
     sets.append(TextureSet(MODULES_SET, modules, int(values["module_size"]), scale))
     # Cockpits: the large surfaces (shell, panels, seat, frames) get a baked set each, so the interior has occlusion,
     # worn edges, grime and a normal map; the millimetre parts (switches, lamps, screen graphics) stay on the palette
@@ -314,8 +331,13 @@ def _bake_material(id_image, edge_round=0.012):
     node("palette_uv", "ShaderNodeUVMap", uv_map="Palette")
     node("id", "ShaderNodeTexImage", image=id_image, interpolation="Closest")
     links.new(n["palette_uv"].outputs["UV"], n["id"].inputs["Vector"])
+    # Blue is free in the ID bake. Tag moving gear so chassis graphics end at the hinge.
+    node("gear", "ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name="pf_gear")
+    node("part_id", "ShaderNodeCombineColor")
     node("split_id", "ShaderNodeSeparateColor")
     links.new(n["id"].outputs["Color"], n["split_id"].inputs["Color"])
+    links.new(n["split_id"].outputs["Red"], n["part_id"].inputs["Red"])
+    links.new(n["gear"].outputs["Fac"], n["part_id"].inputs["Blue"])
     for key, source in (("position", n["local"].outputs["Vector"]), ("normal", n["coords"].outputs["Normal"])):
         scale = 1.0 / SPAN if key == "position" else 0.5
         node(key, "ShaderNodeVectorMath", operation="MULTIPLY_ADD")
@@ -432,6 +454,9 @@ def _bake_object(objects, material):
         mesh = obj.data.copy()
         attribute = mesh.attributes.new(LOCAL, "FLOAT_VECTOR", "POINT")
         attribute.data.foreach_set("vector", [c for v in mesh.vertices for c in (v.co + offset if offset else v.co)])
+        gear = mesh.attributes.new("pf_gear", "FLOAT", "POINT")
+        if offset is not None:
+            gear.data.foreach_set("value", np.ones(len(mesh.vertices), dtype=np.float32))
         mesh.materials.clear()
         mesh.materials.append(material)
         copy = bpy.data.objects.new(f"PF Bake {obj.name}", mesh)
@@ -488,12 +513,13 @@ def bake(sets, style, names):
             passes = (("position", "EMIT", 1), ("normal", "EMIT", 1), ("id", "EMIT", 1), ("uvtan", "EMIT", 1),
                       ("masks", "EMIT", int(values["samples"])), ("tangent", "NORMAL", 6))
             for key, kind, count in passes:
-                image = _bake_image(f"PF Bake {key}", texture_set.size if key == "tangent" else texture_set.data_size)
+                high_res = key == "tangent" or (texture_set.panel_options and key in ("id", "position", "normal", "uvtan"))
+                image = _bake_image(f"PF Bake {key}", texture_set.size if high_res else texture_set.data_size)
                 n["target"].image = image
                 for link in list(n["output"].inputs["Surface"].links) + list(n["emission"].inputs["Color"].links):
                     links.remove(link)
                 if kind == "EMIT":
-                    source = n["id"].outputs["Color"] if key == "id" else n[key].outputs[0]
+                    source = n["part_id"].outputs["Color"] if key == "id" else n[key].outputs[0]
                     links.new(source, n["emission"].inputs["Color"])
                     links.new(n["emission"].outputs[0], n["output"].inputs["Surface"])
                 else:
@@ -530,6 +556,13 @@ def _unity(v):
 
 
 def _decode(texture_set, maps, names, style, area):
+    if texture_set.panel_options:
+        panels.apply(maps, maps["tangent"].reshape(-1, 4), names, texture_set.panel_options, texture_set.panel_seed, SPAN)
+        if texture_set.size != texture_set.data_size:
+            # Normal detail uses the entire normal atlas even for styles with smaller colour maps.
+            coords = ((np.arange(texture_set.data_size) + 0.5) * texture_set.size / texture_set.data_size).astype(int)
+            for key in ("id", "position", "normal", "uvtan"):
+                maps[key] = maps[key][coords[:, None], coords]
     flat = {key: value.reshape(-1, 4) for key, value in maps.items()}
     # Texels the bake reached (islands + margin): a baked position is never exactly 0 (that is -20 m on every axis).
     valid = np.nonzero(flat["position"][:, :3].sum(axis=1) > 1e-6)[0]
@@ -549,7 +582,9 @@ def _decode(texture_set, maps, names, style, area):
     outside = tangent[:, :3].sum(axis=1) < 1e-6  # a baked normal is never (0, 0, 0)
     tangent[outside] = (0.5, 0.5, 1.0, 1.0)  # flat normal between islands (mipmaps blend into it)
     texture_set.texel = math.sqrt(area / max(len(valid), 1))
-    if texture_set.markings:
+    if texture_set.fleet_body:
+        switchyard.fleet_markings(texture_set.surface, names, texture_set.fleet_body, texture_set.panel_seed)
+    elif texture_set.markings:
         surface.markings(texture_set.surface, names, style.get("hazard", "hazard"), *texture_set.markings)
     if settings(style)["seams"] and texture_set.seams and texture_set.size == texture_set.data_size:
         # Panel lines and rivets: into the normal map here, into the dirt and wear masks in skins.prepare.

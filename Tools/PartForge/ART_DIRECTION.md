@@ -211,7 +211,7 @@ chevrons (rescue, riot), rust bucket (no paint, all primer), chrome show skin, d
 
 ## Surface detail (Geometry Nodes)
 
-Every chassis runs through the **PF Surface Detail** node group after the bevel (`partforge/detail.py`); the result is
+The original chassis run through the **PF Surface Detail** node group after the bevel (`partforge/detail.py`); the result is
 baked into the exported mesh, so Unity gets real geometry. Style key `detail` (panel: **Surface detail**):
 
 | Value | Effect |
@@ -224,8 +224,10 @@ baked into the exported mesh, so Unity gets real geometry. Style key `detail` (p
 | `greebles`, `greeble_size` | Small boxes per m² on large hull faces; their largest size. |
 
 Only hull faces get detail (glass, lights and warning paint stay clean). The node group lives in the `.blend`: edit it
-in the Geometry Nodes editor and Rebuild uses your version; **Reset detail nodes** makes it again from code. Cost:
-about +5k to +10k triangles per chassis at the dystopia values; lower `panels`, `bolt_size` 0 or `greebles` to save.
+in the Geometry Nodes editor and Rebuild uses your version; **Reset detail nodes** makes it again from code. The built-in styles reserve geometry for larger plates. Fine fasteners, vents and machined recesses use the chassis
+texture bake. In `baked_panels`, `profile` selects maker, streamline, industrial, circuit or legacy. `scale` multiplies
+panel dimensions, `fittings` controls the fraction of occupied bays, and `relief` adjusts the normal slope.
+`light` selects the emissive swatch and `glow` sets the share of bays eligible for illumination.
 
 ## Ideas for the next pass
 

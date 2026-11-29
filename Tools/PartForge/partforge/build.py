@@ -196,6 +196,7 @@ def _showcase(scene, built, specs):
 def export(state, out_dir):
     """Texture sets (unwrap, bake, every skin: texture.py, skins.py), one FBX per part (sockets as SOCKET_<Slot>_<Index>
     children, the material named <kit>_<set>) and the manifest. After this the file shows the baked textures."""
+    out_dir = os.path.abspath(out_dir)  # Blender image paths resolve differently from Python relative paths.
     models_dir = os.path.join(out_dir, "Models")
     texture_dir = os.path.join(out_dir, "Textures")
     os.makedirs(models_dir, exist_ok=True)
@@ -273,6 +274,19 @@ def export(state, out_dir):
     with open(os.path.join(out_dir, f"{state.kit}.manifest.json"), "w") as handle:
         json.dump(manifest, handle, indent=2)
     return manifest
+
+
+def bake_chassis_preview(state, name):
+    """Use the production unwrap, bake and factory skin on one hull and its gear."""
+    target = next(item for item in texture.texture_sets(state) if item.name == name)
+    folder = os.path.join(CACHE_DIR, state.kit, "chassis_preview", name)
+    texture.bake([target], state.style, [entry[0] for entry in palette.SWATCHES])
+    skin = skins.every(state.style)[0]
+    texture.write(state.kit, [target], state.style, [skin], folder, None)
+    material = texture.preview_material(state.kit, name, folder, skin["key"])
+    for obj in target.objects:
+        obj.data.materials.clear()
+        obj.data.materials.append(material)
 
 
 def show_skin(state, key, baked=False):
@@ -584,6 +598,7 @@ def render_previews(state, preview_dir, samples=32):
     os.makedirs(preview_dir, exist_ok=True)
     camera = bpy.data.objects["PF Camera"]
     aim = bpy.data.objects["PF Aim"]
+    camera.data.type = "PERSP"
     shown, tiles = state.shown, state.tiles
 
     _set_render_visible(tiles, False)

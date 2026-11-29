@@ -28,6 +28,90 @@ Or start from the command line with the panel open: `blender --python Tools/Part
 Your own objects in the file are safe: a rebuild replaces only the `PartForge:` collections. Hand edits to generated
 parts are lost on the next rebuild; change the numbers instead (or copy a part out of the collection first).
 
+## Chassis concept builds and baked panels
+
+Open `blend/WispV2.blend` for the Arcus Wisp Mk II with its baked materials and review camera. The **wisp_v2**
+style builds this scout alone. **arcus_concept** builds the Wisp Mk II, Lance, Aegis and Halo together in an
+indigo and pearl finish. The paired swept fairings run from each Arcus hull to its boom.
+
+In **PartForge > Surface detail**, choose **By manufacturer**, **Streamline**, **Industrial**, **Night Circuit**
+or **Legacy**. Adjust panel scale, equipment bay coverage, normal depth, circuit colour and lit bay coverage.
+**By manufacturer** gives Arcus longer flush panels and original chassis shorter industrial panels with inset fans
+and louvres. The chassis seed controls placement. Choose a chassis in the Chassis list and press **Bake selected
+chassis preview** to inspect its factory finish in Material Preview. **Export kit to Unity** bakes the same design
+into the kit. A normal rebuild gives the quick palette view.
+
+The panel bake writes relief, fasteners, paint and illuminated traces into the existing normal, colour, material
+and emission atlases. Moving gear and canopy glass are excluded. Normal detail uses the full normal atlas when the
+style requests lower-resolution colour maps. The separate geometry controls still determine the cost of silhouette
+features, armour and raised fittings.
+
+To reproduce the review on Blender 5.2, run `blender -b --python-exit-code 1 -P Tools/PartForge/wisp_review.py -- v2`.
+Use `baseline` for the prior Wisp, `rugged` for the original Scout, or `lance`, `aegis` and `halo` for the other
+concept chassis. Images go to `previews/WispV2`. The `v2` run also saves the packed Wisp scene.
+
+## Switchyard Flight Works
+
+Load **switchyard** in the PartForge Style menu to build four armoured aircraft with narrow visors, low
+wheeled gear and matte olive-grey paint. Turnstile is the compact scout, Third Rail is the long-nosed
+gunship, Lockgate has taller shoulders and a blunt assault faceplate, and Night Freight carries a
+suspended freight cassette. Their body definitions live in `partforge/switchyard.py`. Each body tapers
+into an upright tail duct with an integral fan mesh. The roof mast accepts the game's Standard, Agile and
+Heavy-Lift rotor modules.
+
+All four bodies include rails under both shoulders. Gunship and Assault each have two pylon slots.
+Scout and Lifter have one slot, and **PartForge > Chassis > Pylon side** selects its mounting rail.
+The factory bake adds access covers, inspection markings and status lights to the shoulder panels.
+The seed supplies the fleet number on the shoulder or freight pod.
+
+Open `blend/Switchyard.blend` for the textured lineup. To rebuild the scene and individual Cycles portraits,
+run `blender -b --python-exit-code 1 -P Tools/PartForge/switchyard_review.py` from the repository root.
+The [front views](previews/Switchyard/lineup.jpg) show the bare roof mast, and the
+[rear views](previews/Switchyard/rotors.jpg) show a fitted rotor. The individual renders are written to
+`previews/Switchyard`. The standard PartForge export uses the separate Switchyard kit folder.
+
+### Switchyard Mk II review variant
+
+The Mk II variant keeps Astra's original Switchyard bodies and previews untouched. It adds the
+**switchyard_mk2** style, a separate `SwitchyardMkII` kit, and four new body keys in
+`partforge/switchyard_mk2.py`. Use it to compare the revised chassis without replacing the first pass.
+
+The variant gives each roof rotor a wider armour saddle, a bolted collar and visible cooling ports.
+It adds a diagonal mullion to the glazing, widens the gunship and assault shoulders, reduces the
+scout tail, and reinforces the freight-lifter rotor with external tie bars. Larger classes also use
+more facets in the tail casing. The hull paint has more value separation, so the nose, shoulder and
+tail silhouettes remain readable under the game's cool lighting.
+
+The later silhouette pass narrows the gunship through the hull, shoulders and tail. It gives the
+lifter deeper rear hips, a wider freight cassette and a heavy tail transition. Its side booster
+housings move about `0.58 m` rearward, become slightly wider and taller, and gain swept roof saddles
+and larger rear exhaust bells.
+
+Run `blender -b --python-exit-code 1 -P Tools/PartForge/switchyard_mk2_review.py` from the
+repository root. The editable scene is written to `blend/SwitchyardMkII.blend`; front, rear and fitted
+rotor views are written to `previews/SwitchyardMkII`. Validate the variant with
+`generate.py -- --audit --style switchyard_mk2`. After the renders, make the labelled comparison sheets
+with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File Tools/PartForge/switchyard_mk2_sheets.ps1`.
+
+### Switchyard Mk III realism pass
+
+The Mk III variant is a separate `switchyard_mk3` style and `SwitchyardMkIII` kit. It turns the
+family into heavy industrial military aircraft. Each class has a longer, lower hull, a compact
+armoured cockpit and a wider, heavier wheeled stance. An armoured belly keel and exterior cockpit
+cage add functional mass without returning to the oversized cartoon face.
+
+The roof section itself rises into the rotor saddle, so no separate rear shelf remains. A circular
+bearing collar starts inside that hull surface and paired load bars attach directly to it. The same
+mount construction is carried back to Mk II. The common tail is a shallow circular fenestron with
+four stators, a cylindrical hub and six swept blades with visible pitch. This removes the elliptical,
+paddle-like rotor that made the earlier designs read as toys.
+
+The Lifter keeps the rearward side boosters with roof saddles, but the Mk II geometry and previews
+remain unchanged. Build the realism pass with
+`blender -b --python-exit-code 1 -P Tools/PartForge/switchyard_mk3_review.py`. The scene is saved as
+`blend/SwitchyardMkIII.blend` and the images go to `previews/SwitchyardMkIII`. Make labelled
+comparison sheets with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File Tools/PartForge/switchyard_mk3_sheets.ps1`.
+
 ## Run
 
 Either Blender as a Python module (no Blender install needed):

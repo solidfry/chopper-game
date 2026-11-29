@@ -104,7 +104,13 @@ def chassis(spec, style):
     (portly armoured-trooper hull: barrel torso, helmet face, armour bands, huge shoulder pods, legs with boots;
     optional twin rotors) and "assault" (stacked blocks that taper to the top, beastly grille snout). The Arcus bodies
     (wisp, lance, aegis, halo) are in sleek.py."""
-    from . import sleek
+    from . import sleek, switchyard, switchyard_mk2, switchyard_mk3
+    if spec.get("body") in switchyard_mk3.BODIES:
+        return switchyard_mk3.chassis(spec, style)
+    if spec.get("body") in switchyard_mk2.BODIES:
+        return switchyard_mk2.chassis(spec, style)
+    if spec.get("body") in switchyard.BODIES:
+        return switchyard.chassis(spec, style)
     if spec.get("body") in sleek.BODIES:
         return sleek.chassis(spec, style)
     rng = random.Random(spec["seed"])
@@ -399,9 +405,16 @@ def cockpit(spec, style):
     the busy 80s cabin dash. The socket "Eye" is the pilot's eye (the cockpit camera view)."""
     H, F = spec["height"], spec["front"]
     body = spec.get("body", "utility")
-    from . import sleek
-    if body in sleek.BODIES:
-        eye, kind = sleek.cockpit_eye(spec)
+    from . import sleek, switchyard, switchyard_mk2, switchyard_mk3
+    if body in sleek.BODIES or body in switchyard.BODIES or body in switchyard_mk2.BODIES or body in switchyard_mk3.BODIES:
+        if body in switchyard_mk3.BODIES:
+            eye, kind = switchyard_mk3.EYES[body]
+        elif body in switchyard_mk2.BODIES:
+            eye, kind = switchyard_mk2.EYES[body]
+        elif body in switchyard.BODIES:
+            eye, kind = switchyard.EYES[body]
+        else:
+            eye, kind = sleek.cockpit_eye(spec)
         build = {"military": _military_cockpit, "cabin": _cabin_cockpit, "scout": _scout_cockpit}[kind]
     elif body in ("attack", "assault"):
         eye, build = (0.0, 0.56 * H + 0.02, F - 2.45), _military_cockpit   # rear (pilot) seat of the tandem canopy

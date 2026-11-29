@@ -6,6 +6,8 @@ chassis shapes). See ART_DIRECTION.md for what each value does. Same style + sam
 import json
 import os
 
+from . import kits
+
 STYLE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "styles")
 
 STYLES = {
@@ -29,8 +31,8 @@ STYLES = {
         accents={},           # swatch swaps for module glow parts
         palette={},           # swatch overrides: name: (colour, emission or None[, metallic, smoothness])
         # Surface detail (Geometry Nodes, chassis only; see detail.py): inset panels, hex nuts, greebles.
-        detail=dict(panels=0.35, min_area=0.15, inset=0.84, depth=0.015, recolour=0.4, bolt_size=0.028,
-                    greebles=0.12, greeble_size=0.1),
+        detail=dict(panels=0.20, min_area=0.25, inset=0.90, depth=0.014, recolour=0.25, bolt_size=0,
+                    greebles=0.05, greeble_size=0.10),
         # Form: rounded section corners, curved silhouettes, filleted edges (see geo.DEFAULT_FORM).
         form=dict(corner_segments=4, loft_smooth=1, curve_detail=1.5, edge_radius=0.05, edge_segments=1,
                   edge_profile=0.5, box_rounding=0.35, box_min=0.1),
@@ -64,19 +66,84 @@ STYLES = {
             "carbon": ("#1c1c1b", None),
             "missile": ("#a7a89f", None),
         },
-        detail=dict(panels=0.6, min_area=0.1, inset=0.8, depth=0.025, recolour=0.55, bolt_size=0.038,
-                    greebles=0.45, greeble_size=0.14),
+        detail=dict(panels=0.32, min_area=0.22, inset=0.88, depth=0.022, recolour=0.32, bolt_size=0,
+                    greebles=0.12, greeble_size=0.12),
         form=dict(corner_segments=3, loft_smooth=1, curve_detail=1.4, edge_radius=0.045, edge_segments=1,
                   edge_profile=0.55, box_rounding=0.3, box_min=0.1, sharp_angle=35.0),
     ),
 }
 
 
+# A separate output kit keeps the Mk II selectable alongside the production chassis.
+STYLES["wisp_v2"] = dict(
+    STYLES["dystopia"], kit="WispV2", wear=0.15,
+    textures=dict(density=175),
+    baked_panels=dict(profile="circuit", scale=1.12, fittings=0.46, relief=1.0),
+    chassis=[dict(next(spec for spec in kits.CHASSIS if spec.get("body") == "wisp"), body="wisp_v2")],
+    palette=dict(STYLES["dystopia"]["palette"],
+                 hull=("#acbaca", None, 0.14, 0.54), hull_dark=("#202238", None, 0.14, 0.54),
+                 hull_light=("#e3e6df", None, 0.14, 0.54), glass=("#241f40", None, 0.42, 0.91),
+                 hazard=("#6453c5", None, 0.38, 0.65), sodium=("#9cf3ff", "#90eaff", 0.0, 0.60)),
+)
+STYLES["arcus_concept"] = dict(
+    STYLES["wisp_v2"], kit="ArcusConcept",
+    chassis=[dict(spec, body="wisp_v2") if spec["body"] == "wisp" else spec
+             for spec in kits.CHASSIS if spec.get("maker") == "arcus"],
+)
+# The body keys are the manufacturer's model names. Keep the Unity class names for kit interchange.
+STYLES["switchyard"] = dict(
+    STYLES["neon"], kit="Switchyard", wear=0.52, hazard="hazard_faded",
+    textures=dict(density=138), baked_panels=dict(profile="industrial", scale=.89, fittings=.36, relief=.85, glow=.08),
+    chassis=[dict(next(spec for spec in kits.CHASSIS if spec["name"] == role),
+                  maker="switchyard", body=body, seed=seed)
+             for role, body, seed in (("Scout", "turnstile", 204), ("Gunship", "thirdrail", 317),
+                                      ("Assault", "lockgate", 426), ("Lifter", "nightfreight", 538))],
+    palette=dict(hull=("#3d4742", None, .19, .25), hull_dark=("#252a2c", None, .25, .28),
+                 hull_light=("#73736a", None, .17, .25), hazard=("#bf8b3d", None, .14, .29),
+                 hazard_faded=("#947344", None, .12, .28), primer=("#55392e", None, .23, .25),
+                 bare=("#686d6b", None, .72, .36), steel=("#666a6c", None, .77, .46),
+                 glass=("#16272b", None, .33, .69), missile=("#727777", None, .24, .34),
+                 warhead=("#844535", None, .18, .26), sodium=("#e6a969", "#e6a969", 0, .52),
+                 neon_green=("#5dd4c0", "#328f82", 0, .52)),
+)
+STYLES["switchyard_mk2"] = dict(
+    STYLES["switchyard"], kit="SwitchyardMkII", wear=.47,
+    textures=dict(density=146),
+    baked_panels=dict(profile="industrial", scale=.95, fittings=.32, relief=.92, glow=.10),
+    chassis=[dict(next(spec for spec in kits.CHASSIS if spec["name"] == role),
+                  maker="switchyard", body=f"{body}_mk2", seed=seed)
+             for role, body, seed in (("Scout", "turnstile", 214), ("Gunship", "thirdrail", 327),
+                                      ("Assault", "lockgate", 436), ("Lifter", "nightfreight", 548))],
+    palette=dict(STYLES["switchyard"]["palette"],
+                 hull=("#46534c", None, .20, .28), hull_dark=("#22282a", None, .27, .30),
+                 hull_light=("#89867d", None, .17, .28), primer=("#5e4034", None, .23, .28),
+                 bare=("#747a77", None, .74, .39), steel=("#727779", None, .79, .48),
+                 glass=("#10252b", None, .38, .74), sodium=("#f0b36f", "#f0b36f", 0, .55)),
+)
+STYLES["switchyard_mk3"] = dict(
+    STYLES["switchyard_mk2"], kit="SwitchyardMkIII", wear=.34,
+    textures=dict(density=152),
+    baked_panels=dict(profile="industrial", scale=1.08, fittings=.20, relief=.58, glow=.035),
+    chassis=[dict(next(spec for spec in kits.CHASSIS if spec["name"] == role),
+                  maker="switchyard", body=f"{body}_mk3", seed=seed)
+             for role, body, seed in (("Scout", "turnstile", 224), ("Gunship", "thirdrail", 337),
+                                      ("Assault", "lockgate", 446), ("Lifter", "nightfreight", 558))],
+    palette=dict(STYLES["switchyard_mk2"]["palette"],
+                 hull=("#414b46", None, .22, .31), hull_dark=("#252b2c", None, .30, .34),
+                 hull_light=("#626963", None, .18, .30), hazard=("#a87b42", None, .15, .32),
+                 hazard_faded=("#766348", None, .13, .31), primer=("#4e3b31", None, .24, .31),
+                 bare=("#6a706d", None, .76, .40), steel=("#697073", None, .81, .49),
+                 glass=("#101e22", None, .40, .78), sodium=("#e7aa6e", "#e7aa6e", 0, .55)),
+)
 BUILT_IN = tuple(STYLES)
 
 # Makers: a second company's chassis in the same kit (spec "maker", bodies in sleek.py). Its values are laid over the
 # kit style for its chassis only; palette, skins, modules and textures stay the kit's.
 MAKERS = {
+    "switchyard": dict(company="Switchyard Flight Works", detail={}, hazard="hazard_faded",
+                      form=dict(corner_segments=1, loft_smooth=1, curve_detail=1.15, edge_radius=.014,
+                                edge_segments=1, edge_profile=.5, box_rounding=.12, box_min=.09, sharp_angle=32)),
+
     # Arcus Aerodyne (owner, 28 Nov 2026): sleek and high-tech next to the rugged line. Smooth shells, no wear, no
     # cages or pipes, clean panels, thin cyan light lines.
     "arcus": dict(

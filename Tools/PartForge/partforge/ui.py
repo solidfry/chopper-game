@@ -11,7 +11,7 @@ from bpy.props import (BoolProperty, CollectionProperty, EnumProperty, FloatProp
                        PointerProperty, StringProperty)
 from bpy.types import Operator, Panel, PropertyGroup
 
-from . import build, detail, geo, palette, skins, styles
+from . import build, detail, geo, palette, panels, skins, styles
 
 TOOL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))       # Tools/PartForge
 REPO_DIR = os.path.normpath(os.path.join(TOOL_DIR, "..", ".."))
@@ -22,6 +22,7 @@ PAINT = ("hull", "hull_dark", "hull_light")
 _style_items = []   # Blender needs the dynamic enum list kept alive
 _skin_items = []
 _rebuild_pending = False
+_preview = None     # the last selected-chassis bake
 _exported = None    # build.State of the last export in this session (its parts carry the baked textures)
 
 
@@ -62,16 +63,16 @@ def _skins(self, context):
     return _skin_items
 
 
-def _exported_state():
-    """The last export's state while its parts still exist (a rebuild replaces them)."""
-    if _exported is None:
+def _live_state(state):
+    """Blender deletes the previous meshes on rebuild and file-open."""
+    if state is None:
         return None
     try:
-        for _part, obj in _exported.built.values():
+        for _part, obj in state.built.values():
             _ = obj.name
     except ReferenceError:
         return None
-    return _exported
+    return state
 
 
 class PartForgeChassis(PropertyGroup):
@@ -85,7 +86,20 @@ class PartForgeChassis(PropertyGroup):
                                           ("wisp", "Arcus Wisp", "Scout: pod, wrap-round glass, fan-in-fin, skids"),
                                           ("lance", "Arcus Lance", "Gunship: chined stealth hull, tandem glass"),
                                           ("aegis", "Arcus Aegis", "Assault: broad armoured hull, shoulder pods"),
-                                          ("halo", "Arcus Halo", "Lifter: angular transport, roof nacelles")],
+                                          ("halo", "Arcus Halo", "Lifter: angular transport, roof nacelles"),
+                                          ("wisp_v2", "Arcus Wisp Mk II", "Scout with blended shoulders and framed glazing"),
+                                          ("turnstile", "Switchyard Turnstile", "Compact armoured scout"),
+                                          ("thirdrail", "Switchyard Third Rail", "Long-nose gunship with wide shoulders"),
+                                          ("lockgate", "Switchyard Lockgate", "Slab-front assault carrier"),
+                                          ("nightfreight", "Switchyard Night Freight", "Armoured cargo lifter"),
+                                          ("turnstile_mk2", "Switchyard Turnstile Mk II", "Armoured rotor-scout variant"),
+                                          ("thirdrail_mk2", "Switchyard Third Rail Mk II", "Wide-shoulder gunship variant"),
+                                          ("lockgate_mk2", "Switchyard Lockgate Mk II", "Heavy assault variant"),
+                                          ("nightfreight_mk2", "Switchyard Night Freight Mk II", "Reinforced cargo-lifter variant"),
+                                          ("turnstile_mk3", "Switchyard Turnstile Mk III", "Realism-pass scout"),
+                                          ("thirdrail_mk3", "Switchyard Third Rail Mk III", "Realism-pass gunship"),
+                                          ("lockgate_mk3", "Switchyard Lockgate Mk III", "Realism-pass assault carrier"),
+                                          ("nightfreight_mk3", "Switchyard Night Freight Mk III", "Realism-pass cargo lifter")],
                        update=_changed)
     maker: StringProperty(name="Maker", description="The company that builds this chassis (styles.MAKERS); empty = "
                                                     "the kit's own rugged look")
@@ -97,6 +111,9 @@ class PartForgeChassis(PropertyGroup):
     boom: FloatProperty(name="Boom length", min=2.0, max=8.0, step=5, update=_changed)
     wings: BoolProperty(name="Stub wings", update=_changed)
     wing_span: FloatProperty(name="Wing span", min=0.6, max=3.0, step=5, update=_changed)
+    pylon_side: EnumProperty(name="Pylon side", update=_changed, items=[
+        ("right", "Right", "Place the single pylon socket on the right rail"),
+        ("left", "Left", "Place the single pylon socket on the left rail")])
     engines: IntProperty(name="Engines", min=1, max=2, update=_changed)
     rotor_layout: EnumProperty(name="Rotors", update=_changed, items=[
         ("single", "Single", "One main rotor, tail boom with tail rotor"),
@@ -185,6 +202,12 @@ class PartForgeSettings(PropertyGroup):
     detail_greebles: FloatProperty(name="Greebles", min=0.0, max=4.0, update=_changed,
                                    description="Small boxes per m² on large hull faces")
     detail_greeble_size: FloatProperty(name="Greeble size", min=0.02, max=0.6, update=_changed)
+    panel_profile: EnumProperty(name="Baked panel style", items=panels.PROFILES, default="maker")
+    panel_scale: FloatProperty(name="Panel scale", min=0.35, max=3, default=1)
+    panel_fittings: FloatProperty(name="Equipment bay coverage", min=0, max=1, default=0.62)
+    panel_light: EnumProperty(name="Circuit light", items=[("maker", "By style", "")] + GLOWS, default="maker")
+    panel_glow: FloatProperty(name="Lit bay coverage", min=0, max=1, default=0.65)
+    panel_relief: FloatProperty(name="Normal depth", min=0, max=3, default=1)
     # Chassis
     chassis: CollectionProperty(type=PartForgeChassis)
     chassis_index: IntProperty(name="Chassis")
@@ -243,6 +266,8 @@ def load_style(settings, style, name, kit=None):
         for key in detail.DETAIL_KEYS:
             setattr(settings, f"detail_{key}", values[key])
 
+        for key, value in dict(panels.DEFAULTS, **style.get("baked_panels", {})).items():
+            setattr(settings, "panel_" + key, value)
         settings.chassis.clear()
         for spec in build.chassis_specs(style):
             item = settings.chassis.add()
@@ -253,6 +278,7 @@ def load_style(settings, style, name, kit=None):
             item.width, item.height, item.front, item.boom = spec["width"], spec["height"], spec["front"], spec["boom"]
             item.wings = spec.get("wings", False)
             item.wing_span = spec.get("wing_span", 1.4)
+            item.pylon_side = spec.get("pylon_side", "right")
             item.engines = spec.get("engines", 2)
             item.rotor_layout = spec.get("rotor_layout", "single")
             item.snout = spec.get("snout", "sensor")
@@ -271,6 +297,7 @@ def style_from(settings):
     import json
     paint = {key: (_hex(getattr(settings, key)), None, settings.paint_metallic, settings.paint_smoothness) for key in PAINT}
     style = dict(
+        baked_panels={key: getattr(settings, "panel_" + key) for key in panels.DEFAULTS},
         name=settings.new_style_name or settings.style_name, kit=settings.kit,
         facet=settings.facet, top_taper=settings.top_taper, nose=settings.nose, canopy=settings.canopy, boom=settings.boom,
         cage=settings.cage, conduits=settings.conduits, asymmetry=settings.asymmetry, wear=settings.wear,
@@ -290,7 +317,8 @@ def style_from(settings):
         name=item.name, body=item.body, seed=item.seed, width=item.width, height=item.height, front=item.front,
         boom=item.boom, wings=item.wings, wing_span=item.wing_span, engines=item.engines, rotor_layout=item.rotor_layout, snout=item.snout, taper=item.taper,
         sensor=item.sensor,
-        armour=item.armour, skids=item.skids, slots=item.slots.split(","), **({"maker": item.maker} if item.maker else {}))
+        armour=item.armour, skids=item.skids, slots=item.slots.split(","), **({"maker": item.maker} if item.maker else {}),
+        **({"pylon_side": item.pylon_side} if item.pylon_side != "right" else {}))
         for item in settings.chassis]
     return style
 
@@ -353,7 +381,8 @@ class PARTFORGE_OT_render(Operator):
     def execute(self, context):
         settings = context.scene.partforge
         preview_dir = os.path.join(TOOL_DIR, "previews", settings.kit)
-        build.render_previews(_exported_state() or rebuild(settings), preview_dir, settings.samples)
+        state = _live_state(_exported) or _live_state(_preview) or rebuild(settings)
+        build.render_previews(state, preview_dir, settings.samples)
         self.report({"INFO"}, f"Previews in {preview_dir}")
         return {"FINISHED"}
 
@@ -364,7 +393,7 @@ class PARTFORGE_OT_show_skin(Operator):
     bl_description = "Put the chosen skin on every part (after an export in this session)"
 
     def execute(self, context):
-        state = _exported_state()
+        state = _live_state(_exported)
         if state is None:
             self.report({"ERROR"}, "Export first (it bakes the textures); a rebuild drops them.")
             return {"CANCELLED"}
@@ -392,6 +421,22 @@ class PARTFORGE_OT_save_style(Operator):
         path = styles.save(name, style, chassis)
         settings.style_name = name
         self.report({"INFO"}, f"Saved {path}")
+        return {"FINISHED"}
+
+
+class PARTFORGE_OT_preview_panels(Operator):
+    bl_idname = "partforge.preview_panels"
+    bl_label = "Bake selected chassis preview"
+
+    def execute(self, context):
+        settings = context.scene.partforge
+        if not settings.chassis:
+            return {"CANCELLED"}
+        name = settings.chassis[settings.chassis_index].name
+        global _preview
+        state = rebuild(settings)
+        build.bake_chassis_preview(state, name)
+        _preview = state
         return {"FINISHED"}
 
 
@@ -507,16 +552,21 @@ class PARTFORGE_PT_detail(_Base, Panel):
     bl_label = "Surface detail"
     bl_parent_id = "PARTFORGE_PT_main"
 
-    def draw_header(self, context):
-        self.layout.prop(context.scene.partforge, "detail_on", text="")
-
     def draw(self, context):
         settings = context.scene.partforge
+        self.layout.prop(settings, "detail_on", text="Geometry panels and fittings")
         column = self.layout.column()
         column.active = settings.detail_on
         for key in detail.DETAIL_KEYS:
             column.prop(settings, f"detail_{key}")
         column.operator("partforge.reset_detail", icon="NODETREE")
+        box = self.layout.box()
+        box.prop(settings, "panel_profile")
+        controls = box.column()
+        controls.active = settings.panel_profile != "legacy"
+        for key in ("scale", "fittings", "relief", "light", "glow"):
+            controls.prop(settings, "panel_" + key)
+        box.operator("partforge.preview_panels", icon="RENDER_STILL")
         column.label(text="Edit the nodes: Geometry Nodes editor > PF Surface Detail.", icon="INFO")
 
 
@@ -525,6 +575,8 @@ class PARTFORGE_PT_chassis(_Base, Panel):
     bl_parent_id = "PARTFORGE_PT_main"
 
     def draw(self, context):
+        from . import switchyard, switchyard_mk2, switchyard_mk3
+
         settings = context.scene.partforge
         layout = self.layout
         layout.template_list("UI_UL_list", "partforge_chassis", settings, "chassis", settings, "chassis_index", rows=4)
@@ -537,6 +589,11 @@ class PARTFORGE_PT_chassis(_Base, Panel):
         row = column.row(align=True)
         row.prop(item, "seed")
         row.operator("partforge.reseed", text="", icon="FILE_REFRESH")
+        if item.body in switchyard.BODIES or item.body in switchyard_mk2.BODIES or item.body in switchyard_mk3.BODIES:
+            if item.slots.split(",").count("Pylon") == 1:
+                column.prop(item, "pylon_side")
+            column.label(text=f"Slots: {item.slots.replace(',', ', ')}")
+            return
         for key in ("width", "height", "front", "boom", "engines", "armour", "wings"):
             column.prop(item, key)
         if item.wings:
@@ -575,7 +632,7 @@ CLASSES = (
     PartForgeChassis, PartForgeSettings,
     PARTFORGE_OT_load_style, PARTFORGE_OT_rebuild, PARTFORGE_OT_export, PARTFORGE_OT_render, PARTFORGE_OT_show_skin,
     PARTFORGE_OT_save_style,
-    PARTFORGE_OT_reseed, PARTFORGE_OT_reset_detail,
+    PARTFORGE_OT_reseed, PARTFORGE_OT_reset_detail, PARTFORGE_OT_preview_panels,
     PARTFORGE_PT_main, PARTFORGE_PT_shape, PARTFORGE_PT_addons, PARTFORGE_PT_wear, PARTFORGE_PT_paint,
     PARTFORGE_PT_form, PARTFORGE_PT_detail, PARTFORGE_PT_chassis, PARTFORGE_PT_output,
 )
