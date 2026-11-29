@@ -107,6 +107,30 @@ can leave a visible seam or rear shelf, even when the audit reports the pieces a
 5. Inspect the mount from the rear and rear-low views. These views expose unsupported shelves and contact gaps that
    disappear in a front three-quarter view. `blackline_scout_mount_detail.py` renders both checks.
 
+### Switchyard rotor-mount failure (owner feedback, 29 Nov 2026)
+
+The roof lift alone did not fix the Switchyard mounts because a separate fairing was still drawn from the centre
+deck height. The roof slopes down toward the rear, so the fairing's lower surface lifted away from the hull and left
+an unsupported rear shelf. The mesh audit considered the pieces connected through an internal overlap, while the
+front three-quarter beauty render hid the gap.
+
+- Treat the raised hull skin as the complete static saddle. If a replaceable bearing collar is needed, begin that
+  collar inside the local hull surface and end it at the rotor socket plane. Do not add a second pedestal or plate.
+- If a surface part spans several z stations, sample `Builder.hull_y()` at each station. A single centre `deck`
+  height is not valid on a sloped roof.
+- Ray-cast support-bar feet to the actual hull surface in both x and z. Bars parameterized from the centre deck can
+  float at the rear even when they look connected from the front.
+- Keep mounting fasteners nearly flush. Tall bolts and end caps make a welded mount look like stacked parts.
+- Data transfer or custom-normal correction can blend shading across the seam, but it cannot add missing support
+  or remove a rear shelf. Fix the silhouette and contact surface first, then transfer data only for a shading defect.
+- A passing floating-piece audit is necessary but not sufficient. Before delivery, inspect a rear-low close-up or
+  wireframe view that includes the back edge and both sides of the contact.
+- When a mount is shared by named variants, apply the correction to every variant or extract one shared builder.
+  Copying the mount into separate modules caused the same defect to survive in Mk II after it was fixed in Mk III.
+
+The working reference is `switchyard_mk3.py::_rotor_mast`: the raised roof section is the saddle, the collar begins
+below `deck`, load-bar feet come from side ray hits, and the beauty review includes `comparison_rotor.jpg`.
+
 The matching reference code is in `blackline._tail_outline` for the roof lift, `blackline._rotor_bearing` for the
 socket collar, and `blackline._center_rotor_mount` for the Scout placement.
 
@@ -124,6 +148,9 @@ socket collar, and `blackline._center_rotor_mount` for the Scout placement.
 - **Thin sharp edges:** a fillet on a very acute corner eats its length. Give flanges a blunt rounded edge (a few cm).
 - **Glass** sits flush in a frame and never crosses another part. Cockpit interiors must fit inside the hull: run the
   poke check after any change near the cockpit and move the eye (`sleek.cockpit_eye`) if needed.
+- **Do not diagnose chibi proportions from width alone.** On Switchyard, the oversized continuous side visor, short
+  vehicle length and tiny wheels created most of the toy read. Lower and localize the glass, stretch the hull around its
+  functional volumes, and enlarge the ground contact before adding more armour detail.
 - **Proportions follow the concepts.** The owner liked the coaxial rotors and the tails; disliked bulbous, "childish",
   tacked-on shapes.
 - Compare main-mesh triangles and atlas dimensions against the same chassis and finish. For scale, the reviewed
