@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TEXTURES = ROOT / "Assets" / "Chopper" / "Art" / "Kits" / "Kit02" / "Textures"
 LIBRARY_ROOT = ROOT / "Tools" / "PartForge" / "cache" / "MaterialWorks"
 LIBRARY = LIBRARY_ROOT / "2K"
+CACHED_MASKS = LIBRARY_ROOT / "masks"
 PREVIEWS = ROOT / "Tools" / "PartForge" / "previews" / "Kit02" / "materialworks"
 BLEND_OUT = ROOT / "Tools" / "PartForge" / "blend" / "Kit02_MaterialWorks.blend"
 
@@ -134,9 +135,9 @@ def _add_wear_stack(material, *, wear: float, edge_radius: float = 0.032):
             raise RuntimeError(f"MaterialWorks could not add a wear layer: {result}")
 
     settings = {
-        "DENTS": dict(scale=1.65, blend=0.28, normal=0.24, mask=0.12),
-        "SCRATCHES": dict(scale=1.35, blend=0.34, normal=0.32, mask=0.22),
-        "EDGEWEAR": dict(scale=1.0, blend=0.22, normal=0.18, mask=0.24),
+        "DENTS": dict(scale=1.65, blend=0.28, normal=0.55, mask=0.34),
+        "SCRATCHES": dict(scale=1.35, blend=0.34, normal=0.72, mask=0.58),
+        "EDGEWEAR": dict(scale=1.0, blend=0.22, normal=0.32, mask=0.5),
     }
     for layer, wear_name in zip(base.wear, settings):
         layer.material = wear_name
@@ -153,6 +154,169 @@ def _add_wear_stack(material, *, wear: float, edge_radius: float = 0.032):
     # projection afterwards so the existing PartForge UV atlas stays aligned in Eevee.
     base.mapping = "UV"
     return base
+
+
+def _cache_wear_masks(material):
+    """Copy MaterialWorks' authored masks to a small, packed review set."""
+    CACHED_MASKS.mkdir(parents=True, exist_ok=True)
+    paths = {}
+    for layer in material.materialworks.layer[0].wear:
+        image = layer.mask.image
+        if not image:
+            raise RuntimeError(f"MaterialWorks wear layer {layer.name} has no mask image")
+        copy = image.copy()
+        copy.scale(1024, 1024)
+        target = CACHED_MASKS / f"{layer.material.lower()}_mask.png"
+        copy.filepath_raw = str(target)
+        copy.file_format = "PNG"
+        copy.save()
+        paths[layer.material] = target
+        bpy.data.images.remove(copy)
+    return paths
+
+
+def _texture(nodes, links, path, label, vector=None, non_color=False, box_projection=False):
+    image = bpy.data.images.load(str(path), check_existing=True)
+    if non_color:
+        image.colorspace_settings.name = "Non-Color"
+    node = nodes.new("ShaderNodeTexImage")
+    node.label = label
+    node.image = image
+    node.interpolation = "Linear"
+    node.extension = "REPEAT"
+    if box_projection:
+        node.projection = "BOX"
+        node.projection_blend = 0.25
+    if vector is not None:
+        links.new(vector, node.inputs["Vector"])
+    return node
+
+
+def _math(nodes, links, operation, a, b=None, value=None, label=""):
+    node = nodes.new("ShaderNodeMath")
+    node.operation = operation
+    node.label = label
+    if isinstance(a, bpy.types.NodeSocket):
+        links.new(a, node.inputs[0])
+    elif hasattr(a, "outputs"):
+        links.new(a.outputs[0], node.inputs[0])
+    else:
+        node.inputs[0].default_value = a
+    if b is not None:
+        if isinstance(b, bpy.types.NodeSocket):
+            links.new(b, node.inputs[1])
+        elif hasattr(b, "outputs"):
+            links.new(b.outputs[0], node.inputs[1])
+        else:
+            node.inputs[1].default_value = b
+    elif value is not None:
+        node.inputs[1].default_value = value
+    return node
+
+
+def _make_eevee_material(name, stem, masks, *, color, color_strength, wear, metal=0.35,
+                         bare_roughness=0.62, mask_scale=2.2):
+    """Eevee PBR bridge using MaterialWorks' authored wear masks as the wear source."""
+    material = bpy.data.materials.new(name)
+    material.use_nodes = True
+    material.use_fake_user = True
+    nodes = material.node_tree.nodes
+    links = material.node_tree.links
+    nodes.clear()
+
+    output = nodes.new("ShaderNodeOutputMaterial")
+    output.location = (900, 80)
+    principled = nodes.new("ShaderNodeBsdfPrincipled")
+    principled.location = (620, 80)
+    principled.inputs["Metallic"].default_value = metal
+    links.new(principled.outputs[0], output.inputs["Surface"])
+
+    coordinates = nodes.new("ShaderNodeTexCoord")
+    coordinates.location = (-1050, 240)
+    base_colour = _texture(nodes, links, TEXTURES / f"{stem}_factory_Colour.png",
+                           "Factory Colour", coordinates.outputs["UV"])
+    base_colour.location = (-800, 420)
+    base_normal = _texture(nodes, links, TEXTURES / f"{stem}_Normal.png",
+                           "Factory Normal", coordinates.outputs["UV"], non_color=True)
+    base_normal.location = (-800, 180)
+    metal_smooth = _texture(nodes, links, TEXTURES / f"{stem}_factory_MetalSmooth.png",
+                            "Factory Metal Smooth", coordinates.outputs["UV"], non_color=True)
+    metal_smooth.location = (-800, -40)
+
+    tint = nodes.new("ShaderNodeMixRGB")
+    tint.blend_type = "MIX"
+    tint.label = "Cosmetic Tint"
+    tint.location = (-520, 430)
+    tint.inputs[0].default_value = color_strength
+    tint.inputs[2].default_value = (*color, 1.0)
+    links.new(base_colour.outputs["Color"], tint.inputs[1])
+
+    channels = nodes.new("ShaderNodeSeparateColor")
+    channels.location = (-540, -20)
+    links.new(metal_smooth.outputs["Color"], channels.inputs["Color"])
+    roughness = _math(nodes, links, "SUBTRACT", 1.0, metal_smooth.outputs["Alpha"], label="Smoothness to Roughness")
+    roughness.location = (-300, -70)
+
+    mapping = nodes.new("ShaderNodeMapping")
+    mapping.location = (-1040, -300)
+    mapping.inputs["Scale"].default_value = (mask_scale, mask_scale, mask_scale)
+    links.new(coordinates.outputs["Object"], mapping.inputs["Vector"])
+
+    weights = {"DENTS": 0.28, "SCRATCHES": 1.25, "EDGEWEAR": 0.35}
+    weighted = []
+    for index, (wear_name, weight) in enumerate(weights.items()):
+        texture = _texture(nodes, links, masks[wear_name], f"MaterialWorks {wear_name}",
+                           mapping.outputs["Vector"], non_color=True, box_projection=True)
+        texture.location = (-800, -180 - index * 210)
+        weighted.append(_math(nodes, links, "MULTIPLY", texture.outputs["Color"], weight,
+                              label=f"{wear_name.title()} Weight"))
+        weighted[-1].location = (-520, -180 - index * 210)
+
+    wear_a = _math(nodes, links, "ADD", weighted[0], weighted[1], label="Dents and Scratches")
+    wear_a.location = (-280, -220)
+    wear_b = _math(nodes, links, "ADD", wear_a, weighted[2], label="MaterialWorks Wear")
+    wear_b.location = (-80, -220)
+    wear_factor = _math(nodes, links, "MULTIPLY", wear_b, wear, label="Wear Amount")
+    wear_factor.location = (120, -220)
+    wear_clamped = _math(nodes, links, "MINIMUM", wear_factor, 0.76, label="Clamp Wear")
+    wear_clamped.location = (300, -220)
+
+    bare_colour = nodes.new("ShaderNodeMixRGB")
+    bare_colour.blend_type = "MIX"
+    bare_colour.label = "Exposed Metal"
+    bare_colour.location = (250, 420)
+    bare_colour.inputs[2].default_value = (0.2, 0.19, 0.16, 1.0)
+    links.new(wear_clamped.outputs[0], bare_colour.inputs[0])
+    links.new(tint.outputs["Color"], bare_colour.inputs[1])
+    links.new(bare_colour.outputs["Color"], principled.inputs["Base Color"])
+
+    metal_mix = nodes.new("ShaderNodeMixRGB")
+    metal_mix.blend_type = "MIX"
+    metal_mix.location = (250, -40)
+    metal_mix.inputs[2].default_value = (0.88, 0.88, 0.88, 1.0)
+    links.new(wear_clamped.outputs[0], metal_mix.inputs[0])
+    links.new(channels.outputs["Red"], metal_mix.inputs[1])
+    links.new(metal_mix.outputs["Color"], principled.inputs["Metallic"])
+
+    rough_mix = nodes.new("ShaderNodeMixRGB")
+    rough_mix.blend_type = "MIX"
+    rough_mix.location = (250, -120)
+    rough_mix.inputs[2].default_value = (bare_roughness,) * 3 + (1.0,)
+    links.new(wear_clamped.outputs[0], rough_mix.inputs[0])
+    links.new(roughness.outputs[0], rough_mix.inputs[1])
+    links.new(rough_mix.outputs["Color"], principled.inputs["Roughness"])
+
+    base_normal_map = nodes.new("ShaderNodeNormalMap")
+    base_normal_map.location = (-260, 180)
+    links.new(base_normal.outputs["Color"], base_normal_map.inputs["Color"])
+    wear_bump = nodes.new("ShaderNodeBump")
+    wear_bump.location = (300, 180)
+    wear_bump.inputs["Strength"].default_value = 0.14
+    wear_bump.inputs["Distance"].default_value = 0.025
+    links.new(wear_clamped.outputs[0], wear_bump.inputs["Height"])
+    links.new(base_normal_map.outputs["Normal"], wear_bump.inputs["Normal"])
+    links.new(wear_bump.outputs["Normal"], principled.inputs["Normal"])
+    return material
 
 
 def _set_finish(material, color=None, color_strength: float = 0.0, roughness: float = 1.0):
@@ -245,37 +409,48 @@ def _pack_materialworks_images() -> None:
 
 
 def main() -> None:
+    _render("gunship_before_eevee")
     window, scene_props = _prepare_library()
     gunship = bpy.data.objects["Show_Gunship"]
 
     modules = _add_material(window, scene_props, gunship, "MODULESFACTORY", "MW_Kit02_Modules")
     _add_wear_stack(modules, wear=0.72, edge_radius=0.022)
     _set_finish(modules, color=(0.075, 0.085, 0.095), color_strength=0.58, roughness=0.72)
+    masks = _cache_wear_masks(modules)
+    modules_bridge = _make_eevee_material(
+        "MW_Eevee_Modules", "Kit02_Modules", masks, color=(0.075, 0.085, 0.095),
+        color_strength=0.58, wear=0.72, metal=0.48, bare_roughness=0.55, mask_scale=2.4)
     for obj in _module_objects():
-        _assign_material(obj, modules)
+        _assign_material(obj, modules_bridge)
 
     factory = _add_material(window, scene_props, gunship, "GUNSHIPFACTORY", "MW_Kit02_Gunship_Factory")
     _add_wear_stack(factory, wear=1.0)
     _set_finish(factory, color=(0.105, 0.135, 0.085), color_strength=0.72, roughness=0.88)
-    _apply_skin(factory)
+    factory_bridge = _make_eevee_material(
+        "MW_Eevee_Gunship_Factory", "Kit02_Gunship", masks, color=(0.105, 0.135, 0.085),
+        color_strength=0.72, wear=1.0, metal=0.36, bare_roughness=0.62, mask_scale=3.2)
 
     desert = _add_material(window, scene_props, gunship, "GUNSHIPFACTORY", "MW_Kit02_Gunship_Desert")
     _add_wear_stack(desert, wear=1.22, edge_radius=0.038)
     _set_finish(desert, color=(0.53, 0.39, 0.23), color_strength=0.38, roughness=0.92)
-    _apply_skin(desert)
+    desert_bridge = _make_eevee_material(
+        "MW_Eevee_Gunship_Desert", "Kit02_Gunship", masks, color=(0.53, 0.39, 0.23),
+        color_strength=0.38, wear=1.22, metal=0.32, bare_roughness=0.68, mask_scale=3.4)
 
     night = _add_material(window, scene_props, gunship, "GUNSHIPFACTORY", "MW_Kit02_Gunship_NightCity")
     _add_wear_stack(night, wear=0.78, edge_radius=0.026)
     _set_finish(night, color=(0.035, 0.05, 0.075), color_strength=0.5, roughness=0.62)
-    _apply_skin(night)
+    night_bridge = _make_eevee_material(
+        "MW_Eevee_Gunship_NightCity", "Kit02_Gunship", masks, color=(0.035, 0.05, 0.075),
+        color_strength=0.5, wear=0.78, metal=0.42, bare_roughness=0.52, mask_scale=3.0)
 
-    _apply_skin(factory)
+    _apply_skin(factory_bridge)
     _render("gunship_factory_eevee")
-    _apply_skin(desert)
+    _apply_skin(desert_bridge)
     _render("gunship_desert_eevee")
-    _apply_skin(night)
+    _apply_skin(night_bridge)
     _render("gunship_night_city_eevee")
-    _apply_skin(factory)
+    _apply_skin(factory_bridge)
     _render("gunship_material_detail_eevee", close=True)
 
     _pack_materialworks_images()
