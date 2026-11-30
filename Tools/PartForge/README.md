@@ -112,6 +112,19 @@ remain unchanged. Build the realism pass with
 `blend/SwitchyardMkIII.blend` and the images go to `previews/SwitchyardMkIII`. Make labelled
 comparison sheets with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File Tools/PartForge/switchyard_mk3_sheets.ps1`.
 
+## Vanta Dynamics Blackline
+
+The Blackline family uses the `blackline` style and builds Needle, Harrow, Citadel and Cargo as the
+Scout, Gunship, Assault and Lifter classes. Its wheeled variant has compact inboard legs. Cargo pylons
+come from the front wing, while Gunship and Assault use the main rotor crosswings and Scout has small
+shoulder wings. The separate `blackline_skids` style replaces the wheels with low skid runners.
+
+Run `blender -b --python-exit-code 1 -P Tools/PartForge/blackline_materialworks.py -- wheels` for the
+wheeled review or replace `wheels` with `skids`. The scenes are saved as `blend/Blackline_MaterialWorks.blend`
+and `blend/BlacklineSkids_MaterialWorks.blend`. Side and three-quarter renders go to
+`previews/Blackline/materialworks` and `previews/BlacklineSkids/materialworks`. Both review runs include
+the Blackline chassis and compatible-module clearance audit.
+
 ## Run
 
 Either Blender as a Python module (no Blender install needed):

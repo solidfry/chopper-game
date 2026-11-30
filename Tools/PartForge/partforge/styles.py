@@ -135,6 +135,24 @@ STYLES["switchyard_mk3"] = dict(
                  bare=("#6a706d", None, .76, .40), steel=("#697073", None, .81, .49),
                  glass=("#101e22", None, .40, .78), sodium=("#e7aa6e", "#e7aa6e", 0, .55)),
 )
+STYLES["blackline"] = dict(
+    STYLES["dystopia"], kit="Blackline", wear=.46, hazard="hazard_faded",
+    textures=dict(density=154), baked_panels=dict(profile="industrial", scale=1.06, fittings=.24, relief=.66, glow=.055),
+    chassis=[dict(next(spec for spec in kits.CHASSIS if spec["name"] == role),
+                  maker="blackline", body=body, seed=seed)
+             for role, body, seed in (("Scout", "needle", 610), ("Gunship", "harrow", 620),
+                                      ("Assault", "citadel", 630), ("Lifter", "cargo", 640))],
+    palette=dict(STYLES["dystopia"]["palette"],
+                 hull=("#242a2e", None, .24, .34), hull_dark=("#111619", None, .29, .31),
+                 hull_light=("#596166", None, .22, .38), primer=("#473b35", None, .21, .30),
+                 bare=("#72787a", None, .76, .43), steel=("#686f73", None, .81, .48),
+                 glass=("#101d20", None, .44, .82), sodium=("#e8a45f", "#e8a45f", 0, .55),
+                 neon_green=("#65d8b4", "#338f7c", 0, .50)),
+)
+STYLES["blackline_skids"] = dict(
+    STYLES["blackline"], kit="BlacklineSkids", landing_gear="skids",
+    chassis=[dict(spec, seed=spec["seed"] + 7) for spec in STYLES["blackline"]["chassis"]],
+)
 BUILT_IN = tuple(STYLES)
 
 # Makers: a second company's chassis in the same kit (spec "maker", bodies in sleek.py). Its values are laid over the
@@ -167,6 +185,17 @@ MAKERS = {
         detail={},
         form=dict(corner_segments=5, loft_smooth=3, curve_detail=2.0, edge_radius=0.025, edge_segments=2,
                   edge_profile=0.5, box_rounding=0.4, box_min=0.05, sharp_angle=40.0),
+    ),
+
+    # Vanta Dynamics (owner, 30 Nov 2026): sealed graphite shells, compact machinery and exposed modular decks.
+    "blackline": dict(
+        company="Vanta Dynamics",
+        facet=1.1, top_taper=.86, nose="chisel", canopy="visor", boom="slab", cage=0.0, conduits=0.0,
+        asymmetry=.16, wear=.46, armour_layers=1, antennas=(1, 2), neon_strips=False,
+        lights={"nose": "neon_green", "right": "neon_green", "left": "warning", "sensor": "sodium"},
+        hazard="hazard_faded", accents={"neon_pink": "warning"}, detail={},
+        form=dict(corner_segments=4, loft_smooth=2, curve_detail=1.5, edge_radius=.026, edge_segments=1,
+                  edge_profile=.5, box_rounding=.28, box_min=.08, sharp_angle=36.0),
     ),
 }
 

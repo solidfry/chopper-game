@@ -104,7 +104,9 @@ def chassis(spec, style):
     (portly armoured-trooper hull: barrel torso, helmet face, armour bands, huge shoulder pods, legs with boots;
     optional twin rotors) and "assault" (stacked blocks that taper to the top, beastly grille snout). The Arcus bodies
     (wisp, lance, aegis, halo) are in sleek.py."""
-    from . import sleek, switchyard, switchyard_mk2, switchyard_mk3
+    from . import blackline, sleek, switchyard, switchyard_mk2, switchyard_mk3
+    if spec.get("body") in blackline.BODIES:
+        return blackline.chassis(spec, style)
     if spec.get("body") in switchyard_mk3.BODIES:
         return switchyard_mk3.chassis(spec, style)
     if spec.get("body") in switchyard_mk2.BODIES:
@@ -405,8 +407,12 @@ def cockpit(spec, style):
     the busy 80s cabin dash. The socket "Eye" is the pilot's eye (the cockpit camera view)."""
     H, F = spec["height"], spec["front"]
     body = spec.get("body", "utility")
-    from . import sleek, switchyard, switchyard_mk2, switchyard_mk3
-    if body in sleek.BODIES or body in switchyard.BODIES or body in switchyard_mk2.BODIES or body in switchyard_mk3.BODIES:
+    from . import blackline, sleek, switchyard, switchyard_mk2, switchyard_mk3
+    if body in blackline.BODIES:
+        eye, kind = blackline.EYES[body]
+        build = {"military": _military_cockpit, "cabin": _cabin_cockpit, "scout": _scout_cockpit}[kind]
+    elif (body in sleek.BODIES or body in switchyard.BODIES or body in switchyard_mk2.BODIES
+          or body in switchyard_mk3.BODIES):
         if body in switchyard_mk3.BODIES:
             eye, kind = switchyard_mk3.EYES[body]
         elif body in switchyard_mk2.BODIES:

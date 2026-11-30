@@ -293,14 +293,19 @@ class Skin:
 
     # -- building -----------------------------------------------------------------------------------------------------
     def build(self, section_at, z_front, z_back, half_count=40, step=0.04, tolerance=0.0025, max_gap=0.45,
-              nose=None, tail=None, corner=0.12, rays=241):
+              nose=None, tail=None, corner=0.12, rays=241, outline_at=None):
         """Traces sections from z_front back to z_back, keeps the rows the shape needs, and joins them into quads.
-        section_at(z) -> Section. nose/tail: a tip point (x, y, z) closed with a fan, else a flat cap."""
+        section_at(z) -> Section. outline_at(z) supplies a fixed-count full ring for bodies whose silhouette changes
+        outside the section tracer, such as a fin blended into a hull. nose/tail: a tip point (x, y, z) closed with a
+        fan, else a flat cap."""
         zs = list(np.arange(z_front, z_back, -step)) + [z_back]
         rings = []
         for z in zs:
-            half = resample(section_at(z).trace(rays=rays), half_count, corner)
-            full = np.concatenate((half, half[-2:0:-1] * np.array((-1.0, 1.0))))
+            if outline_at is None:
+                half = resample(section_at(z).trace(rays=rays), half_count, corner)
+                full = np.concatenate((half, half[-2:0:-1] * np.array((-1.0, 1.0))))
+            else:
+                full = np.asarray(outline_at(z), dtype=float)
             rings.append(np.column_stack((full, np.full(len(full), z))))
         keep = self._thin(rings, tolerance, max_gap, zs)
         rows = [rings[i] for i in keep]
