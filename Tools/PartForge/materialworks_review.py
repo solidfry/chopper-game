@@ -215,7 +215,7 @@ def _math(nodes, links, operation, a, b=None, value=None, label=""):
 
 
 def _make_eevee_material(name, stem, masks, *, color, color_strength, wear, metal=0.35,
-                         bare_roughness=0.62, mask_scale=2.2):
+                         bare_roughness=0.62, mask_scale=2.2, metal_wear=0.35):
     """Eevee PBR bridge using MaterialWorks' authored wear masks as the wear source."""
     material = bpy.data.materials.new(name)
     material.use_nodes = True
@@ -242,20 +242,62 @@ def _make_eevee_material(name, stem, masks, *, color, color_strength, wear, meta
     metal_smooth = _texture(nodes, links, TEXTURES / f"{stem}_factory_MetalSmooth.png",
                             "Factory Metal Smooth", coordinates.outputs["UV"], non_color=True)
     metal_smooth.location = (-800, -40)
+    occlusion = _texture(nodes, links, TEXTURES / f"{stem}_Occlusion.png",
+                         "Factory Occlusion", coordinates.outputs["UV"], non_color=True)
+    occlusion.location = (-800, -170)
+    skin_mask = _texture(nodes, links, TEXTURES / f"{stem}_SkinMask.png",
+                         "PartForge Skin Mask", coordinates.outputs["UV"], non_color=True)
+    skin_mask.location = (-800, -300)
+
+    skin_channels = nodes.new("ShaderNodeSeparateColor")
+    skin_channels.location = (-540, -300)
+    links.new(skin_mask.outputs["Color"], skin_channels.inputs["Color"])
+    paint_rg = _math(nodes, links, "MAXIMUM", skin_channels.outputs["Red"],
+                     skin_channels.outputs["Green"], label="Armour and Panels")
+    paint_rg.location = (-300, -280)
+    paint_mask = _math(nodes, links, "MAXIMUM", paint_rg, skin_channels.outputs["Blue"],
+                       label="Painted Armour Mask")
+    paint_mask.location = (-80, -280)
+
+    ao_range = nodes.new("ShaderNodeMapRange")
+    ao_range.label = "Runtime AO Remap"
+    ao_range.location = (-520, -110)
+    ao_range.inputs["From Min"].default_value = 0.35
+    ao_range.inputs["From Max"].default_value = 1.0
+    ao_range.inputs["To Min"].default_value = 0.72
+    ao_range.inputs["To Max"].default_value = 1.0
+    ao_range.clamp = True
+    links.new(occlusion.outputs["Color"], ao_range.inputs["Value"])
+
+    ao_colour = nodes.new("ShaderNodeMixRGB")
+    ao_colour.blend_type = "MULTIPLY"
+    ao_colour.label = "Factory AO"
+    ao_colour.location = (-620, 300)
+    ao_colour.inputs[0].default_value = 1.0
+    links.new(base_colour.outputs["Color"], ao_colour.inputs[1])
+    links.new(ao_range.outputs["Result"], ao_colour.inputs[2])
 
     tint = nodes.new("ShaderNodeMixRGB")
     tint.blend_type = "MIX"
     tint.label = "Cosmetic Tint"
     tint.location = (-520, 430)
-    tint.inputs[0].default_value = color_strength
     tint.inputs[2].default_value = (*color, 1.0)
-    links.new(base_colour.outputs["Color"], tint.inputs[1])
+    links.new(ao_colour.outputs["Color"], tint.inputs[1])
+    tint_factor = _math(nodes, links, "MULTIPLY", paint_mask, color_strength, label="Tint Painted Armour")
+    tint_factor.location = (120, -360)
+    links.new(tint_factor.outputs[0], tint.inputs[0])
 
     channels = nodes.new("ShaderNodeSeparateColor")
     channels.location = (-540, -20)
     links.new(metal_smooth.outputs["Color"], channels.inputs["Color"])
     roughness = _math(nodes, links, "SUBTRACT", 1.0, metal_smooth.outputs["Alpha"], label="Smoothness to Roughness")
     roughness.location = (-300, -70)
+    metal_wear_mask = _math(nodes, links, "MULTIPLY", channels.outputs["Red"], metal_wear,
+                            label="Metal Surface Mask")
+    metal_wear_mask.location = (-300, -150)
+    wearable_mask = _math(nodes, links, "MAXIMUM", paint_mask, metal_wear_mask,
+                          label="Paint and Metal Wear Mask")
+    wearable_mask.location = (120, -420)
 
     mapping = nodes.new("ShaderNodeMapping")
     mapping.location = (-1040, -300)
@@ -280,13 +322,16 @@ def _make_eevee_material(name, stem, masks, *, color, color_strength, wear, meta
     wear_factor.location = (120, -220)
     wear_clamped = _math(nodes, links, "MINIMUM", wear_factor, 0.76, label="Clamp Wear")
     wear_clamped.location = (300, -220)
+    wear_masked = _math(nodes, links, "MULTIPLY", wear_clamped, wearable_mask,
+                        label="Wear Paint and Metal Only")
+    wear_masked.location = (480, -260)
 
     bare_colour = nodes.new("ShaderNodeMixRGB")
     bare_colour.blend_type = "MIX"
     bare_colour.label = "Exposed Metal"
     bare_colour.location = (250, 420)
     bare_colour.inputs[2].default_value = (0.2, 0.19, 0.16, 1.0)
-    links.new(wear_clamped.outputs[0], bare_colour.inputs[0])
+    links.new(wear_masked.outputs[0], bare_colour.inputs[0])
     links.new(tint.outputs["Color"], bare_colour.inputs[1])
     links.new(bare_colour.outputs["Color"], principled.inputs["Base Color"])
 
@@ -294,7 +339,7 @@ def _make_eevee_material(name, stem, masks, *, color, color_strength, wear, meta
     metal_mix.blend_type = "MIX"
     metal_mix.location = (250, -40)
     metal_mix.inputs[2].default_value = (0.88, 0.88, 0.88, 1.0)
-    links.new(wear_clamped.outputs[0], metal_mix.inputs[0])
+    links.new(wear_masked.outputs[0], metal_mix.inputs[0])
     links.new(channels.outputs["Red"], metal_mix.inputs[1])
     links.new(metal_mix.outputs["Color"], principled.inputs["Metallic"])
 
@@ -302,7 +347,7 @@ def _make_eevee_material(name, stem, masks, *, color, color_strength, wear, meta
     rough_mix.blend_type = "MIX"
     rough_mix.location = (250, -120)
     rough_mix.inputs[2].default_value = (bare_roughness,) * 3 + (1.0,)
-    links.new(wear_clamped.outputs[0], rough_mix.inputs[0])
+    links.new(wear_masked.outputs[0], rough_mix.inputs[0])
     links.new(roughness.outputs[0], rough_mix.inputs[1])
     links.new(rough_mix.outputs["Color"], principled.inputs["Roughness"])
 
@@ -313,7 +358,7 @@ def _make_eevee_material(name, stem, masks, *, color, color_strength, wear, meta
     wear_bump.location = (300, 180)
     wear_bump.inputs["Strength"].default_value = 0.14
     wear_bump.inputs["Distance"].default_value = 0.025
-    links.new(wear_clamped.outputs[0], wear_bump.inputs["Height"])
+    links.new(wear_masked.outputs[0], wear_bump.inputs["Height"])
     links.new(base_normal_map.outputs["Normal"], wear_bump.inputs["Normal"])
     links.new(wear_bump.outputs["Normal"], principled.inputs["Normal"])
     return material
@@ -415,34 +460,70 @@ def main() -> None:
 
     modules = _add_material(window, scene_props, gunship, "MODULESFACTORY", "MW_Kit02_Modules")
     _add_wear_stack(modules, wear=0.72, edge_radius=0.022)
-    _set_finish(modules, color=(0.075, 0.085, 0.095), color_strength=0.58, roughness=0.72)
+    _set_finish(modules, color=(0.075, 0.085, 0.095), color_strength=0.0, roughness=0.72)
     masks = _cache_wear_masks(modules)
     modules_bridge = _make_eevee_material(
         "MW_Eevee_Modules", "Kit02_Modules", masks, color=(0.075, 0.085, 0.095),
-        color_strength=0.58, wear=0.72, metal=0.48, bare_roughness=0.55, mask_scale=2.4)
+        color_strength=0.0, wear=0.55, metal=0.62, bare_roughness=0.5, mask_scale=2.4,
+        metal_wear=0.55)
+    weapon_bridge = _make_eevee_material(
+        "MW_Eevee_WeaponSteel", "Kit02_Modules", masks, color=(0.075, 0.085, 0.095),
+        color_strength=0.0, wear=0.58, metal=0.78, bare_roughness=0.38, mask_scale=3.2,
+        metal_wear=0.9)
+    ordnance_bridge = _make_eevee_material(
+        "MW_Eevee_OrdnanceMetal", "Kit02_Modules", masks, color=(0.075, 0.085, 0.095),
+        color_strength=0.0, wear=0.5, metal=0.65, bare_roughness=0.48, mask_scale=2.8,
+        metal_wear=0.7)
+    engine_bridge = _make_eevee_material(
+        "MW_Eevee_EngineMetal", "Kit02_Modules", masks, color=(0.075, 0.085, 0.095),
+        color_strength=0.0, wear=0.7, metal=0.7, bare_roughness=0.45, mask_scale=2.8,
+        metal_wear=0.75)
+    rotor_bridge = _make_eevee_material(
+        "MW_Eevee_RotorMetal", "Kit02_Modules", masks, color=(0.075, 0.085, 0.095),
+        color_strength=0.0, wear=0.45, metal=0.7, bare_roughness=0.42, mask_scale=3.0,
+        metal_wear=0.55)
+    utility_bridge = _make_eevee_material(
+        "MW_Eevee_UtilityMetal", "Kit02_Modules", masks, color=(0.075, 0.085, 0.095),
+        color_strength=0.0, wear=0.5, metal=0.65, bare_roughness=0.46, mask_scale=2.6,
+        metal_wear=0.55)
     for obj in _module_objects():
-        _assign_material(obj, modules_bridge)
+        if "_Nose" in obj.name:
+            material = weapon_bridge
+        elif "_Pylon" in obj.name:
+            material = ordnance_bridge
+        elif "_Engine" in obj.name:
+            material = engine_bridge
+        elif "_Rotor" in obj.name:
+            material = rotor_bridge
+        elif "_Utility" in obj.name:
+            material = utility_bridge
+        else:
+            material = modules_bridge
+        _assign_material(obj, material)
 
     factory = _add_material(window, scene_props, gunship, "GUNSHIPFACTORY", "MW_Kit02_Gunship_Factory")
-    _add_wear_stack(factory, wear=1.0)
-    _set_finish(factory, color=(0.105, 0.135, 0.085), color_strength=0.72, roughness=0.88)
+    _add_wear_stack(factory, wear=0.85)
+    _set_finish(factory, color=(0.105, 0.135, 0.085), color_strength=0.0, roughness=0.88)
     factory_bridge = _make_eevee_material(
         "MW_Eevee_Gunship_Factory", "Kit02_Gunship", masks, color=(0.105, 0.135, 0.085),
-        color_strength=0.72, wear=1.0, metal=0.36, bare_roughness=0.62, mask_scale=3.2)
+        color_strength=0.0, wear=0.85, metal=0.36, bare_roughness=0.62, mask_scale=3.2,
+        metal_wear=0.35)
 
     desert = _add_material(window, scene_props, gunship, "GUNSHIPFACTORY", "MW_Kit02_Gunship_Desert")
-    _add_wear_stack(desert, wear=1.22, edge_radius=0.038)
-    _set_finish(desert, color=(0.53, 0.39, 0.23), color_strength=0.38, roughness=0.92)
+    _add_wear_stack(desert, wear=1.1, edge_radius=0.038)
+    _set_finish(desert, color=(0.53, 0.39, 0.23), color_strength=0.55, roughness=0.92)
     desert_bridge = _make_eevee_material(
         "MW_Eevee_Gunship_Desert", "Kit02_Gunship", masks, color=(0.53, 0.39, 0.23),
-        color_strength=0.38, wear=1.22, metal=0.32, bare_roughness=0.68, mask_scale=3.4)
+        color_strength=0.55, wear=1.1, metal=0.32, bare_roughness=0.68, mask_scale=3.4,
+        metal_wear=0.3)
 
     night = _add_material(window, scene_props, gunship, "GUNSHIPFACTORY", "MW_Kit02_Gunship_NightCity")
-    _add_wear_stack(night, wear=0.78, edge_radius=0.026)
-    _set_finish(night, color=(0.035, 0.05, 0.075), color_strength=0.5, roughness=0.62)
+    _add_wear_stack(night, wear=0.75, edge_radius=0.026)
+    _set_finish(night, color=(0.035, 0.05, 0.075), color_strength=0.7, roughness=0.62)
     night_bridge = _make_eevee_material(
         "MW_Eevee_Gunship_NightCity", "Kit02_Gunship", masks, color=(0.035, 0.05, 0.075),
-        color_strength=0.5, wear=0.78, metal=0.42, bare_roughness=0.52, mask_scale=3.0)
+        color_strength=0.7, wear=0.75, metal=0.42, bare_roughness=0.52, mask_scale=3.0,
+        metal_wear=0.32)
 
     _apply_skin(factory_bridge)
     _render("gunship_factory_eevee")

@@ -11,7 +11,9 @@ separate decision.
   bridges the MaterialWorks masks into a box-projected Eevee PBR material. It renders Factory, Desert and Night City
   colourways and saves `Tools/PartForge/blend/Kit02_MaterialWorks.blend`.
 - The file keeps both the MaterialWorks authoring materials and their Eevee bridge materials. The bridge preserves the
-  factory colour and normal maps and uses the MaterialWorks masks for scratches, dents, exposed metal and roughness.
+  factory colour, occlusion and normal maps and uses the MaterialWorks masks for scratches, dents, exposed metal and
+  roughness. Tint is limited to the PartForge SkinMask so rubber, tyres, weapons, glass and lights retain their default
+  treatment. Separate Eevee variants cover weapons, ordnance, engines, rotors and utility pods.
 - MaterialWorks rebuilds its owned shader group when wear is added, and in this background workflow that rebuild loses
   the textured base colour. A production bake must preserve the skin shader's paint and markings.
 - Quick renders are in `Tools/PartForge/previews/Kit02/materialworks`. The files are force-added because the PartForge
