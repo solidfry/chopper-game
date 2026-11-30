@@ -9,15 +9,17 @@ separate decision.
 - Run `blender -b Tools/PartForge/blend/Kit02.blend --python-exit-code 1 -P Tools/PartForge/materialworks_review.py`.
 - The script uses the existing factory PBR maps as MaterialWorks sources, adds dents, scratches and edge wear, and
   bridges the MaterialWorks masks into a box-projected Eevee PBR material. It renders Factory, Desert and Night City
-  colourways and saves `Tools/PartForge/blend/Kit02_MaterialWorks.blend`.
+  colourways and saves `Tools/PartForge/blend/Kit02_MaterialWorks.blend` with the Factory finish framed in camera view.
 - The file keeps both the MaterialWorks authoring materials and their Eevee bridge materials. The bridge preserves the
-  factory colour, occlusion and normal maps and uses the MaterialWorks masks for scratches, dents, exposed metal and
-  roughness. Tint is limited to the PartForge SkinMask so rubber, tyres, weapons, glass and lights retain their default
-  treatment. Separate Eevee variants cover weapons, ordnance, engines, rotors and utility pods.
+  factory colour, emission, occlusion and tangent-space normals on the named PartForge UV atlas. MaterialWorks
+  scratches and dents recess the surface, while the Kit02 chip threshold directs edge wear towards vulnerable edges.
+  Tint is limited to the PartForge SkinMask so rubber, tyres, weapons, glass and lights retain their default treatment. Separate Eevee variants cover weapons, ordnance, engines, rotors and utility pods.
 - MaterialWorks rebuilds its owned shader group when wear is added, and in this background workflow that rebuild loses
   the textured base colour. A production bake must preserve the skin shader's paint and markings.
-- Quick renders are in `Tools/PartForge/previews/Kit02/materialworks`. The files are force-added because the PartForge
-  preview folder is normally ignored.
+- Open the [factory before/after](../Tools/PartForge/previews/Kit02/materialworks/materialworks_before_after.jpg)
+  to compare the same angle and lighting, then the [detail view](../Tools/PartForge/previews/Kit02/materialworks/gunship_material_detail_eevee.jpg)
+  to inspect scratches and panel edges. The [colourway sheet](../Tools/PartForge/previews/Kit02/materialworks/skin_variants_check.jpg)
+  shows all three finishes. The Blender command above rebuilds both sheets and all five views together.
 - Owner review should decide whether this direction is worth moving into `texture.py` as an optional bake source.
 
 ## What it is

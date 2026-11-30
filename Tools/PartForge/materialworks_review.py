@@ -13,6 +13,7 @@ packed review scene to Tools/PartForge/blend/Kit02_MaterialWorks.blend.
 from __future__ import annotations
 
 import shutil
+from uuid import uuid4
 from pathlib import Path
 
 import addon_utils
@@ -33,6 +34,8 @@ BLEND_OUT = ROOT / "Tools" / "PartForge" / "blend" / "Kit02_MaterialWorks.blend"
 def _write_grey(source: Path, target: Path, channel: int, invert: bool = False) -> None:
     """Split one channel from the Unity MetalSmooth map into a MaterialWorks greyscale map."""
     image = bpy.data.images.load(str(source), check_existing=False)
+    image.alpha_mode = "CHANNEL_PACKED"
+    image.colorspace_settings.name = "Non-Color"
     values = np.empty(image.size[0] * image.size[1] * 4, dtype=np.float32)
     image.pixels.foreach_get(values)
     values = values.reshape(-1, 4)[:, channel]
@@ -40,6 +43,7 @@ def _write_grey(source: Path, target: Path, channel: int, invert: bool = False) 
         values = 1.0 - values
     pixels = np.stack((values, values, values, np.ones_like(values)), axis=1).ravel()
     output = bpy.data.images.new(target.name, image.size[0], image.size[1], alpha=False)
+    output.colorspace_settings.name = "Non-Color"
     output.pixels.foreach_set(pixels)
     output.filepath_raw = str(target)
     output.file_format = "PNG"
@@ -68,7 +72,8 @@ def _prepare_library():
     _prepare_source("GunshipFactory", "Kit02_Gunship")
     _prepare_source("ModulesFactory", "Kit02_Modules")
 
-    addon_utils.enable("MaterialWorks", default_set=True)
+    if addon_utils.enable("MaterialWorks") is None:
+        raise RuntimeError("Blender could not load the MaterialWorks add-on. Check its installation in Blender 5.2.")
     from MaterialWorks.addon.prop import pref, wma
     from MaterialWorks.addon import ot
 
@@ -214,8 +219,8 @@ def _math(nodes, links, operation, a, b=None, value=None, label=""):
     return node
 
 
-def _make_eevee_material(name, stem, masks, *, color, color_strength, wear, metal=0.35,
-                         bare_roughness=0.62, mask_scale=2.2, metal_wear=0.35):
+def _make_eevee_material(name, stem, masks, *, color, color_strength, wear,
+                         bare_roughness=0.62, mask_scale=2.2, metal_wear=0.35, colour_wear=0.25):
     """Eevee PBR bridge using MaterialWorks' authored wear masks as the wear source."""
     material = bpy.data.materials.new(name)
     material.use_nodes = True
@@ -228,26 +233,36 @@ def _make_eevee_material(name, stem, masks, *, color, color_strength, wear, meta
     output.location = (900, 80)
     principled = nodes.new("ShaderNodeBsdfPrincipled")
     principled.location = (620, 80)
-    principled.inputs["Metallic"].default_value = metal
     links.new(principled.outputs[0], output.inputs["Surface"])
 
     coordinates = nodes.new("ShaderNodeTexCoord")
     coordinates.location = (-1050, 240)
+    atlas = nodes.new("ShaderNodeUVMap")
+    atlas.uv_map = "UVMap"
+    atlas.location = (-1050, 500)
     base_colour = _texture(nodes, links, TEXTURES / f"{stem}_factory_Colour.png",
-                           "Factory Colour", coordinates.outputs["UV"])
+                           "Factory Colour", atlas.outputs["UV"])
     base_colour.location = (-800, 420)
     base_normal = _texture(nodes, links, TEXTURES / f"{stem}_Normal.png",
-                           "Factory Normal", coordinates.outputs["UV"], non_color=True)
+                           "Factory Normal", atlas.outputs["UV"], non_color=True)
     base_normal.location = (-800, 180)
     metal_smooth = _texture(nodes, links, TEXTURES / f"{stem}_factory_MetalSmooth.png",
-                            "Factory Metal Smooth", coordinates.outputs["UV"], non_color=True)
+                            "Factory Metal Smooth", atlas.outputs["UV"], non_color=True)
     metal_smooth.location = (-800, -40)
     occlusion = _texture(nodes, links, TEXTURES / f"{stem}_Occlusion.png",
-                         "Factory Occlusion", coordinates.outputs["UV"], non_color=True)
+                         "Factory Occlusion", atlas.outputs["UV"], non_color=True)
     occlusion.location = (-800, -170)
     skin_mask = _texture(nodes, links, TEXTURES / f"{stem}_SkinMask.png",
-                         "PartForge Skin Mask", coordinates.outputs["UV"], non_color=True)
+                         "PartForge Skin Mask", atlas.outputs["UV"], non_color=True)
     skin_mask.location = (-800, -300)
+
+    for texture in (metal_smooth, skin_mask):
+        texture.image.alpha_mode = "CHANNEL_PACKED"
+    emission = _texture(nodes, links, TEXTURES / f"{stem}_Emission.png",
+                        "Factory Emission", atlas.outputs["UV"])
+    emission.location = (-800, 670)
+    links.new(emission.outputs["Color"], principled.inputs["Emission Color"])
+    principled.inputs["Emission Strength"].default_value = 4.0
 
     skin_channels = nodes.new("ShaderNodeSeparateColor")
     skin_channels.location = (-540, -300)
@@ -280,8 +295,20 @@ def _make_eevee_material(name, stem, masks, *, color, color_strength, wear, meta
     tint = nodes.new("ShaderNodeMixRGB")
     tint.blend_type = "MIX"
     tint.label = "Cosmetic Tint"
-    tint.location = (-520, 430)
-    tint.inputs[2].default_value = (*color, 1.0)
+    tint.location = (45, 420)
+    # Carry the factory panel lighting and markings into the replacement paint.
+    luminance = nodes.new("ShaderNodeRGBToBW")
+    luminance.location = (-360, 700)
+    links.new(ao_colour.outputs["Color"], luminance.inputs["Color"])
+    tone = _math(nodes, links, "SQRT", luminance, label="Panel Tone")
+    tone.location = (-160, 700)
+    pigment = nodes.new("ShaderNodeVectorMath")
+    pigment.operation = "SCALE"
+    pigment.label = "Shaded Paint"
+    pigment.location = (40, 700)
+    pigment.inputs[0].default_value = color
+    links.new(tone.outputs[0], pigment.inputs["Scale"])
+    links.new(pigment.outputs["Vector"], tint.inputs[2])
     links.new(ao_colour.outputs["Color"], tint.inputs[1])
     tint_factor = _math(nodes, links, "MULTIPLY", paint_mask, color_strength, label="Tint Painted Armour")
     tint_factor.location = (120, -360)
@@ -316,7 +343,15 @@ def _make_eevee_material(name, stem, masks, *, color, color_strength, wear, meta
 
     wear_a = _math(nodes, links, "ADD", weighted[0], weighted[1], label="Dents and Scratches")
     wear_a.location = (-280, -220)
-    wear_b = _math(nodes, links, "ADD", wear_a, weighted[2], label="MaterialWorks Wear")
+    skin_wear = _texture(nodes, links, TEXTURES / f"{stem}_SkinWear.png",
+                         "PartForge Chip Threshold", atlas.outputs["UV"], non_color=True)
+    skin_wear.image.alpha_mode = "CHANNEL_PACKED"
+    skin_wear.location = (-800, -960)
+    edges = _math(nodes, links, "SUBTRACT", 1.0, skin_wear.outputs["Alpha"], label="Chip Prone Edges")
+    edges.location = (-520, -960)
+    edge_wear = _math(nodes, links, "MULTIPLY", weighted[2], edges, label="Edge Wear Placement")
+    edge_wear.location = (-280, -800)
+    wear_b = _math(nodes, links, "ADD", wear_a, edge_wear, label="MaterialWorks Wear")
     wear_b.location = (-80, -220)
     wear_factor = _math(nodes, links, "MULTIPLY", wear_b, wear, label="Wear Amount")
     wear_factor.location = (120, -220)
@@ -325,13 +360,16 @@ def _make_eevee_material(name, stem, masks, *, color, color_strength, wear, meta
     wear_masked = _math(nodes, links, "MULTIPLY", wear_clamped, wearable_mask,
                         label="Wear Paint and Metal Only")
     wear_masked.location = (480, -260)
+    wear_colour = _math(nodes, links, "MULTIPLY", wear_masked, colour_wear,
+                        label="Exposed Metal Colour")
+    wear_colour.location = (660, -300)
 
     bare_colour = nodes.new("ShaderNodeMixRGB")
     bare_colour.blend_type = "MIX"
     bare_colour.label = "Exposed Metal"
     bare_colour.location = (250, 420)
     bare_colour.inputs[2].default_value = (0.2, 0.19, 0.16, 1.0)
-    links.new(wear_masked.outputs[0], bare_colour.inputs[0])
+    links.new(wear_colour.outputs[0], bare_colour.inputs[0])
     links.new(tint.outputs["Color"], bare_colour.inputs[1])
     links.new(bare_colour.outputs["Color"], principled.inputs["Base Color"])
 
@@ -352,9 +390,11 @@ def _make_eevee_material(name, stem, masks, *, color, color_strength, wear, meta
     links.new(rough_mix.outputs["Color"], principled.inputs["Roughness"])
 
     base_normal_map = nodes.new("ShaderNodeNormalMap")
+    base_normal_map.uv_map = "UVMap"
     base_normal_map.location = (-260, 180)
     links.new(base_normal.outputs["Color"], base_normal_map.inputs["Color"])
     wear_bump = nodes.new("ShaderNodeBump")
+    wear_bump.invert = True
     wear_bump.location = (300, 180)
     wear_bump.inputs["Strength"].default_value = 0.14
     wear_bump.inputs["Distance"].default_value = 0.025
@@ -416,10 +456,12 @@ def _aim_camera(close=False) -> None:
     aim.location = holder.location + Vector((0, 0, 0.6 * size))
     offset = Vector((-6.6, -4.3, 1.0)) if close else Vector((-11, -7, 1.8))
     camera.location = holder.location + offset * size
-    camera.data.lens = 54 if close else 42
+    camera.data.lens = 54 if close else 36
+    camera.data.shift_x = 0.0 if close else -0.07
+    camera.data.shift_y = 0.0 if close else -0.05
 
 
-def _render(name: str, *, close=False) -> None:
+def _render(directory: Path, name: str, *, close=False) -> None:
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE"
     scene.render.resolution_x = 1440
@@ -438,9 +480,39 @@ def _render(name: str, *, close=False) -> None:
     scene.view_settings.exposure = 0.38
     _visible_gunship()
     _aim_camera(close)
-    PREVIEWS.mkdir(parents=True, exist_ok=True)
-    scene.render.filepath = str(PREVIEWS / f"{name}.jpg")
+    scene.render.filepath = str(directory / f"{name}.jpg")
     bpy.ops.render.render(write_still=True)
+
+
+def _comparison_sheet(directory, name, tiles, width):
+    """Assemble the rendered JPEGs in display space, without a second AgX pass."""
+    sheet = bpy.data.scenes.new(name)
+    try:
+        height = width * 9 // 16
+        header = 60
+        sheet.render.resolution_x = width * len(tiles)
+        sheet.render.resolution_y = height + header
+        sheet.render.resolution_percentage = 100
+        sheet.view_settings.view_transform = "Standard"
+        sheet.sequencer_colorspace_settings.name = "sRGB"
+        sheet.render.image_settings.file_format = "JPEG"
+        sheet.render.image_settings.quality = 92
+        sheet.render.filepath = str(directory / f"{name}.jpg")
+        strips = sheet.sequence_editor_create().strips
+        for index, (frame, label) in enumerate(tiles):
+            image = strips.new_image(frame, str(directory / f"gunship_{frame}_eevee.jpg"),
+                                     channel=index + 1, frame_start=1, fit_method="ORIGINAL")
+            image.transform.scale_x = image.transform.scale_y = width / 1440
+            image.transform.offset_x = (index + 0.5 - len(tiles) / 2) * width
+            image.transform.offset_y = -header / 2
+            caption = strips.new_effect(label, "TEXT", channel=len(tiles) + index + 1,
+                                        frame_start=1, length=1)
+            caption.text = label
+            caption.font_size = 30
+            caption.location = ((index + 0.5) / len(tiles), (height + header / 2) / (height + header))
+        bpy.ops.render.render(scene=sheet.name, write_still=True)
+    finally:
+        bpy.data.scenes.remove(sheet)
 
 
 def _pack_materialworks_images() -> None:
@@ -453,9 +525,9 @@ def _pack_materialworks_images() -> None:
             image.pack()
 
 
-def main() -> None:
-    _render("gunship_before_eevee")
+def _build(directory: Path) -> None:
     window, scene_props = _prepare_library()
+    _render(directory, "gunship_before_eevee")
     gunship = bpy.data.objects["Show_Gunship"]
 
     modules = _add_material(window, scene_props, gunship, "MODULESFACTORY", "MW_Kit02_Modules")
@@ -464,28 +536,28 @@ def main() -> None:
     masks = _cache_wear_masks(modules)
     modules_bridge = _make_eevee_material(
         "MW_Eevee_Modules", "Kit02_Modules", masks, color=(0.075, 0.085, 0.095),
-        color_strength=0.0, wear=0.55, metal=0.62, bare_roughness=0.5, mask_scale=2.4,
-        metal_wear=0.55)
+        color_strength=0.0, wear=0.55, bare_roughness=0.5, mask_scale=2.4,
+        metal_wear=0.55, colour_wear=0.35)
     weapon_bridge = _make_eevee_material(
         "MW_Eevee_WeaponSteel", "Kit02_Modules", masks, color=(0.075, 0.085, 0.095),
-        color_strength=0.0, wear=0.58, metal=0.78, bare_roughness=0.38, mask_scale=3.2,
-        metal_wear=0.9)
+        color_strength=0.0, wear=0.58, bare_roughness=0.38, mask_scale=3.2,
+        metal_wear=0.9, colour_wear=0.5)
     ordnance_bridge = _make_eevee_material(
         "MW_Eevee_OrdnanceMetal", "Kit02_Modules", masks, color=(0.075, 0.085, 0.095),
-        color_strength=0.0, wear=0.5, metal=0.65, bare_roughness=0.48, mask_scale=2.8,
-        metal_wear=0.7)
+        color_strength=0.0, wear=0.5, bare_roughness=0.48, mask_scale=2.8,
+        metal_wear=0.7, colour_wear=0.45)
     engine_bridge = _make_eevee_material(
         "MW_Eevee_EngineMetal", "Kit02_Modules", masks, color=(0.075, 0.085, 0.095),
-        color_strength=0.0, wear=0.7, metal=0.7, bare_roughness=0.45, mask_scale=2.8,
-        metal_wear=0.75)
+        color_strength=0.0, wear=0.7, bare_roughness=0.45, mask_scale=2.8,
+        metal_wear=0.75, colour_wear=0.45)
     rotor_bridge = _make_eevee_material(
         "MW_Eevee_RotorMetal", "Kit02_Modules", masks, color=(0.075, 0.085, 0.095),
-        color_strength=0.0, wear=0.45, metal=0.7, bare_roughness=0.42, mask_scale=3.0,
-        metal_wear=0.55)
+        color_strength=0.0, wear=0.45, bare_roughness=0.42, mask_scale=3.0,
+        metal_wear=0.55, colour_wear=0.4)
     utility_bridge = _make_eevee_material(
         "MW_Eevee_UtilityMetal", "Kit02_Modules", masks, color=(0.075, 0.085, 0.095),
-        color_strength=0.0, wear=0.5, metal=0.65, bare_roughness=0.46, mask_scale=2.6,
-        metal_wear=0.55)
+        color_strength=0.0, wear=0.5, bare_roughness=0.46, mask_scale=2.6,
+        metal_wear=0.55, colour_wear=0.35)
     for obj in _module_objects():
         if "_Nose" in obj.name:
             material = weapon_bridge
@@ -506,38 +578,65 @@ def main() -> None:
     _set_finish(factory, color=(0.105, 0.135, 0.085), color_strength=0.0, roughness=0.88)
     factory_bridge = _make_eevee_material(
         "MW_Eevee_Gunship_Factory", "Kit02_Gunship", masks, color=(0.105, 0.135, 0.085),
-        color_strength=0.0, wear=0.85, metal=0.36, bare_roughness=0.62, mask_scale=3.2,
-        metal_wear=0.35)
+        color_strength=0.0, wear=0.85, bare_roughness=0.62, mask_scale=3.2,
+        metal_wear=0.35, colour_wear=0.18)
 
     desert = _add_material(window, scene_props, gunship, "GUNSHIPFACTORY", "MW_Kit02_Gunship_Desert")
     _add_wear_stack(desert, wear=1.1, edge_radius=0.038)
-    _set_finish(desert, color=(0.53, 0.39, 0.23), color_strength=0.55, roughness=0.92)
+    _set_finish(desert, color=(0.78, 0.53, 0.29), color_strength=0.55, roughness=0.92)
     desert_bridge = _make_eevee_material(
-        "MW_Eevee_Gunship_Desert", "Kit02_Gunship", masks, color=(0.53, 0.39, 0.23),
-        color_strength=0.55, wear=1.1, metal=0.32, bare_roughness=0.68, mask_scale=3.4,
-        metal_wear=0.3)
+        "MW_Eevee_Gunship_Desert", "Kit02_Gunship", masks, color=(0.78, 0.53, 0.29),
+        color_strength=0.55, wear=1.1, bare_roughness=0.68, mask_scale=3.4,
+        metal_wear=0.3, colour_wear=0.2)
 
     night = _add_material(window, scene_props, gunship, "GUNSHIPFACTORY", "MW_Kit02_Gunship_NightCity")
     _add_wear_stack(night, wear=0.75, edge_radius=0.026)
-    _set_finish(night, color=(0.035, 0.05, 0.075), color_strength=0.7, roughness=0.62)
+    _set_finish(night, color=(0.072, 0.11, 0.19), color_strength=0.7, roughness=0.62)
     night_bridge = _make_eevee_material(
-        "MW_Eevee_Gunship_NightCity", "Kit02_Gunship", masks, color=(0.035, 0.05, 0.075),
-        color_strength=0.7, wear=0.75, metal=0.42, bare_roughness=0.52, mask_scale=3.0,
-        metal_wear=0.32)
+        "MW_Eevee_Gunship_NightCity", "Kit02_Gunship", masks, color=(0.072, 0.11, 0.19),
+        color_strength=0.7, wear=0.75, bare_roughness=0.52, mask_scale=3.0,
+        metal_wear=0.32, colour_wear=0.18)
 
     _apply_skin(factory_bridge)
-    _render("gunship_factory_eevee")
+    _render(directory, "gunship_factory_eevee")
     _apply_skin(desert_bridge)
-    _render("gunship_desert_eevee")
+    _render(directory, "gunship_desert_eevee")
     _apply_skin(night_bridge)
-    _render("gunship_night_city_eevee")
+    _render(directory, "gunship_night_city_eevee")
     _apply_skin(factory_bridge)
-    _render("gunship_material_detail_eevee", close=True)
+    _render(directory, "gunship_material_detail_eevee", close=True)
 
+    _comparison_sheet(directory, "materialworks_before_after",
+                      [("before", "PartForge factory"), ("factory", "MaterialWorks factory")], 1440)
+    _comparison_sheet(directory, "skin_variants_check",
+                      [("factory", "Factory"), ("desert", "Desert"), ("night_city", "Night City")], 960)
+    _aim_camera()
+    for obj in bpy.context.view_layer.objects:
+        if obj.type == "MESH":
+            obj.hide_set(obj.hide_render)
+    for area in bpy.context.screen.areas:
+        if area.type == "VIEW_3D":
+            view = area.spaces.active
+            view.region_3d.view_perspective = "CAMERA"
+            view.overlay.show_overlays = False
+            view.shading.type = "RENDERED"
+    bpy.context.scene.render.filepath = "//../previews/Kit02/materialworks/gunship_factory_eevee.jpg"
     _pack_materialworks_images()
     BLEND_OUT.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_OUT), compress=True)
     print(f"MaterialWorks review saved: {BLEND_OUT}")
+
+
+def main() -> None:
+    PREVIEWS.mkdir(parents=True, exist_ok=True)
+    directory = PREVIEWS / f".review-{uuid4().hex}"
+    directory.mkdir()
+    try:
+        _build(directory)
+        for preview in directory.glob("*.jpg"):
+            preview.replace(PREVIEWS / preview.name)
+    finally:
+        shutil.rmtree(directory)
     print(f"Eevee renders: {PREVIEWS}")
 
 
