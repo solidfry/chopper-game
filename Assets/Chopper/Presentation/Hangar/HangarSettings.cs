@@ -55,6 +55,14 @@ namespace Chopper.Presentation.Hangar
         [SerializeField, Tooltip("Overview: where the chopper shows (viewport, y up): the middle of the space between the " +
                                  "left edge, the header, the stats column and the slot tiles.")]
         private Vector2 overviewViewCentre = new(0.39f, 0.5f);
+        [SerializeField, Tooltip("Chassis bay: where the chopper shows (viewport, y up): right of the offer list and the " +
+                                 "detail panel. The chopper turns at the showcase spin and the player cannot turn it.")]
+        private Vector2 showcaseViewCentre = new(0.77f, 0.47f);
+        [SerializeField, Tooltip("Chassis bay: turntable speed (degrees per second).")]
+        private float showcaseSpin = 18f;
+        [SerializeField, Tooltip("Chassis bay: camera distance against the overview (above 1 = further back), so the chopper " +
+                                 "fits the right-hand space side-on.")]
+        private float showcaseDistance = 1.45f;
         [SerializeField, Tooltip("Slot focus: part of the view height the module fills. The camera looks at the module " +
                                  "from the side it sits on.")]
         private float focusFill = 0.45f;
@@ -136,6 +144,9 @@ namespace Chopper.Presentation.Hangar
         public float RotorFill => rotorFill;
         public Vector2 ViewCentre => viewCentre;
         public Vector2 OverviewViewCentre => overviewViewCentre;
+        public Vector2 ShowcaseViewCentre => showcaseViewCentre;
+        public float ShowcaseSpin => showcaseSpin;
+        public float ShowcaseDistance => showcaseDistance;
         public float FocusFill => focusFill;
         public float FocusMinRadius => focusMinRadius;
         public float FocusMinRadiusFraction => focusMinRadiusFraction;

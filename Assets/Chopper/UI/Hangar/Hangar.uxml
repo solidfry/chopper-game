@@ -154,8 +154,9 @@
       </ui:VisualElement>
     </ui:VisualElement>
 
-    <!-- Chassis bay (owner, 1 Dec 2026): looks like a shop, is not called one. Class tabs and offers left, the chopper on the pad as a wireframe
-         hologram in the middle, the shown offer right (logo, name, slogan, copy, specs, EQUIP). Filled by ChassisShopView. -->
+    <!-- Chassis bay (owner, 1 Dec 2026): looks like a shop, is not called one. Class tabs and offers left, the shown offer next to
+         them (logo, name, slogan, copy, specs, EQUIP), the chopper on the right as a turning wireframe hologram.
+         Filled by ChassisShopView. -->
     <ui:VisualElement name="chassis-shop" class="chassis-shop hangar--hidden" picking-mode="Ignore">
       <ui:VisualElement class="chassis-shop__header" picking-mode="Ignore">
         <ui:Label text="// CHASSIS BAY" class="chassis-shop__title chopper-title" />
@@ -171,9 +172,6 @@
           <ui:VisualElement name="shop-offers" class="chassis-shop__offers" />
           <ui:Label text="HOVER TO PREVIEW // CLICK AGAIN TO EQUIP" class="chassis-shop__hint" />
         </ui:VisualElement>
-        <ui:VisualElement class="chassis-shop__stage" picking-mode="Ignore">
-          <ui:Label text="LIVE HOLOGRAM" class="chassis-shop__holo-tag chopper-deco-dot" picking-mode="Ignore" />
-        </ui:VisualElement>
         <ui:VisualElement class="chassis-shop__detail" picking-mode="Ignore">
           <ui:VisualElement name="shop-logo" class="chassis-shop__logo" picking-mode="Ignore" />
           <ui:Label name="shop-maker" class="chassis-shop__maker" />
@@ -186,6 +184,10 @@
             <ui:Label name="shop-state" class="chassis-shop__state" />
             <ui:Button name="shop-equip" text="[ EQUIP ]" class="hangar__button chassis-shop__equip chopper-title" />
           </ui:VisualElement>
+        </ui:VisualElement>
+        <!-- Open on the right: the chopper turns there on its own (HangarSettings showcase), not by the player. -->
+        <ui:VisualElement class="chassis-shop__stage" picking-mode="Ignore">
+          <ui:Label text="LIVE HOLOGRAM" class="chassis-shop__holo-tag chopper-deco-dot" picking-mode="Ignore" />
         </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>

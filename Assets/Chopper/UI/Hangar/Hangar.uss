@@ -1438,7 +1438,8 @@
 
 /* Right: the shown offer. */
 .chassis-shop__detail {
-  width: 460px;
+  width: 500px;
+  margin-left: 12px;
   padding: 18px 20px;
   background-color: rgba(2, 8, 4, 0.9);
   border-width: var(--chopper-border-width);
@@ -1446,7 +1447,9 @@
   border-color: var(--chopper-yellow);
 }
 
+/* The logo keeps its 3:1 shape (1200x400): fixed width and height, scaled to fit, left aligned. */
 .chassis-shop__logo {
+  width: 276px;
   height: 92px;
   margin: 0 0 6px 0;
   -unity-background-scale-mode: scale-to-fit;
@@ -1503,24 +1506,29 @@
 
 .chassis-shop__specs {
   margin-bottom: 14px;
+  border-top-width: 1px;
+  border-color: var(--chopper-green-faint);
 }
 
+/* Stock specs: tall rows, a thick bar, the value large (owner, 1 Dec 2026: larger, more vertical space). */
 .chassis-spec {
   flex-direction: row;
   align-items: center;
-  height: 20px;
+  height: 40px;
+  border-bottom-width: 1px;
+  border-color: var(--chopper-green-faint);
 }
 
 .chassis-spec__label {
-  width: 72px;
-  font-size: 10px;
+  width: 92px;
+  font-size: 14px;
   color: var(--chopper-green);
   padding: 0;
 }
 
 .chassis-spec__track {
   flex-grow: 1;
-  height: 6px;
+  height: 12px;
   background-color: var(--chopper-green-faint);
 }
 
@@ -1530,8 +1538,8 @@
 }
 
 .chassis-spec__value {
-  width: 92px;
-  font-size: 11px;
+  width: 120px;
+  font-size: 18px;
   color: var(--chopper-text);
   -unity-text-align: middle-right;
   padding: 0;

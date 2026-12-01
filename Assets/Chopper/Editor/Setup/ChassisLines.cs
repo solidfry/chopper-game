@@ -37,6 +37,13 @@ namespace Chopper.Editor.Setup
             }
         }
 
+        // Corvid Heavy Industries (owner, 1 Dec 2026: "the default can have a brand too"): the standard-issue class chassis
+        // themselves. Only its name and logo are used; the class chassis keep their own numbers.
+        private const string Corvid = "Corvid Heavy Industries";
+        private const string CorvidKey = "corvid";
+        private static readonly string[] Standard = { "Scout", "Gunship", "Assault", "Lifter" };
+        private const string LogoFolder = "Assets/Chopper/UI/Logos";
+
         // Switchyard Flight Works Mk III: rail-yard industrial. Tough and roomy, heavier on the stick, long boost.
         private static readonly Trait Switchyard = new("Switchyard Flight Works", "switchyard", 1.15f, 1.10f, new LoadoutAssets.Handling(turn: 0.9f, gravity: 1.05f,
             collective: 1.05f, speed: 0.92f, push: 0.95f, response: 0.9f, boost: 0.95f, boostSeconds: 1.15f, refill: 1f));
@@ -95,16 +102,16 @@ namespace Chopper.Editor.Setup
         private static readonly Dictionary<string, (string Tagline, string Copy)> Copy = new()
         {
             ["Scout"] = ("Light. Cheap. Gone before they look up.",
-                "Air-cavalry surplus, rebuilt by a dozen yard crews and paid for by nobody. Thin armour, a hot rotor and a " +
+                "Corvid Heavy Industries built ten thousand of these for wars nobody won. Thin armour, a hot rotor and a " +
                 "nose that fits one gun. It is the frame every pilot starts on and the one most of them die in."),
             ["Gunship"] = ("The workhorse of the low sky.",
-                "Standard-issue attack frame. Two pylons, an honest hull and handling that forgives the first mistake, not " +
+                "Corvid's standard-issue attack frame. Two pylons, an honest hull and handling that forgives the first mistake, not " +
                 "the second. Every gang, cartel and city militia flies one. So will you."),
             ["Assault"] = ("Bring the wall with you.",
-                "Heavy armour plate bolted over a gunship spine, with a flak turret on the roof. Slow to turn and hard to " +
+                "Corvid heavy armour plate bolted over a gunship spine, with a flak turret on the roof. Slow to turn and hard to " +
                 "kill. It holds a landing pad while everyone else is still choosing a target."),
             ["Lifter"] = ("If it has a hook point, it is yours.",
-                "Heavy hauler with a cargo winch and the strongest climb in the standard fleet. It turns like a " +
+                "Corvid's heavy hauler: a cargo winch and the strongest climb in the standard fleet. It turns like a " +
                 "freight barge. That is fine: it carries the nuke, and everyone else carries the fight."),
 
             ["Turnstile"] = ("Built in the yard. Proven on the line.",
@@ -200,7 +207,10 @@ namespace Chopper.Editor.Setup
             return true;
         }
 
-        /// <summary>Variants made before the maker field get their maker and mark.</summary>
+        /// <summary>
+        /// Every chassis gets its maker, mark and logo (variants from their row, the standard four Corvid), and its shop
+        /// copy where it has none.
+        /// </summary>
         private static void EnsureMakers(IEnumerable<ChassisDefinition> chassis)
         {
             foreach (var definition in chassis)
@@ -212,21 +222,42 @@ namespace Chopper.Editor.Setup
                     EditorUtility.SetDirty(definition);
                 }
                 var row = Rows.FirstOrDefault(r => r.Name == key);
-                if (row.Name == null) continue;
-                var mark = Mark(row.Trait.Mark);
-                var logo = Logo(row.Trait.Mark);
-                if (definition.Maker == row.Trait.Company && definition.MakerMark == mark && definition.MakerLogo == logo) continue;
-                definition.SetMaker(row.Trait.Company, mark, logo);
+                string company, logoKey;
+                if (row.Name != null) (company, logoKey) = (row.Trait.Company, row.Trait.Mark);
+                else if (Standard.Contains(key)) (company, logoKey) = (Corvid, CorvidKey);
+                else continue;
+                var mark = Mark(logoKey);
+                var logo = Logo(logoKey);
+                if (definition.Maker == company && definition.MakerMark == mark && definition.MakerLogo == logo) continue;
+                definition.SetMaker(company, mark, logo);
                 EditorUtility.SetDirty(definition);
             }
         }
 
-        private static Texture2D Mark(string key) =>
-            AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Chopper/UI/Logos/Mark_{key}.png");
+        private static Texture2D Mark(string key) => UiTexture($"{LogoFolder}/Mark_{key}.png");
 
-        private static Texture2D Logo(string key) =>
-            AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Chopper/UI/Logos/Logo_{key}.png");
+        private static Texture2D Logo(string key) => UiTexture($"{LogoFolder}/Logo_{key}.png");
 
+        /// <summary>
+        /// A logo for UI: kept at its own size (a 1200x400 logo scaled to a power of two read squashed), no mipmaps,
+        /// clamped, uncompressed so the thin lines stay clean.
+        /// </summary>
+        private static Texture2D UiTexture(string path)
+        {
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer &&
+                (importer.npotScale != TextureImporterNPOTScale.None || importer.mipmapEnabled ||
+                 importer.wrapMode != TextureWrapMode.Clamp || importer.textureCompression != TextureImporterCompression.Uncompressed ||
+                 !importer.alphaIsTransparency))
+            {
+                importer.npotScale = TextureImporterNPOTScale.None;
+                importer.mipmapEnabled = false;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.alphaIsTransparency = true;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
         /// <summary>The class flight times the maker trait (<see cref="LoadoutAssets.Scaled"/> with values made relative).</summary>
         private static FlightTuning Flight(FlightTuning source, in LoadoutAssets.Handling trait) =>
             LoadoutAssets.Scaled(source, new LoadoutAssets.Handling(trait.Turn, source.GravityScale * trait.Gravity,

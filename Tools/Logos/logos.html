@@ -13,6 +13,7 @@
     --yellow: #FFDF6B; --yellow-dark: #292721;
     --red: #FF4246; --red-dark: #2A1A1A;
     --cyan: #00F0FF; --cyan-dark: #1C2829;
+    --green: #00FF94; --green-dark: #081B0A;
     --ink: #F2F4F5;
   }
   html, body { margin: 0; background: transparent; }
@@ -36,6 +37,10 @@
   #vanta .name { font-family: KarnivoreBold; color: var(--ink); letter-spacing: 22px; }
   #vanta .sub { color: var(--ink); opacity: .75; }
   #vanta .tag { color: var(--red); border: 2px solid var(--red); background: var(--red-dark); }
+
+  #corvid .name { font-family: KarnivoreBold; color: var(--green); letter-spacing: 10px; }
+  #corvid .sub { color: var(--ink); }
+  #corvid .tag { color: var(--green); border: 2px solid var(--green); background: var(--green-dark); }
 
   #arcus .name { font-family: KarnivoreLite; color: var(--ink); letter-spacing: 26px; }
   #arcus .sub { color: var(--cyan); }
@@ -88,6 +93,26 @@
     <div class="name">VANTA</div>
     <div class="sub">DYNAMICS</div>
     <div class="tag">BLACKLINE DIVISION</div>
+  </div>
+</div>
+
+<!-- Corvid Heavy Industries (the standard-issue chassis): a stencilled crow's head in a bracketed armour plate. -->
+<div class="logo" id="corvid">
+  <svg class="mark" viewBox="0 0 200 200">
+    <rect x="22" y="22" width="156" height="156" fill="#081B0A"/>
+    <g fill="none" stroke="#00FF94" stroke-width="8" stroke-linecap="square">
+      <path d="M22 58 V22 H58"/><path d="M142 22 H178 V58"/><path d="M178 142 V178 H142"/><path d="M58 178 H22 V142"/>
+    </g>
+    <!-- head, beak to the right; the stencil gaps cut it into three plates -->
+    <path d="M48 72 L104 52 L130 66 L176 92 L128 102 L116 112 L120 150 L84 150 L60 128 L44 100 Z" fill="#00FF94"/>
+    <rect x="40" y="94" width="140" height="6" fill="#081B0A"/>
+    <rect x="98" y="40" width="6" height="120" fill="#081B0A"/>
+    <rect x="114" y="70" width="12" height="10" fill="#081B0A"/>
+  </svg>
+  <div class="words">
+    <div class="name">CORVID</div>
+    <div class="sub">HEAVY INDUSTRIES</div>
+    <div class="tag">MIL-SPEC ROTORCRAFT</div>
   </div>
 </div>
 

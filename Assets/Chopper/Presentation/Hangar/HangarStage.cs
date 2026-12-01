@@ -937,7 +937,11 @@ namespace Chopper.Presentation.Hangar
             // The idle spin eases to a stop while the pointer is near the chopper (so the callout cards hold still)
             // and for a while after the player turned it.
             var turn = TakeTurn(deltaTime);
-            var spinTarget = Holding || _spinWait > 0f || PointerNearChopper() ? 0f : _settings.IdleSpin;
+            // Chassis bay (showcase): the chopper turns on its own and the player cannot turn it.
+            var showcase = _model != null && _model.ShopOpen;
+            if (showcase) turn = 0f;
+            var spinTarget = showcase ? _settings.ShowcaseSpin
+                : Holding || _spinWait > 0f || PointerNearChopper() ? 0f : _settings.IdleSpin;
             _spin = Mathf.Lerp(_spin, spinTarget, 1f - Mathf.Exp(-BlendRate / _settings.SpinEaseSeconds * deltaTime));
             if (focus != null)
             {
@@ -1008,6 +1012,8 @@ namespace Chopper.Presentation.Hangar
                 lookAt = centre;
                 // A larger chopper looks larger: the camera follows the size only in part (owner, 27 Nov).
                 var framed = Mathf.Lerp(_settings.OverviewReferenceSize, _size, _settings.OverviewSizeFollow);
+                // Chassis bay: the right-hand space is narrower than the overview gap, so the camera stands further back.
+                if (_model != null && _model.ShopOpen) framed *= _settings.ShowcaseDistance;
                 position = centre + new Vector3(0f, framed * _settings.OverviewHeight, -framed * _settings.OverviewDistance);
                 fieldOfView = _settings.OverviewFieldOfView;
                 rotation = Frame(Quaternion.LookRotation(lookAt - position), fieldOfView);
@@ -1053,7 +1059,8 @@ namespace Chopper.Presentation.Hangar
         private Quaternion Frame(Quaternion look, float fieldOfView)
         {
             // The overview has no left panel (the chassis panel is a header): it uses the wider gap's centre.
-            var point = _model != null && _model.FocusedSlot == HangarModel.Overview ? _settings.OverviewViewCentre : _settings.ViewCentre;
+            var point = _model != null && _model.ShopOpen ? _settings.ShowcaseViewCentre
+                : _model != null && _model.FocusedSlot == HangarModel.Overview ? _settings.OverviewViewCentre : _settings.ViewCentre;
             var halfV = Mathf.Tan(0.5f * fieldOfView * Mathf.Deg2Rad);
             var halfH = halfV * viewCamera.aspect;
             // Left of centre = turn right; below centre = pitch up (negative x).
