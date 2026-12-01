@@ -21,7 +21,7 @@ CHASSIS = [
          sensor=False, armour=0.4, skids=True,
          slots=["Nose", "Pylon", "Utility", "Utility", "Winch", "Rotor", "Engine", "Armour"]),
     # Arcus Aerodyne line (sleek.py): one more chassis per class, same slots as the class above.
-    dict(name="Wisp", maker="arcus", body="wisp", seed=111, width=1.3, height=1.4, front=3.1, boom=3.8, engines=1,
+    dict(name="Wisp", maker="arcus", body="wisp", seed=111, width=1.3, height=1.4, front=3.6, boom=3.8, engines=1,
          sensor=True, armour=0.2, skids=True,
          slots=["Nose", "Pylon", "Utility", "Rotor", "Engine", "Armour"]),
     dict(name="Lance", maker="arcus", body="lance", seed=121, width=1.6, height=1.55, front=4.2, boom=4.8, wings=True,

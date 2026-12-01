@@ -147,8 +147,9 @@ def _make_sockets(spec, positions, rotors):
 # ---------------------------------------------------------------------------------------------------------------------
 
 def _wisp_tracks():
-    return skin.tracks(dict(
-        yt=[(3.1, -0.04), (2.92, 0.22), (2.55, 0.52), (2.0, 0.76), (1.3, 0.87), (0.5, 0.87), (-0.3, 0.76),
+    # v2 (owner, 1 Dec 2026): a longer nose and a lower roof, so the pod reads as a long teardrop, not a bubble.
+    return skin.tracks(_stretched(dict(
+        yt=[(3.1, -0.04), (2.92, 0.20), (2.55, 0.46), (2.0, 0.68), (1.3, 0.79), (0.5, 0.80), (-0.3, 0.72),
             (-1.1, 0.56), (-1.9, 0.36), (-2.8, 0.26), (-5.6, 0.24), (-6.0, 0.27), (-6.3, 0.30)],
         yb=[(3.1, -0.08), (2.9, -0.34), (2.4, -0.54), (1.6, -0.64), (0.6, -0.66), (-0.4, -0.58), (-1.2, -0.40),
             (-2.0, -0.16), (-2.8, -0.04), (-5.6, 0.04), (-6.0, 0.08), (-6.3, 0.12)],
@@ -160,13 +161,14 @@ def _wisp_tracks():
         wb=[(3.1, 0.03), (2.6, 0.24), (1.6, 0.36), (0.4, 0.36), (-0.8, 0.26), (-2.0, 0.08), (-6.3, 0.04)],
         sp_top=[(0.7, 0.78), (0.3, 0.95), (-0.2, 1.0), (-0.9, 0.92), (-1.7, 0.62), (-2.3, 0.30)],
         sp_w=[(0.7, 0.12), (0.2, 0.26), (-0.9, 0.26), (-1.7, 0.14), (-2.3, 0.05)],
-    ))
+    ), WISP_NOSE))
 
 
 def _wisp_section(t, z):
     yt, yb = t["yt"](z), t["yb"](z)
+    # v2: tighter corner radii give a crisper chine (less bubble).
     sec = skin.Section(skin.poly(skin.chined(yt, t["wt"](z), t["yc"](z), t["wc"](z), yb, t["wb"](z),
-                                             r_top=0.22, r_chine=0.24, r_bottom=0.2)),
+                                             r_top=0.15, r_chine=0.15, r_bottom=0.16)),
                        centre=(0.0, (yt + yb) / 2))
     if -2.3 <= z <= 0.7:
         top, w = t["sp_top"](z), t["sp_w"](z)
@@ -189,25 +191,33 @@ def _wisp_v2_section(tracks, z):
     return section
 
 
+def _wisp_n(points):
+    """Wisp v2: panel and glass outlines follow the nose stretch."""
+    return [(_nose_z(z, WISP_NOSE), y) for z, y in points]
+
+
 def _wisp_v2_panels(s):
     glass, seal, paint = C("glass"), C("rubber"), C("hull")
     # A painted nose with a low glazing sill. A swept post divides the windshield and door glass.
-    glazing = [(3.18, 0.18), (2.65, 0.01), (1.50, -0.13), (1.12, -0.09),
-               (0.79, 0.19), (0.61, 0.76), (0.67, 1.20), (3.18, 1.20)]
+    glazing = _wisp_n([(3.18, 0.30), (2.65, 0.14), (1.50, -0.02), (1.12, -0.02),
+               (0.79, 0.19), (0.61, 0.76), (0.67, 1.20), (3.18, 1.20)])
     s.recess("side", glazing, glass, 0.004, wall=0.028, rim=seal, rim_width=0.037)
-    pillar = [(1.98, -0.11), (1.70, 0.26), (1.37, 0.92)]
+    pillar = _wisp_n([(1.98, -0.11), (1.70, 0.26), (1.37, 0.92)])
     s.band("side", pillar, 0.083, seal)
     s.band("side", pillar, 0.046, paint)
+    # v2 family line (as Aegis and Halo): an armoured roof spine and a windscreen post split the glass into panes.
+    s.band("top", [(0.0, _nose_z(3.2, WISP_NOSE)), (0.0, 0.6)], 0.24, paint, facing=0.3)
+    s.band("front", [(0.0, -0.2), (0.0, 1.2)], 0.05, paint, facing=0.3, depth=(1.6, 3.7))
     # Shoulder intake: a stepped surround and a bank of raked ribs within the dark throat.
     intake = [(0.30, 0.40), (0.16, 0.12), (-0.73, 0.13), (-1.03, 0.36), (-0.92, 0.43)]
     s.recess("side", intake, seal, 0.014, wall=0.04, rim=C("hull_dark"), rim_width=0.05)
     for z in (0.04, -0.12, -0.28, -0.44, -0.60):
         s.band("side", [(z, 0.16), (z - 0.11, 0.386)], 0.038, C("gunmetal"), depth_cut=-0.009)
-    s.groove("side", [(1.96, -0.16), (1.73, -0.48), (0.94, -0.48), (0.62, -0.17), (0.60, 0.14)],
+    s.groove("side", _wisp_n([(1.96, -0.16), (1.73, -0.48), (0.94, -0.48), (0.62, -0.17), (0.60, 0.14)]),
              width=0.022, swatch=seal)
     # Tapered livery flash keys the door sill to the boom. Both are cut into the skin.
-    s.paint("side", [(2.95, -0.16), (1.38, -0.20), (0.64, -0.06), (-1.91, 0.08),
-                     (-0.05, -0.16), (1.42, -0.32)], C("hazard"))
+    s.paint("side", _wisp_n([(2.95, -0.16), (1.38, -0.20), (0.64, -0.06), (-1.91, 0.08),
+                     (-0.05, -0.16), (1.42, -0.32)]), C("hazard"))
     s.paint("side", [(-2.04, 0.17), (-5.95, 0.22), (-5.95, 0.18), (-2.65, 0.098)], C("hazard"))
     for z in (-3.15, -3.27):
         s.band("side", [(z, -0.12), (z - 0.14, 0.4)], 0.055, C("hull_dark"))
@@ -446,7 +456,9 @@ def _lance(b, spec, style, legs):
               (3.80, 1.4)]
     s.recess("side", canopy, glass, 0.012, wall=0.02, rim=dark, rim_width=0.04)
     s.band("side", [(2.33, 0.30), (2.13, 1.4)], 0.05, dark)
-    s.band("top", [(0.0, 3.7), (0.0, 0.5)], 0.06, dark, facing=0.3)
+    # v2 family line: a hull-coloured roof spine and a windscreen post split the glass into framed panes.
+    s.band("top", [(0.0, 3.7), (0.0, 0.5)], 0.22, hull, facing=0.3)
+    s.band("front", [(0.0, -0.1), (0.0, 1.3)], 0.05, hull, facing=0.3, depth=(2.4, 4.0))
     # Light line along the upper flank, just over the chine.
     s.band("side", [(z, y + 0.06) for z, y in skin.sample(t["yc"], 3.3, -2.2, 0.1)], 0.022, C("neon_cyan"),
            facing=0.3)
@@ -563,16 +575,25 @@ def _lance(b, spec, style, legs):
 # longer, lower, sharper nose and its engines move behind the cockpit as swept shoulder humps with side intakes, so
 # two round intake rings no longer sit beside the glass like eyes.
 AEGIS_NOSE = (2.4, 4.0, 4.7)  # stretch start, old nose tip, new nose tip (z); the spec's "front" is the new tip
+WISP_NOSE = (1.3, 3.1, 3.6)
 
 
-def _aegis_z(z):
+def _nose_z(z, nose):
     """The v2 nose stretch: z ahead of the start moves forward so the old tip lands on the new one."""
-    start, old, new = AEGIS_NOSE
+    start, old, new = nose
     return z if z <= start else start + (z - start) * (new - start) / (old - start)
 
 
+def _stretched(table, nose):
+    return {key: [(_nose_z(z, nose), v) for z, v in keys] for key, keys in table.items()}
+
+
+def _aegis_z(z):
+    return _nose_z(z, AEGIS_NOSE)
+
+
 def _aegis_v2(table):
-    table = {key: [(_aegis_z(z), v) for z, v in keys] for key, keys in table.items()}
+    table = _stretched(table, AEGIS_NOSE)
     # A lower, finer nose: the roof drops earlier and the nose cone comes to a sharper point.
     table["yt"] = [(4.7, 0.04), (4.35, 0.18), (3.75, 0.44), (3.0, 0.84), (2.3, 1.04), (1.6, 1.10), (0.6, 1.12),
                    (-0.2, 1.10), (-1.2, 1.02), (-2.2, 0.84), (-3.0, 0.62), (-4.0, 0.54), (-6.4, 0.50), (-7.0, 0.48)]
@@ -654,8 +675,8 @@ def _aegis(b, spec, style, legs):
     s.recess("side", canopy, glass, 0.01, wall=0.02, rim=dark, rim_width=0.05)
     s.band("side", [(2.55, 0.48), (2.30, 1.7)], 0.07, dark)
     # An armoured roof spine and a windscreen centre post split the glass into framed panes (no single bubble).
-    s.band("top", [(0.0, 4.0), (0.0, 0.7)], 0.30, dark, facing=0.3)
-    s.band("front", [(0.0, 0.0), (0.0, 1.4)], 0.06, dark, facing=0.3, depth=(2.6, 4.2))
+    s.band("top", [(0.0, 4.0), (0.0, 0.7)], 0.30, hull, facing=0.3)
+    s.band("front", [(0.0, 0.0), (0.0, 1.4)], 0.06, hull, facing=0.3, depth=(2.6, 4.2))
     # Light line along the shoulder chine.
     s.band("side", [(z, y - 0.07) for z, y in skin.sample(t["sy"], 3.1, -2.1, 0.1)], 0.024, C("neon_cyan"),
            facing=0.3)
@@ -787,7 +808,8 @@ def _halo_tracks():
             (-6.8, 0.08)],
         sp_top=[(1.6, 1.2), (1.0, 1.45), (0.2, 1.56), (-0.6, 1.54), (-1.6, 1.36), (-2.6, 1.0), (-3.2, 0.72)],
         sp_w=[(1.6, 0.14), (0.8, 0.36), (-1.0, 0.36), (-2.6, 0.2), (-3.2, 0.1)],
-        er=[(1.9, 0.0), (1.8, 0.35), (1.6, 0.37), (-1.3, 0.37), (-1.9, 0.32), (-2.35, 0.22), (-2.45, 0.0)],
+        # v2: the nacelles grow out of the roof shoulders in a long sweep (no round intake face to the front).
+        er=[(1.75, 0.0), (1.1, 0.20), (0.45, 0.31), (-1.3, 0.33), (-1.9, 0.29), (-2.35, 0.21), (-2.45, 0.0)],
         # Delta: how far the lower chine flange reaches past the hull side (owner, 28 Nov: "expand out into a delta
         # wing"): grows from under the nose, widest at the rear, ends in a steep trailing edge.
         dw=[(4.35, 0.0), (3.6, 0.12), (2.6, 0.28), (1.4, 0.50), (-0.4, 0.76), (-1.55, 0.90), (-1.95, 0.70),
@@ -795,7 +817,7 @@ def _halo_tracks():
     ))
 
 
-ENGINE_X, ENGINE_Y = 0.78, 1.26
+ENGINE_X, ENGINE_Y = 0.72, 1.22
 
 
 def _halo_delta(t, z):
@@ -842,19 +864,21 @@ def _halo(b, spec, style, legs):
     canopy = [(4.02, -0.24), (3.3, -0.02), (2.2, 0.14), (1.98, 1.7), (4.4, 1.7)]
     s.recess("side", canopy, glass, 0.012, wall=0.02, rim=dark, rim_width=0.045)
     s.band("side", [(3.0, 0.0), (2.8, 1.7)], 0.07, dark)
-    s.band("top", [(0.0, 4.2), (0.0, 2.0)], 0.08, dark, facing=0.3)
+    # v2: armoured roof spine and a windscreen post (framed panes, not one bubble), as on the Aegis.
+    s.band("top", [(0.0, 4.2), (0.0, 2.0)], 0.30, hull, facing=0.3)
+    s.band("front", [(0.0, -0.4), (0.0, 1.4)], 0.06, hull, facing=0.3, depth=(2.4, 4.5))
     # A light line along the delta's edge.
     s.band("top", [(_halo_delta(t, z) - 0.07, z) for z in [3.6 - 0.1 * i for i in range(55)]], 0.026,
            C("neon_cyan"), facing=0.3, depth=(-1.0, -0.45))
     # Big sliding door with two windows, its rail, cabin windows further back.
     door = skin.round_rect(0.55, -0.12, 0.85, 0.55, 0.06)
     s.groove("side", door, closed=True, width=0.02, swatch=groove, facing=0.3)
-    for zc in (0.98, 0.12):
-        s.recess("side", skin.round_rect(zc, 0.18, 0.28, 0.17, 0.05), glass, 0.01, wall=0.015, rim=dark,
-                 rim_width=0.03, facing=0.5)
+    # v2: one long, raked window strip down the cabin (was three round portholes), split by frame posts.
+    strip = [(1.42, 0.06), (-1.22, 0.06), (-1.02, 0.36), (1.62, 0.36)]
+    s.recess("side", strip, glass, 0.01, wall=0.015, rim=dark, rim_width=0.035, facing=0.5)
+    for zc in (0.72, -0.02, -0.68):
+        s.band("side", [(zc, 0.04), (zc + 0.13, 0.38)], 0.05, dark, facing=0.5)
     s.groove("side", [(1.55, 0.52), (-1.45, 0.52)], width=0.03, swatch=dark, facing=0.3)
-    s.recess("side", skin.round_rect(-1.05, 0.18, 0.2, 0.17, 0.05), glass, 0.01, wall=0.015, rim=dark,
-             rim_width=0.03, facing=0.5)
     # Light line along the shoulder chine.
     s.band("side", [(z, y - 0.08) for z, y in skin.sample(t["sy"], 4.0, -2.6, 0.1)], 0.026, C("neon_cyan"),
            facing=0.3)
@@ -886,19 +910,19 @@ def _halo(b, spec, style, legs):
         s.groove("top", [(0.0, z), (0.2, z)], swatch=groove, facing=0.5)
     s.groove("top", [(0.0, -1.7), (0.52, -1.7), (0.52, -3.1), (0.0, -3.1)], swatch=groove, facing=-0.4)  # ramp
     s.vents("side", (-1.9, 1.28), (0.36, 0.22), 5, groove, facing=0.3, depth=(0.7, 2.0))
+    # v2 nacelle intakes: swept recessed openings on the outboard face, a grille inside.
+    intake = [(1.15, 1.12), (0.85, 1.40), (0.05, 1.40), (0.30, 1.10)]
+    s.recess("side", intake, C("carbon"), 0.04, wall=0.03, rim=dark, rim_width=0.03, facing=0.45, depth=(0.6, 1.3))
+    s.vents("side", (0.60, 1.25), (0.46, 0.16), 4, groove, angle=-25.0, facing=0.45, depth=(0.6, 1.3))
     s.vents("side", (-2.7, 0.62), (0.3, 0.12), 3, groove, facing=0.3)
     s.into(b)
     b.snapshot_surface()
 
     # Nose probe.
     b.cylinder((0, -0.33, F - 0.05), (0, -0.33, F + 0.5), 0.022, C("steel"), segments=8, end_radius=0.009)
-    # Intakes and nozzles of the nacelles.
+    # Nacelle nozzles (the v2 intakes are cut into the nacelle sides, above).
     for side in (1, -1):
-        x = side * ENGINE_X
-        b.lathe((x, ENGINE_Y, 1.86), (0, 0, 1), [(0.0, 0.36), (0.12, 0.39), (0.18, 0.38), (0.2, 0.33), (0.16, 0.29),
-                                                 (0.1, 0.28)], dark, segments=24, cap_end=groove)
-        b.lathe((x, ENGINE_Y, 1.95), (0, 0, 1), [(0.0, 0.13), (0.07, 0.1), (0.15, 0.0)], C("steel"), segments=14)
-        b.lathe((side * 0.80, 1.23, -2.4), (side * 0.15, 0.06, -1.0),
+        b.lathe((side * 0.74, 1.21, -2.4), (side * 0.15, 0.06, -1.0),
                 [(0.0, 0.25), (0.16, 0.27), (0.32, 0.25), (0.36, 0.2), (0.36, 0.15), (0.2, 0.14)],
                 C("gunmetal"), segments=20, cap_end=C("exhaust"))
 
