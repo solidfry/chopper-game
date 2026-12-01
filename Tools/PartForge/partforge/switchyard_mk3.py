@@ -436,6 +436,31 @@ def _pod(b):
             b.cylinder((side * .99, -.02, z), (side * .78, .45, z + .10), .066, C("bare"), segments=8)
 
 
+def _tail_wheel(b, body, ground, legs):
+    """One centred tail wheel under the tail rotor (owner, 1 Dec 2026), at the tip of a fixed, swept ventral fin that
+    grows from the duct casing's underside. The fin is hull; the short fork and wheel are a fixed gear leg (they do
+    not fold: a long leg under the high duct read as a pogo stick)."""
+    _y, tail_z, _radius = TAILS[body]
+    radius = {"turnstile_mk3": .19, "thirdrail_mk3": .21, "lockgate_mk3": .24}[body]
+    width = radius * .72
+    up, _normal = b.hit((0, ground + .05, tail_z), (0, 1, 0), everything=True, distance=4.0)
+    root_y = (up.y if up is not None else 0.0) + .10
+    axle = (0, ground + radius, tail_z - .22)
+    tip_y = axle[1] + radius + .10
+    # Swept back as it goes down: leading edge from ahead of the rotor centre to just ahead of the axle.
+    sleek._surface(b, (0, root_y, tail_z + .55), (0, tip_y, axle[2] + .34), 1.05, .62, .11, C("hull"),
+                   rows=4, tip_swatch=C("hull_dark"))
+    crown = (0, tip_y + .02, axle[2])
+    with parts._Leg(b, legs, crown):
+        # Fork: a crown block set into the fin tip and a blade each side down to the axle.
+        side = width / 2 + .035
+        b.cylinder((-side, crown[1], crown[2] + .05), (side, crown[1], crown[2] + .05), .06, C("gunmetal"),
+                   segments=8)
+        for sign in (-1, 1):
+            b.cylinder((sign * side, crown[1], crown[2] + .05), (sign * side, axle[1], axle[2]), .03,
+                       C("gunmetal"), segments=6, end_radius=.024)
+        parts._wheel(b, axle, radius, width)
+
 def chassis(spec, style):
     body = spec["body"]
     look = styles.with_maker(style, "switchyard")
@@ -463,6 +488,10 @@ def chassis(spec, style):
         ground = {"nightfreight_mk3": -1.98, "lockgate_mk3": -1.79}.get(body, -1.66)
         wheel_radius = {"turnstile_mk3": .24, "thirdrail_mk3": .27, "lockgate_mk3": .31, "nightfreight_mk3": .34}[body]
         hinge_x = {"turnstile_mk3": .60, "thirdrail_mk3": .62, "lockgate_mk3": .77, "nightfreight_mk3": .85}[body]
+        # The Lifter stands on four legs; the others on two main legs and one centred tail wheel (owner, 1 Dec 2026).
+        if body != "nightfreight_mk3":
+            gear_z = gear_z[:1]
+            _tail_wheel(b, body, ground, legs)
         for z in gear_z:
             for sign in (-1, 1):
                 x = sign * hinge_x
