@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "style_lock": "Near-future cyberpunk combat helicopter, one coherent interchangeable system of armoured pods and exposed structural spines, brutal angular forms with softened chamfered edges, dark graphite and gunmetal composite armour, red-oxide replacement panels, brushed titanium linkages, flush hatches, integrated cooling channels, protected cable buses, compact sensors, restrained functional cyan vents and connectors, amber warning beacons, armoured low-glare visors, practical military hardware, subtle service wear, shared illuminated keyed collars. No readable text, logos, decorative neon strips or magical energy aura.",
+  "negative": "low quality, blurry, toy, plastic, friendly cartoon, clean sci-fi spaceship, smooth bubble car, ornamental neon, fantasy magic, rust bucket, antique machinery, duplicate aircraft, malformed rotor, floating parts, impossible structure, broken symmetry, clipped silhouette, text, watermark, logo, UI, labels, numbers, callouts",
+  "camera_lock": "Three-quarter front industrial-design studio view, 50 mm lens, the whole component in frame, cool neutral background, large soft key light from upper left, subtle warm rim light from rear right.",
+  "interface_lock": "Use a common circular keyed mounting collar with four load-bearing lugs and two recessed service connectors. Preserve the same envelope, forward axis and attachment diameter across all variants in a slot.",
+  "slots": {
+    "chassis_core": {
+      "game_values": ["Scout", "Gunship", "Assault", "Lifter", "Wisp", "Lance", "Aegis", "Halo"],
+      "prompt": "Design a central chopper chassis core with a low stepped tandem cockpit deck, two shoulder engine mounts, belly hardpoints, tail-boom collar and rotor mast collar. Show dark structural frame where modules attach.",
+      "variation_axes": ["narrow attack silhouette", "long heavy-lift spine", "rounded Arcus aerodyne", "wide quad-fan outriggers"]
+    },
+    "cockpit_shell": {
+      "game_values": ["armoured tandem visor", "glazed cargo cockpit", "open scout canopy", "faceted Arcus hood"],
+      "prompt": "Design an externally mounted cockpit shell with protected glazing, armoured brow, hinged service panels, sensor bumps and a rear keyed collar.",
+      "variation_axes": ["narrow venom visor", "thick blast hood", "wide observation canopy", "low racing canopy"]
+    },
+    "tail_assembly": {
+      "game_values": ["slab boom + open rotor", "fenestron boom", "twin-tail boom", "pusher-tail assembly"],
+      "prompt": "Design a complete interchangeable tail assembly from the circular boom collar backwards, including stabilizer fin and tail anti-torque method.",
+      "variation_axes": ["flat slab armour", "rounded ducted fenestron", "weaponized stinger tail", "twin shielded props"]
+    },
+    "main_rotor": {
+      "game_values": ["Rotor_Agile", "Rotor_Standard", "Rotor_HeavyLift", "coaxial rotor", "quad ducted fans"],
+      "prompt": "Design a serviceable main rotor module, including mast collar, articulated hub, swashplate, pitch links, droop stops, swept blades and painted tips.",
+      "variation_axes": ["four-blade fast attack", "five-blade gunship", "six-blade heavy lift", "stacked coaxial system"]
+    },
+    "engine_nacelle": {
+      "game_values": ["Engine_Turbine", "Engine_Standard", "Engine_Boost"],
+      "prompt": "Design one interchangeable engine nacelle with an intake particle separator, armoured service panels, visible exhaust nozzle, cooling fins and two electrical couplers.",
+      "variation_axes": ["cylindrical turbine", "rectangular boost pod", "caged field-repair nacelle", "vector-thrust exhaust"]
+    },
+    "landing_gear": {
+      "game_values": ["skids", "main wheels", "sponsons with dual wheels", "concealed strut"],
+      "prompt": "Design an interchangeable landing-gear set with a structural mounting tray, retracting leg stowage and ground clearance that leaves all weapon modules clear of the ground.",
+      "variation_axes": ["utility skids", "retractable gunship wheels", "heavy sponson dual wheels", "long-stroke rough-field gear"]
+    },
+    "nose_weapon": {
+      "game_values": ["Gun_Minigun", "Gun_Autocannon", "Gun_PulseLaser", "sensor turret"],
+      "prompt": "Design one interchangeable nose module with a common swivel collar, protected feed housing, recoil path and clear muzzle silhouette.",
+      "variation_axes": ["triple-barrel minigun", "compact autocannon", "pulse-laser emitter", "sensor-and-gun turret"]
+    },
+    "pylon_utility": {
+      "game_values": ["rocket pod", "swarm pod", "missile rack", "bomb rack", "flares", "shield emitter", "repair drone", "EMP emitter", "winch"],
+      "prompt": "Design one interchangeable pylon or belly utility module around a shared sway-braced hardpoint adapter. Keep the complete module compact enough to preserve ground clearance.",
+      "variation_axes": ["ordnance pod", "short missile rack", "utility dispenser", "support emitter"]
+    }
+  },
+  "workflow_prompts": {
+    "variant_template": "Replace only the transparent masked SLOT on the source helicopter with an alternate design. Keep the same keyed attachment interface, scale, forward axis and structural seam. VARIATION_RANGE. STYLE_LOCK. CAMERA_LOCK. Preserve the source camera, lighting, materials and every unmasked module. No labels and no second aircraft.",
+    "swap_template": "Replace only the transparent masked SLOT with MODULE_DESCRIPTION. Match the source camera, scale, perspective, lighting, wear, materials and structural seam. Preserve all unmasked pixels and every other module exactly.",
+    "turnaround": "Generate four separate images, one aircraft per image: front elevation, rear elevation, left side profile and top plan view. Use the same design description, seed, palette, rotor diameter, chassis length, engines, cockpit, tail, landing gear, armour panels and attachment collars in every view. No labels, text, overlapping aircraft or view sheet in the diffusion pass."
+  }
+}

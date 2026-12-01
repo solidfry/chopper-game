@@ -1,0 +1,120 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "Juggernaut-XL-v9-RunDiffusionPhoto-v2.safetensors"
+    },
+    "_meta": {
+      "title": "SDXL concept-art checkpoint"
+    }
+  },
+  "2": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "low quality, blurry, flat lighting, toy, plastic, friendly cartoon, clean sci-fi spaceship, smooth bubble car, ornamental neon, duplicate aircraft, malformed rotor, floating parts, impossible structure, broken symmetry, clipped silhouette, one-piece welded airframe, rust bucket, antique machinery, primitive exposed wire tangle, fantasy magic, energy aura, two aircraft, multiple aircraft, overlapping helicopters, duplicated helicopter, view sheet, contact sheet, warped geometry, fused parts, hangar clutter, photo background, text, watermark, logo, UI, labels, numbers, callouts, collage border",
+      "clip": [
+        "1",
+        1
+      ]
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "near-future cyberpunk military helicopter concept design, one cohesive modular aircraft, high-tech combat machine built from interchangeable armoured pods and exposed structural spines, brutal angular hard-surface forms with clean softened chamfers, sculpted carbon-composite armour, dark graphite and gunmetal bodywork, red-oxide replacement panels, brushed titanium linkages, flush access hatches, integrated cooling channels, protected cable buses, compact sensor arrays, restrained functional cyan emissive vents and connectors, amber warning beacons, low chisel nose, armoured low-glare cockpit visor, practical military hardware, subtle wear around service edges, shared illuminated keyed mounting collars, industrial design concept art, crisp readable silhouette, physically plausible rotor mechanics, no readable text, no logos, no decorative neon strips, no magical glowing energy aura. Replace only the transparent masked region with an alternate cockpit module for this exact helicopter. New part: a low-profile cyberpunk armoured tandem cockpit with sculpted carbon cheek armour, two narrow cyan-lit visor slits, protected sensor lenses and a keyed rear mounting collar. Match the source image's camera, scale, perspective, focal length, lighting direction, paint wear, material response and pixel sharpness. The replacement must meet the surrounding chassis at the same structural seam. Preserve all unmasked pixels, all other modules, the pose, framing and background exactly.",
+      "clip": [
+        "1",
+        1
+      ]
+    }
+  },
+  "4": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "chopper_master_cutout.png"
+    },
+    "_meta": {
+      "title": "Master with transparent swap-zone mask"
+    }
+  },
+  "5": {
+    "class_type": "VAEEncodeForInpaint",
+    "inputs": {
+      "pixels": [
+        "4",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ],
+      "mask": [
+        "4",
+        1
+      ],
+      "grow_mask_by": 24
+    },
+    "_meta": {
+      "title": "Encode masked module"
+    }
+  },
+  "6": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 726051,
+      "steps": 28,
+      "cfg": 5.5,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1.0,
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "3",
+        0
+      ],
+      "negative": [
+        "2",
+        0
+      ],
+      "latent_image": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Concept sampler"
+    }
+  },
+  "7": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "6",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Decode concept"
+    }
+  },
+  "8": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "7",
+        0
+      ],
+      "filename_prefix": "ChopperConceptForge/03_module_swap"
+    },
+    "_meta": {
+      "title": "Save concept"
+    }
+  }
+}

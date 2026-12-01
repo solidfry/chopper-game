@@ -48,7 +48,9 @@ features, armour and raised fittings.
 
 To reproduce the review on Blender 5.2, run `blender -b --python-exit-code 1 -P Tools/PartForge/wisp_review.py -- v2`.
 Use `baseline` for the prior Wisp, `rugged` for the original Scout, or `lance`, `aegis` and `halo` for the other
-concept chassis. Images go to `previews/WispV2`. The `v2` run also saves the packed Wisp scene.
+concept chassis. The four Arcus review renders layer light MaterialWorks wear over each hull's own
+factory atlas using the packed masks in `blend/Kit02_MaterialWorks.blend`. Images go to
+`previews/WispV2`. The `v2` run also saves the packed Wisp scene.
 
 ## Switchyard Flight Works
 

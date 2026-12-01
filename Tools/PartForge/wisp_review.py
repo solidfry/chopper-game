@@ -8,7 +8,7 @@ from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from partforge import build, styles, ui
+from partforge import build, review_finish, styles, ui
 
 
 def render(version):
@@ -31,6 +31,11 @@ def render(version):
         state = build.generate(style)
     chassis_key = f"Chassis_{name}"
     build.bake_chassis_preview(state, name)
+    if version == "v2" or concept:
+        template = review_finish.load_template()
+        source = state.built[chassis_key][1].active_material
+        review_finish.apply(source, f"{state.kit}_{name}", template, wear=.24)
+        bpy.data.materials.remove(template)
     scene = bpy.context.scene
     holder = state.shown[0]
     holder.rotation_euler.z = 0

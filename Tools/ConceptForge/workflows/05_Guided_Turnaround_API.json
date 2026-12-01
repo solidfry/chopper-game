@@ -1,0 +1,618 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "Juggernaut-XL-v9-RunDiffusionPhoto-v2.safetensors"
+    },
+    "_meta": {
+      "title": "SDXL concept-art checkpoint"
+    }
+  },
+  "2": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "low quality, blurry, flat lighting, toy, plastic, friendly cartoon, clean sci-fi spaceship, smooth bubble car, ornamental neon, duplicate aircraft, malformed rotor, floating parts, impossible structure, broken symmetry, clipped silhouette, one-piece welded airframe, rust bucket, antique machinery, primitive exposed wire tangle, fantasy magic, energy aura, two aircraft, multiple aircraft, overlapping helicopters, duplicated helicopter, view sheet, contact sheet, warped geometry, fused parts, hangar clutter, photo background, text, watermark, logo, UI, labels, numbers, callouts, collage border",
+      "clip": [
+        "1",
+        1
+      ]
+    }
+  },
+  "3": {
+    "class_type": "ControlNetLoader",
+    "inputs": {
+      "control_net_name": "SDXL\\controlnet-canny-sdxl-1.0\\diffusion_pytorch_model_V2.safetensors"
+    },
+    "_meta": {
+      "title": "SDXL Canny geometry lock"
+    }
+  },
+  "4": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "turnaround_front.png"
+    },
+    "_meta": {
+      "title": "Guide: turnaround_front.png"
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "full-colour near-future cyberpunk production concept render of this exact modular military helicopter, preserve the source orthographic silhouette, mechanical proportions, rotor layout, hardpoint positions and complete aircraft framing. Replace the dark preview materials with clearly readable sculpted graphite and gunmetal composite armour, oxide-red service panels, brushed titanium linkages, protected cable buses, flush access hatches and compact sensors. Use bright three-point studio lighting, strong material separation, restrained functional cyan emissive vents and amber warning lights. The aircraft must be cleanly visible against a medium grey background with no crushed blacks. Practical military hardware, subtle service wear, physically plausible mechanics, no readable text, no logos, no extra aircraft.. Exact straight-on FRONT elevation. Preserve the reference camera and symmetry.",
+      "clip": [
+        "1",
+        1
+      ]
+    }
+  },
+  "6": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "Latent 1024x1024 x1"
+    }
+  },
+  "7": {
+    "class_type": "Canny",
+    "inputs": {
+      "image": [
+        "4",
+        0
+      ],
+      "low_threshold": 0.2,
+      "high_threshold": 0.55
+    },
+    "_meta": {
+      "title": "Canny front silhouette"
+    }
+  },
+  "8": {
+    "class_type": "ControlNetApplyAdvanced",
+    "inputs": {
+      "positive": [
+        "5",
+        0
+      ],
+      "negative": [
+        "2",
+        0
+      ],
+      "control_net": [
+        "3",
+        0
+      ],
+      "image": [
+        "7",
+        0
+      ],
+      "strength": 1.25,
+      "start_percent": 0.0,
+      "end_percent": 0.92,
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Lock front orthographic geometry"
+    }
+  },
+  "9": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 726081,
+      "steps": 30,
+      "cfg": 6.5,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1.0,
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "8",
+        0
+      ],
+      "negative": [
+        "8",
+        1
+      ],
+      "latent_image": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Style front view"
+    }
+  },
+  "10": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "9",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Decode concept"
+    }
+  },
+  "11": {
+    "class_type": "AdjustBrightness",
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "factor": 1.35
+    },
+    "_meta": {
+      "title": "Lift front presentation"
+    }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "11",
+        0
+      ],
+      "filename_prefix": "ChopperConceptForge/05_guided_turnaround/front"
+    },
+    "_meta": {
+      "title": "Save concept"
+    }
+  },
+  "13": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "turnaround_rear.png"
+    },
+    "_meta": {
+      "title": "Guide: turnaround_rear.png"
+    }
+  },
+  "14": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "full-colour near-future cyberpunk production concept render of this exact modular military helicopter, preserve the source orthographic silhouette, mechanical proportions, rotor layout, hardpoint positions and complete aircraft framing. Replace the dark preview materials with clearly readable sculpted graphite and gunmetal composite armour, oxide-red service panels, brushed titanium linkages, protected cable buses, flush access hatches and compact sensors. Use bright three-point studio lighting, strong material separation, restrained functional cyan emissive vents and amber warning lights. The aircraft must be cleanly visible against a medium grey background with no crushed blacks. Practical military hardware, subtle service wear, physically plausible mechanics, no readable text, no logos, no extra aircraft.. Exact straight-on REAR elevation. Preserve the reference camera and symmetry.",
+      "clip": [
+        "1",
+        1
+      ]
+    }
+  },
+  "15": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "Latent 1024x1024 x1"
+    }
+  },
+  "16": {
+    "class_type": "Canny",
+    "inputs": {
+      "image": [
+        "13",
+        0
+      ],
+      "low_threshold": 0.2,
+      "high_threshold": 0.55
+    },
+    "_meta": {
+      "title": "Canny rear silhouette"
+    }
+  },
+  "17": {
+    "class_type": "ControlNetApplyAdvanced",
+    "inputs": {
+      "positive": [
+        "14",
+        0
+      ],
+      "negative": [
+        "2",
+        0
+      ],
+      "control_net": [
+        "3",
+        0
+      ],
+      "image": [
+        "16",
+        0
+      ],
+      "strength": 1.25,
+      "start_percent": 0.0,
+      "end_percent": 0.92,
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Lock rear orthographic geometry"
+    }
+  },
+  "18": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 726081,
+      "steps": 30,
+      "cfg": 6.5,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1.0,
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "17",
+        0
+      ],
+      "negative": [
+        "17",
+        1
+      ],
+      "latent_image": [
+        "15",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Style rear view"
+    }
+  },
+  "19": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "18",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Decode concept"
+    }
+  },
+  "20": {
+    "class_type": "AdjustBrightness",
+    "inputs": {
+      "images": [
+        "19",
+        0
+      ],
+      "factor": 1.35
+    },
+    "_meta": {
+      "title": "Lift rear presentation"
+    }
+  },
+  "21": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "20",
+        0
+      ],
+      "filename_prefix": "ChopperConceptForge/05_guided_turnaround/rear"
+    },
+    "_meta": {
+      "title": "Save concept"
+    }
+  },
+  "22": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "turnaround_side.png"
+    },
+    "_meta": {
+      "title": "Guide: turnaround_side.png"
+    }
+  },
+  "23": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "full-colour near-future cyberpunk production concept render of this exact modular military helicopter, preserve the source orthographic silhouette, mechanical proportions, rotor layout, hardpoint positions and complete aircraft framing. Replace the dark preview materials with clearly readable sculpted graphite and gunmetal composite armour, oxide-red service panels, brushed titanium linkages, protected cable buses, flush access hatches and compact sensors. Use bright three-point studio lighting, strong material separation, restrained functional cyan emissive vents and amber warning lights. The aircraft must be cleanly visible against a medium grey background with no crushed blacks. Practical military hardware, subtle service wear, physically plausible mechanics, no readable text, no logos, no extra aircraft.. Exact flat LEFT SIDE PROFILE. Preserve the reference camera and full rotor span.",
+      "clip": [
+        "1",
+        1
+      ]
+    }
+  },
+  "24": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1536,
+      "height": 768,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "Latent 1536x768 x1"
+    }
+  },
+  "25": {
+    "class_type": "Canny",
+    "inputs": {
+      "image": [
+        "22",
+        0
+      ],
+      "low_threshold": 0.2,
+      "high_threshold": 0.55
+    },
+    "_meta": {
+      "title": "Canny side silhouette"
+    }
+  },
+  "26": {
+    "class_type": "ControlNetApplyAdvanced",
+    "inputs": {
+      "positive": [
+        "23",
+        0
+      ],
+      "negative": [
+        "2",
+        0
+      ],
+      "control_net": [
+        "3",
+        0
+      ],
+      "image": [
+        "25",
+        0
+      ],
+      "strength": 1.25,
+      "start_percent": 0.0,
+      "end_percent": 0.92,
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Lock side orthographic geometry"
+    }
+  },
+  "27": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 726081,
+      "steps": 30,
+      "cfg": 6.5,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1.0,
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "26",
+        0
+      ],
+      "negative": [
+        "26",
+        1
+      ],
+      "latent_image": [
+        "24",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Style side view"
+    }
+  },
+  "28": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "27",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Decode concept"
+    }
+  },
+  "29": {
+    "class_type": "AdjustBrightness",
+    "inputs": {
+      "images": [
+        "28",
+        0
+      ],
+      "factor": 1.35
+    },
+    "_meta": {
+      "title": "Lift side presentation"
+    }
+  },
+  "30": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "29",
+        0
+      ],
+      "filename_prefix": "ChopperConceptForge/05_guided_turnaround/side"
+    },
+    "_meta": {
+      "title": "Save concept"
+    }
+  },
+  "31": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "turnaround_top.png"
+    },
+    "_meta": {
+      "title": "Guide: turnaround_top.png"
+    }
+  },
+  "32": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "full-colour near-future cyberpunk production concept render of this exact modular military helicopter, preserve the source orthographic silhouette, mechanical proportions, rotor layout, hardpoint positions and complete aircraft framing. Replace the dark preview materials with clearly readable sculpted graphite and gunmetal composite armour, oxide-red service panels, brushed titanium linkages, protected cable buses, flush access hatches and compact sensors. Use bright three-point studio lighting, strong material separation, restrained functional cyan emissive vents and amber warning lights. The aircraft must be cleanly visible against a medium grey background with no crushed blacks. Practical military hardware, subtle service wear, physically plausible mechanics, no readable text, no logos, no extra aircraft.. Exact TOP-DOWN orthographic plan view. Preserve the reference camera and rotor plan.",
+      "clip": [
+        "1",
+        1
+      ]
+    }
+  },
+  "33": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "Latent 1024x1024 x1"
+    }
+  },
+  "34": {
+    "class_type": "Canny",
+    "inputs": {
+      "image": [
+        "31",
+        0
+      ],
+      "low_threshold": 0.2,
+      "high_threshold": 0.55
+    },
+    "_meta": {
+      "title": "Canny top silhouette"
+    }
+  },
+  "35": {
+    "class_type": "ControlNetApplyAdvanced",
+    "inputs": {
+      "positive": [
+        "32",
+        0
+      ],
+      "negative": [
+        "2",
+        0
+      ],
+      "control_net": [
+        "3",
+        0
+      ],
+      "image": [
+        "34",
+        0
+      ],
+      "strength": 1.25,
+      "start_percent": 0.0,
+      "end_percent": 0.92,
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Lock top orthographic geometry"
+    }
+  },
+  "36": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 726081,
+      "steps": 30,
+      "cfg": 6.5,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1.0,
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "35",
+        0
+      ],
+      "negative": [
+        "35",
+        1
+      ],
+      "latent_image": [
+        "33",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Style top view"
+    }
+  },
+  "37": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "36",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "Decode concept"
+    }
+  },
+  "38": {
+    "class_type": "AdjustBrightness",
+    "inputs": {
+      "images": [
+        "37",
+        0
+      ],
+      "factor": 1.35
+    },
+    "_meta": {
+      "title": "Lift top presentation"
+    }
+  },
+  "39": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "38",
+        0
+      ],
+      "filename_prefix": "ChopperConceptForge/05_guided_turnaround/top"
+    },
+    "_meta": {
+      "title": "Save concept"
+    }
+  }
+}

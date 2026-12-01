@@ -1,0 +1,699 @@
+{
+  "id": "00000000-0000-0000-0000-000000000000",
+  "revision": 0,
+  "last_node_id": 12,
+  "last_link_id": 17,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CheckpointLoaderSimple",
+      "title": "SDXL concept-art checkpoint",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        340,
+        110
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            1,
+            14
+          ]
+        },
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "slot_index": 1,
+          "links": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "slot_index": 2,
+          "links": [
+            9,
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CheckpointLoaderSimple",
+        "cnr_id": "comfy-core",
+        "ver": "0.46.1",
+        "models": [
+          {
+            "name": "Juggernaut-XL-v9-RunDiffusionPhoto-v2.safetensors",
+            "url": "https://huggingface.co/RunDiffusion/Juggernaut-XL-v9/resolve/main/Juggernaut-XL_v9_RunDiffusionPhoto_v2.safetensors?download=true",
+            "directory": "checkpoints"
+          }
+        ]
+      },
+      "widgets_values": [
+        "Juggernaut-XL-v9-RunDiffusionPhoto-v2.safetensors"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "CLIPTextEncode",
+      "title": "Shared negative",
+      "pos": [
+        40,
+        230
+      ],
+      "size": [
+        420,
+        230
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            5,
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "cnr_id": "comfy-core",
+        "ver": "0.46.1"
+      },
+      "widgets_values": [
+        "low quality, blurry, flat lighting, toy, plastic, friendly cartoon, clean sci-fi spaceship, smooth bubble car, ornamental neon, duplicate aircraft, malformed rotor, floating parts, impossible structure, broken symmetry, clipped silhouette, one-piece welded airframe, rust bucket, antique machinery, primitive exposed wire tangle, fantasy magic, energy aura, two aircraft, multiple aircraft, overlapping helicopters, duplicated helicopter, view sheet, contact sheet, warped geometry, fused parts, hangar clutter, photo background, text, watermark, logo, UI, labels, numbers, callouts, collage border"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "CLIPTextEncode",
+      "title": "MASTER CHOPPER PROMPT",
+      "pos": [
+        500,
+        50
+      ],
+      "size": [
+        620,
+        310
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "cnr_id": "comfy-core",
+        "ver": "0.46.1"
+      },
+      "widgets_values": [
+        "near-future cyberpunk military helicopter concept design, one cohesive modular aircraft, high-tech combat machine built from interchangeable armoured pods and exposed structural spines, brutal angular hard-surface forms with clean softened chamfers, sculpted carbon-composite armour, dark graphite and gunmetal bodywork, red-oxide replacement panels, brushed titanium linkages, flush access hatches, integrated cooling channels, protected cable buses, compact sensor arrays, restrained functional cyan emissive vents and connectors, amber warning beacons, low chisel nose, armoured low-glare cockpit visor, practical military hardware, subtle wear around service edges, shared illuminated keyed mounting collars, industrial design concept art, crisp readable silhouette, physically plausible rotor mechanics, no readable text, no logos, no decorative neon strips, no magical glowing energy aura. Full completed combat chopper as a modular kit, clean orthographic three-quarter product render isolated on a seamless warm-grey studio background with no hangar and no props. Slight exploded-view spacing at the primary couplings so the cockpit pod, central chassis core, slab tail assembly, five-blade rotor, engine nacelles, landing gear and nose weapon are unmistakably bolt-on modules. Every keyed collar, service connector and structural hardpoint is visible. The aircraft must read as designed for swapping complete assemblies, with a practical gunship silhouette, balanced camera framing, soft studio key light and restrained amber rim light."
+      ]
+    },
+    {
+      "id": 4,
+      "type": "EmptyLatentImage",
+      "title": "Master latent",
+      "pos": [
+        40,
+        520
+      ],
+      "size": [
+        300,
+        120
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyLatentImage",
+        "cnr_id": "comfy-core",
+        "ver": "0.46.1"
+      },
+      "widgets_values": [
+        1344,
+        896,
+        1
+      ]
+    },
+    {
+      "id": 5,
+      "type": "KSampler",
+      "title": "Generate master",
+      "pos": [
+        1160,
+        40
+      ],
+      "size": [
+        320,
+        310
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 1
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 6
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 5
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler",
+        "cnr_id": "comfy-core",
+        "ver": "0.46.1"
+      },
+      "widgets_values": [
+        726031,
+        "randomize",
+        28,
+        5.5,
+        "dpmpp_2m",
+        "karras",
+        1.0
+      ]
+    },
+    {
+      "id": 6,
+      "type": "VAEDecode",
+      "title": "Decode master",
+      "pos": [
+        1520,
+        40
+      ],
+      "size": [
+        220,
+        100
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 8
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode",
+        "cnr_id": "comfy-core",
+        "ver": "0.46.1"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 7,
+      "type": "SaveImage",
+      "title": "Save master",
+      "pos": [
+        1780,
+        40
+      ],
+      "size": [
+        320,
+        420
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 10
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveImage",
+        "cnr_id": "comfy-core",
+        "ver": "0.46.1"
+      },
+      "widgets_values": [
+        "ChopperConceptForge/01_master"
+      ]
+    },
+    {
+      "id": 8,
+      "type": "CLIPTextEncode",
+      "title": "CYBERPUNK EXPLODED KIT PROMPT",
+      "pos": [
+        500,
+        430
+      ],
+      "size": [
+        620,
+        390
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "cnr_id": "comfy-core",
+        "ver": "0.46.1"
+      },
+      "widgets_values": [
+        "near-future cyberpunk military helicopter concept design, one cohesive modular aircraft, high-tech combat machine built from interchangeable armoured pods and exposed structural spines, brutal angular hard-surface forms with clean softened chamfers, sculpted carbon-composite armour, dark graphite and gunmetal bodywork, red-oxide replacement panels, brushed titanium linkages, flush access hatches, integrated cooling channels, protected cable buses, compact sensor arrays, restrained functional cyan emissive vents and connectors, amber warning beacons, low chisel nose, armoured low-glare cockpit visor, practical military hardware, subtle wear around service edges, shared illuminated keyed mounting collars, industrial design concept art, crisp readable silhouette, physically plausible rotor mechanics, no readable text, no logos, no decorative neon strips, no magical glowing energy aura. Orthographic exploded-view technical illustration of one complete modular attack helicopter kit on a clean cool-grey studio background. Separate the aircraft along one central structural spine. The detachable armoured cockpit pod floats in front, followed by the angular chassis core, slab tail boom and rotor assembly, with twin engine nacelles above the wings and landing gear beneath the belly. Every major assembly has visible shared keyed collars, service connectors, structural rails and bolt-on hardpoints. Cyan light appears only in sensor lenses, cooling slots and module status marks. Amber appears only in warning beacons and rotor tips. The parts form one coherent exploded assembly with consistent spacing and camera perspective. No environment, no floating debris, no second aircraft, no text, no labels, no callout lines."
+      ]
+    },
+    {
+      "id": 9,
+      "type": "EmptyLatentImage",
+      "title": "Four exploded variants",
+      "pos": [
+        40,
+        850
+      ],
+      "size": [
+        300,
+        120
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyLatentImage",
+        "cnr_id": "comfy-core",
+        "ver": "0.46.1"
+      },
+      "widgets_values": [
+        1344,
+        896,
+        4
+      ]
+    },
+    {
+      "id": 10,
+      "type": "KSampler",
+      "title": "Generate exploded kit",
+      "pos": [
+        1160,
+        420
+      ],
+      "size": [
+        320,
+        310
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 14
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 11
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 12
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler",
+        "cnr_id": "comfy-core",
+        "ver": "0.46.1"
+      },
+      "widgets_values": [
+        726032,
+        "fixed",
+        28,
+        5.5,
+        "dpmpp_2m",
+        "karras",
+        1.0
+      ]
+    },
+    {
+      "id": 11,
+      "type": "VAEDecode",
+      "title": "Decode exploded kit",
+      "pos": [
+        1520,
+        420
+      ],
+      "size": [
+        220,
+        100
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 15
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 16
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode",
+        "cnr_id": "comfy-core",
+        "ver": "0.46.1"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 12,
+      "type": "SaveImage",
+      "title": "Save exploded kit",
+      "pos": [
+        1780,
+        420
+      ],
+      "size": [
+        320,
+        420
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 17
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveImage",
+        "cnr_id": "comfy-core",
+        "ver": "0.46.1"
+      },
+      "widgets_values": [
+        "ChopperConceptForge/01_exploded"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      5,
+      0,
+      "MODEL"
+    ],
+    [
+      2,
+      1,
+      1,
+      2,
+      0,
+      "CLIP"
+    ],
+    [
+      3,
+      1,
+      1,
+      3,
+      0,
+      "CLIP"
+    ],
+    [
+      4,
+      1,
+      1,
+      8,
+      0,
+      "CLIP"
+    ],
+    [
+      5,
+      2,
+      0,
+      5,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      6,
+      3,
+      0,
+      5,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      7,
+      4,
+      0,
+      5,
+      3,
+      "LATENT"
+    ],
+    [
+      8,
+      5,
+      0,
+      6,
+      0,
+      "LATENT"
+    ],
+    [
+      9,
+      1,
+      2,
+      6,
+      1,
+      "VAE"
+    ],
+    [
+      10,
+      6,
+      0,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      11,
+      8,
+      0,
+      10,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      12,
+      2,
+      0,
+      10,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      13,
+      9,
+      0,
+      10,
+      3,
+      "LATENT"
+    ],
+    [
+      14,
+      1,
+      0,
+      10,
+      0,
+      "MODEL"
+    ],
+    [
+      15,
+      10,
+      0,
+      11,
+      0,
+      "LATENT"
+    ],
+    [
+      16,
+      1,
+      2,
+      11,
+      1,
+      "VAE"
+    ],
+    [
+      17,
+      11,
+      0,
+      12,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.72,
+      "offset": [
+        80,
+        80
+      ]
+    },
+    "concept_forge": {
+      "version": 1,
+      "comfyui": "0.46.1",
+      "checkpoint": "Juggernaut-XL-v9-RunDiffusionPhoto-v2.safetensors"
+    }
+  },
+  "version": 0.4
+}
