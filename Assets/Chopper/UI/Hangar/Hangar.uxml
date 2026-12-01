@@ -28,9 +28,8 @@
       </ui:VisualElement>
       <ui:VisualElement class="hangar__header-group hangar__header-group--chassis">
         <ui:Label text="// CHASSIS" class="hangar__section chopper-title" />
+        <!-- One column per class: the class card, and under it the brand it is set to (opens the chassis shop). -->
         <ui:VisualElement name="chassis-grid" class="hangar__chassis-grid" />
-        <!-- Brand picker of the selected class (filled by HangarView): previous, maker mark, maker and name, next. -->
-        <ui:VisualElement name="brand-bar" class="hangar-brand" />
       </ui:VisualElement>
       <ui:VisualElement class="hangar__header-group hangar__header-group--pilot">
         <ui:Label text="// PILOT" class="hangar__section chopper-title" />
@@ -152,6 +151,40 @@
       <ui:VisualElement class="pilot-select__footer" picking-mode="Ignore">
         <ui:Label name="pilot-state" class="pilot-select__state" />
         <ui:Button name="pilot-lock" text="[ LOCK IN ]" class="hangar__button pilot-select__lock chopper-title" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- Chassis shop (owner, 1 Dec 2026): a showroom for one class. Offers left, the chopper on the pad as a wireframe
+         hologram in the middle, the shown offer right (logo, name, slogan, copy, specs, EQUIP). Filled by ChassisShopView. -->
+    <ui:VisualElement name="chassis-shop" class="chassis-shop hangar--hidden" picking-mode="Ignore">
+      <ui:VisualElement class="chassis-shop__header" picking-mode="Ignore">
+        <ui:Label text="// SHOWROOM" class="chassis-shop__title chopper-title" />
+        <ui:Label name="shop-class" class="chassis-shop__class" />
+        <ui:VisualElement class="chassis-shop__header-gap" picking-mode="Ignore" />
+        <ui:Label text="{Back} = BACK" class="hangar__bar-text input-prompt" />
+      </ui:VisualElement>
+      <ui:VisualElement class="chassis-shop__body" picking-mode="Ignore">
+        <ui:VisualElement class="chassis-shop__offers-panel" picking-mode="Ignore">
+          <ui:Label text="ON THE FLOOR" class="chassis-shop__section chopper-title" />
+          <ui:VisualElement name="shop-offers" class="chassis-shop__offers" />
+          <ui:Label text="HOVER TO PREVIEW // CLICK AGAIN TO EQUIP" class="chassis-shop__hint" />
+        </ui:VisualElement>
+        <ui:VisualElement class="chassis-shop__stage" picking-mode="Ignore">
+          <ui:Label text="LIVE HOLOGRAM" class="chassis-shop__holo-tag chopper-deco-dot" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement class="chassis-shop__detail" picking-mode="Ignore">
+          <ui:VisualElement name="shop-logo" class="chassis-shop__logo" picking-mode="Ignore" />
+          <ui:Label name="shop-maker" class="chassis-shop__maker" />
+          <ui:Label name="shop-name" class="chassis-shop__name chopper-title" />
+          <ui:Label name="shop-tagline" class="chassis-shop__tagline" />
+          <ui:Label name="shop-copy" class="chassis-shop__copy chopper-body" />
+          <ui:Label text="STOCK SPECIFICATION" class="chassis-shop__section chopper-title" />
+          <ui:VisualElement name="shop-specs" class="chassis-shop__specs" picking-mode="Ignore" />
+          <ui:VisualElement class="chassis-shop__buy" picking-mode="Ignore">
+            <ui:Label name="shop-state" class="chassis-shop__state" />
+            <ui:Button name="shop-equip" text="[ EQUIP ]" class="hangar__button chassis-shop__equip chopper-title" />
+          </ui:VisualElement>
+        </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>
   </ui:VisualElement>

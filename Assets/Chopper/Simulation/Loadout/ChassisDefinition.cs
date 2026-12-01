@@ -43,6 +43,11 @@ namespace Chopper.Simulation.Loadout
         private string maker;
         [SerializeField, Tooltip("The maker's mark (Assets/Chopper/UI/Logos/Mark_*). Empty = no logo.")]
         private Texture2D makerMark;
+        [SerializeField, Tooltip("The maker's full logo (Assets/Chopper/UI/Logos/Logo_*), for the chassis shop. Empty = mark only.")]
+        private Texture2D makerLogo;
+        [SerializeField, Tooltip("Shop slogan, one line.")] private string tagline;
+        [SerializeField, TextArea(3, 8), Tooltip("Shop advertising copy: what the maker says about the vehicle.")]
+        private string adCopy;
 
         [Header("Cockpit (client only: your own chopper, in cockpit views)")]
         [SerializeField, Tooltip("Interior model in chassis space (kit model Cockpit_<chassis>). Empty = no interior.")]
@@ -68,12 +73,23 @@ namespace Chopper.Simulation.Loadout
         public Vector3 CockpitEye => cockpitEye;
         public string Maker => maker ?? "";
         public Texture2D MakerMark => makerMark;
+        public Texture2D MakerLogo => makerLogo;
+        public string Tagline => tagline ?? "";
+        public string AdCopy => adCopy ?? "";
 
         /// <summary>Editor only: used by the setup tool.</summary>
-        public void SetMaker(string company, Texture2D mark)
+        public void SetMaker(string company, Texture2D mark, Texture2D logo = null)
         {
             maker = company;
             makerMark = mark;
+            makerLogo = logo;
+        }
+
+        /// <summary>Editor only: used by the setup tool (shop slogan and advertising copy).</summary>
+        public void SetCopy(string slogan, string copy)
+        {
+            tagline = slogan;
+            adCopy = copy;
         }
 
         /// <summary>Editor only: used by the setup tool.</summary>

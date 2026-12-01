@@ -225,43 +225,46 @@
   border-color: var(--chopper-pink);
 }
 
-/* ---- Brand picker under the class cards: ‹ mark MAKER / NAME  LVL  n/m › ---- */
+/* ---- Class columns: the class card, and under it the brand it is set to (click opens the chassis shop) ---- */
+
+.hangar-class {
+  width: 24%;
+  flex-shrink: 0;
+}
+
+.hangar-class > .hangar-chassis {
+  width: 100%;
+  height: 62px;
+  flex-shrink: 0;
+}
 
 .hangar-brand {
   flex-direction: row;
   align-items: center;
-  height: 48px;
-  margin-top: 6px;
-  padding: 0 4px;
-  background-color: var(--chopper-pink-dark);
-  border-width: var(--chopper-border-width);
-  border-color: var(--chopper-pink);
-}
-
-.hangar-brand__arrow {
-  width: 34px;
-  height: 36px;
-  margin: 0;
-  padding: 0 0 3px 0;
-  font-size: 26px;
-  -unity-text-align: middle-center;
-  color: var(--chopper-pink);
-  background-color: rgba(0, 0, 0, 0.35);
+  height: 38px;
+  margin: 4px 0 0 0;
+  padding: 0 8px 0 4px;
+  background-color: rgba(0, 0, 0, 0.45);
   border-width: 1px;
-  border-color: var(--chopper-pink);
+  border-color: var(--chopper-green-faint);
   border-radius: 0;
 }
 
-.hangar-brand__arrow:hover,
-.hangar-brand__arrow:focus {
-  color: var(--chopper-pink-dark);
-  background-color: var(--chopper-pink);
+.hangar-brand:hover,
+.hangar-brand:focus {
+  border-color: var(--chopper-yellow);
+  background-color: var(--chopper-yellow-dark);
+}
+
+.hangar-brand--active {
+  border-color: var(--chopper-pink);
 }
 
 .hangar-brand__mark {
-  width: 36px;
-  height: 36px;
-  margin: 0 10px 0 12px;
+  width: 28px;
+  height: 28px;
+  margin: 0 8px 0 2px;
+  flex-shrink: 0;
   -unity-background-scale-mode: scale-to-fit;
 }
 
@@ -278,36 +281,29 @@
 }
 
 .hangar-brand__maker {
-  font-size: 9px;
-  letter-spacing: 3px;
-  color: var(--chopper-pink);
-  opacity: 0.8;
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--chopper-green);
+  opacity: 0.7;
   padding: 0;
   margin: 0;
+  white-space: nowrap;
 }
 
 .hangar-brand__name {
-  font-size: 16px;
+  font-size: 13px;
   color: var(--chopper-text);
   padding: 0;
   margin: 0;
+  white-space: nowrap;
 }
 
-.hangar-brand__lock {
+.hangar-brand__shop {
   font-size: 10px;
-  color: var(--chopper-pink);
-  padding: 2px 6px;
-  margin: 0 8px;
-  border-width: 1px;
-  border-color: var(--chopper-pink);
-}
-
-.hangar-brand__count {
-  font-size: 11px;
-  color: var(--chopper-text);
-  opacity: 0.6;
-  margin: 0 10px 0 0;
+  color: var(--chopper-yellow);
   padding: 0;
+  margin: 0 0 0 6px;
+  flex-shrink: 0;
 }
 
 /* ---- Saved builds ---- */
@@ -1241,7 +1237,7 @@
 }
 
 .hangar__header-group--chassis .hangar-chassis {
-  width: 24%;
+  width: 100%;
   margin-bottom: 0;
 }
 
@@ -1256,4 +1252,304 @@
   background-color: var(--chopper-panel);
   border-width: var(--chopper-border-width);
   border-color: var(--chopper-green-dim);
+}
+
+/* ---- Chassis shop: a showroom over the pad (ChassisShopView) ---- */
+
+/* While it is open, the overview header, side columns, callouts and slot row step aside. */
+.hangar--shopping > .hangar__header,
+.hangar--shopping > .hangar__main,
+.hangar--shopping > .hangar__bottom,
+.hangar--shopping > .hangar__callouts {
+  display: none;
+}
+
+.chassis-shop {
+  position: absolute;
+  left: 0;
+  top: 40px;
+  right: 0;
+  bottom: 0;
+  padding: 14px 40px 28px 40px;
+}
+
+.chassis-shop__header {
+  flex-direction: row;
+  align-items: flex-end;
+  padding-bottom: 8px;
+  border-bottom-width: 1px;
+  border-color: var(--chopper-yellow);
+}
+
+.chassis-shop__title {
+  font-size: 28px;
+  color: var(--chopper-yellow);
+  padding: 0;
+  margin: 0 18px 0 0;
+}
+
+.chassis-shop__class {
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: var(--chopper-text);
+  opacity: 0.75;
+  padding: 0 0 4px 0;
+}
+
+.chassis-shop__header-gap {
+  flex-grow: 1;
+}
+
+.chassis-shop__body {
+  flex-grow: 1;
+  flex-direction: row;
+  margin-top: 16px;
+}
+
+.chassis-shop__section {
+  font-size: 12px;
+  color: var(--chopper-yellow);
+  padding: 0;
+  margin: 0 0 8px 0;
+}
+
+/* Left: the offers on the floor. */
+.chassis-shop__offers-panel {
+  width: 380px;
+  padding: 14px;
+  background-color: rgba(2, 8, 4, 0.88);
+  border-width: var(--chopper-border-width);
+  border-color: var(--chopper-green-dim);
+}
+
+.chassis-shop__offers {
+  flex-grow: 1;
+}
+
+.chassis-shop__hint {
+  font-size: 10px;
+  color: var(--chopper-green-dim);
+  padding: 0;
+  margin: 8px 0 0 0;
+}
+
+.chassis-offer {
+  flex-direction: row;
+  align-items: center;
+  height: 64px;
+  margin: 0 0 8px 0;
+  padding: 0 12px 0 8px;
+  background-color: rgba(0, 0, 0, 0.5);
+  border-width: 1px;
+  border-left-width: 4px;
+  border-color: var(--chopper-green-faint);
+  border-radius: 0;
+  transition-property: border-color, background-color, translate;
+  transition-duration: 0.12s;
+}
+
+.chassis-offer:hover,
+.chassis-offer:focus {
+  border-color: var(--chopper-green-dim);
+  background-color: var(--chopper-green-faint);
+}
+
+/* The offer on the pad now: Lightning Yellow, nudged right like a pulled shelf tag. */
+.chassis-offer--shown {
+  border-color: var(--chopper-yellow);
+  background-color: var(--chopper-yellow-dark);
+  translate: 8px 0;
+}
+
+.chassis-offer--locked .chassis-offer__mark,
+.chassis-offer--locked .chassis-offer__text {
+  opacity: 0.45;
+}
+
+.chassis-offer__mark {
+  width: 46px;
+  height: 46px;
+  margin-right: 12px;
+  flex-shrink: 0;
+  -unity-background-scale-mode: scale-to-fit;
+}
+
+.chassis-offer__text {
+  flex-grow: 1;
+  flex-shrink: 1;
+  overflow: hidden;
+}
+
+.chassis-offer__maker {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--chopper-green);
+  opacity: 0.75;
+  padding: 0;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.chassis-offer__name {
+  font-size: 20px;
+  color: var(--chopper-text);
+  padding: 0;
+  margin: 0;
+}
+
+.chassis-offer--shown .chassis-offer__name {
+  color: var(--chopper-yellow);
+}
+
+.chassis-offer__tag {
+  font-size: 10px;
+  color: var(--chopper-text);
+  padding: 2px 6px;
+  margin: 0 0 0 8px;
+  border-width: 1px;
+  border-color: var(--chopper-green-dim);
+}
+
+.chassis-offer--locked .chassis-offer__tag {
+  color: var(--chopper-pink);
+  border-color: var(--chopper-pink);
+}
+
+.chassis-offer__tag--equipped {
+  color: var(--chopper-yellow-dark);
+  background-color: var(--chopper-yellow);
+  border-color: var(--chopper-yellow);
+}
+
+/* Middle: open, so the chopper on the pad shows through as a hologram. */
+.chassis-shop__stage {
+  flex-grow: 1;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 6px;
+}
+
+.chassis-shop__holo-tag {
+  font-size: 12px;
+  color: var(--chopper-green);
+  opacity: 0.6;
+  padding: 0;
+}
+
+/* Right: the shown offer. */
+.chassis-shop__detail {
+  width: 460px;
+  padding: 18px 20px;
+  background-color: rgba(2, 8, 4, 0.9);
+  border-width: var(--chopper-border-width);
+  border-top-width: 3px;
+  border-color: var(--chopper-yellow);
+}
+
+.chassis-shop__logo {
+  height: 92px;
+  margin: 0 0 6px 0;
+  -unity-background-scale-mode: scale-to-fit;
+  background-position-x: left;
+}
+
+/* No full logo: the mark alone is square, so keep it small. */
+.chassis-shop__logo--mark {
+  height: 64px;
+  width: 64px;
+}
+
+.chassis-shop__maker {
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--chopper-green);
+  opacity: 0.8;
+  padding: 0;
+  margin: 0;
+}
+
+.chassis-shop__name {
+  font-size: 46px;
+  color: var(--chopper-text);
+  padding: 0;
+  margin: 0;
+  transition-property: color, scale;
+  transition-duration: 0.2s;
+}
+
+/* One frame on, then off: the name lands white-hot when a new offer shows. */
+.chassis-shop__name--flash {
+  color: #ffffff;
+  scale: 1.05 1.05;
+  transition-duration: 0s;
+}
+
+.chassis-shop__tagline {
+  font-size: 15px;
+  color: var(--chopper-yellow);
+  padding: 0;
+  margin: 2px 0 10px 0;
+  white-space: normal;
+}
+
+.chassis-shop__copy {
+  font-size: 13px;
+  color: var(--chopper-text);
+  opacity: 0.85;
+  white-space: normal;
+  padding: 0;
+  margin: 0 0 16px 0;
+}
+
+.chassis-shop__specs {
+  margin-bottom: 14px;
+}
+
+.chassis-spec {
+  flex-direction: row;
+  align-items: center;
+  height: 20px;
+}
+
+.chassis-spec__label {
+  width: 72px;
+  font-size: 10px;
+  color: var(--chopper-green);
+  padding: 0;
+}
+
+.chassis-spec__track {
+  flex-grow: 1;
+  height: 6px;
+  background-color: var(--chopper-green-faint);
+}
+
+.chassis-spec__fill {
+  height: 100%;
+  background-color: var(--chopper-yellow);
+}
+
+.chassis-spec__value {
+  width: 92px;
+  font-size: 11px;
+  color: var(--chopper-text);
+  -unity-text-align: middle-right;
+  padding: 0;
+}
+
+.chassis-shop__buy {
+  flex-grow: 1;
+  justify-content: flex-end;
+}
+
+.chassis-shop__state {
+  font-size: 11px;
+  color: var(--chopper-green);
+  padding: 0;
+  margin: 0 0 6px 0;
+}
+
+.chassis-shop__equip {
+  height: 46px;
+  font-size: 20px;
 }

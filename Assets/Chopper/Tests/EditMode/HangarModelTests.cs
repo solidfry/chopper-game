@@ -137,6 +137,41 @@ namespace Chopper.Tests
         }
 
         [Test]
+        public void Shop_PreviewsThenEquipsOrGoesBack()
+        {
+            var scout = _catalog.Chassis[0];
+            var gunship = _catalog.Chassis[1];
+            scout.SetClass(ChassisClass.Scout);
+            gunship.SetClass(ChassisClass.Gunship);
+            var thirdrail = Chassis(12, "Thirdrail", budget: 99f, new[] { SlotType.Nose, SlotType.Rotor, SlotType.Rotor }, new[] { _gun, _rotor, _rotor });
+            thirdrail.SetClass(ChassisClass.Gunship);
+            thirdrail.SetCopy("Touch it and find out.", "Rugged gunship.");
+            _catalog.Initialise(new[] { scout, gunship, thirdrail }, new[] { _gun, _heavyGun, _laser, _rotor });
+            var model = new HangarModel(_catalog, null, null, null);
+
+            model.OpenShop(1);
+            Assert.That(model.ShopOpen, Is.True);
+            Assert.That(model.Chassis, Is.SameAs(gunship));
+            model.ShowBrand(1);
+            Assert.That(model.Chassis, Is.SameAs(thirdrail), "preview on the pad");
+            Assert.That(model.Brands[1].Tagline, Is.EqualTo("Touch it and find out."));
+            Assert.That(model.Brands[1].Specs.Count, Is.EqualTo(5));
+            Assert.That(model.ClassBrands[1].Name, Is.EqualTo("GUNSHIP"), "a preview does not change the class");
+
+            Assert.That(model.Back(), Is.True);
+            Assert.That(model.ShopOpen, Is.False);
+            Assert.That(model.Chassis, Is.SameAs(gunship), "closing goes back");
+
+            model.OpenShop(1);
+            model.ShowBrand(1);
+            Assert.That(model.EquipShown(), Is.True);
+            Assert.That(model.ShopOpen, Is.False);
+            Assert.That(model.Chassis, Is.SameAs(thirdrail));
+            Assert.That(model.ClassBrands[1].Name, Is.EqualTo("THIRDRAIL"));
+            Assert.That(model.ClassBrands[1].Equipped, Is.True);
+        }
+
+        [Test]
         public void Slots_NumberRepeatedTypes()
         {
             var model = new HangarModel(_catalog, null, null, null);

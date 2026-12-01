@@ -78,7 +78,9 @@ namespace Chopper.UI.Hangar
         private Label _chassisName;
         private Label _chassisDescription;
         private VisualElement _chassisGrid;
-        private VisualElement _brandBar;
+        private ChassisShopView _shop;
+        /// <summary>The wireframe setting before the shop forced it on (restored when the shop closes).</summary>
+        private bool _wireframeBeforeShop;
         private DropdownField _preset;
         private TextField _presetName;
         private Button _presetSave;
@@ -193,7 +195,6 @@ namespace Chopper.UI.Hangar
             _chassisName = _root.Q<Label>("chassis-name");
             _chassisDescription = _root.Q<Label>("chassis-description");
             _chassisGrid = _root.Q("chassis-grid");
-            _brandBar = _root.Q("brand-bar");
             _preset = _root.Q<DropdownField>("preset");
             _presetName = _root.Q<TextField>("preset-name");
             _presetSave = _root.Q<Button>("preset-save");
@@ -241,6 +242,7 @@ namespace Chopper.UI.Hangar
             }
             _model.MatchStatusChanged += RefreshMatch;
             _pilots = new PilotSelectView(_root, _model.Pilots, bridge.Context);
+            _shop = new ChassisShopView(_root, _model, bridge.Context, Hologram);
             _prompts = new InputPromptLabels(_root, bridge.Context.Prompts);
             Refresh();
             _launch.Focus();
@@ -262,6 +264,8 @@ namespace Chopper.UI.Hangar
             _model.MatchStatusChanged -= RefreshMatch;
             _pilots?.Dispose();
             _pilots = null;
+            _shop?.Dispose();
+            _shop = null;
             _prompts?.Dispose();
             _prompts = null;
             _cards.Clear();
@@ -334,6 +338,8 @@ namespace Chopper.UI.Hangar
             _overviewPanel.EnableInClassList(HiddenClass, focused);
             _focusPanel.EnableInClassList(HiddenClass, !focused);
             _callouts.EnableInClassList(HiddenClass, focused);
+            // The shop is a showroom over the pad: the overview, columns and slot row step aside.
+            _root.EnableInClassList("hangar--shopping", _model.ShopOpen);
 
             _chassisName.text = _model.ChassisIndex < _model.ChassisNames.Count ? _model.ChassisNames[_model.ChassisIndex] : "";
             _chassisDescription.text = _model.ChassisDescription;
@@ -344,6 +350,7 @@ namespace Chopper.UI.Hangar
             BuildTiles();
             BuildStats();
             RefreshDetail();
+            _shop?.Refresh();
 
             BuildSkins();
             BuildTrainingMaps();
@@ -372,6 +379,10 @@ namespace Chopper.UI.Hangar
 
         // ---- Overview: chassis cards and saved builds ----
 
+        /// <summary>
+        /// One column per class (owner, 1 Dec 2026): the class card (click shows the class), and under it the brand the
+        /// class is set to (mark, maker, name, SHOP ›): click opens the chassis shop for that class.
+        /// </summary>
         private void BuildChassisCards()
         {
             _chassisGrid.Clear();
@@ -379,6 +390,9 @@ namespace Chopper.UI.Hangar
             {
                 var index = i;
                 var data = _model.ClassCards[i];
+                var column = new VisualElement();
+                column.AddToClassList("hangar-class");
+
                 var card = new Button(() => _model.SelectClass(index));
                 card.AddToClassList("hangar-chassis");
                 card.EnableInClassList(ActiveCardClass, i == _model.ClassIndex);
@@ -395,51 +409,39 @@ namespace Chopper.UI.Hangar
                 stats.Add(Stat(data.Slots, "SLOTS"));
                 stats.Add(Stat(data.Weight, "KG MAX"));
                 card.Add(stats);
-                _chassisGrid.Add(card);
+                column.Add(card);
+
+                if (i < _model.ClassBrands.Count) column.Add(BrandStrip(index, _model.ClassBrands[i], i == _model.ClassIndex));
+                _chassisGrid.Add(column);
             }
-            BuildBrandBar();
         }
 
-        /// <summary>
-        /// The brands of the selected class (owner, 1 Dec 2026): ‹ and › cycle them, wrapping round; the mark, maker, name,
-        /// lock level and position show the one on the pad.
-        /// </summary>
-        private void BuildBrandBar()
+        /// <summary>The brand a class is set to, under its card: opens the shop.</summary>
+        private Button BrandStrip(int classIndex, HangarBrandRow brand, bool active)
         {
-            if (_brandBar == null) return;
-            _brandBar.Clear();
-            var brands = _model.Brands;
-            var shown = _model.BrandIndex;
-            if (shown < 0 || shown >= brands.Count) return;
-            var brand = brands[shown];
-            var many = brands.Count > 1;
-
-            var previous = new Button(() => _model.CycleBrand(-1)) { text = "‹" };
-            previous.AddToClassList("hangar-brand__arrow");
-            previous.SetEnabled(many);
-            _brandBar.Add(previous);
+            var strip = new Button(() =>
+            {
+                var context = bridge != null ? bridge.Context : null;
+                if (context?.Sounds != null && context.Sounds.UIClick != null) context.Audio.Play(context.Sounds.UIClick);
+                _model.OpenShop(classIndex);
+            });
+            strip.AddToClassList("hangar-brand");
+            strip.EnableInClassList("hangar-brand--active", active);
 
             var mark = new VisualElement { pickingMode = PickingMode.Ignore };
             mark.AddToClassList("hangar-brand__mark");
             if (brand.Mark != null) mark.style.backgroundImage = new StyleBackground(brand.Mark);
             else mark.AddToClassList("hangar-brand__mark--none");
-            _brandBar.Add(mark);
+            strip.Add(mark);
 
             var text = new VisualElement { pickingMode = PickingMode.Ignore };
             text.AddToClassList("hangar-brand__text");
             text.Add(Text(brand.Maker, "hangar-brand__maker"));
             text.Add(Text(brand.Name, "hangar-brand__name", title: true));
-            _brandBar.Add(text);
-
-            if (brand.Locked) _brandBar.Add(Text($"LVL {brand.UnlockLevel}", "hangar-brand__lock"));
-            _brandBar.Add(Text($"{shown + 1}/{brands.Count}", "hangar-brand__count"));
-
-            var next = new Button(() => _model.CycleBrand(1)) { text = "›" };
-            next.AddToClassList("hangar-brand__arrow");
-            next.SetEnabled(many);
-            _brandBar.Add(next);
+            strip.Add(text);
+            strip.Add(Text("SHOP ›", "hangar-brand__shop"));
+            return strip;
         }
-
         /// <summary>Training map list (online matches get a random map from the server). Hidden with no maps.</summary>
         private void BuildTrainingMaps()
         {
@@ -611,6 +613,15 @@ namespace Chopper.UI.Hangar
                 callout.Position = new Vector2(x, y);
                 next = y + height + CalloutGap;
             }
+        }
+
+        /// <summary>Shop open: the chopper on the pad shows as a wireframe hologram; closed: back to the player's setting.</summary>
+        private void Hologram(bool on)
+        {
+            if (stage == null) return;
+            if (on) _wireframeBeforeShop = stage.WireframeShown;
+            stage.WireframeShown = on || _wireframeBeforeShop;
+            if (_wireframe != null) _wireframe.text = stage.WireframeShown ? "WIREFRAME: ON" : "WIREFRAME: OFF";
         }
 
         /// <summary>Wireframe over the paint on or off.</summary>

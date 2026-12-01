@@ -87,6 +87,69 @@ namespace Chopper.Editor.Setup
             new(34, "Halo", ChassisClass.Lifter, Arcus, 38, "Arcus lifter. Coaxial heavy lifter: the fastest nuke carrier."),
         };
 
+        /// <summary>
+        /// Shop slogan and advertising copy per chassis (owner, 1 Dec 2026: "each chopper should have advertising copy
+        /// explaining the vehicle"). Filled only where the asset has none, so hand edits stay. Placeholder copy: the
+        /// owner rewrites it.
+        /// </summary>
+        private static readonly Dictionary<string, (string Tagline, string Copy)> Copy = new()
+        {
+            ["Scout"] = ("Light. Cheap. Gone before they look up.",
+                "Air-cavalry surplus, rebuilt by a dozen yard crews and paid for by nobody. Thin armour, a hot rotor and a " +
+                "nose that fits one gun. It is the frame every pilot starts on and the one most of them die in."),
+            ["Gunship"] = ("The workhorse of the low sky.",
+                "Standard-issue attack frame. Two pylons, an honest hull and handling that forgives the first mistake, not " +
+                "the second. Every gang, cartel and city militia flies one. So will you."),
+            ["Assault"] = ("Bring the wall with you.",
+                "Heavy armour plate bolted over a gunship spine, with a flak turret on the roof. Slow to turn and hard to " +
+                "kill. It holds a landing pad while everyone else is still choosing a target."),
+            ["Lifter"] = ("If it has a hook point, it is yours.",
+                "Heavy hauler with a cargo winch and the strongest climb in the standard fleet. It turns like a " +
+                "freight barge. That is fine: it carries the nuke, and everyone else carries the fight."),
+
+            ["Turnstile"] = ("Built in the yard. Proven on the line.",
+                "Switchyard Flight Works builds the Turnstile from rail-grade steel and spares nothing on weight. It turns " +
+                "slower than a stock scout and shrugs off what kills one. Single tail wheel, armoured visor, no excuses."),
+            ["Thirdrail"] = ("Touch it and find out.",
+                "The Mk III Thirdrail is Switchyard's answer to a war that never pays on time: a gunship you can weld back " +
+                "together in a freight depot. More hull, more payload, and a long boost that gets you home on fumes."),
+            ["Lockgate"] = ("Nothing gets through the Lockgate.",
+                "Switchyard's armoured assault frame. Riveted plate over a reinforced spine, a flak turret, and the " +
+                "toughest hull money can buy. Heavy on the stick. When it parks on the pad, the pad stays parked."),
+            ["Nightfreight"] = ("Every cargo. Every night. No questions.",
+                "Four wheels, four tie-downs and a winch rated for whatever you are not declaring. The Nightfreight lifts " +
+                "more than any lifter in the yard and keeps its boost burning for the long run home."),
+
+            ["Needle"] = ("You will not hear it coming.",
+                "Vanta Dynamics' Blackline Needle is an interceptor built for one job: arrive, strike, leave. A wasp tail, " +
+                "a hard short burst of boost and controls that answer before you finish the thought. Armour is optional. " +
+                "So is a second pass."),
+            ["Harrow"] = ("Strike. Withdraw. Deny everything.",
+                "Blackline Division's strike gunship. Crosswing rotors, a low radar face and a boost that kicks like a " +
+                "breach charge. The Harrow does not hold ground. It removes what is standing on it."),
+            ["Citadel"] = ("Heavy armour. Light conscience.",
+                "A turret gunship from Vanta's Blackline Division that turns faster than anything this heavy should. " +
+                "Skids, not wheels: it lands anywhere and leaves no tracks. Thinner plate than a yard-built bunker, and " +
+                "far fewer witnesses."),
+            ["Cargo"] = ("What cargo?",
+                "Blackline Cargo moves assets that do not exist between places that are not on the map. Quick on the " +
+                "winch, quick off the pad, and painted the colour of a power cut. Vanta Dynamics denies building it."),
+
+            ["Wisp"] = ("Elegance at the speed of panic.",
+                "Arcus Aerodyne's Wisp is the fastest chassis in the city: a long teardrop pod, a rotor that whispers and " +
+                "handling smooth enough to pour. Light armour. Arcus prefers the word 'efficient'."),
+            ["Lance"] = ("Precision is a luxury. Afford it.",
+                "The Lance is an attack craft for pilots who measure fights in milliseconds. A low profile, framed " +
+                "glass, a nose sharpened in a wind tunnel. High speed, exact turns, and a price tag nobody mentions."),
+            ["Aegis"] = ("Protection, refined.",
+                "Arcus builds armour the way it builds everything: lighter, faster, beautiful. The Aegis carries a turret " +
+                "and stub wings and flies like a gunship a class below. Its plate is thinner than a yard bunker's. Do not " +
+                "let it get hit."),
+            ["Halo"] = ("Lift, rendered beautifully.",
+                "A coaxial heavy lifter with a long window strip and swept roof engines. The Halo is the fastest nuke " +
+                "carrier on the market and the only one with leather seats. Arcus Aerodyne: the city looks better from up here."),
+        };
+
         /// <summary>Adds the missing variants to the catalog. Returns true when it created any.</summary>
         public static bool Ensure(LoadoutCatalog catalog)
         {
@@ -116,7 +179,8 @@ namespace Chopper.Editor.Setup
                     Mathf.Round(spec.WeightBudget * row.Trait.Budget), row.Level, spec.Slots.ToArray(),
                     Flight(classChassis.Flight, row.Trait.Handling));
                 variant.SetClass(row.Class);
-                variant.SetMaker(row.Trait.Company, Mark(row.Trait.Mark));
+                variant.SetMaker(row.Trait.Company, Mark(row.Trait.Mark), Logo(row.Trait.Mark));
+                if (Copy.TryGetValue(row.Name, out var copy)) variant.SetCopy(copy.Tagline, copy.Copy);
                 // Its own kit model and interior: step 6 builds them (a copied class prefab would stop it).
                 var serialized = new SerializedObject(variant);
                 serialized.FindProperty("prefab").objectReferenceValue = null;
@@ -141,17 +205,27 @@ namespace Chopper.Editor.Setup
         {
             foreach (var definition in chassis)
             {
-                var row = Rows.FirstOrDefault(r => definition.name == $"Chassis_{r.Name}");
+                var key = definition.name.Replace("Chassis_", "");
+                if (Copy.TryGetValue(key, out var copy) && string.IsNullOrEmpty(definition.AdCopy))
+                {
+                    definition.SetCopy(copy.Tagline, copy.Copy);
+                    EditorUtility.SetDirty(definition);
+                }
+                var row = Rows.FirstOrDefault(r => r.Name == key);
                 if (row.Name == null) continue;
                 var mark = Mark(row.Trait.Mark);
-                if (definition.Maker == row.Trait.Company && definition.MakerMark == mark) continue;
-                definition.SetMaker(row.Trait.Company, mark);
+                var logo = Logo(row.Trait.Mark);
+                if (definition.Maker == row.Trait.Company && definition.MakerMark == mark && definition.MakerLogo == logo) continue;
+                definition.SetMaker(row.Trait.Company, mark, logo);
                 EditorUtility.SetDirty(definition);
             }
         }
 
         private static Texture2D Mark(string key) =>
             AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Chopper/UI/Logos/Mark_{key}.png");
+
+        private static Texture2D Logo(string key) =>
+            AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Chopper/UI/Logos/Logo_{key}.png");
 
         /// <summary>The class flight times the maker trait (<see cref="LoadoutAssets.Scaled"/> with values made relative).</summary>
         private static FlightTuning Flight(FlightTuning source, in LoadoutAssets.Handling trait) =>
