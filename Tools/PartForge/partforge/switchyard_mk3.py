@@ -33,26 +33,15 @@ TAIL_FACETS = {"turnstile_mk3": 12, "thirdrail_mk3": 16, "lockgate_mk3": 16,
 # Width at the pylon, shoulder height, shoulder length, pylon z.
 SHOULDERS = {"turnstile_mk3": (1.34, .22, 2.80, .35), "thirdrail_mk3": (1.48, .27, 4.10, -.48),
              "lockgate_mk3": (1.98, .40, 3.95, .20), "nightfreight_mk3": (2.04, .50, 3.45, .76)}
-# The crew sit in a faceted glasshouse that rises out of the hull skin above the shoulder pods (owner, 1 Dec 2026:
-# the Mk III had lost its cockpit glass; the earlier panes sat under the pods). The eye is inside that canopy.
-EYES = {"turnstile_mk3": ((0, .95, 1.02), "scout"), "thirdrail_mk3": ((0, .97, 1.10), "military"),
-        "lockgate_mk3": ((0, 1.24, 1.00), "military"), "nightfreight_mk3": ((0, .50, 2.72), "cabin")}
-# z back, z where the roof reaches full height, z where the windscreen starts, z where it meets the nose; roof lift;
-# glass sill height (just above the shoulder pods). The lifter keeps its cabin glazing in the nose.
-CANOPY = {"turnstile_mk3": (-.35, .25, 1.35, 2.60, .60, .80),
-          "thirdrail_mk3": (-.50, .10, 1.55, 2.95, .58, .82),
-          "lockgate_mk3": (-.45, .10, 1.50, 2.70, .68, 1.10)}
-
-
-def _canopy_lift(body, z):
-    """Roof rise (0..1) of the glasshouse at z: smooth ramps behind and in front of a flat crown."""
-    if body not in CANOPY:
-        return 0.0
-    back, full, screen, nose, _lift, _sill = CANOPY[body]
-    if z <= back or z >= nose:
-        return 0.0
-    t = 1.0 if full <= z <= screen else ((z - back) / (full - back) if z < full else (nose - z) / (nose - screen))
-    return t * t * (3.0 - 2.0 * t)
+# The crew sit in the head of the hull. Their glazing is a visor band round the face of the head, as on the Mk II
+# (owner, 1 Dec 2026: the Mk III had lost its cockpit glass; a raised canopy was rejected; glass as on the Mk II).
+EYES = {"turnstile_mk3": ((0, .28, 1.85), "scout"), "thirdrail_mk3": ((0, .20, 2.25), "military"),
+        "lockgate_mk3": ((0, .50, 2.25), "military"), "nightfreight_mk3": ((0, .50, 2.72), "cabin")}
+# Visor band in the side view (z, y): z behind the crew, sill and brow there, sill and brow at the nose. The band is
+# glass only where the hull passes through it, so it wraps the face and stops above the armoured chin.
+GLAZING = {"turnstile_mk3": (1.70, .22, .54, -.02, .42),
+           "thirdrail_mk3": (2.20, .16, .50, -.12, .30),
+           "lockgate_mk3": (2.30, .45, .85, -.14, .52)}
 BODIES = tuple(STATIONS)
 
 
@@ -61,55 +50,38 @@ def _shell(b, body):
     stations = STATIONS[body] + [(tail_z + radius * .79, .21, tail_y - radius * .47, tail_y + radius * .22)]
     tracks = [skin.Track(*[(row[0], row[i]) for row in stations]) for i in (1, 2, 3)]
 
-    def heights(z):
-        """Half width, floor, roof, chine height and top half width of the hull at z."""
+    def section(z):
         w, floor, roof = (track(z) for track in tracks)
         # The mast armour is generated as a local rise in the hull skin. This keeps the housing welded to the
         # roof before any detail or normal transfer, instead of stacking two opaque shells over each other.
         mast_z = .80 if body == "nightfreight_mk3" else -.21
         blend = max(0.0, 1.0 - abs(z - mast_z) / (1.10 if body == "nightfreight_mk3" else .92))
         blend = blend * blend * (3.0 - 2.0 * blend)
-        saddle = blend * (.28 if body in ("lockgate_mk3", "nightfreight_mk3") else .21)
-        mid = floor + (roof + saddle - floor) * .59
-        # The glasshouse: the roof rises and its top narrows, so the side panes slope in like an armoured canopy.
-        # Where it meets the rotor saddle the higher of the two wins, so the two read as one dorsal form. The chine
-        # (mid) does not move with the canopy, so the shoulder pods still meet the same hull.
-        canopy = _canopy_lift(body, z)
-        roof += max(saddle, canopy * CANOPY[body][4] if canopy else 0.0)
-        top = w * (.68 - .16 * canopy)
-        return w, floor, roof, mid, top
-
-    def section(z):
-        w, floor, roof, mid, top = heights(z)
-        outline = skin.chined(roof, top, mid, w, floor, w * .77, .032, .026, .041)
+        roof += blend * (.28 if body in ("lockgate_mk3", "nightfreight_mk3") else .21)
+        mid = floor + (roof - floor) * .59
+        outline = skin.chined(roof, w * .68, mid, w, floor, w * .77, .032, .026, .041)
         return skin.Section(skin.poly(outline), centre=(0, (roof + floor) * .5))
     front, rear = stations[0][0], stations[-1][0]
     shell = skin.Skin(C("hull")).build(section, front, rear, half_count=18, step=.09,
                                         tolerance=.009, max_gap=.62)
     eye = EYES[body][0]
-    if body in CANOPY:
-        # Armoured glasshouse: a raked windscreen on the canopy's front slope and side windows above the shoulder
-        # pods, each in a carbon frame, split by a pillar. The canopy roof stays armour (plates laid on below), so
-        # the glass never reads as one big face.
-        rear_z, full_z, screen_z, nose_z, _lift, sill = CANOPY[body]
-        back = rear_z + (full_z - rear_z) * .55
-        zs = [back + (screen_z + .35 - back) * i / 14 for i in range(15)]
-        brow = [(z, heights(z)[2] - .075) for z in zs if heights(z)[2] - .075 > sill + .10]
-        window = [(brow[-1][0] + .06, sill), (back + .12, sill), (back, sill + .08)] + brow
-        shell.paint("side", skin.offset(window, .04), C("carbon"), facing=.30)
-        shell.paint("side", window, C("glass"), facing=.30)
-        pillar = back + (screen_z - back) * .52
-        shell.band("side", [(pillar, sill - .02), (pillar - .10, heights(pillar)[2] + .02)], .05, C("carbon"),
-                   facing=.30, ends=False)
-        shell.band("side", [(screen_z + .40, sill - .05), (back - .05, sill - .05)], .035, C("hull_dark"),
-                   facing=.30, ends=False)
-        # Windscreen: forward-facing faces of the canopy slope above the sill, in a frame, with a centre post.
-        screen = [(0, sill + .03), (1.4, sill + .03), (1.4, 3.0), (0, 3.0)]
-        frame = [(0, sill - .04), (1.4, sill - .04), (1.4, 3.0), (0, 3.0)]
-        shell.paint("front", frame, C("carbon"), facing=.25, depth=(screen_z - .04, nose_z - .10))
-        shell.paint("front", screen, C("glass"), facing=.25, depth=(screen_z + .09, nose_z - .10))
-        shell.band("front", [(0, sill - .06), (0, 3.0)], .05, C("carbon"), facing=.25,
-                   depth=(screen_z - .04, nose_z - .10), ends=False)
+    if body in GLAZING:
+        # Mk II visor: a band between sill and brow round the face of the head, framed in carbon, split by a
+        # diagonal side mullion and a centre post. The roof above the brow and the chin below the sill stay armour.
+        back, sill_back, brow_back, sill_front, brow_front = GLAZING[body]
+        tip = front + .10
+        visor = [(tip, sill_front), (back + .15, sill_back), (back, brow_back - .04),
+                 (back + .19, brow_back), (tip, brow_front)]
+        shell.paint("side", skin.offset(visor, .036), C("carbon"))
+        shell.paint("side", visor, C("glass"))
+        mid = back + .55
+        shell.band("side", [(mid + .24, sill_back - .02), (mid - .03, brow_back - .02)],
+                   .024, C("carbon"), facing=.28, ends=False)
+        shell.band("front", [(0, sill_front - .09), (0, brow_back + .03)], .060, C("carbon"), facing=.22,
+                   depth=(back + .40, tip), ends=False)
+        shell.band("side", [(tip - .04, sill_front - .04), (back + .16, brow_back + .035)], .032, C("hull_dark"),
+                   facing=.35)
+        sill = sill_back
     else:
         # The lifter's cab glazing sits in its tall nose, ahead of the shoulder pods.
         back = eye[2] - .27
@@ -143,8 +115,7 @@ def _shell(b, body):
                  width=.018, swatch=C("gunmetal"), facing=.50)
     shell.into(b)
     b.snapshot_surface()
-    # Armour plates on the canopy roof (over the crew), the cab roof on the lifter.
-    crown = (CANOPY[body][1] + CANOPY[body][2]) / 2 + .25 if body in CANOPY else 3.18
+    crown = {"turnstile_mk3": 1.52, "thirdrail_mk3": 2.22, "lockgate_mk3": 1.95, "nightfreight_mk3": 3.18}[body]
     for side in (-1, 1):
         bounds = STATIONS[body][2][1]
         for dz, span in ((0, .45), (-.34, .36)):
