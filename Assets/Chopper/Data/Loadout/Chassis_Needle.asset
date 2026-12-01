@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d149d75e022ef944926b6cf54ffff19, type: 3}
+  m_Name: Chassis_Needle
+  m_EditorClassIdentifier: Chopper.Simulation::Chopper.Simulation.Loadout.ChassisDefinition
+  id: 21
+  displayName: Needle
+  chassisClass: 1
+  description: 'Blackline scout. Black-ops interceptor: quick to answer, hard short boost.'
+  baseHealth: 66
+  weightBudget: 57
+  unlockLevel: 14
+  slots: 000103050607y
+  prefab: {fileID: 5550164889357329829, guid: 7a83cbb13fff5da4697bcdc2b973f7fb, type: 3}
+  flight:
+    CollectiveUp: 12.84
+    CollectiveDown: 18
+    CollectiveResponse: 8.969999
+    CollectiveLevel: 0.6
+    DiveLiftCut: 1
+    DiveResponse: 16
+    GravityScale: 1.5
+    TiltCompensation: 1
+    MaxCompensatedTiltDegrees: 60
+    TiltThrust: 2.1589334
+    PitchThrust: 1
+    MaxPitchRate: 126.00001
+    MaxYawRate: 98
+    MaxRollRate: 196
+    TurnResponse: 10.465
+    QuadraticDrag: {x: 0.004, y: 0.003, z: 0.0012748803}
+    LinearDrag: {x: 0.15, y: 0.35, z: 0.020079365}
+    Weathervane: 0.01
+    AutoLevel: 0
+    BankAngleDegrees: 30
+    BankResponse: 5.9799995
+    BoostAcceleration: 32.2
+    BoostKick: 9
+    BoostDragScale: 0.55
+    BoostDuration: 2.5500002
+    BoostRechargeTime: 4.5
+    BoostRechargeDelay: 0.8
+    BoostStartEnergy: 0.2
+  crash:
+    SafeImpactSpeed: 5
+    SafeLandingSpeed: 7
+    LethalImpactSpeed: 32
+    Curve: 1.7
+    ToppleUpY: 0.5
+    ToppleMaxSpeed: 4
+    ToppleGrace: 1.5
+    ToppleDamagePerSecond: 0.2
+    InvertedUpY: -0.3
+    InvertedGrace: 0.5
+    InvertedDamagePerSecond: 0.5
+    RotorStrikeShare: 0.2
+    RotorScrapeDamagePerSecond: 0.35
+  repair:
+    Seconds: 10
+    InterruptCooldown: 5
+  defaultModules:
+  - {fileID: 11400000, guid: d8d766ed0cba0064a9a22be19b665316, type: 2}
+  - {fileID: 11400000, guid: 416a7169450263748ba5490618544086, type: 2}
+  - {fileID: 11400000, guid: 7f74b3fd5bb633f4c9b232e0b4500493, type: 2}
+  - {fileID: 11400000, guid: bea5bea4bf9021648915a6e5216ede5c, type: 2}
+  - {fileID: 11400000, guid: 8f6d9fe428c20e74b82e1cd58672dbc0, type: 2}
+  - {fileID: 11400000, guid: e5fe920bcc278ec42b840e5a86e928f1, type: 2}
+  presets:
+  - Name: INTERCEPTOR
+    Modules:
+    - {fileID: 11400000, guid: a31b908562008584d859f247a3d005c0, type: 2}
+    - {fileID: 11400000, guid: 58d5a341792308048b91356cfd0b0fbd, type: 2}
+    - {fileID: 11400000, guid: 7f74b3fd5bb633f4c9b232e0b4500493, type: 2}
+    - {fileID: 11400000, guid: 7c655f22dc20f6944941992e1c0b4591, type: 2}
+    - {fileID: 11400000, guid: bc59082504cdd54408abc9a990b4e167, type: 2}
+    - {fileID: 11400000, guid: e5fe920bcc278ec42b840e5a86e928f1, type: 2}
+  - Name: RAIDER
+    Modules:
+    - {fileID: 11400000, guid: ca25cd34eb7f04741a50531a5c6b5e34, type: 2}
+    - {fileID: 11400000, guid: 70a2b90a36da7484498019de088c99ff, type: 2}
+    - {fileID: 11400000, guid: 1b2cf81af7a50264cab2f7c5f4aa141c, type: 2}
+    - {fileID: 11400000, guid: 7c655f22dc20f6944941992e1c0b4591, type: 2}
+    - {fileID: 11400000, guid: 8f6d9fe428c20e74b82e1cd58672dbc0, type: 2}
+    - {fileID: 11400000, guid: e5fe920bcc278ec42b840e5a86e928f1, type: 2}
+  - Name: SPOTTER
+    Modules:
+    - {fileID: 11400000, guid: d8d766ed0cba0064a9a22be19b665316, type: 2}
+    - {fileID: 11400000, guid: 416a7169450263748ba5490618544086, type: 2}
+    - {fileID: 11400000, guid: d9cbc9255aaf4004d9bd6d5d942ff89e, type: 2}
+    - {fileID: 11400000, guid: bea5bea4bf9021648915a6e5216ede5c, type: 2}
+    - {fileID: 11400000, guid: bc59082504cdd54408abc9a990b4e167, type: 2}
+    - {fileID: 11400000, guid: e5fe920bcc278ec42b840e5a86e928f1, type: 2}
+  cockpit: {fileID: 919132149155446097, guid: ff7f2a975faa0194384ec6779d4aca29, type: 3}
+  cockpitEye: {x: 0, y: 0.36, z: 1.62}

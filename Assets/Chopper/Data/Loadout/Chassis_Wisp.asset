@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d149d75e022ef944926b6cf54ffff19, type: 3}
+  m_Name: Chassis_Wisp
+  m_EditorClassIdentifier: Chopper.Simulation::Chopper.Simulation.Loadout.ChassisDefinition
+  id: 31
+  displayName: Wisp
+  chassisClass: 1
+  description: 'Arcus scout. The fastest chassis: light armour, smooth handling.'
+  baseHealth: 63
+  weightBudget: 60
+  unlockLevel: 27
+  slots: 000103050607y
+  prefab: {fileID: 2278820248915092622, guid: f2e2ebf4d293ae64ba2158d83ae8faea, type: 3}
+  flight:
+    CollectiveUp: 13.481999
+    CollectiveDown: 18
+    CollectiveResponse: 8.58
+    CollectiveLevel: 0.6
+    DiveLiftCut: 1
+    DiveResponse: 16
+    GravityScale: 1.425
+    TiltCompensation: 1
+    MaxCompensatedTiltDegrees: 60
+    TiltThrust: 2.1692631
+    PitchThrust: 1
+    MaxPitchRate: 132.00002
+    MaxYawRate: 102.66667
+    MaxRollRate: 205.33334
+    TurnResponse: 10.01
+    QuadraticDrag: {x: 0.004, y: 0.003, z: 0.0010695682}
+    LinearDrag: {x: 0.15, y: 0.35, z: 0.017968748}
+    Weathervane: 0.01
+    AutoLevel: 0
+    BankAngleDegrees: 30
+    BankResponse: 5.72
+    BoostAcceleration: 29.399998
+    BoostKick: 9
+    BoostDragScale: 0.55
+    BoostDuration: 3.3000002
+    BoostRechargeTime: 4.5
+    BoostRechargeDelay: 0.8
+    BoostStartEnergy: 0.2
+  crash:
+    SafeImpactSpeed: 5
+    SafeLandingSpeed: 7
+    LethalImpactSpeed: 32
+    Curve: 1.7
+    ToppleUpY: 0.5
+    ToppleMaxSpeed: 4
+    ToppleGrace: 1.5
+    ToppleDamagePerSecond: 0.2
+    InvertedUpY: -0.3
+    InvertedGrace: 0.5
+    InvertedDamagePerSecond: 0.5
+    RotorStrikeShare: 0.2
+    RotorScrapeDamagePerSecond: 0.35
+  repair:
+    Seconds: 10
+    InterruptCooldown: 5
+  defaultModules:
+  - {fileID: 11400000, guid: d8d766ed0cba0064a9a22be19b665316, type: 2}
+  - {fileID: 11400000, guid: 416a7169450263748ba5490618544086, type: 2}
+  - {fileID: 11400000, guid: 7f74b3fd5bb633f4c9b232e0b4500493, type: 2}
+  - {fileID: 11400000, guid: bea5bea4bf9021648915a6e5216ede5c, type: 2}
+  - {fileID: 11400000, guid: 8f6d9fe428c20e74b82e1cd58672dbc0, type: 2}
+  - {fileID: 11400000, guid: e5fe920bcc278ec42b840e5a86e928f1, type: 2}
+  presets:
+  - Name: INTERCEPTOR
+    Modules:
+    - {fileID: 11400000, guid: a31b908562008584d859f247a3d005c0, type: 2}
+    - {fileID: 11400000, guid: 58d5a341792308048b91356cfd0b0fbd, type: 2}
+    - {fileID: 11400000, guid: 7f74b3fd5bb633f4c9b232e0b4500493, type: 2}
+    - {fileID: 11400000, guid: 7c655f22dc20f6944941992e1c0b4591, type: 2}
+    - {fileID: 11400000, guid: bc59082504cdd54408abc9a990b4e167, type: 2}
+    - {fileID: 11400000, guid: e5fe920bcc278ec42b840e5a86e928f1, type: 2}
+  - Name: RAIDER
+    Modules:
+    - {fileID: 11400000, guid: ca25cd34eb7f04741a50531a5c6b5e34, type: 2}
+    - {fileID: 11400000, guid: 70a2b90a36da7484498019de088c99ff, type: 2}
+    - {fileID: 11400000, guid: 1b2cf81af7a50264cab2f7c5f4aa141c, type: 2}
+    - {fileID: 11400000, guid: 7c655f22dc20f6944941992e1c0b4591, type: 2}
+    - {fileID: 11400000, guid: 8f6d9fe428c20e74b82e1cd58672dbc0, type: 2}
+    - {fileID: 11400000, guid: e5fe920bcc278ec42b840e5a86e928f1, type: 2}
+  - Name: SPOTTER
+    Modules:
+    - {fileID: 11400000, guid: d8d766ed0cba0064a9a22be19b665316, type: 2}
+    - {fileID: 11400000, guid: 416a7169450263748ba5490618544086, type: 2}
+    - {fileID: 11400000, guid: d9cbc9255aaf4004d9bd6d5d942ff89e, type: 2}
+    - {fileID: 11400000, guid: bea5bea4bf9021648915a6e5216ede5c, type: 2}
+    - {fileID: 11400000, guid: bc59082504cdd54408abc9a990b4e167, type: 2}
+    - {fileID: 11400000, guid: e5fe920bcc278ec42b840e5a86e928f1, type: 2}
+  cockpit: {fileID: 919132149155446097, guid: 1e14d88ee31181d4fb1a77b3fd1cd3e3, type: 3}
+  cockpitEye: {x: 0, y: 0.36, z: 1.98}

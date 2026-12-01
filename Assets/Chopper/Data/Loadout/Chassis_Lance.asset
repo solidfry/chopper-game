@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d149d75e022ef944926b6cf54ffff19, type: 3}
+  m_Name: Chassis_Lance
+  m_EditorClassIdentifier: Chopper.Simulation::Chopper.Simulation.Loadout.ChassisDefinition
+  id: 32
+  displayName: Lance
+  chassisClass: 2
+  description: 'Arcus gunship. Sleek attack craft: high speed, precise turns.'
+  baseHealth: 90
+  weightBudget: 90
+  unlockLevel: 31
+  slots: 00010103050607y
+  prefab: {fileID: 6354116691247306787, guid: 9287bad366d73cc4ba9666f3eda9cce7, type: 3}
+  flight:
+    CollectiveUp: 13.481999
+    CollectiveDown: 18
+    CollectiveResponse: 6.6000004
+    CollectiveLevel: 0
+    DiveLiftCut: 1
+    DiveResponse: 16
+    GravityScale: 1.52
+    TiltCompensation: 1
+    MaxCompensatedTiltDegrees: 60
+    TiltThrust: 1.768421
+    PitchThrust: 1
+    MaxPitchRate: 110.00001
+    MaxYawRate: 85.55556
+    MaxRollRate: 171.11111
+    TurnResponse: 7.7000003
+    QuadraticDrag: {x: 0.004, y: 0.003, z: 0.0013392856}
+    LinearDrag: {x: 0.15, y: 0.15, z: 0.018749999}
+    Weathervane: 0.01
+    AutoLevel: 0
+    BankAngleDegrees: 30
+    BankResponse: 4.4
+    BoostAcceleration: 25.199999
+    BoostKick: 9
+    BoostDragScale: 0.55
+    BoostDuration: 3.8500001
+    BoostRechargeTime: 5.3999996
+    BoostRechargeDelay: 0.8
+    BoostStartEnergy: 0.2
+  crash:
+    SafeImpactSpeed: 5
+    SafeLandingSpeed: 7
+    LethalImpactSpeed: 32
+    Curve: 1.7
+    ToppleUpY: 0.5
+    ToppleMaxSpeed: 4
+    ToppleGrace: 1.5
+    ToppleDamagePerSecond: 0.2
+    InvertedUpY: -0.3
+    InvertedGrace: 0.5
+    InvertedDamagePerSecond: 0.5
+    RotorStrikeShare: 0.2
+    RotorScrapeDamagePerSecond: 0.35
+  repair:
+    Seconds: 10
+    InterruptCooldown: 5
+  defaultModules:
+  - {fileID: 11400000, guid: d8d766ed0cba0064a9a22be19b665316, type: 2}
+  - {fileID: 11400000, guid: 416a7169450263748ba5490618544086, type: 2}
+  - {fileID: 11400000, guid: 58d5a341792308048b91356cfd0b0fbd, type: 2}
+  - {fileID: 11400000, guid: 7f74b3fd5bb633f4c9b232e0b4500493, type: 2}
+  - {fileID: 11400000, guid: bea5bea4bf9021648915a6e5216ede5c, type: 2}
+  - {fileID: 11400000, guid: 8f6d9fe428c20e74b82e1cd58672dbc0, type: 2}
+  - {fileID: 11400000, guid: e5fe920bcc278ec42b840e5a86e928f1, type: 2}
+  presets:
+  - Name: STRIKE
+    Modules:
+    - {fileID: 11400000, guid: 1b915674bb412374eaf47267790f05eb, type: 2}
+    - {fileID: 11400000, guid: f34fdca821ad3ae49955e4c385332d07, type: 2}
+    - {fileID: 11400000, guid: 58d5a341792308048b91356cfd0b0fbd, type: 2}
+    - {fileID: 11400000, guid: 7f74b3fd5bb633f4c9b232e0b4500493, type: 2}
+    - {fileID: 11400000, guid: bea5bea4bf9021648915a6e5216ede5c, type: 2}
+    - {fileID: 11400000, guid: 8f6d9fe428c20e74b82e1cd58672dbc0, type: 2}
+    - {fileID: 11400000, guid: 8c9a88710fc2d3b4bacffc423564400b, type: 2}
+  - Name: BRAWLER
+    Modules:
+    - {fileID: 11400000, guid: d8d766ed0cba0064a9a22be19b665316, type: 2}
+    - {fileID: 11400000, guid: 256865a958c8dc74ebe19d6511fea1b5, type: 2}
+    - {fileID: 11400000, guid: 416a7169450263748ba5490618544086, type: 2}
+    - {fileID: 11400000, guid: 7f74b3fd5bb633f4c9b232e0b4500493, type: 2}
+    - {fileID: 11400000, guid: 7c655f22dc20f6944941992e1c0b4591, type: 2}
+    - {fileID: 11400000, guid: 8f6d9fe428c20e74b82e1cd58672dbc0, type: 2}
+    - {fileID: 11400000, guid: e5fe920bcc278ec42b840e5a86e928f1, type: 2}
+  - Name: SIEGE
+    Modules:
+    - {fileID: 11400000, guid: fc2fa2b27623e2447ba4c114a194d1fd, type: 2}
+    - {fileID: 11400000, guid: b36e91d80d004304b8051b3e168f2655, type: 2}
+    - {fileID: 11400000, guid: f34fdca821ad3ae49955e4c385332d07, type: 2}
+    - {fileID: 11400000, guid: d9cbc9255aaf4004d9bd6d5d942ff89e, type: 2}
+    - {fileID: 11400000, guid: bea5bea4bf9021648915a6e5216ede5c, type: 2}
+    - {fileID: 11400000, guid: 8f6d9fe428c20e74b82e1cd58672dbc0, type: 2}
+    - {fileID: 11400000, guid: 8c9a88710fc2d3b4bacffc423564400b, type: 2}
+  cockpit: {fileID: 919132149155446097, guid: eb886074489890447ad41c07f8716cee, type: 3}
+  cockpitEye: {x: 0, y: 0.48, z: 1.5}

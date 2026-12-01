@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d149d75e022ef944926b6cf54ffff19, type: 3}
+  m_Name: Chassis_Nightfreight
+  m_EditorClassIdentifier: Chopper.Simulation::Chopper.Simulation.Loadout.ChassisDefinition
+  id: 14
+  displayName: Nightfreight
+  chassisClass: 4
+  description: 'Switchyard lifter. Four-wheel freight hauler: big lift, long boost.'
+  baseHealth: 126
+  weightBudget: 110
+  unlockLevel: 11
+  slots: 0001030304050607y
+  prefab: {fileID: 3008077294642913749, guid: c59cbd4e3b64da845989de7576c2beb0, type: 3}
+  flight:
+    CollectiveUp: 16.852499
+    CollectiveDown: 18
+    CollectiveResponse: 3.5099998
+    CollectiveLevel: 0
+    DiveLiftCut: 1
+    DiveResponse: 16
+    GravityScale: 1.9949999
+    TiltCompensation: 1
+    MaxCompensatedTiltDegrees: 60
+    TiltThrust: 1.0361905
+    PitchThrust: 1
+    MaxPitchRate: 63.000004
+    MaxYawRate: 48.999996
+    MaxRollRate: 97.99999
+    TurnResponse: 4.0950003
+    QuadraticDrag: {x: 0.004, y: 0.003, z: 0.0023851013}
+    LinearDrag: {x: 0.15, y: 0.15, z: 0.021942934}
+    Weathervane: 0.01
+    AutoLevel: 0
+    BankAngleDegrees: 30
+    BankResponse: 2.34
+    BoostAcceleration: 19
+    BoostKick: 9
+    BoostDragScale: 0.55
+    BoostDuration: 5.1749997
+    BoostRechargeTime: 6.5
+    BoostRechargeDelay: 0.8
+    BoostStartEnergy: 0.2
+  crash:
+    SafeImpactSpeed: 5
+    SafeLandingSpeed: 7
+    LethalImpactSpeed: 32
+    Curve: 1.7
+    ToppleUpY: 0.5
+    ToppleMaxSpeed: 4
+    ToppleGrace: 1.5
+    ToppleDamagePerSecond: 0.2
+    InvertedUpY: -0.3
+    InvertedGrace: 0.5
+    InvertedDamagePerSecond: 0.5
+    RotorStrikeShare: 0.2
+    RotorScrapeDamagePerSecond: 0.35
+  repair:
+    Seconds: 10
+    InterruptCooldown: 5
+  defaultModules:
+  - {fileID: 11400000, guid: d8d766ed0cba0064a9a22be19b665316, type: 2}
+  - {fileID: 11400000, guid: 416a7169450263748ba5490618544086, type: 2}
+  - {fileID: 11400000, guid: 7f74b3fd5bb633f4c9b232e0b4500493, type: 2}
+  - {fileID: 0}
+  - {fileID: 11400000, guid: 1bfb4afa4f5abc445a21546a4053007f, type: 2}
+  - {fileID: 11400000, guid: bea5bea4bf9021648915a6e5216ede5c, type: 2}
+  - {fileID: 11400000, guid: 8f6d9fe428c20e74b82e1cd58672dbc0, type: 2}
+  - {fileID: 11400000, guid: e5fe920bcc278ec42b840e5a86e928f1, type: 2}
+  presets:
+  - Name: HAULER
+    Modules:
+    - {fileID: 11400000, guid: d8d766ed0cba0064a9a22be19b665316, type: 2}
+    - {fileID: 11400000, guid: 416a7169450263748ba5490618544086, type: 2}
+    - {fileID: 11400000, guid: 7f74b3fd5bb633f4c9b232e0b4500493, type: 2}
+    - {fileID: 11400000, guid: 1b2cf81af7a50264cab2f7c5f4aa141c, type: 2}
+    - {fileID: 11400000, guid: 1bfb4afa4f5abc445a21546a4053007f, type: 2}
+    - {fileID: 11400000, guid: 8723ad57147892a49a0631b2a7778170, type: 2}
+    - {fileID: 11400000, guid: 8f6d9fe428c20e74b82e1cd58672dbc0, type: 2}
+    - {fileID: 11400000, guid: 8c9a88710fc2d3b4bacffc423564400b, type: 2}
+  - Name: RUNNER
+    Modules:
+    - {fileID: 11400000, guid: d8d766ed0cba0064a9a22be19b665316, type: 2}
+    - {fileID: 11400000, guid: 58d5a341792308048b91356cfd0b0fbd, type: 2}
+    - {fileID: 11400000, guid: 7f74b3fd5bb633f4c9b232e0b4500493, type: 2}
+    - {fileID: 0}
+    - {fileID: 11400000, guid: 1bfb4afa4f5abc445a21546a4053007f, type: 2}
+    - {fileID: 11400000, guid: bea5bea4bf9021648915a6e5216ede5c, type: 2}
+    - {fileID: 11400000, guid: bc59082504cdd54408abc9a990b4e167, type: 2}
+    - {fileID: 11400000, guid: e5fe920bcc278ec42b840e5a86e928f1, type: 2}
+  cockpit: {fileID: 919132149155446097, guid: 6ae12ef1162cc54428f42fbf5b0cc6bb, type: 3}
+  cockpitEye: {x: 0, y: 0.5, z: 2.72}

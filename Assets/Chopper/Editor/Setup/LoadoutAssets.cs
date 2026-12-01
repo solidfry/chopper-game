@@ -37,6 +37,7 @@ namespace Chopper.Editor.Setup
             {
                 EnsureClasses(existing);
                 EnsureWinchStats();
+                ChassisLines.Ensure(existing);
                 EnsurePresets(existing);
                 return existing;
             }
@@ -107,6 +108,7 @@ namespace Chopper.Editor.Setup
             AssetDatabase.CreateAsset(catalog, CatalogPath);
             AssetDatabase.SaveAssets();
             Debug.Log($"Created {CatalogPath}: 4 chassis, {modules.Count} modules, 4 weapons.");
+            ChassisLines.Ensure(catalog);
             return catalog;
         }
 
