@@ -29,6 +29,8 @@
       <ui:VisualElement class="hangar__header-group hangar__header-group--chassis">
         <ui:Label text="// CHASSIS" class="hangar__section chopper-title" />
         <ui:VisualElement name="chassis-grid" class="hangar__chassis-grid" />
+        <!-- Brand picker of the selected class (filled by HangarView): previous, maker mark, maker and name, next. -->
+        <ui:VisualElement name="brand-bar" class="hangar-brand" />
       </ui:VisualElement>
       <ui:VisualElement class="hangar__header-group hangar__header-group--pilot">
         <ui:Label text="// PILOT" class="hangar__section chopper-title" />

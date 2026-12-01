@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Chopper.Presentation.Hangar;
 using Chopper.Simulation.Flight;
 using Chopper.Simulation.Loadout;
@@ -100,6 +101,39 @@ namespace Chopper.Tests
             Assert.That(model.Fitted, Is.EqualTo(new[] { _gun, _rotor }));
             Assert.That(model.FocusedSlot, Is.EqualTo(HangarModel.Overview));
             Assert.That(model.CanLaunch, Is.True);
+        }
+
+        [Test]
+        public void ClassPicker_OneCardPerClassAndBrandsCycleWithinIt()
+        {
+            var scout = _catalog.Chassis[0];
+            var gunship = _catalog.Chassis[1];
+            scout.SetClass(ChassisClass.Scout);
+            gunship.SetClass(ChassisClass.Gunship);
+            var thirdrail = Chassis(12, "Thirdrail", budget: 99f, new[] { SlotType.Nose, SlotType.Rotor, SlotType.Rotor }, new[] { _gun, _rotor, _rotor });
+            thirdrail.SetClass(ChassisClass.Gunship);
+            thirdrail.SetMaker("Switchyard Flight Works", null);
+            _catalog.Initialise(new[] { scout, gunship, thirdrail }, new[] { _gun, _heavyGun, _laser, _rotor });
+
+            var model = new HangarModel(_catalog, null, null, null);
+            Assert.That(model.ClassCards.Select(c => c.Name), Is.EqualTo(new[] { "SCOUT", "GUNSHIP" }));
+
+            model.SelectClass(1);
+            Assert.That(model.Chassis, Is.SameAs(gunship));
+            Assert.That(model.Brands.Select(b => b.Name), Is.EqualTo(new[] { "GUNSHIP", "THIRDRAIL" }));
+            Assert.That(model.Brands[0].Maker, Is.EqualTo("STANDARD ISSUE"));
+            Assert.That(model.Brands[1].Maker, Is.EqualTo("SWITCHYARD FLIGHT WORKS"));
+
+            model.CycleBrand(1);
+            Assert.That(model.Chassis, Is.SameAs(thirdrail));
+            Assert.That(model.ClassCards[1].Weight, Is.EqualTo("99"), "the class card shows the picked brand");
+            model.CycleBrand(1);
+            Assert.That(model.Chassis, Is.SameAs(gunship), "wraps round");
+
+            model.CycleBrand(-1);
+            model.SelectClass(0);
+            model.SelectClass(1);
+            Assert.That(model.Chassis, Is.SameAs(thirdrail), "a class remembers its last brand");
         }
 
         [Test]

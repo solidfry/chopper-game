@@ -78,6 +78,7 @@ namespace Chopper.UI.Hangar
         private Label _chassisName;
         private Label _chassisDescription;
         private VisualElement _chassisGrid;
+        private VisualElement _brandBar;
         private DropdownField _preset;
         private TextField _presetName;
         private Button _presetSave;
@@ -192,6 +193,7 @@ namespace Chopper.UI.Hangar
             _chassisName = _root.Q<Label>("chassis-name");
             _chassisDescription = _root.Q<Label>("chassis-description");
             _chassisGrid = _root.Q("chassis-grid");
+            _brandBar = _root.Q("brand-bar");
             _preset = _root.Q<DropdownField>("preset");
             _presetName = _root.Q<TextField>("preset-name");
             _presetSave = _root.Q<Button>("preset-save");
@@ -373,13 +375,13 @@ namespace Chopper.UI.Hangar
         private void BuildChassisCards()
         {
             _chassisGrid.Clear();
-            for (var i = 0; i < _model.ChassisCards.Count; i++)
+            for (var i = 0; i < _model.ClassCards.Count; i++)
             {
                 var index = i;
-                var data = _model.ChassisCards[i];
-                var card = new Button(() => _model.SelectChassis(index));
+                var data = _model.ClassCards[i];
+                var card = new Button(() => _model.SelectClass(index));
                 card.AddToClassList("hangar-chassis");
-                card.EnableInClassList(ActiveCardClass, i == _model.ChassisIndex);
+                card.EnableInClassList(ActiveCardClass, i == _model.ClassIndex);
                 // Top: name, and the class mastery as a small badge on the right.
                 var head = new VisualElement { pickingMode = PickingMode.Ignore };
                 head.AddToClassList("hangar-chassis__head");
@@ -395,6 +397,47 @@ namespace Chopper.UI.Hangar
                 card.Add(stats);
                 _chassisGrid.Add(card);
             }
+            BuildBrandBar();
+        }
+
+        /// <summary>
+        /// The brands of the selected class (owner, 1 Dec 2026): ‹ and › cycle them, wrapping round; the mark, maker, name,
+        /// lock level and position show the one on the pad.
+        /// </summary>
+        private void BuildBrandBar()
+        {
+            if (_brandBar == null) return;
+            _brandBar.Clear();
+            var brands = _model.Brands;
+            var shown = _model.BrandIndex;
+            if (shown < 0 || shown >= brands.Count) return;
+            var brand = brands[shown];
+            var many = brands.Count > 1;
+
+            var previous = new Button(() => _model.CycleBrand(-1)) { text = "‹" };
+            previous.AddToClassList("hangar-brand__arrow");
+            previous.SetEnabled(many);
+            _brandBar.Add(previous);
+
+            var mark = new VisualElement { pickingMode = PickingMode.Ignore };
+            mark.AddToClassList("hangar-brand__mark");
+            if (brand.Mark != null) mark.style.backgroundImage = new StyleBackground(brand.Mark);
+            else mark.AddToClassList("hangar-brand__mark--none");
+            _brandBar.Add(mark);
+
+            var text = new VisualElement { pickingMode = PickingMode.Ignore };
+            text.AddToClassList("hangar-brand__text");
+            text.Add(Text(brand.Maker, "hangar-brand__maker"));
+            text.Add(Text(brand.Name, "hangar-brand__name", title: true));
+            _brandBar.Add(text);
+
+            if (brand.Locked) _brandBar.Add(Text($"LVL {brand.UnlockLevel}", "hangar-brand__lock"));
+            _brandBar.Add(Text($"{shown + 1}/{brands.Count}", "hangar-brand__count"));
+
+            var next = new Button(() => _model.CycleBrand(1)) { text = "›" };
+            next.AddToClassList("hangar-brand__arrow");
+            next.SetEnabled(many);
+            _brandBar.Add(next);
         }
 
         /// <summary>Training map list (online matches get a random map from the server). Hidden with no maps.</summary>

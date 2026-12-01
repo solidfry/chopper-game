@@ -114,6 +114,28 @@ namespace Chopper.Presentation.Hangar
         }
     }
 
+    /// <summary>One brand of the selected class in the brand picker: the chassis name, its maker and mark, and its lock.</summary>
+    public readonly struct HangarBrandRow
+    {
+        public readonly string Name;
+        /// <summary>"SWITCHYARD FLIGHT WORKS"; "STANDARD ISSUE" for a chassis with no maker.</summary>
+        public readonly string Maker;
+        /// <summary>The maker's mark; null = none.</summary>
+        public readonly UnityEngine.Texture2D Mark;
+        /// <summary>The account level is below <see cref="UnlockLevel"/>.</summary>
+        public readonly bool Locked;
+        public readonly int UnlockLevel;
+
+        public HangarBrandRow(string name, string maker, UnityEngine.Texture2D mark, bool locked, int unlockLevel)
+        {
+            Name = name;
+            Maker = maker;
+            Mark = mark;
+            Locked = locked;
+            UnlockLevel = unlockLevel;
+        }
+    }
+
     /// <summary>
     /// Until progression (Phase 5): the hangar shows unlock levels but lets you fit everything. The server checks
     /// unlocks on its side.
@@ -151,6 +173,12 @@ namespace Chopper.Presentation.Hangar
         private readonly List<ModuleDefinition> _options = new();
         private readonly List<string> _chassisNames = new();
         private readonly List<HangarChassisCard> _chassisCards = new();
+        // Class picker (owner, 1 Dec 2026): one card per class; the brands (maker variants) of a class are cycled below.
+        private readonly List<ChassisClass> _classes = new();
+        private readonly Dictionary<ChassisClass, List<int>> _brandsOf = new();
+        private readonly Dictionary<ChassisClass, int> _lastBrand = new();
+        private readonly List<HangarChassisCard> _classCards = new();
+        private readonly List<HangarBrandRow> _brandRows = new();
         private readonly List<string> _skinNames = new();
         private readonly List<string> _presetNames = new();
         private readonly List<HangarSkinRow> _skinRows = new();
@@ -185,11 +213,17 @@ namespace Chopper.Presentation.Hangar
             var savedMap = _store?.TrainingMap;
             TrainingMapIndex = Math.Max(0, _trainingMaps.FindIndex(m => m.Scene == savedMap));
 
-            foreach (var chassis in _catalog.Chassis)
+            for (var i = 0; i < _catalog.Chassis.Count; i++)
             {
+                var chassis = _catalog.Chassis[i];
                 _chassisNames.Add(chassis != null ? chassis.DisplayName.ToUpperInvariant() : "?");
                 _chassisCards.Add(Card(chassis));
+                if (chassis == null) continue;
+                if (!_brandsOf.TryGetValue(chassis.Class, out var brands)) _brandsOf[chassis.Class] = brands = new List<int>();
+                brands.Add(i);
             }
+            _classes.AddRange(_brandsOf.Keys);
+            _classes.Sort();
             if (_skins != null)
                 foreach (var skin in _skins.Skins) _skinNames.Add(skin.DisplayName.ToUpperInvariant());
             _maxHealth = MaxHealth();
@@ -274,6 +308,31 @@ namespace Chopper.Presentation.Hangar
         public bool Searching { get; private set; }
         /// <summary>What the search is doing, or why it stopped; empty when idle.</summary>
         public string MatchStatus { get; private set; } = "";
+
+        /// <summary>One card per chassis class (Scout, Gunship, Assault, Lifter), showing the brand last picked in it.</summary>
+        public IReadOnlyList<HangarChassisCard> ClassCards => _classCards;
+        /// <summary>The card of the shown chassis's class.</summary>
+        public int ClassIndex => Chassis != null ? _classes.IndexOf(Chassis.Class) : -1;
+        /// <summary>The brands of the shown class, in catalog order.</summary>
+        public IReadOnlyList<HangarBrandRow> Brands => _brandRows;
+        /// <summary>The shown chassis in <see cref="Brands"/>.</summary>
+        public int BrandIndex => Chassis != null && _brandsOf.TryGetValue(Chassis.Class, out var brands) ? brands.IndexOf(ChassisIndex) : -1;
+
+        /// <summary>Shows a class, with the brand last picked in it (else its first).</summary>
+        public void SelectClass(int index)
+        {
+            if (index < 0 || index >= _classes.Count) return;
+            var chassisClass = _classes[index];
+            SelectChassis(_lastBrand.TryGetValue(chassisClass, out var last) ? last : _brandsOf[chassisClass][0]);
+        }
+
+        /// <summary>The next (+1) or previous (-1) brand of the shown class; wraps round.</summary>
+        public void CycleBrand(int step)
+        {
+            if (Chassis == null || !_brandsOf.TryGetValue(Chassis.Class, out var brands) || brands.Count < 2) return;
+            var next = ((brands.IndexOf(ChassisIndex) + step) % brands.Count + brands.Count) % brands.Count;
+            SelectChassis(brands[next]);
+        }
 
         public void SelectChassis(int index)
         {
@@ -491,6 +550,30 @@ namespace Chopper.Presentation.Hangar
             return modules;
         }
 
+        /// <summary>Class cards (each shows its last-picked brand's numbers) and the brand rows of the shown class.</summary>
+        private void BuildClassPicker()
+        {
+            if (Chassis != null) _lastBrand[Chassis.Class] = ChassisIndex;
+            _classCards.Clear();
+            foreach (var chassisClass in _classes)
+            {
+                var index = _lastBrand.TryGetValue(chassisClass, out var last) ? last : _brandsOf[chassisClass][0];
+                var card = _chassisCards[index];
+                var name = chassisClass == ChassisClass.None ? card.Name : chassisClass.ToString().ToUpperInvariant();
+                _classCards.Add(new HangarChassisCard(name, card.Slots, card.Weight, card.Mastery));
+            }
+
+            _brandRows.Clear();
+            if (Chassis == null || !_brandsOf.TryGetValue(Chassis.Class, out var brands)) return;
+            foreach (var index in brands)
+            {
+                var chassis = _catalog.Chassis[index];
+                var level = _catalog.TryGetChassis(chassis.Id, out var spec) ? spec.UnlockLevel : 0;
+                var maker = string.IsNullOrEmpty(chassis.Maker) ? "STANDARD ISSUE" : chassis.Maker.ToUpperInvariant();
+                _brandRows.Add(new HangarBrandRow(_chassisNames[index], maker, chassis.MakerMark, _unlocks.Level < level, level));
+            }
+        }
+
         private HangarChassisCard Card(ChassisDefinition chassis)
         {
             if (chassis == null || !_catalog.TryGetChassis(chassis.Id, out var spec)) return new HangarChassisCard("?", "", "", 0);
@@ -502,6 +585,7 @@ namespace Chopper.Presentation.Hangar
         private void Refresh()
         {
             _hovered = -1;
+            BuildClassPicker();
             BuildPresetNames();
             BuildSkins();
             BuildSlots();

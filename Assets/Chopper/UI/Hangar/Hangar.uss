@@ -225,6 +225,91 @@
   border-color: var(--chopper-pink);
 }
 
+/* ---- Brand picker under the class cards: ‹ mark MAKER / NAME  LVL  n/m › ---- */
+
+.hangar-brand {
+  flex-direction: row;
+  align-items: center;
+  height: 48px;
+  margin-top: 6px;
+  padding: 0 4px;
+  background-color: var(--chopper-pink-dark);
+  border-width: var(--chopper-border-width);
+  border-color: var(--chopper-pink);
+}
+
+.hangar-brand__arrow {
+  width: 34px;
+  height: 36px;
+  margin: 0;
+  padding: 0 0 3px 0;
+  font-size: 26px;
+  -unity-text-align: middle-center;
+  color: var(--chopper-pink);
+  background-color: rgba(0, 0, 0, 0.35);
+  border-width: 1px;
+  border-color: var(--chopper-pink);
+  border-radius: 0;
+}
+
+.hangar-brand__arrow:hover,
+.hangar-brand__arrow:focus {
+  color: var(--chopper-pink-dark);
+  background-color: var(--chopper-pink);
+}
+
+.hangar-brand__mark {
+  width: 36px;
+  height: 36px;
+  margin: 0 10px 0 12px;
+  -unity-background-scale-mode: scale-to-fit;
+}
+
+/* No maker mark: a dim empty frame keeps the layout. */
+.hangar-brand__mark--none {
+  border-width: 1px;
+  border-color: var(--chopper-green-faint);
+}
+
+.hangar-brand__text {
+  flex-grow: 1;
+  flex-shrink: 1;
+  overflow: hidden;
+}
+
+.hangar-brand__maker {
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--chopper-pink);
+  opacity: 0.8;
+  padding: 0;
+  margin: 0;
+}
+
+.hangar-brand__name {
+  font-size: 16px;
+  color: var(--chopper-text);
+  padding: 0;
+  margin: 0;
+}
+
+.hangar-brand__lock {
+  font-size: 10px;
+  color: var(--chopper-pink);
+  padding: 2px 6px;
+  margin: 0 8px;
+  border-width: 1px;
+  border-color: var(--chopper-pink);
+}
+
+.hangar-brand__count {
+  font-size: 11px;
+  color: var(--chopper-text);
+  opacity: 0.6;
+  margin: 0 10px 0 0;
+  padding: 0;
+}
+
 /* ---- Saved builds ---- */
 
 .hangar__preset-buttons {

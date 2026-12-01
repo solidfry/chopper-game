@@ -38,6 +38,12 @@ namespace Chopper.Simulation.Loadout
                                  "Empty = only the default loadout.")]
         private ChassisPreset[] presets = System.Array.Empty<ChassisPreset>();
 
+        [Header("Maker (hangar brand picker)")]
+        [SerializeField, Tooltip("The company that builds this chassis (\"Switchyard Flight Works\"). Empty = standard issue.")]
+        private string maker;
+        [SerializeField, Tooltip("The maker's mark (Assets/Chopper/UI/Logos/Mark_*). Empty = no logo.")]
+        private Texture2D makerMark;
+
         [Header("Cockpit (client only: your own chopper, in cockpit views)")]
         [SerializeField, Tooltip("Interior model in chassis space (kit model Cockpit_<chassis>). Empty = no interior.")]
         private GameObject cockpit;
@@ -60,6 +66,15 @@ namespace Chopper.Simulation.Loadout
         public void SetPresets(ChassisPreset[] value) => presets = value ?? System.Array.Empty<ChassisPreset>();
         public GameObject Cockpit => cockpit;
         public Vector3 CockpitEye => cockpitEye;
+        public string Maker => maker ?? "";
+        public Texture2D MakerMark => makerMark;
+
+        /// <summary>Editor only: used by the setup tool.</summary>
+        public void SetMaker(string company, Texture2D mark)
+        {
+            maker = company;
+            makerMark = mark;
+        }
 
         /// <summary>Editor only: used by the setup tool.</summary>
         public void SetDefaults(GameObject chassisPrefab, ModuleDefinition[] modules)

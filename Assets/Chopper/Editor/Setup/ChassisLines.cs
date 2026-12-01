@@ -23,11 +23,14 @@ namespace Chopper.Editor.Setup
         /// </summary>
         private readonly struct Trait
         {
+            public readonly string Company, Mark;
             public readonly float Health, Budget;
             public readonly LoadoutAssets.Handling Handling;
 
-            public Trait(float health, float budget, LoadoutAssets.Handling handling)
+            public Trait(string company, string mark, float health, float budget, LoadoutAssets.Handling handling)
             {
+                Company = company;
+                Mark = mark;
                 Health = health;
                 Budget = budget;
                 Handling = handling;
@@ -35,13 +38,13 @@ namespace Chopper.Editor.Setup
         }
 
         // Switchyard Flight Works Mk III: rail-yard industrial. Tough and roomy, heavier on the stick, long boost.
-        private static readonly Trait Switchyard = new(1.15f, 1.10f, new LoadoutAssets.Handling(turn: 0.9f, gravity: 1.05f,
+        private static readonly Trait Switchyard = new("Switchyard Flight Works", "switchyard", 1.15f, 1.10f, new LoadoutAssets.Handling(turn: 0.9f, gravity: 1.05f,
             collective: 1.05f, speed: 0.92f, push: 0.95f, response: 0.9f, boost: 0.95f, boostSeconds: 1.15f, refill: 1f));
         // Vanta Dynamics Blackline: black-ops. Punchy and quick to answer, short hard boost, a little less armour.
-        private static readonly Trait Blackline = new(0.95f, 0.95f, new LoadoutAssets.Handling(turn: 1.05f, gravity: 1f,
+        private static readonly Trait Blackline = new("Vanta Dynamics", "vanta", 0.95f, 0.95f, new LoadoutAssets.Handling(turn: 1.05f, gravity: 1f,
             collective: 1f, speed: 1.05f, push: 1.1f, response: 1.15f, boost: 1.15f, boostSeconds: 0.85f, refill: 0.9f));
         // Arcus Aerodyne: premium and sleek. Fastest and smoothest, lightest armour.
-        private static readonly Trait Arcus = new(0.9f, 1f, new LoadoutAssets.Handling(turn: 1.1f, gravity: 0.95f,
+        private static readonly Trait Arcus = new("Arcus Aerodyne", "arcus", 0.9f, 1f, new LoadoutAssets.Handling(turn: 1.1f, gravity: 0.95f,
             collective: 1.05f, speed: 1.12f, push: 1.05f, response: 1.1f, boost: 1.05f, boostSeconds: 1.1f, refill: 0.9f));
 
         private readonly struct Row
@@ -89,6 +92,7 @@ namespace Chopper.Editor.Setup
         {
             if (catalog == null) return false;
             var chassis = catalog.Chassis.Where(c => c != null).ToList();
+            EnsureMakers(chassis);
             var created = new List<(ChassisDefinition Variant, ChassisDefinition Base)>();
             foreach (var row in Rows)
             {
@@ -112,6 +116,7 @@ namespace Chopper.Editor.Setup
                     Mathf.Round(spec.WeightBudget * row.Trait.Budget), row.Level, spec.Slots.ToArray(),
                     Flight(classChassis.Flight, row.Trait.Handling));
                 variant.SetClass(row.Class);
+                variant.SetMaker(row.Trait.Company, Mark(row.Trait.Mark));
                 // Its own kit model and interior: step 6 builds them (a copied class prefab would stop it).
                 var serialized = new SerializedObject(variant);
                 serialized.FindProperty("prefab").objectReferenceValue = null;
@@ -130,6 +135,23 @@ namespace Chopper.Editor.Setup
             Debug.Log($"Setup: added {created.Count} chassis variant(s): {string.Join(", ", created.Select(c => c.Variant.DisplayName))}.");
             return true;
         }
+
+        /// <summary>Variants made before the maker field get their maker and mark.</summary>
+        private static void EnsureMakers(IEnumerable<ChassisDefinition> chassis)
+        {
+            foreach (var definition in chassis)
+            {
+                var row = Rows.FirstOrDefault(r => definition.name == $"Chassis_{r.Name}");
+                if (row.Name == null) continue;
+                var mark = Mark(row.Trait.Mark);
+                if (definition.Maker == row.Trait.Company && definition.MakerMark == mark) continue;
+                definition.SetMaker(row.Trait.Company, mark);
+                EditorUtility.SetDirty(definition);
+            }
+        }
+
+        private static Texture2D Mark(string key) =>
+            AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Chopper/UI/Logos/Mark_{key}.png");
 
         /// <summary>The class flight times the maker trait (<see cref="LoadoutAssets.Scaled"/> with values made relative).</summary>
         private static FlightTuning Flight(FlightTuning source, in LoadoutAssets.Handling trait) =>
