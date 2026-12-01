@@ -1,0 +1,115 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Maker logos</title>
+<!-- Placeholder maker logos (1 Dec 2026). Palette and fonts from the style guide (ChopperTheme.uss).
+     Render one with render.ps1: the URL hash (#switchyard, #vanta, #arcus) picks the logo; #mark-arcus shows only the mark. -->
+<style>
+  @font-face { font-family: KarnivoreBold; src: url("../../Assets/Fonts/Karnivore/KARNIVOB.ttf"); }
+  @font-face { font-family: KarnivoreLite; src: url("../../Assets/Fonts/Karnivore/KARNIVOL.ttf"); }
+  @font-face { font-family: Chakra; src: url("../../Assets/Fonts/ChakraPetch/ChakraPetch-Medium.ttf"); }
+  :root {
+    --yellow: #FFDF6B; --yellow-dark: #292721;
+    --red: #FF4246; --red-dark: #2A1A1A;
+    --cyan: #00F0FF; --cyan-dark: #1C2829;
+    --ink: #F2F4F5;
+  }
+  html, body { margin: 0; background: transparent; }
+  .logo { display: none; width: 1200px; height: 400px; box-sizing: border-box; padding: 50px 60px;
+          align-items: center; gap: 48px; }
+  .logo.on, body.all .logo { display: flex; }
+  body.all { background: #0b0d0e; }
+  .mark { width: 300px; height: 300px; flex: none; }
+  .words { display: flex; flex-direction: column; justify-content: center; }
+  .name { font-size: 132px; line-height: .95; letter-spacing: 6px; }
+  .sub { font-family: Chakra; font-size: 34px; letter-spacing: 18px; margin-top: 14px; }
+  .tag { font-family: Chakra; font-size: 22px; letter-spacing: 8px; margin-top: 18px; padding: 6px 14px;
+         align-self: flex-start; }
+  body.markonly .words { display: none; }
+  body.markonly .logo { width: 400px; padding: 50px; }
+
+  #switchyard .name { font-family: KarnivoreBold; color: var(--yellow); font-size: 100px; letter-spacing: 2px; }
+  #switchyard .sub { color: var(--ink); }
+  #switchyard .tag { color: var(--yellow-dark); background: var(--yellow); }
+
+  #vanta .name { font-family: KarnivoreBold; color: var(--ink); letter-spacing: 22px; }
+  #vanta .sub { color: var(--ink); opacity: .75; }
+  #vanta .tag { color: var(--red); border: 2px solid var(--red); background: var(--red-dark); }
+
+  #arcus .name { font-family: KarnivoreLite; color: var(--ink); letter-spacing: 26px; }
+  #arcus .sub { color: var(--cyan); }
+  #arcus .tag { color: var(--cyan); border-top: 2px solid var(--cyan); padding: 8px 0 0; }
+</style>
+</head>
+<body>
+<!-- Switchyard Flight Works: a rail switch (the track splits) in a chamfered yard plate with a hazard strip. -->
+<div class="logo" id="switchyard">
+  <svg class="mark" viewBox="0 0 200 200">
+    <defs>
+      <clipPath id="plate"><path d="M40 8 H160 L192 40 V160 L160 192 H40 L8 160 V40 Z"/></clipPath>
+      <pattern id="hazard" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="11" height="22" fill="#FFDF6B"/>
+      </pattern>
+    </defs>
+    <path d="M40 8 H160 L192 40 V160 L160 192 H40 L8 160 V40 Z" fill="#292721"/>
+    <g clip-path="url(#plate)">
+      <rect x="0" y="164" width="200" height="40" fill="url(#hazard)"/>
+      <rect x="0" y="160" width="200" height="5" fill="#FFDF6B"/>
+    </g>
+    <!-- sleepers -->
+    <g fill="#FFDF6B" opacity=".55">
+      <rect x="62" y="132" width="76" height="9"/><rect x="62" y="110" width="76" height="9"/>
+    </g>
+    <!-- straight track and diverging track -->
+    <g fill="none" stroke="#FFDF6B" stroke-width="12" stroke-linecap="square">
+      <path d="M78 150 V36"/><path d="M122 150 V96"/>
+      <path d="M122 96 C122 70 138 54 160 40"/>
+      <path d="M100 96 C100 70 118 50 142 34" stroke-width="8"/>
+    </g>
+    <path d="M40 8 H160 L192 40 V160 L160 192 H40 L8 160 V40 Z" fill="none" stroke="#FFDF6B" stroke-width="7"/>
+  </svg>
+  <div class="words">
+    <div class="name">SWITCHYARD</div>
+    <div class="sub">FLIGHT WORKS</div>
+    <div class="tag">MK III · HEAVY ROTORCRAFT</div>
+  </div>
+</div>
+
+<!-- Vanta Dynamics: two blades make a V over a single red line (the Blackline). -->
+<div class="logo" id="vanta">
+  <svg class="mark" viewBox="0 0 200 200">
+    <path d="M14 34 H62 L104 132 L92 160 Z" fill="#F2F4F5"/>
+    <path d="M186 34 H138 L108 104 L122 136 Z" fill="#F2F4F5" opacity=".72"/>
+    <rect x="14" y="176" width="172" height="6" fill="#FF4246"/>
+    <rect x="14" y="20" width="24" height="4" fill="#FF4246"/>
+  </svg>
+  <div class="words">
+    <div class="name">VANTA</div>
+    <div class="sub">DYNAMICS</div>
+    <div class="tag">BLACKLINE DIVISION</div>
+  </div>
+</div>
+
+<!-- Arcus Aerodyne: an open arc swept by a blade line, like a rotor disc seen edge-on. -->
+<div class="logo" id="arcus">
+  <svg class="mark" viewBox="0 0 200 200">
+    <path d="M150 52 A70 70 0 1 0 166 126" fill="none" stroke="#F2F4F5" stroke-width="9" stroke-linecap="round"/>
+    <path d="M18 112 C70 96 130 88 194 92" fill="none" stroke="#00F0FF" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="11" fill="#00F0FF"/>
+  </svg>
+  <div class="words">
+    <div class="name">ARCUS</div>
+    <div class="sub">AERODYNE</div>
+    <div class="tag">PRECISION ROTORCRAFT</div>
+  </div>
+</div>
+<script>
+  // #arcus = the lockup, #mark-arcus = the mark alone, no hash = every logo on a dark sheet.
+  const hash = location.hash.slice(1);
+  if (hash.startsWith("mark-")) document.body.classList.add("markonly");
+  const shown = document.getElementById(hash.replace("mark-", ""));
+  if (shown) shown.classList.add("on"); else document.body.classList.add("all");
+</script>
+</body>
+</html>
