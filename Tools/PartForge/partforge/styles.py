@@ -183,8 +183,11 @@ MAKERS = {
         accents={},
         # No random surface panels: every Arcus hull carries its own planned panel lines (skin.py, sleek.py).
         detail={},
-        form=dict(corner_segments=5, loft_smooth=3, curve_detail=2.0, edge_radius=0.025, edge_segments=2,
-                  edge_profile=0.5, box_rounding=0.4, box_min=0.05, sharp_angle=40.0),
+        # Triangle budget (1 Dec 2026): the hulls were 34-52k triangles. Fewer skin points and rows, normal curve
+        # detail and one bevel segment bring them to about 19-33k; the silhouette is checked in the review renders.
+        form=dict(corner_segments=5, loft_smooth=3, curve_detail=1.0, edge_radius=0.025, edge_segments=1,
+                  edge_profile=0.5, box_rounding=0.4, box_min=0.05, sharp_angle=40.0, skin_half=0.7,
+                  skin_tolerance=2.0),
     ),
 
     # Vanta Dynamics (owner, 30 Nov 2026): sealed graphite shells, compact machinery and exposed modular decks.

@@ -16,6 +16,8 @@ DEFAULT_FORM = dict(
     corner_segments=1,   # arc segments per section corner: 1 = a straight 45° cut, 3-4 = rounded corners
     loft_smooth=0,       # extra interpolated sections between two sections: curved silhouettes instead of kinks
     curve_detail=1.0,    # multiplier on cylinder and duct segments
+    skin_half=1.0,       # skin.py hulls: multiplier on the points per half section (lower = fewer triangles)
+    skin_tolerance=1.0,  # skin.py hulls: multiplier on the row-thinning tolerance (higher = fewer rows kept)
     edge_radius=0.025,   # bevel width on hard edges (m)
     edge_segments=1,     # bevel segments: 1 = chamfer (soft-shaded with hardened normals), 2-3 = real fillets (costly)
     edge_profile=0.5,    # bevel profile: 0.5 = round, higher = fuller

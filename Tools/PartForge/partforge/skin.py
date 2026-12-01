@@ -297,7 +297,11 @@ class Skin:
         """Traces sections from z_front back to z_back, keeps the rows the shape needs, and joins them into quads.
         section_at(z) -> Section. outline_at(z) supplies a fixed-count full ring for bodies whose silhouette changes
         outside the section tracer, such as a fin blended into a hull. nose/tail: a tip point (x, y, z) closed with a
-        fan, else a flat cap."""
+        fan, else a flat cap. The active maker form (geo.FORM skin_half, skin_tolerance) scales the density, so a
+        maker sets its triangle budget in one place."""
+        from .geo import FORM
+        half_count = max(8, round(half_count * FORM.get("skin_half", 1.0)))
+        tolerance *= FORM.get("skin_tolerance", 1.0)
         zs = list(np.arange(z_front, z_back, -step)) + [z_back]
         rings = []
         for z in zs:
