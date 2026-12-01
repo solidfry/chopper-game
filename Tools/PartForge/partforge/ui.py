@@ -99,7 +99,11 @@ class PartForgeChassis(PropertyGroup):
                                           ("turnstile_mk3", "Switchyard Turnstile Mk III", "Realism-pass scout"),
                                           ("thirdrail_mk3", "Switchyard Third Rail Mk III", "Realism-pass gunship"),
                                           ("lockgate_mk3", "Switchyard Lockgate Mk III", "Realism-pass assault carrier"),
-                                          ("nightfreight_mk3", "Switchyard Night Freight Mk III", "Realism-pass cargo lifter")],
+                                          ("nightfreight_mk3", "Switchyard Night Freight Mk III", "Realism-pass cargo lifter"),
+                                          ("needle", "Vanta Blackline Needle", "Blackline scout"),
+                                          ("harrow", "Vanta Blackline Harrow", "Blackline gunship"),
+                                          ("citadel", "Vanta Blackline Citadel", "Blackline assault"),
+                                          ("cargo", "Vanta Blackline Cargo", "Blackline lifter")],
                        update=_changed)
     maker: StringProperty(name="Maker", description="The company that builds this chassis (styles.MAKERS); empty = "
                                                     "the kit's own rugged look")
