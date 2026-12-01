@@ -8,8 +8,9 @@ using UnityEngine.UIElements;
 namespace Chopper.UI.Hangar
 {
     /// <summary>
-    /// The chassis shop of <c>Hangar.uxml</c> (owner, 1 Dec 2026: "a window like character select but styled like a
-    /// shop"). It opens from a class card's brand strip. Offers on the left (one per maker of that class), the chopper on
+    /// The chassis bay of <c>Hangar.uxml</c> (owner, 1 Dec 2026: "a window like character select but styled like a
+    /// shop"; it looks like a shop but is not called one). It opens from a class card's brand strip; class tabs switch
+    /// to the other classes, and EQUIP keeps it open so several classes can be assigned in one visit. Offers on the left (one per maker of that class), the chopper on
     /// the pad in the middle as a wireframe hologram, and the shown offer on the right: maker logo, name, slogan,
     /// advertising copy, stock specs and EQUIP. Hover or focus previews an offer on the pad; EQUIP sets the class to it;
     /// Escape or gamepad B closes and goes back (<see cref="HangarModel.Back"/>). Made by <see cref="HangarView"/>.
@@ -26,6 +27,7 @@ namespace Chopper.UI.Hangar
         private readonly Action<bool> _hologram;
         private readonly VisualElement _screen;
         private readonly Label _classLabel;
+        private readonly VisualElement _tabs;
         private readonly VisualElement _offers;
         private readonly VisualElement _logo;
         private readonly Label _maker;
@@ -48,6 +50,7 @@ namespace Chopper.UI.Hangar
             _hologram = hologram;
             _screen = root.Q("chassis-shop");
             _classLabel = root.Q<Label>("shop-class");
+            _tabs = root.Q("shop-tabs");
             _offers = root.Q("shop-offers");
             _logo = root.Q("shop-logo");
             _maker = root.Q<Label>("shop-maker");
@@ -92,6 +95,7 @@ namespace Chopper.UI.Hangar
             var cards = _model.ClassCards;
             var classIndex = _model.ClassIndex;
             _classLabel.text = classIndex >= 0 && classIndex < cards.Count ? $"{cards[classIndex].Name} CLASS // {_model.Brands.Count} MAKERS" : "";
+            BuildTabs();
             BuildOffers(focus: !wasOpen);
             ShowOffer();
         }
@@ -99,6 +103,23 @@ namespace Chopper.UI.Hangar
         private void OnEquip()
         {
             if (_model.EquipShown()) Play(_context.Sounds != null ? _context.Sounds.ChassisScan : null);
+        }
+
+        /// <summary>One tab per class (SCOUT, GUNSHIP...): the bay assigns the chassis of every class.</summary>
+        private void BuildTabs()
+        {
+            if (_tabs == null) return;
+            _tabs.Clear();
+            var cards = _model.ClassCards;
+            for (var i = 0; i < cards.Count; i++)
+            {
+                var index = i;
+                var tab = new Button(() => _model.ShowShopClass(index)) { text = cards[i].Name };
+                tab.AddToClassList("chassis-shop__tab");
+                tab.AddToClassList("chopper-title");
+                tab.EnableInClassList("chassis-shop__tab--active", i == _model.ClassIndex);
+                _tabs.Add(tab);
+            }
         }
 
         /// <summary>One tile per offer: mark, maker, name, and EQUIPPED / OWNED / LEVEL n on the right.</summary>

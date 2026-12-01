@@ -154,18 +154,20 @@
       </ui:VisualElement>
     </ui:VisualElement>
 
-    <!-- Chassis shop (owner, 1 Dec 2026): a showroom for one class. Offers left, the chopper on the pad as a wireframe
+    <!-- Chassis bay (owner, 1 Dec 2026): looks like a shop, is not called one. Class tabs and offers left, the chopper on the pad as a wireframe
          hologram in the middle, the shown offer right (logo, name, slogan, copy, specs, EQUIP). Filled by ChassisShopView. -->
     <ui:VisualElement name="chassis-shop" class="chassis-shop hangar--hidden" picking-mode="Ignore">
       <ui:VisualElement class="chassis-shop__header" picking-mode="Ignore">
-        <ui:Label text="// SHOWROOM" class="chassis-shop__title chopper-title" />
+        <ui:Label text="// CHASSIS BAY" class="chassis-shop__title chopper-title" />
         <ui:Label name="shop-class" class="chassis-shop__class" />
         <ui:VisualElement class="chassis-shop__header-gap" picking-mode="Ignore" />
         <ui:Label text="{Back} = BACK" class="hangar__bar-text input-prompt" />
       </ui:VisualElement>
       <ui:VisualElement class="chassis-shop__body" picking-mode="Ignore">
         <ui:VisualElement class="chassis-shop__offers-panel" picking-mode="Ignore">
-          <ui:Label text="ON THE FLOOR" class="chassis-shop__section chopper-title" />
+          <!-- One tab per class: the bay assigns the chassis of every class. -->
+          <ui:VisualElement name="shop-tabs" class="chassis-shop__tabs" />
+          <ui:Label text="AVAILABLE" class="chassis-shop__section chopper-title" />
           <ui:VisualElement name="shop-offers" class="chassis-shop__offers" />
           <ui:Label text="HOVER TO PREVIEW // CLICK AGAIN TO EQUIP" class="chassis-shop__hint" />
         </ui:VisualElement>

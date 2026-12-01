@@ -381,7 +381,7 @@ namespace Chopper.UI.Hangar
 
         /// <summary>
         /// One column per class (owner, 1 Dec 2026): the class card (click shows the class), and under it the brand the
-        /// class is set to (mark, maker, name, SHOP ›): click opens the chassis shop for that class.
+        /// class is set to (mark, maker, name, CHANGE ›): click opens the chassis bay on that class.
         /// </summary>
         private void BuildChassisCards()
         {
@@ -439,7 +439,7 @@ namespace Chopper.UI.Hangar
             text.Add(Text(brand.Maker, "hangar-brand__maker"));
             text.Add(Text(brand.Name, "hangar-brand__name", title: true));
             strip.Add(text);
-            strip.Add(Text("SHOP ›", "hangar-brand__shop"));
+            strip.Add(Text("CHANGE ›", "hangar-brand__shop"));
             return strip;
         }
         /// <summary>Training map list (online matches get a random map from the server). Hidden with no maps.</summary>

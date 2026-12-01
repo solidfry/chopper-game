@@ -165,10 +165,19 @@ namespace Chopper.Tests
             model.OpenShop(1);
             model.ShowBrand(1);
             Assert.That(model.EquipShown(), Is.True);
-            Assert.That(model.ShopOpen, Is.False);
-            Assert.That(model.Chassis, Is.SameAs(thirdrail));
+            Assert.That(model.ShopOpen, Is.True, "stays open to assign other classes");
             Assert.That(model.ClassBrands[1].Name, Is.EqualTo("THIRDRAIL"));
             Assert.That(model.ClassBrands[1].Equipped, Is.True);
+
+            model.ShowShopClass(0);
+            Assert.That(model.Chassis, Is.SameAs(scout), "another class's offers");
+            Assert.That(model.Brands.Count, Is.EqualTo(1));
+            model.ShowShopClass(1);
+            Assert.That(model.Chassis, Is.SameAs(thirdrail), "a class shows its equipped brand");
+
+            Assert.That(model.Back(), Is.True);
+            Assert.That(model.ShopOpen, Is.False);
+            Assert.That(model.Chassis, Is.SameAs(thirdrail), "closing stays on the last equipped");
         }
 
         [Test]

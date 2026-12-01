@@ -362,14 +362,25 @@ namespace Chopper.Presentation.Hangar
             SelectChassis(brands[index]);
         }
 
-        /// <summary>Sets the class to the shown brand and closes the shop. Locked: nothing.</summary>
+        /// <summary>Shop only: switches to another class's offers (owner, 1 Dec 2026: "the shop should be able to assign
+        /// other chassis also"); shows that class's equipped brand.</summary>
+        public void ShowShopClass(int classIndex)
+        {
+            if (!ShopOpen || classIndex < 0 || classIndex >= _classes.Count) return;
+            SelectChassis(Equipped(_classes[classIndex]));
+        }
+
+        /// <summary>
+        /// Sets the shown brand's class to it. The shop stays open so other classes can be assigned too; closing then
+        /// stays on the last equipped chassis. Locked: nothing.
+        /// </summary>
         public bool EquipShown()
         {
-            if (!ShopOpen) return false;
+            if (!ShopOpen || Chassis == null) return false;
             var shown = BrandIndex;
             if (shown < 0 || shown >= _brandRows.Count || _brandRows[shown].Locked) return false;
-            ShopOpen = false;
-            _shopReturn = -1;
+            _lastBrand[Chassis.Class] = ChassisIndex;
+            _shopReturn = ChassisIndex;
             Refresh();
             return true;
         }
