@@ -27,7 +27,7 @@ CHASSIS = [
     dict(name="Lance", maker="arcus", body="lance", seed=121, width=1.6, height=1.55, front=4.2, boom=4.8, wings=True,
          wing_span=1.25, engines=2, sensor=False, armour=0.5, skids=False,
          slots=["Nose", "Pylon", "Pylon", "Utility", "Rotor", "Engine", "Armour"]),
-    dict(name="Aegis", maker="arcus", body="aegis", seed=131, width=2.3, height=1.9, front=4.0, boom=4.2, wings=True,
+    dict(name="Aegis", maker="arcus", body="aegis", seed=131, width=2.3, height=1.9, front=4.7, boom=4.2, wings=True,
          wing_span=1.6, engines=2, sensor=True, armour=1.0, skids=False,
          slots=["Nose", "Pylon", "Pylon", "Turret", "Utility", "Rotor", "Engine", "Armour"]),
     dict(name="Halo", maker="arcus", body="halo", rotor_layout="coaxial", seed=141, width=2.6, height=2.5, front=4.6,

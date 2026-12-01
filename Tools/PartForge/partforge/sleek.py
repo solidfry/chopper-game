@@ -559,8 +559,32 @@ def _lance(b, spec, style, legs):
 # twin canted fins over a ducted pusher
 # ---------------------------------------------------------------------------------------------------------------------
 
+# Arcus v2 (owner, 1 Dec 2026: "more elegant and organic"; believable, adult, never a chibi face). The Aegis gets a
+# longer, lower, sharper nose and its engines move behind the cockpit as swept shoulder humps with side intakes, so
+# two round intake rings no longer sit beside the glass like eyes.
+AEGIS_NOSE = (2.4, 4.0, 4.7)  # stretch start, old nose tip, new nose tip (z); the spec's "front" is the new tip
+
+
+def _aegis_z(z):
+    """The v2 nose stretch: z ahead of the start moves forward so the old tip lands on the new one."""
+    start, old, new = AEGIS_NOSE
+    return z if z <= start else start + (z - start) * (new - start) / (old - start)
+
+
+def _aegis_v2(table):
+    table = {key: [(_aegis_z(z), v) for z, v in keys] for key, keys in table.items()}
+    # A lower, finer nose: the roof drops earlier and the nose cone comes to a sharper point.
+    table["yt"] = [(4.7, 0.04), (4.35, 0.18), (3.75, 0.44), (3.0, 0.84), (2.3, 1.04), (1.6, 1.10), (0.6, 1.12),
+                   (-0.2, 1.10), (-1.2, 1.02), (-2.2, 0.84), (-3.0, 0.62), (-4.0, 0.54), (-6.4, 0.50), (-7.0, 0.48)]
+    # Engines: swept humps that grow out of the shoulders behind the cockpit, up against the rotor pylon.
+    table["ex"] = [(0.4, 0.80), (-1.0, 0.84), (-2.6, 0.80)]
+    table["ey"] = [(0.4, 0.66), (-1.0, 0.66), (-2.6, 0.60)]
+    table["er"] = [(0.45, 0.0), (0.0, 0.17), (-0.5, 0.26), (-1.9, 0.27), (-2.4, 0.22), (-2.72, 0.14), (-2.84, 0.0)]
+    return table
+
+
 def _aegis_tracks():
-    return skin.tracks(dict(
+    return skin.tracks(_aegis_v2(dict(
         # Four facets a side: roof, upper flank down to the shoulder chine, a near-vertical side down to the lower
         # chine, the lower flank in to the belly. Broad and blunt: the assault hull.
         yt=[(4.0, 0.06), (3.75, 0.24), (3.35, 0.50), (2.7, 0.98), (2.3, 1.10), (1.6, 1.16), (0.6, 1.16), (-0.2, 1.12),
@@ -591,7 +615,7 @@ def _aegis_tracks():
         er=[(1.0, 0.0), (0.93, 0.31), (0.85, 0.33), (-1.6, 0.33), (-2.1, 0.27), (-2.38, 0.19), (-2.48, 0.0)],
         # Wing glove.
         gr=[(0.45, 0.0), (0.2, 0.24), (-1.15, 0.24), (-1.55, 0.0)],
-    ))
+    )))
 
 
 def _aegis_section(t, z):
@@ -625,17 +649,20 @@ def _aegis(b, spec, style, legs):
     low = skin.sample(t["ly"], F + 0.1, -7.2, 0.08)
     s.paint("side", low + [(-7.2, -2.0), (F + 0.1, -2.0)], dark)
     # Armoured glass: a smaller canopy in a thick frame, windscreen split from the side windows, a roof bar.
-    canopy = [(3.05, 0.42), (2.4, 0.60), (1.05, 0.66), (0.92, 0.72), (0.80, 1.7), (3.32, 1.7)]
+    # v2: a long, low canopy that follows the hull line and stops short of an armoured nose cone.
+    canopy = [(3.62, 0.30), (2.9, 0.48), (1.15, 0.60), (0.95, 0.68), (0.80, 1.7), (3.92, 1.7)]
     s.recess("side", canopy, glass, 0.01, wall=0.02, rim=dark, rim_width=0.05)
-    s.band("side", [(2.42, 0.55), (2.22, 1.7)], 0.07, dark)
-    s.band("top", [(0.0, 3.4), (0.0, 0.7)], 0.08, dark, facing=0.3)
+    s.band("side", [(2.55, 0.48), (2.30, 1.7)], 0.07, dark)
+    # An armoured roof spine and a windscreen centre post split the glass into framed panes (no single bubble).
+    s.band("top", [(0.0, 4.0), (0.0, 0.7)], 0.30, dark, facing=0.3)
+    s.band("front", [(0.0, 0.0), (0.0, 1.4)], 0.06, dark, facing=0.3, depth=(2.6, 4.2))
     # Light line along the shoulder chine.
     s.band("side", [(z, y - 0.07) for z, y in skin.sample(t["sy"], 3.1, -2.1, 0.1)], 0.024, C("neon_cyan"),
            facing=0.3)
 
     # Armour plates and structure.
     g = dict(swatch=groove, facing=0.25)
-    s.groove("side", [(3.15, -0.62), (3.32, 0.30)], **g)                               # nose cone joint
+    s.groove("side", [(_aegis_z(3.15), -0.62), (_aegis_z(3.32), 0.30)], **g)           # nose cone joint
     s.groove("side", skin.round_rect(1.85, -0.04, 0.80, 0.16, 0.04), closed=True, **g)  # side armour plate
     s.groove("side", skin.round_rect(1.85, -0.30, 0.80, 0.06, 0.03), closed=True, **g)
     s.groove("side", [(0.75, -0.80), (0.75, 0.66)], **g)                                # cabin rear
@@ -651,6 +678,10 @@ def _aegis(b, spec, style, legs):
     s.groove("top", [(0.0, -0.7), (0.16, -0.7)], swatch=groove, facing=0.5)
     s.groove("top", [(0.0, -1.7), (0.16, -1.7)], swatch=groove, facing=0.5)
     s.vents("side", (-1.85, 0.60), (0.34, 0.2), 5, groove, facing=0.3, depth=(0.6, 2.0))
+    # v2 engine intakes: swept, recessed openings on the outboard face of each hump, a grille inside.
+    intake = [(0.05, 0.60), (-0.25, 0.80), (-0.95, 0.80), (-0.72, 0.56)]
+    s.recess("side", intake, C("carbon"), 0.04, wall=0.03, rim=dark, rim_width=0.03, facing=0.45, depth=(0.7, 1.4))
+    s.vents("side", (-0.45, 0.68), (0.40, 0.14), 4, groove, angle=-25.0, facing=0.45, depth=(0.7, 1.4))
     s.vents("side", (-0.55, 0.30), (0.5, 0.08), 2, groove, facing=0.3, depth=(0.0, 0.9))
     s.vents("top", (0.08, 2.0), (0.10, 0.32), 4, groove, angle=90.0, facing=0.5)
     s.into(b)
@@ -660,14 +691,10 @@ def _aegis(b, spec, style, legs):
     b.lathe((0, -0.42, F - 0.42), (0, -1, 0.35), [(0.0, 0.2), (0.08, 0.2), (0.1, 0.17)], dark, segments=18)
     b.ico((0, -0.56, F - 0.38), 0.15, glass, subdivisions=2)
     b.lathe((0, -0.56, F - 0.38), (0, -0.2, 1), [(0.0, 0.155), (0.04, 0.155)], dark, segments=18)
-    # Intakes and nozzles of the shoulder pods.
+    # Exhaust nozzles at the tail of the engine humps (the intakes are cut into the hump sides above).
     for side in (1, -1):
-        x, y = side * t["ex"](0.9), t["ey"](0.9)
-        b.lathe((x, y, 0.97), (0, 0, 1), [(0.0, 0.32), (0.1, 0.34), (0.15, 0.33), (0.165, 0.29), (0.13, 0.26),
-                                          (0.08, 0.25)], dark, segments=22, cap_end=groove)
-        b.lathe((x, y, 1.05), (0, 0, 1), [(0.0, 0.1), (0.05, 0.075), (0.11, 0.0)], C("steel"), segments=12)
-        b.lathe((side * 0.90, 0.49, -2.4), (side * 0.1, 0.03, -1.0),
-                [(0.0, 0.2), (0.14, 0.215), (0.28, 0.2), (0.32, 0.165), (0.32, 0.12), (0.16, 0.11)],
+        b.lathe((side * 0.80, 0.60, -2.60), (side * 0.12, 0.05, -1.0),
+                [(0.0, 0.15), (0.12, 0.165), (0.24, 0.155), (0.27, 0.13), (0.27, 0.095), (0.13, 0.085)],
                 C("gunmetal"), segments=18, cap_end=C("exhaust"))
 
     # Coaxial rotors.
