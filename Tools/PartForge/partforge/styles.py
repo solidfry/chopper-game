@@ -79,7 +79,7 @@ STYLES["wisp_v2"] = dict(
     STYLES["dystopia"], kit="WispV2", wear=0.15,
     textures=dict(density=175),
     baked_panels=dict(profile="circuit", scale=1.12, fittings=0.46, relief=1.0),
-    chassis=[dict(next(spec for spec in kits.CHASSIS if spec.get("body") == "wisp"), body="wisp_v2")],
+    chassis=[dict(next(spec for spec in kits.CHASSIS if spec["name"] == "Wisp"), body="wisp_v2")],
     palette=dict(STYLES["dystopia"]["palette"],
                  hull=("#acbaca", None, 0.14, 0.54), hull_dark=("#202238", None, 0.14, 0.54),
                  hull_light=("#e3e6df", None, 0.14, 0.54), glass=("#241f40", None, 0.42, 0.91),

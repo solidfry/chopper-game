@@ -505,7 +505,8 @@ def _gear(b, body, tracks, legs):
 
 def chassis(spec, style):
     body = spec["body"]
-    landing_gear = style.get("landing_gear", "wheels")
+    # Per chassis in a mixed kit (kits.py), else the style's (blackline / blackline_skids review kits).
+    landing_gear = spec.get("landing_gear", style.get("landing_gear", "wheels"))
     look = styles.with_maker(style, "blackline")
     parts.use_style(look)
     try:

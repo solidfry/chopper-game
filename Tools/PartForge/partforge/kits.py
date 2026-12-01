@@ -21,7 +21,7 @@ CHASSIS = [
          sensor=False, armour=0.4, skids=True,
          slots=["Nose", "Pylon", "Utility", "Utility", "Winch", "Rotor", "Engine", "Armour"]),
     # Arcus Aerodyne line (sleek.py): one more chassis per class, same slots as the class above.
-    dict(name="Wisp", maker="arcus", body="wisp", seed=111, width=1.3, height=1.4, front=3.6, boom=3.8, engines=1,
+    dict(name="Wisp", maker="arcus", body="wisp_v2", seed=111, width=1.3, height=1.4, front=3.6, boom=3.8, engines=1,
          sensor=True, armour=0.2, skids=True,
          slots=["Nose", "Pylon", "Utility", "Rotor", "Engine", "Armour"]),
     dict(name="Lance", maker="arcus", body="lance", seed=121, width=1.6, height=1.55, front=4.2, boom=4.8, wings=True,
@@ -34,6 +34,22 @@ CHASSIS = [
          boom=4.0, wings=False, engines=2, sensor=False, armour=0.4, skids=False,
          slots=["Nose", "Pylon", "Utility", "Utility", "Winch", "Rotor", "Engine", "Armour"]),
 ]
+
+
+def _line(maker, rows, **extra):
+    """A maker's chassis, one per class: the class chassis's numbers and slots with the maker's own body and name."""
+    by_name = {spec["name"]: spec for spec in CHASSIS}
+    return [dict(by_name[role], name=name, maker=maker, body=body, seed=seed, **extra)
+            for role, name, body, seed in rows]
+
+
+# Owner, 1 Dec 2026: the lines that go into the game next to the rugged four. Switchyard Flight Works Mk III
+# (switchyard_mk3.py) and Vanta Dynamics Blackline on skids (blackline.py). Names are the in-game chassis names.
+CHASSIS += _line("switchyard", (("Scout", "Turnstile", "turnstile_mk3", 224), ("Gunship", "Thirdrail", "thirdrail_mk3", 337),
+                                ("Assault", "Lockgate", "lockgate_mk3", 446), ("Lifter", "Nightfreight", "nightfreight_mk3", 558)))
+CHASSIS += _line("blackline", (("Scout", "Needle", "needle", 617), ("Gunship", "Harrow", "harrow", 627),
+                               ("Assault", "Citadel", "citadel", 637), ("Lifter", "Cargo", "cargo", 647)),
+                 landing_gear="skids")
 
 # Modules shown on each chassis in the preview render (by slot, in socket order). Armour has no model (stats only).
 PREVIEW_LOADOUTS = {
@@ -54,3 +70,9 @@ PREVIEW_LOADOUTS = {
     "Halo": {"Nose": ["Gun_PulseLaser"], "Pylon": ["Rack_GroundSeeker"], "Utility": ["Utility_RepairDrone", "Utility_EMP"],
              "Winch": ["Winch_Heavy"], "Rotor": ["Rotor_HeavyLift"], "Engine": ["Engine_Turbine"]},
 }
+
+# The new lines show their class's preview loadout.
+for _spec in CHASSIS[8:]:
+    _role = next(role for role in ("Scout", "Gunship", "Assault", "Lifter")
+                 if _spec["slots"] == next(s for s in CHASSIS if s["name"] == role)["slots"])
+    PREVIEW_LOADOUTS.setdefault(_spec["name"], PREVIEW_LOADOUTS[_role])
