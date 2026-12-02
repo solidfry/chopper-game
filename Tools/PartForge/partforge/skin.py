@@ -422,7 +422,8 @@ class Skin:
 
     def _pool(self, view, bounds, margin, facing, depth):
         u0, v0, u1, v1 = bounds
-        return set(self._region(view, (u0 - margin, v0 - margin, u1 + margin, v1 + margin), facing, depth))
+        # An ordered set (dict keys): a set of BMFace iterates by memory address, a new order each run.
+        return dict.fromkeys(self._region(view, (u0 - margin, v0 - margin, u1 + margin, v1 + margin), facing, depth))
 
     def _cut_segment(self, view, a, b, margin, facing, depth, pool):
         """Cuts the faces of pool along the segment (plane through it, limited to faces round the segment); pool is
@@ -435,17 +436,17 @@ class Skin:
             faces = self._region(view, bounds, facing, depth, pool)
             if not faces:
                 continue
-            edges = {e for f in faces for e in f.edges}
-            verts = {v for f in faces for v in f.verts}
+            edges = dict.fromkeys(e for f in faces for e in f.edges)
+            verts = dict.fromkeys(v for f in faces for v in f.verts)
             ret = bmesh.ops.bisect_plane(self.bm, geom=list(faces) + list(edges) + list(verts), dist=1e-5,
                                          plane_co=co, plane_no=no)
             for g in ret["geom"]:
                 if isinstance(g, bmesh.types.BMFace):
                     g.normal_update()
-                    pool.add(g)
+                    pool[g] = None
         stale = [f for f in pool if not f.is_valid]
         for f in stale:
-            pool.discard(f)
+            del pool[f]
 
     def _faces_where(self, view, bounds, facing, depth, test, pool=None):
         out = []
@@ -566,15 +567,21 @@ class Skin:
             print("SKIN rows", len(self.rows), "ring", len(self.rows[0][1]) if self.rows else 0, "faces", len(bm.faces),
                   "tris", sum(len(f.verts) - 2 for f in bm.faces))
         verts = {v: builder.bm.verts.new(v.co.copy()) for v in bm.verts}
-        for face in bm.faces:
-            new = builder.bm.faces.new([verts[v] for v in face.verts])
-            new[builder.swatch] = face[self.layer]
+        # By place: the skin's bisects leave its face sequence in an order that changes from run to run.
+        for face in sorted(bm.faces, key=_place_key):
+            builder._face([verts[v] for v in face.verts], face[self.layer])
         bm.free()
 
 
 # ---------------------------------------------------------------------------------------------------------------------
 # 2D helpers
 # ---------------------------------------------------------------------------------------------------------------------
+
+def _place_key(face):
+    """A fixed sort key from a face's place (as geo._place_key): rounded centre, then corner count."""
+    c = face.calc_center_median()
+    return (round(c.x, 5), round(c.y, 5), round(c.z, 5), len(face.verts))
+
 
 def _inside(p, polygon):
     x, y = p

@@ -37,12 +37,12 @@ class _Leg:
         self.b, self.legs, self.args = b, legs, (hinge, axis, degrees, lift)
 
     def __enter__(self):
-        self.start = len(self.b.bm.faces)
+        self.start = self.b.mark()
         return self
 
     def __exit__(self, *_):
         hinge, axis, degrees, lift = self.args
-        self.legs.append(GearLeg(range(self.start, len(self.b.bm.faces)), hinge, axis, degrees, lift))
+        self.legs.append(GearLeg(range(self.start, self.b.mark()), hinge, axis, degrees, lift))
         return False
 
 
@@ -132,25 +132,25 @@ def chassis(spec, style):
     ground, gear_start, gear_end, legs = None, 0, 0, []
     if attack:
         rotors = [((0, _attack_body(b, spec, style, ring, tail, W, H, F), 0), 1.0)]
-        gear_start = len(b.bm.faces)
+        gear_start = b.mark()
         ground = _wheels(b, style, W, H, F, tail_z, legs)
-        gear_end = len(b.bm.faces)
+        gear_end = b.mark()
     elif assault:
         rotors = [((0, _assault_body(b, spec, style, ring, tail, W, H, F), 0), 1.0)]
-        gear_start = len(b.bm.faces)
+        gear_start = b.mark()
         ground = _wheels(b, style, W, H, F, tail_z, legs)
-        gear_end = len(b.bm.faces)
+        gear_end = b.mark()
     elif heavy:
         rotors = _heavy_body(b, spec, style, ring, W, H, F, boom, tail_z, layout)
-        gear_start = len(b.bm.faces)
+        gear_start = b.mark()
         ground = _heavy_gear(b, W, H, F, legs)
-        gear_end = len(b.bm.faces)
+        gear_end = b.mark()
     else:
         rotors = [((0, _utility_body(b, spec, style, ring, tail, W, H, F), 0), 1.0)]
         if spec.get("skids", True):
-            gear_start = len(b.bm.faces)
+            gear_start = b.mark()
             ground = _skids(b, style, F, W, H, legs)
-            gear_end = len(b.bm.faces)
+            gear_end = b.mark()
 
     pylon_points = _sponson_pylons(b, spec, W, H) if heavy else _wings_or_stubs(b, spec, style, W, H)
     if layout in ("single", "coaxial"):

@@ -559,7 +559,7 @@ def chassis(spec, style):
         b.bm.verts.index_update()
         b.bm.edges.index_update()
         b.bm.faces.index_update()
-        low_gear = [face.index for face in b.bm.faces if face.calc_center_median().y < ground + .65]
+        low_gear = [face[b.order] for face in b.bm.faces if face.calc_center_median().y < ground + .65]
         part = parts.Part("Chassis_" + spec["name"], "chassis", b, sockets=sockets, seed=spec["seed"],
                           ground=ground, gear_faces=low_gear, gear_legs=legs)
         part.form, part.detail, part.planned_lines = look["form"], {}, True

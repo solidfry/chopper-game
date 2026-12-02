@@ -275,8 +275,8 @@ def _deflate_details(mesh, values, subset=None):
                 if other.index not in seen:
                     seen.add(other.index)
                     stack.append(other)
-        faces = {face for vert in verts for face in vert.link_faces
-                 if subset is None or subset[face.index]}
+        faces = list(dict.fromkeys(face for vert in verts for face in vert.link_faces
+                                   if subset is None or subset[face.index]))
         if not faces:
             continue
         area = sum(face.calc_area() for face in faces)

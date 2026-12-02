@@ -124,8 +124,9 @@ def _below_gear(part):
     layer = bm.faces.layers.int.get("swatch")
     limit = part.ground + CLEARANCE
     problems = []
+    order = bm.faces.layers.int.get("order")
     for island in _islands(bm):
-        if part.gear_faces.intersection(island):
+        if any(bm.faces[i][order] in part.gear_faces for i in island):
             continue
         low = min(v.co[1] for i in island for v in bm.faces[i].verts)
         if low >= limit:

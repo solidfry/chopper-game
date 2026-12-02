@@ -173,6 +173,12 @@ Then in Unity: **Chopper → Setup → 5. Import part kits** (or Do all): textur
   engines), `partforge/palette.py` (swatches). Surface: `partforge/texture.py` (unwrap, bake), `partforge/surface.py`
   (panel lines, rivets, markings), `partforge/skins.py` (paint, wear, grime).
 - Armour modules have no model (stats only, plates are on the chassis).
+- Face build order: every face has an `order` number (`geo.Builder`, set when the face is made). bmesh puts a new face
+  in the slot of a deleted one, and a bevel deletes faces in an order that changes from run to run, so the face
+  sequence is not build order. Face ranges (gear legs, gear faces) are `Builder.mark()` numbers, never
+  `len(bm.faces)`; `split_off` and `to_object` sort the faces by build order first. Do not use a Python `set` of
+  BMesh elements where order matters (it iterates by memory address): use `dict.fromkeys(...)`. Since 2 Dec 2026 the
+  same code gives the same faces in the same order, run after run.
 - Arcus Aerodyne chassis (`partforge/sleek.py`, a second maker: sleek next to the rugged line; look values in
   `styles.MAKERS`, laid over the kit style for these parts only). Each hull is one filleted skin (`partforge/skin.py`):
   2D cross-sections joined by a smooth union (engine humps, pylon, wing gloves and sponsons blend into the hull with

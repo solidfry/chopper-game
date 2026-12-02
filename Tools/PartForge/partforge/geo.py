@@ -65,6 +65,12 @@ def to_blender(p):
     return Vector((-p[0], -p[2], p[1]))
 
 
+def _place_key(face):
+    """A fixed sort key from a face's place: rounded centre, then corner count."""
+    c = face.calc_center_median()
+    return (round(c.x, 5), round(c.y, 5), round(c.z, 5), len(face.verts))
+
+
 class Builder:
     """Collects faces in one bmesh, each face tagged with a palette swatch."""
 
@@ -74,6 +80,11 @@ class Builder:
         # Live cockpit screens (palette.apply_screens): the page a face shows (0 = none) and its atlas UVs.
         self.screen = self.bm.faces.layers.int.new("screen")
         self.screen_uv = self.bm.loops.layers.uv.new("Screen")
+        # Build order (1, 2, 3...; 0 = not set). bmesh puts a new face in the slot of a deleted one (a bevel deletes
+        # and remakes faces, in an order that changes from run to run), so the face sequence is not build order and
+        # was not the same in two runs. Face ranges (gear legs) use these numbers; canonical_order() sorts by them.
+        self.order = self.bm.faces.layers.int.new("order")
+        self._made = 0
         self._surface = None
         self._covered = []
         self._everything = None
@@ -85,7 +96,39 @@ class Builder:
     def _face(self, verts, swatch):
         face = self.bm.faces.new(verts)
         face[self.swatch] = swatch
+        self._stamp(face)
         return face
+
+    def _stamp(self, face):
+        self._made += 1
+        face[self.order] = self._made
+
+    def mark(self):
+        """The build order number the next face gets: range(mark_before, mark_after) holds the faces made between."""
+        return self._made + 1
+
+    def _stamp_new(self, faces, fallback=None):
+        """Faces a bmesh op made: unset ones get fallback (a bevel's new faces: their piece's number), or new numbers
+        in a fixed order (by position; the op's own output order is not fixed)."""
+        if fallback is not None:
+            for face in faces:
+                if not face[self.order]:
+                    face[self.order] = fallback
+            return
+        for face in sorted(faces, key=_place_key):
+            if not face[self.order]:
+                self._stamp(face)
+
+    def canonical_order(self):
+        """Sorts the faces into build order (same build = same face order, run after run). Faces of one number (a
+        bevelled piece) are ordered by position."""
+        # BMElemSeq.sort wants a number key: rank in Python, then sort by the index (its documented use).
+        ranked = sorted(self.bm.faces, key=lambda face: (face[self.order],) + _place_key(face))
+        for rank, face in enumerate(ranked):
+            face.index = rank
+        self.bm.faces.sort()
+        self.bm.faces.index_update()
+        self.bm.faces.ensure_lookup_table()
 
     def screen_quad(self, points, uvs, page, swatch):
         """One flat quad that shows a live page of the cockpit screen atlas (palette.SCREEN_PAGES)."""
@@ -96,18 +139,18 @@ class Builder:
         return face
 
     def split_off(self, face_groups, origins):
-        """Moves each group of faces (indices in build order) into a Builder of its own, its points shifted so that
-        its origin (Unity space) is (0, 0, 0) there, and deletes them here (with verts left loose). For parts that
+        """Moves each group of faces (build order numbers, see mark()) into a Builder of its own, its points shifted so
+        that its origin (Unity space) is (0, 0, 0) there, and deletes them here (with verts left loose). For parts that
         move on their own in the game (landing gear legs). Call before to_object."""
-        self.bm.faces.ensure_lookup_table()
+        self.canonical_order()
         swatch = self.swatch
         parts, doomed = [], []
-        for faces, origin in zip(face_groups, origins):
+        for numbers, origin in zip(face_groups, origins):
             part = Builder()
             shift = Vector(origin)
             made = {}
-            for index in faces:
-                face = self.bm.faces[index]
+            wanted = set(numbers)
+            for face in [f for f in self.bm.faces if f[self.order] in wanted]:
                 verts = []
                 for vert in face.verts:
                     copy = made.get(vert)
@@ -301,11 +344,13 @@ class Builder:
         faces = [self._face(quad, swatch) for quad in (
             [v[0], v[3], v[2], v[1]], [v[4], v[5], v[6], v[7]], [v[0], v[1], v[5], v[4]],
             [v[3], v[7], v[6], v[2]], [v[0], v[4], v[7], v[3]], [v[1], v[2], v[6], v[5]])]
-        edges = list({edge for face in faces for edge in face.edges})
+        edges = list(dict.fromkeys(edge for face in faces for edge in face.edges))
         radius = min(size) * FORM["box_rounding"]
-        bmesh.ops.bevel(self.bm, geom=edges + v, offset=radius, offset_type="OFFSET",
-                        segments=max(2, int(FORM["corner_segments"]) - 1), profile=0.5, affect="EDGES",
-                        clamp_overlap=True)
+        first = faces[0][self.order]
+        made = bmesh.ops.bevel(self.bm, geom=edges + v, offset=radius, offset_type="OFFSET",
+                               segments=max(2, int(FORM["corner_segments"]) - 1), profile=0.5, affect="EDGES",
+                               clamp_overlap=True)
+        self._stamp_new(made["faces"], fallback=first)
 
     def block(self, centre, size, swatch, taper=0.85, taper_depth=0.95, rotation=None, top=None, front=None, back=None):
         """Box whose top face is smaller than its base (taper across x, taper_depth along z): the blocky,
@@ -327,10 +372,12 @@ class Builder:
             self._face([v[1], v[2], v[6], v[5]], swatch),
         ]
         if FORM["box_rounding"] > 0 and min(size) >= FORM["box_min"]:
-            edges = list({edge for face in faces for edge in face.edges})
-            bmesh.ops.bevel(self.bm, geom=edges + v, offset=min(size) * FORM["box_rounding"] * 0.6,
-                            offset_type="OFFSET", segments=max(2, int(FORM["corner_segments"]) - 1), profile=0.5,
-                            affect="EDGES", clamp_overlap=True)
+            edges = list(dict.fromkeys(edge for face in faces for edge in face.edges))
+            first = faces[0][self.order]
+            made = bmesh.ops.bevel(self.bm, geom=edges + v, offset=min(size) * FORM["box_rounding"] * 0.6,
+                                   offset_type="OFFSET", segments=max(2, int(FORM["corner_segments"]) - 1),
+                                   profile=0.5, affect="EDGES", clamp_overlap=True)
+            self._stamp_new(made["faces"], fallback=first)
 
     def duct(self, centre, outer, inner, height, swatch, segments=24, inner_swatch=None):
         """Upright ring (a ducted-fan shroud): annulus of radii outer/inner, `height` tall, centred on `centre`."""
@@ -373,8 +420,10 @@ class Builder:
         result = bmesh.ops.create_icosphere(self.bm, subdivisions=subdivisions, radius=radius)
         for vert in result["verts"]:
             vert.co += Vector(centre)
-        for face in {f for v in result["verts"] for f in v.link_faces}:
+        made = list(dict.fromkeys(f for v in result["verts"] for f in v.link_faces))
+        for face in made:
             face[self.swatch] = swatch
+        self._stamp_new(made)
 
     def fin(self, outline_zy, x, thickness, swatch, cant=0.0):
         """Flat plate from a 2D outline in the (z, y) plane, `thickness` across x, centred on `x`. cant: sideways
@@ -460,6 +509,7 @@ class Builder:
             vert.co = to_blender(vert.co)
         bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-5)
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        self.canonical_order()
         by_weight = bevel_fine is not None and bevel_width > bevel_fine and self._scaled_bevel(bevel_width, bevel_fine)
 
         mesh = bpy.data.meshes.new(name + "_raw")
