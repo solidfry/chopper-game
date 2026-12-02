@@ -197,8 +197,19 @@ namespace Chopper.Tests
             }
             Assert.That(VisionLook.Default(VisionMode.DeepScan).ThroughWalls, Is.True);
             Assert.That(VisionLook.Default(VisionMode.Thermal).ThroughWalls, Is.False);
-            // A far target stays a visible dot.
+            // A far glow (a mark with no model) stays a visible dot.
             Assert.That(VisionLook.Default(VisionMode.Thermal).GlowSizeAt(1000f), Is.EqualTo(12f).Within(1e-3f));
+            // Every view that marks targets marks them the same way: the model turns blue, and the grade passes blue
+            // input only into blue output (so only the marks come out blue).
+            foreach (VisionMode mode in System.Enum.GetValues(typeof(VisionMode)))
+            {
+                if (!VisionMath.MarksTargets(mode)) continue;
+                var look = VisionLook.Default(mode);
+                Assert.That(look.GlowColor.b, Is.GreaterThan(10f * look.GlowColor.g), mode.ToString());
+                Assert.That(look.RedMix.z, Is.Zero, mode.ToString());
+                Assert.That(look.GreenMix.z, Is.Zero, mode.ToString());
+                Assert.That(look.BlueMix.z, Is.EqualTo(VisionLook.MarkPass), mode.ToString());
+            }
         }
 
         [Test]

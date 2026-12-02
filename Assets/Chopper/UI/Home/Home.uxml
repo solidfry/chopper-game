@@ -4,11 +4,9 @@
   <Style src="Modes.uss" />
   <Style src="Unlocks.uss" />
   <Style src="Controls.uss" />
-  <!-- Home screen (HomeView): the main menu over an animated city grid, the profile card, and the pilot codex.
+  <!-- Home screen (HomeView): the main menu over the live city (HomeFlyover), the profile card, and the pilot codex.
        Lists are filled from code. The ready class (HomeView.ReadyClass, added after the boot log) brings the menu in. -->
   <ui:VisualElement name="home" class="home">
-    <!-- Drawn city grid; hidden once the live map backdrop (HomeFlyover) is up, then the CRT layer goes over it -->
-    <home:HomeBackdrop class="home__backdrop" picking-mode="Ignore" />
     <!-- The live city as chunky pixels (HomeFlyover's low resolution, quantized texture; set from code) -->
     <ui:VisualElement name="city" class="home__city" picking-mode="Ignore" />
     <home:CodecScan class="home__crt" picking-mode="Ignore" />

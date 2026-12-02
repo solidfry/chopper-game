@@ -147,6 +147,10 @@ namespace Chopper.Presentation.Bridge
         public bool MenuOpen { get; set; }
         /// <summary>Saved control options (mouse steer, sensitivity, invert).</summary>
         public InputOptions InputOptions { get; } = new();
+        /// <summary>The player's UI accent (saved; <c>TerminalColourBinding</c> applies it to each panel).</summary>
+        public TerminalColourOption TerminalColour { get; } = new();
+        /// <summary>The home screen's LED dot grid: cell size and strength (saved; <c>ScreenGridBinding</c>).</summary>
+        public ScreenGridOption ScreenGrid { get; } = new();
         /// <summary>The local player's optics (zoom and special view). The camera system gives it the chopper's optics.</summary>
         public ZoomState Zoom { get; } = new();
         /// <summary>Hot things the special views mark besides targets (rockets, blasts). Effect systems add, the vision system reads.</summary>
@@ -156,6 +160,8 @@ namespace Chopper.Presentation.Bridge
 
         /// <summary>Player option: how solid each part of the HUD is. Saved.</summary>
         public HudOpacity HudOpacity { get; } = new();
+        /// <summary>Each HUD group's colour: follows the terminal colour, a preset or a custom pick (saved).</summary>
+        public HudColours HudColours { get; } = new();
         /// <summary>The hangar's saved loadout and skin (read again by the client world when a match starts).</summary>
         public LoadoutChoiceStore LoadoutChoices { get; } = new();
         /// <summary>Hangar view model; made on first use (null without a loadout catalog). Only the hangar scene uses it.</summary>

@@ -174,6 +174,10 @@ namespace Chopper.Tests
             Assert.That(model.Brands.Count, Is.EqualTo(1));
             model.ShowShopClass(1);
             Assert.That(model.Chassis, Is.SameAs(thirdrail), "a class shows its equipped brand");
+            model.CycleShopClass(1);
+            Assert.That(model.Chassis, Is.SameAs(scout), "next tab wraps round");
+            model.CycleShopClass(-1);
+            Assert.That(model.Chassis, Is.SameAs(thirdrail), "previous tab wraps round");
 
             Assert.That(model.Back(), Is.True);
             Assert.That(model.ShopOpen, Is.False);

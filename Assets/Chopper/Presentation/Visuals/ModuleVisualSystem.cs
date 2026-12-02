@@ -44,6 +44,15 @@ namespace Chopper.Presentation.Visuals
         /// <summary>Rotor speed change at full collective: +25 % climbing, -25 % sinking.</summary>
         private const float RotorThrottleRange = 0.25f;
 
+        /// <summary>The module visuals fitted to <paramref name="chopper"/> (the optics' marks turn them blue with the hull).</summary>
+        public void VisualsOf(Entity chopper, List<GameObject> into)
+        {
+            into.Clear();
+            if (!_fitted.TryGetValue(chopper, out var fitted)) return;
+            foreach (var part in fitted.Parts)
+                if (part.Visual != null && part.Visual.activeInHierarchy) into.Add(part.Visual);
+        }
+
         private readonly Dictionary<Entity, Fitted> _fitted = new();
         private readonly HashSet<Entity> _seen = new();
         private readonly List<Entity> _gone = new();

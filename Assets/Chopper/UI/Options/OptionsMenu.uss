@@ -37,7 +37,7 @@
   padding: 28px 28px 24px 28px;
   border-right-width: 1px;
   border-color: var(--chopper-green-faint);
-  background-color: rgba(0, 40, 14, 0.25);
+  background-color: var(--chopper-green-04);
 }
 
 .options__bar-text {
@@ -170,7 +170,7 @@
   max-width: 720px;
 }
 
-.options__row > .unity-label {
+.options__row > .unity-base-field__label {
   min-width: 260px;
   font-size: 13px;
 }
@@ -178,4 +178,83 @@
 .options__row .unity-base-popup-field__text,
 .options__row .unity-base-dropdown__label {
   font-size: 13px;
+}
+
+/* TERMINAL COLOUR > CUSTOM (TerminalColourPicker): hue and strength sliders, then the shades made from the pick.
+   The slider tracks get their colours and height in code. */
+.options__custom {
+  margin-bottom: 4px;
+}
+
+.options__shades {
+  flex-direction: row;
+  margin: 4px 0 8px 260px;
+}
+
+/* HUD tab: the preview on top (HudPreview: 16:9, height set from the width in code; no fill, the HUD draws straight
+   onto the menu inside a frame), then one block per HUD group in two columns (HudGroupSettings). */
+.options__hud-groups {
+  flex-direction: row;
+  flex-wrap: wrap;
+  max-width: 1200px;
+}
+
+.options__hud-group {
+  width: 50%;
+  min-width: 420px;
+  padding: 0 24px 10px 0;
+}
+
+.options__hud-group-title {
+  margin: 6px 0 2px 0;
+  font-size: 13px;
+  color: var(--chopper-green);
+}
+
+/* Inside a group block the field labels are short (OPACITY, COLOUR, HUE, STRENGTH). */
+.options__hud-group .options__row {
+  max-width: none;
+  margin: 3px 0;
+}
+
+.options__hud-group .options__row > .unity-base-field__label {
+  min-width: 120px;
+}
+
+.options__hud-group .options__shades {
+  margin-left: 120px;
+}
+
+.options__hud-preview {
+  width: 100%;
+  max-width: 960px;
+  height: 540px;
+  flex-shrink: 0;
+  margin: 4px 0 12px 0;
+  border-width: 1px;
+  border-color: var(--chopper-green-40);
+  overflow: hidden;
+}
+
+/* SCREEN GRID preview (under GAP): the home dot grid at its real size, gap and strength (ScreenGridBinding) over a
+   bright fill in the terminal colour; the dots show the fill, the gaps are the grid colour. Aligned with the slider. */
+.options__grid-preview {
+  height: 44px;
+  max-width: 384px;
+  margin: 2px 0 8px 260px;
+  background-color: var(--chopper-green-90);
+  border-width: 1px;
+  border-color: var(--chopper-green-40);
+  overflow: hidden;
+}
+
+.options__shade {
+  width: 92px;
+  height: 26px;
+  margin-right: 8px;
+  padding: 0;
+  font-size: 11px;
+  -unity-text-align: middle-center;
+  border-width: 1px;
+  border-color: var(--chopper-green-40);
 }

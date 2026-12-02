@@ -89,6 +89,7 @@ MonoBehaviour:
   boostVignette: 0.32
   boostFlash: 0.6
   visionGlowShader: {fileID: 4800000, guid: 9e24743392cb46fc9856d356f9ba7b7b, type: 3}
+  visionShapeShader: {fileID: 4800000, guid: 97ac070bedd789a418d5ae5f91574863, type: 3}
   visionLooks:
   - mode: 1
     exposure: 2.2
@@ -105,37 +106,37 @@ MonoBehaviour:
   - mode: 2
     exposure: -0.6
     contrast: 35
-    redMix: {x: 0.28, y: 0.55, z: 0.1}
-    greenMix: {x: 0.3, y: 0.59, z: 0.11}
-    blueMix: {x: 0.33, y: 0.65, z: 0.13}
+    redMix: {x: 0.31, y: 0.61, z: 0}
+    greenMix: {x: 0.33, y: 0.65, z: 0}
+    blueMix: {x: 0.33, y: 0.65, z: 0.35}
     grain: 0.25
     vignette: 0.3
-    glowColor: {r: 4, g: 3.6, b: 3, a: 1}
+    glowColor: {r: 0.05, g: 0.25, b: 4.33, a: 1}
     glowSize: 7
     glowAngularSize: 0.012
     throughWalls: 0
   - mode: 3
     exposure: -1.2
     contrast: 20
-    redMix: {x: 0.25, y: 0.35, z: 0.1}
-    greenMix: {x: 0.05, y: 0.1, z: 0.02}
-    blueMix: {x: 0.3, y: 0.5, z: 0.15}
+    redMix: {x: 0.28, y: 0.4, z: 0}
+    greenMix: {x: 0.06, y: 0.11, z: 0}
+    blueMix: {x: 0.3, y: 0.5, z: 0.35}
     grain: 0.35
     vignette: 0.4
-    glowColor: {r: 4, g: 0.6, b: 3.5, a: 1}
-    glowSize: 8
+    glowColor: {r: 0.05, g: 0.25, b: 6.56, a: 1}
+    glowSize: 7
     glowAngularSize: 0.012
     throughWalls: 0
   - mode: 4
     exposure: -1.8
     contrast: 40
-    redMix: {x: 0.05, y: 0.1, z: 0.02}
-    greenMix: {x: 0.2, y: 0.4, z: 0.08}
-    blueMix: {x: 0.3, y: 0.6, z: 0.12}
+    redMix: {x: 0.22, y: 0.44, z: 0}
+    greenMix: {x: 0.22, y: 0.44, z: 0}
+    blueMix: {x: 0.22, y: 0.44, z: 0.35}
     grain: 0.8
     vignette: 0.55
-    glowColor: {r: 4, g: 2.4, b: 0.4, a: 1}
-    glowSize: 6
+    glowColor: {r: 0.05, g: 0.25, b: 4.48, a: 1}
+    glowSize: 7
     glowAngularSize: 0.012
     throughWalls: 1
   speedLineShader: {fileID: 4800000, guid: a648b167aefa7c348b8cc02ca7e0462b, type: 3}

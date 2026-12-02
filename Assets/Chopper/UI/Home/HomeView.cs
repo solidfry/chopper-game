@@ -14,7 +14,7 @@ using UnityEngine.UIElements;
 namespace Chopper.UI.Home
 {
     /// <summary>
-    /// The home screen (main menu) in <c>Home.uxml</c>, over the animated <see cref="HomeBackdrop"/>.
+    /// The home screen (main menu) in <c>Home.uxml</c>, over the live city picture (<c>HomeFlyover</c>).
     /// <list type="bullet">
     /// <item>Opens with a short typed boot log (any key or click skips it), then the menu slides in.</item>
     /// <item>Menu: PLAY opens mode select (<see cref="ModesPage"/>; DEPLOY saves the mode, then the hangar), HANGAR opens
@@ -58,6 +58,8 @@ namespace Chopper.UI.Home
         private PanelRenderer _renderer;
         private VisualElement _root;
         private InputPromptLabels _prompts;
+        private TerminalColourBinding _terminal;
+        private ScreenGridBinding _screenGrid;
 
         private VisualElement _pageMain;
         private VisualElement _pagePilots;
@@ -175,6 +177,8 @@ namespace Chopper.UI.Home
             _root = rootElement?.Q("home");
             if (_root == null) return;
             _prompts = new InputPromptLabels(_root, _context.Prompts);
+            _terminal = new TerminalColourBinding(_root, _context.TerminalColour);
+            _screenGrid = new ScreenGridBinding(_root.Q(className: "home__grid"), _context.ScreenGrid);
 
             _pageMain = _root.Q("page-main");
             _pagePilots = _root.Q("page-pilots");
@@ -283,6 +287,10 @@ namespace Chopper.UI.Home
         {
             if (_root == null) return;
             _prompts?.Dispose();
+            _terminal?.Dispose();
+            _terminal = null;
+            _screenGrid?.Dispose();
+            _screenGrid = null;
             _prompts = null;
             foreach (var (button, action, _) in _nav) button.clicked -= action;
             _nav.Clear();

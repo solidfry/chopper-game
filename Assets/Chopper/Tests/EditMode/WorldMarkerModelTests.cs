@@ -49,5 +49,31 @@ namespace Chopper.Tests
             Assert.That(model.Count, Is.EqualTo(0));
             Assert.That(changed, Is.EqualTo(1));
         }
+
+        /// <summary>Enemy markers show inside a 145 degree cone round the screen centre (72.5 degrees each side).</summary>
+        [Test]
+        public void ViewCone_IsHalfTheConeEachSideOfTheScreenCentre()
+        {
+            var eye = new Unity.Mathematics.float3(0f, 0f, 0f);
+            var look = new Unity.Mathematics.float3(0f, 0f, 1f);
+            Unity.Mathematics.float3 At(float degrees) =>
+                new(Unity.Mathematics.math.sin(Unity.Mathematics.math.radians(degrees)) * 100f, 0f,
+                    Unity.Mathematics.math.cos(Unity.Mathematics.math.radians(degrees)) * 100f);
+            Assert.That(WorldMarkerSystem.ViewConeDegrees, Is.EqualTo(145f));
+            Assert.That(WorldMarkerSystem.InViewCone(eye, look, At(0f)), Is.True, "ahead");
+            Assert.That(WorldMarkerSystem.InViewCone(eye, look, At(70f)), Is.True, "off screen, inside the cone");
+            Assert.That(WorldMarkerSystem.InViewCone(eye, look, At(-70f)), Is.True, "other side");
+            Assert.That(WorldMarkerSystem.InViewCone(eye, look, At(75f)), Is.False, "just outside");
+            Assert.That(WorldMarkerSystem.InViewCone(eye, look, At(180f)), Is.False, "behind");
+        }
+
+        /// <summary>A marker kept for the radar only is not drawn on the HUD; one hidden from the radar is not a contact.</summary>
+        [Test]
+        public void HiddenFlags_DefaultToShown()
+        {
+            var marker = new WorldMarker { Kind = WorldMarkerKind.Ground };
+            Assert.That(marker.HudHidden, Is.False);
+            Assert.That(marker.RadarHidden, Is.False);
+        }
     }
 }

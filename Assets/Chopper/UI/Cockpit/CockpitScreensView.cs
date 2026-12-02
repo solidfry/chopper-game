@@ -29,6 +29,7 @@ namespace Chopper.UI.Cockpit
         private ChopperHudModel _model;
         private PanelRenderer _renderer;
         private VisualElement _root;
+        private TerminalColourBinding _terminal;
         private VisualElement _systems;
         private Label _heading;
         private Label _lock;
@@ -72,6 +73,7 @@ namespace Chopper.UI.Cockpit
             Unbind();
             _root = rootElement?.Q("screens");
             if (_root == null) return;
+            _terminal = new TerminalColourBinding(_root, _context?.TerminalColour);
 
             _root.dataSource = _model;
             _heading = _root.Q<Label>("heading");
@@ -106,6 +108,8 @@ namespace Chopper.UI.Cockpit
 
         private void Unbind()
         {
+            _terminal?.Dispose();
+            _terminal = null;
             if (_root == null) return;
             _model.propertyChanged -= OnModelChanged;
             _root.dataSource = null;

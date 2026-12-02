@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Chopper.Presentation.Bridge;
 using Chopper.Presentation.Hangar;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Chopper.UI.Hangar
@@ -13,7 +14,7 @@ namespace Chopper.UI.Hangar
     /// to the other classes, and EQUIP keeps it open so several classes can be assigned in one visit. Offers on the left (one per maker of that class), the chopper on
     /// the pad in the middle as a wireframe hologram, and the shown offer on the right: maker logo, name, slogan,
     /// advertising copy, stock specs and EQUIP. Hover or focus previews an offer on the pad; EQUIP sets the class to it;
-    /// Escape or gamepad B closes and goes back (<see cref="HangarModel.Back"/>). Made by <see cref="HangarView"/>.
+    /// the close button by the title, Escape or gamepad B closes and goes back (<see cref="HangarModel.Back"/>). Made by <see cref="HangarView"/>.
     /// </summary>
     public sealed class ChassisShopView
     {
@@ -25,6 +26,7 @@ namespace Chopper.UI.Hangar
         private readonly HangarModel _model;
         private readonly PresentationContext _context;
         private readonly Action<bool> _hologram;
+        private readonly Action _closed;
         private readonly VisualElement _screen;
         private readonly Label _classLabel;
         private readonly VisualElement _tabs;
@@ -37,17 +39,24 @@ namespace Chopper.UI.Hangar
         private readonly VisualElement _specs;
         private readonly Label _state;
         private readonly Button _equip;
+        private readonly Button _close;
         private readonly List<Button> _tiles = new();
+        private readonly List<Label> _tags = new();
+        /// <summary>The class whose offers <see cref="_tiles"/> show (-1: none made yet).</summary>
+        private int _tilesClass = -1;
         /// <summary>The model's open state as last shown (the screen stays visible while its close plays).</summary>
         private bool _open;
         private int _shown = -1;
 
         /// <param name="hologram">Turns the pad's wireframe on (true) while the shop is open, and back (false).</param>
-        public ChassisShopView(VisualElement root, HangarModel model, PresentationContext context, Action<bool> hologram)
+        /// <param name="closed">After the close button closed the bay: where focus goes next (gamepad).</param>
+        public ChassisShopView(VisualElement root, HangarModel model, PresentationContext context, Action<bool> hologram,
+            Action closed = null)
         {
             _model = model;
             _context = context;
             _hologram = hologram;
+            _closed = closed;
             _screen = root.Q("chassis-shop");
             _classLabel = root.Q<Label>("shop-class");
             _tabs = root.Q("shop-tabs");
@@ -60,14 +69,17 @@ namespace Chopper.UI.Hangar
             _specs = root.Q("shop-specs");
             _state = root.Q<Label>("shop-state");
             _equip = root.Q<Button>("shop-equip");
+            _close = root.Q<Button>("shop-close");
             if (_screen == null) return;
             _equip.clicked += OnEquip;
+            if (_close != null) _close.clicked += OnClose;
         }
 
         public void Dispose()
         {
             if (_screen == null) return;
             _equip.clicked -= OnEquip;
+            if (_close != null) _close.clicked -= OnClose;
             if (_open) _hologram?.Invoke(false);
         }
 
@@ -89,6 +101,7 @@ namespace Chopper.UI.Hangar
                 WindowTransition.Close(_screen, HiddenClass, null);
                 _hologram?.Invoke(false);
                 _shown = -1;
+                _tilesClass = -1;
                 return;
             }
 
@@ -100,34 +113,79 @@ namespace Chopper.UI.Hangar
             ShowOffer();
         }
 
+        /// <summary>
+        /// Called from <see cref="HangarView"/> each frame: Q / E and the gamepad shoulder buttons step through the class
+        /// tabs while the bay is open (the same keys page the home mode cards and the options tabs).
+        /// </summary>
+        public void Update()
+        {
+            if (_screen == null || !_model.ShopOpen) return;
+            var keyboard = Keyboard.current;
+            var gamepad = Gamepad.current;
+            var previous = (keyboard != null && keyboard.qKey.wasPressedThisFrame) || (gamepad != null && gamepad.leftShoulder.wasPressedThisFrame);
+            var next = (keyboard != null && keyboard.eKey.wasPressedThisFrame) || (gamepad != null && gamepad.rightShoulder.wasPressedThisFrame);
+            // The offer change plays the navigate sound (ShowOffer).
+            if (previous != next) _model.CycleShopClass(next ? 1 : -1);
+        }
+
+        /// <summary>The close button ("&lt;") by the title: the same as Escape or gamepad B (<see cref="HangarModel.CloseShop"/>).</summary>
+        private void OnClose()
+        {
+            if (!_model.CloseShop()) return;
+            Play(_context.Sounds != null ? _context.Sounds.UIClick : null);
+            _closed?.Invoke();
+        }
+
         private void OnEquip()
         {
             if (_model.EquipShown()) Play(_context.Sounds != null ? _context.Sounds.ChassisScan : null);
         }
 
-        /// <summary>One tab per class (SCOUT, GUNSHIP...): the bay assigns the chassis of every class.</summary>
+        /// <summary>
+        /// One tab per class (SCOUT, GUNSHIP...): the bay assigns the chassis of every class. Made once; later calls only
+        /// move the active mark, so a focused tab (gamepad) keeps its focus.
+        /// </summary>
         private void BuildTabs()
         {
             if (_tabs == null) return;
-            _tabs.Clear();
             var cards = _model.ClassCards;
-            for (var i = 0; i < cards.Count; i++)
+            if (_tabs.childCount != cards.Count)
             {
-                var index = i;
-                var tab = new Button(() => _model.ShowShopClass(index)) { text = cards[i].Name };
-                tab.AddToClassList("chassis-shop__tab");
-                tab.AddToClassList("chopper-title");
-                tab.EnableInClassList("chassis-shop__tab--active", i == _model.ClassIndex);
-                _tabs.Add(tab);
+                _tabs.Clear();
+                for (var i = 0; i < cards.Count; i++)
+                {
+                    var index = i;
+                    var tab = new Button(() => _model.ShowShopClass(index)) { text = cards[i].Name };
+                    tab.AddToClassList("chassis-shop__tab");
+                    tab.AddToClassList("chopper-title");
+                    _tabs.Add(tab);
+                }
             }
+            for (var i = 0; i < _tabs.childCount; i++) _tabs[i].EnableInClassList("chassis-shop__tab--active", i == _model.ClassIndex);
         }
 
-        /// <summary>One tile per offer: mark, maker, name, and EQUIPPED / OWNED / LEVEL n on the right.</summary>
+        /// <summary>
+        /// One tile per offer: mark, maker, name, and EQUIPPED / OWNED / LEVEL n on the right. The tiles are made again
+        /// only when the class changes; a preview or an equip updates them in place, so the focused tile (gamepad) is
+        /// not taken out from under the focus. When the tiles are made again while one had focus, the shown one takes it.
+        /// </summary>
         private void BuildOffers(bool focus)
         {
+            var brands = _model.Brands;
+            var classIndex = _model.ClassIndex;
+            if (classIndex == _tilesClass && _tiles.Count == brands.Count)
+            {
+                for (var i = 0; i < brands.Count; i++) StyleTile(i, brands[i]);
+                if (focus) FocusShown();
+                return;
+            }
+
+            var focused = _offers.panel?.focusController?.focusedElement as VisualElement;
+            focus |= focused != null && _offers.Contains(focused);
             _offers.Clear();
             _tiles.Clear();
-            var brands = _model.Brands;
+            _tags.Clear();
+            _tilesClass = classIndex;
             for (var i = 0; i < brands.Count; i++)
             {
                 var index = i;
@@ -139,8 +197,6 @@ namespace Chopper.UI.Hangar
                     else _model.ShowBrand(index);
                 });
                 tile.AddToClassList("chassis-offer");
-                tile.EnableInClassList(ShownClass, i == _model.BrandIndex);
-                tile.EnableInClassList(LockedClass, brand.Locked);
                 tile.RegisterCallback<PointerEnterEvent>(_ => _model.ShowBrand(index));
                 tile.RegisterCallback<FocusInEvent>(_ => _model.ShowBrand(index));
 
@@ -155,16 +211,32 @@ namespace Chopper.UI.Hangar
                 text.Add(Text(brand.Name, "chassis-offer__name", title: true));
                 tile.Add(text);
 
-                var tag = brand.Equipped ? "EQUIPPED" : brand.Locked ? $"LEVEL {brand.UnlockLevel}" : "OWNED";
-                var tagLabel = Text(tag, "chassis-offer__tag");
-                tagLabel.EnableInClassList("chassis-offer__tag--equipped", brand.Equipped);
+                var tagLabel = Text("", "chassis-offer__tag");
                 tile.Add(tagLabel);
 
                 _offers.Add(tile);
                 _tiles.Add(tile);
+                _tags.Add(tagLabel);
+                StyleTile(i, brand);
             }
+            if (focus) FocusShown();
+        }
+
+        /// <summary>Shown and locked marks, and the EQUIPPED / LEVEL n / OWNED tag, of one tile.</summary>
+        private void StyleTile(int index, HangarBrandRow brand)
+        {
+            var tile = _tiles[index];
+            tile.EnableInClassList(ShownClass, index == _model.BrandIndex);
+            tile.EnableInClassList(LockedClass, brand.Locked);
+            var tag = _tags[index];
+            tag.text = brand.Equipped ? "EQUIPPED" : brand.Locked ? $"LEVEL {brand.UnlockLevel}" : "OWNED";
+            tag.EnableInClassList("chassis-offer__tag--equipped", brand.Equipped);
+        }
+
+        private void FocusShown()
+        {
             var shown = _model.BrandIndex;
-            if (focus && shown >= 0 && shown < _tiles.Count) _tiles[shown].Focus();
+            if (shown >= 0 && shown < _tiles.Count) _tiles[shown].Focus();
         }
 
         /// <summary>The shown offer on the right; its name flashes in when the offer changes.</summary>

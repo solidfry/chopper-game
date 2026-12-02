@@ -159,10 +159,12 @@
          Filled by ChassisShopView. -->
     <ui:VisualElement name="chassis-shop" class="chassis-shop hangar--hidden" picking-mode="Ignore">
       <ui:VisualElement class="chassis-shop__header" picking-mode="Ignore">
+        <!-- Close: back to the hangar overview (owner, 2 Dec 2026: "a close button < up near CHASSIS BAY"). -->
+        <ui:Button name="shop-close" text="&lt;" tooltip="Close the chassis bay" class="hangar__button chassis-shop__close chopper-title" />
         <ui:Label text="// CHASSIS BAY" class="chassis-shop__title chopper-title" />
         <ui:Label name="shop-class" class="chassis-shop__class" />
         <ui:VisualElement class="chassis-shop__header-gap" picking-mode="Ignore" />
-        <ui:Label text="{Back} = BACK" class="hangar__bar-text input-prompt" />
+        <ui:Label text="{Prev} / {Next} = CLASS    {Back} = BACK" class="hangar__bar-text input-prompt" />
       </ui:VisualElement>
       <ui:VisualElement class="chassis-shop__body" picking-mode="Ignore">
         <ui:VisualElement class="chassis-shop__offers-panel" picking-mode="Ignore">
@@ -170,7 +172,6 @@
           <ui:VisualElement name="shop-tabs" class="chassis-shop__tabs" />
           <ui:Label text="AVAILABLE" class="chassis-shop__section chopper-title" />
           <ui:VisualElement name="shop-offers" class="chassis-shop__offers" />
-          <ui:Label text="HOVER TO PREVIEW // CLICK AGAIN TO EQUIP" class="chassis-shop__hint" />
         </ui:VisualElement>
         <ui:VisualElement class="chassis-shop__detail" picking-mode="Ignore">
           <ui:VisualElement name="shop-logo" class="chassis-shop__logo" picking-mode="Ignore" />

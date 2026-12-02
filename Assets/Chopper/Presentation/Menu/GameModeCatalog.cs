@@ -25,7 +25,7 @@ namespace Chopper.Presentation.Menu
             public string Id;
             public string DisplayName;
             [Tooltip("One line under the name, e.g. EVERY PILOT FOR THEMSELVES.")] public string Tagline;
-            [TextArea(2, 5), Tooltip("Longer text in sentence case (Chakra Petch).")] public string Description;
+            [TextArea(2, 5), Tooltip("Longer text in sentence case (body font, Kode Mono).")] public string Description;
             [Tooltip("Rule lines, one per line, e.g. FIRST TO 15 KILLS.")] [TextArea(2, 5)] public string Rules;
             [Tooltip("e.g. 2-8 PILOTS.")] public string Players;
             public ModeAccent Accent;

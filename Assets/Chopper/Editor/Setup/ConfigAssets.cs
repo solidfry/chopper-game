@@ -20,6 +20,7 @@ namespace Chopper.Editor.Setup
         private const string CameraSettingsPath = "Assets/Chopper/Data/Camera/CameraSettings.asset";
         private const string SpeedLineShaderPath = "Assets/Chopper/Presentation/Camera/SpeedLine.shader";
         private const string VisionGlowShaderPath = "Assets/Chopper/Presentation/Camera/VisionGlow.shader";
+        private const string VisionShapeShaderPath = "Assets/Chopper/Presentation/Camera/VisionShape.shader";
 
         public static GameConfig Load() => AssetDatabase.LoadAssetAtPath<GameConfig>(GameConfigPath);
 
@@ -113,6 +114,11 @@ namespace Chopper.Editor.Setup
             if (settings.VisionGlowShader == null)
             {
                 settings.SetVisionGlowShader(AssetDatabase.LoadAssetAtPath<Shader>(VisionGlowShaderPath));
+                EditorUtility.SetDirty(settings);
+            }
+            if (settings.VisionShapeShader == null)
+            {
+                settings.SetVisionShapeShader(AssetDatabase.LoadAssetAtPath<Shader>(VisionShapeShaderPath));
                 EditorUtility.SetDirty(settings);
             }
             // The looks of the special views go into the asset once, so they can be tuned in the inspector.

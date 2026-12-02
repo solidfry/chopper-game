@@ -95,6 +95,8 @@ namespace Chopper.Presentation.Hangar
         private readonly HashSet<int> _changedSlots = new();
         private readonly Dictionary<SlotType, int> _ordinals = new();
         private PresentationContext _context;
+        /// <summary>Runtime copies of the settings' wire materials in the terminal colour.</summary>
+        private TerminalMaterial _overlay, _scan;
         private HangarModel _model;
         private HangarSettings _settings;
         private GameObject _chopper;
@@ -296,6 +298,8 @@ namespace Chopper.Presentation.Hangar
                 enabled = false;
                 return;
             }
+            _overlay = new TerminalMaterial(_settings.Overlay, _context.TerminalColour);
+            _scan = new TerminalMaterial(_settings.Scan, _context.TerminalColour);
             _model.Changed += OnChanged;
             _model.Launched += OnLaunched;
             _model.MatchRequested += OnMatchRequested;
@@ -345,6 +349,9 @@ namespace Chopper.Presentation.Hangar
 
         private void OnDisable()
         {
+            _overlay?.Dispose();
+            _scan?.Dispose();
+            _overlay = _scan = null;
             if (_model == null) return;
             _model.Changed -= OnChanged;
             _model.Launched -= OnLaunched;
@@ -871,10 +878,10 @@ namespace Chopper.Presentation.Hangar
                 var hidden = time < part.RevealAt;
                 part.Renderer.enabled = part.Shown && !hidden;
                 if (part.Wire == null) continue;
-                var scanning = !hidden && time < part.GlowUntil && _settings.Scan != null;
+                var scanning = !hidden && time < part.GlowUntil && _scan.Material != null;
                 var focused = part.Slot >= 0 && part.Slot == _model.FocusedSlot;
-                part.Wire.sharedMaterial = scanning ? _settings.Scan : focused ? _settings.Highlight : _settings.Overlay;
-                part.Wire.enabled = !hidden && (scanning || focused || (WireframeShown && _settings.Overlay != null));
+                part.Wire.sharedMaterial = scanning ? _scan.Material : focused ? _settings.Highlight : _overlay.Material;
+                part.Wire.enabled = !hidden && (scanning || focused || (WireframeShown && _overlay.Material != null));
             }
         }
 

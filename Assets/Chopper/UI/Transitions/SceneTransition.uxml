@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
   <Style src="SceneTransition.uss" />
   <!-- Scene change overlay (SceneTransitionView): the block wipe, and the destination over it while covered.
-       Type (style guide): destination in Karnivore Dot (display), values in Bold, labels in Lite, the tip in Chakra Petch. -->
+       Type (style guide): destination in Karnivore Dot (display), values in Bold, labels in Lite, the tip in Kode Mono (chopper-body). -->
   <ui:VisualElement name="transition" class="transition transition--hidden" picking-mode="Ignore">
     <Chopper.UI.Transitions.DigitalWipe name="wipe" class="transition__wipe" />
     <!-- LCD panel look while covered (owner, 26 Nov): a tiled subpixel grid and a dark edge. -->

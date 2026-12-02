@@ -14,8 +14,11 @@ namespace Chopper.UI.Home
     {
         private const float BurstSeconds = 0.35f;
 
+        /// <summary>Set from code (pilot accent), or from USS <c>--scan-tint</c> (the home CRT layer: the terminal colour).</summary>
         [UxmlAttribute, CreateProperty]
         public Color tint { get; set; } = new(0f, 1f, 0.58f);
+
+        private static readonly CustomStyleProperty<Color> TintProperty = new("--scan-tint");
 
         private float _burstUntil;
         private int _burstSeed;
@@ -28,6 +31,10 @@ namespace Chopper.UI.Home
             _tick = schedule.Execute(MarkDirtyRepaint).Every(33);
             RegisterCallback<DetachFromPanelEvent>(_ => _tick.Pause());
             RegisterCallback<AttachToPanelEvent>(_ => _tick.Resume());
+            RegisterCallback<CustomStyleResolvedEvent>(e =>
+            {
+                if (e.customStyle.TryGetValue(TintProperty, out var value)) tint = value;
+            });
         }
 
         /// <summary>Starts a glitch burst (portrait changed).</summary>

@@ -112,6 +112,10 @@ namespace Chopper.UI.Hud
         private const string PilotHiddenClass = "hud-pilot--hidden";
         private readonly List<(HudGroup Group, VisualElement Element)> _opacityGroups = new();
         private Vector2 _panelInset;
+        private TerminalColourBinding _terminal;
+        private RadarScope _radar;
+        /// <summary>The HUD radar hides in a cockpit view: the cockpit has its own radar screen.</summary>
+        private const string RadarHiddenClass = "hud-radar--hidden";
         private bool _subscribed;
 
         /// <summary>Corner text stays this far (part of the panel) inside the screen corners: about 32 px at 1080p.</summary>
@@ -246,23 +250,22 @@ namespace Chopper.UI.Hud
             Bind(match.Q<Label>("xp-lines"), "text", nameof(MatchHudModel.XpLinesText));
             _scoreboard = new ScoreboardView(match, _match);
 
-            _opacityGroups.Clear();
-            AddToGroup(HudGroup.Horizon, attitude);
-            AddToGroup(HudGroup.FlightRing, _chopper.Q("ring"));
-            AddToGroup(HudGroup.Readouts, _chopper.Q("readouts"), _health);
-            AddToGroup(HudGroup.Weapons, _chopper.Q("left"));
-            AddToGroup(HudGroup.Targeting, _chopper.Q("aim-layer"), _chopper.Q("markers"));
-            AddToGroup(HudGroup.MatchInfo, _matchScores, _killFeed, match.Q("timer"));
+            // The same lists as the options menu's HUD preview.
+            HudGroups.Collect(root, _opacityGroups);
+            _radar = _chopper.Q<RadarScope>("radar");
             _pilot = _chopper.Q("pilot");
             _pilotPicture = _pilot?.Q("pilot-picture");
-            if (_pilot != null) AddToGroup(HudGroup.Pilot, _pilot);
             _panelInset = new Vector2(-1f, -1f);
 
             _model.propertyChanged += OnModelChanged;
             _match.propertyChanged += OnMatchChanged;
             bridge.Context.HudOpacity.Changed += RefreshOpacity;
+            bridge.Context.HudColours.Changed += RefreshColours;
+            bridge.Context.Markers.Changed += OnRadarMarkers;
+            _terminal = new TerminalColourBinding(root, bridge.Context.TerminalColour);
             _subscribed = true;
             RefreshOpacity();
+            RefreshColours();
             RefreshClasses();
             RefreshAim();
             RefreshReticle();
@@ -293,20 +296,23 @@ namespace Chopper.UI.Hud
                 _model.propertyChanged -= OnModelChanged;
                 _match.propertyChanged -= OnMatchChanged;
                 bridge.Context.HudOpacity.Changed -= RefreshOpacity;
+                bridge.Context.HudColours.Changed -= RefreshColours;
+                bridge.Context.Markers.Changed -= OnRadarMarkers;
+                _terminal?.Dispose();
+                _terminal = null;
                 _subscribed = false;
             }
             _chopper = null;
         }
 
-        private void AddToGroup(HudGroup group, params VisualElement[] elements)
-        {
-            foreach (var element in elements) _opacityGroups.Add((group, element));
-        }
+        private void RefreshOpacity() => HudGroups.Apply(_opacityGroups, bridge.Context.HudOpacity);
 
-        private void RefreshOpacity()
+        private void RefreshColours() => HudGroups.ApplyColours(_opacityGroups, bridge.Context.HudColours);
+
+        /// <summary>The radar's contacts: the world markers (as the cockpit tactical page).</summary>
+        private void OnRadarMarkers()
         {
-            var opacity = bridge.Context.HudOpacity;
-            foreach (var (group, element) in _opacityGroups) element.style.opacity = opacity.Get(group);
+            if (_radar != null && _radar.panel != null) _radar.SetContacts(bridge.Context.Markers.Markers);
         }
 
         /// <summary>Editor only: used by the setup tool.</summary>
@@ -498,6 +504,7 @@ namespace Chopper.UI.Hud
 
         private void RefreshThreats()
         {
+            _radar?.SetMissile(_model.MissileInbound, _model.MissileDirectionDegrees);
             var lockThreat = !_model.MissileInbound && (_model.ThreatLocking || _model.ThreatLocked);
             _missileWarning.EnableInClassList(ThreatHiddenClass, !_model.MissileInbound);
             _lockWarning.EnableInClassList(ThreatHiddenClass, !lockThreat);
@@ -657,6 +664,7 @@ namespace Chopper.UI.Hud
             if (_matchScores == null || _matchScores.panel == null) return;
             RefreshPilot();
             var look = bridge.Context.HudLook;
+            _radar?.EnableInClassList(RadarHiddenClass, look.CockpitView);
             var inset = look.PanelInset;
             if (inset == _panelInset) return;
             _panelInset = inset;

@@ -41,7 +41,7 @@ namespace Chopper.Editor.Tools
             effects.Add(Row(("100 %", () => bench.Health = 1f), ("50 %", () => bench.Health = 0.5f),
                 ("25 %", () => bench.Health = 0.25f), ("10 %", () => bench.Health = 0.1f)));
             effects.Add(Row(("Hover", () => bench.CircleRadius = 0f), ("Fly a circle", () => bench.CircleRadius = 30f),
-                ("Hit sparks", bench.HitSparks), ("Crash dust", bench.CrashDust), ("Shoot down", bench.Wreck), ("Flares", bench.Flares), ("Boost", bench.Boost), ("Next engine", bench.NextEngine)));
+                ("Hit sparks", bench.HitSparks), ("Crash dust", bench.CrashDust), ("Shoot down", bench.Wreck), ("Flares", bench.Flares), ("Boost", bench.Boost), ("Next engine", bench.NextEngine), ("Next view (V)", bench.NextVision)));
             effects.Add(new Label("Explosion layers, one at a time:") { style = { marginTop = 6 } });
             var layers = new VisualElement();
             effects.Add(layers);

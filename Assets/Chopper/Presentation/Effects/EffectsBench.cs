@@ -10,6 +10,7 @@ namespace Chopper.Presentation.Effects
     /// 1 ground blast, 2 air blast, 3 missile impact, 4 rocket impact, 5 gun impact, 6 next single layer,
     /// 7 hit sparks, 8 crash dust, 9 shoot the chopper down (blast and debris), 0 flares, B boost, E engine, H damaged chopper health (100, 50, 25, 10 %), F fly a circle or hover,
     /// U hang the nuke under the chopper on its cable (as in Capture the Nuke), N nuke blast,
+    /// V the optics' special views in turn (thermal, motion, deep scan: the chopper is marked as in a match),
     /// R repeat the last, C clear, [ and ] slower and faster time. Not a game scene.
     /// </summary>
     public sealed class EffectsBench : MonoBehaviour
@@ -95,6 +96,18 @@ namespace Chopper.Presentation.Effects
         }
 
         private Chopper.Presentation.Camera.LensLook _lens;
+        private Chopper.Presentation.Camera.VisionEffects _vision;
+        private Chopper.Simulation.Combat.VisionMode _visionMode;
+        private readonly System.Collections.Generic.List<Chopper.Presentation.Camera.VisionGlow> _visionGlows = new();
+        private readonly System.Collections.Generic.List<Chopper.Presentation.Camera.VisionShape> _visionShapes = new();
+        private readonly System.Collections.Generic.List<MeshFilter> _filters = new();
+
+        /// <summary>The special views the V key steps through (as the optics modules give them).</summary>
+        private static readonly Chopper.Simulation.Combat.VisionMode[] VisionModes =
+        {
+            Chopper.Simulation.Combat.VisionMode.None, Chopper.Simulation.Combat.VisionMode.Thermal,
+            Chopper.Simulation.Combat.VisionMode.Motion, Chopper.Simulation.Combat.VisionMode.DeepScan,
+        };
 
         private void Awake()
         {
@@ -104,6 +117,31 @@ namespace Chopper.Presentation.Effects
             // Open ground, as on the training range.
             _audio.SetSpace(sounds != null ? sounds.Space(false) : null);
             _lens = new Chopper.Presentation.Camera.LensLook(cameraSettings, UnityEngine.Camera.main);
+            if (cameraSettings != null && UnityEngine.Camera.main != null)
+                _vision = new Chopper.Presentation.Camera.VisionEffects(UnityEngine.Camera.main.transform, cameraSettings);
+        }
+
+        /// <summary>V: the next special view (none, thermal, motion, deep scan).</summary>
+        public void NextVision()
+        {
+            if (_vision == null)
+            {
+                Debug.LogWarning("Effects bench: no camera settings linked (run Setup), so no special views.");
+                return;
+            }
+            var next = (System.Array.IndexOf(VisionModes, _visionMode) + 1) % VisionModes.Length;
+            _visionMode = VisionModes[next];
+            Debug.Log($"Effects bench: view {(_visionMode == Chopper.Simulation.Combat.VisionMode.None ? "NORMAL" : Chopper.Presentation.Camera.ZoomState.VisionName(_visionMode))}.");
+        }
+
+        /// <summary>The view on the stand-in, through the match's drawing code: its model is marked at full strength.</summary>
+        private void TickVision()
+        {
+            if (_vision == null) return;
+            _visionShapes.Clear();
+            var look = _visionMode == Chopper.Simulation.Combat.VisionMode.None ? null : cameraSettings.VisionLookFor(_visionMode);
+            if (look != null) Chopper.Presentation.Camera.VisionShapes.AddRenderers(standIn, 1f, _visionShapes, _filters);
+            _vision.Apply(cameraSettings, look, look != null ? 1f : 0f, _visionGlows, _visionShapes);
         }
 
         private void OnDestroy()
@@ -114,6 +152,7 @@ namespace Chopper.Presentation.Effects
             _nukeSound.Clear();
             _audio?.Dispose();
             _lens?.Dispose();
+            _vision?.Dispose();
             _rope?.Dispose();
             Time.timeScale = 1f;
         }
@@ -160,6 +199,7 @@ namespace Chopper.Presentation.Effects
             BoostFlame(Time.deltaTime);
             Damaged(Time.deltaTime);
             Carry(Time.deltaTime);
+            TickVision();
             if (standIn != null && _hiddenUntil > 0f && Time.time > _hiddenUntil)
             {
                 standIn.gameObject.SetActive(true);
@@ -494,6 +534,7 @@ namespace Chopper.Presentation.Effects
             if (keys.gKey.wasPressedThisFrame) GunBurst();
             if (keys.tKey.wasPressedThisFrame) SurfaceRocket();
             if (keys.eKey.wasPressedThisFrame) NextEngine();
+            if (keys.vKey.wasPressedThisFrame) NextVision();
             if (keys.hKey.wasPressedThisFrame) Health = health > 0.75f ? 0.5f : health > 0.4f ? 0.25f : health > 0.15f ? 0.1f : 1f;
             if (keys.fKey.wasPressedThisFrame) CircleRadius = circleRadius > 0.5f ? 0f : 30f;
             if (keys.rKey.wasPressedThisFrame && _last != null) _last();

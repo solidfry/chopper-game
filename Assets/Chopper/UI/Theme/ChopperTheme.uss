@@ -6,7 +6,8 @@
    Cruise Pink = boost and highlights, Electric Blue = brand accent. Use these tokens; do not add new colours.
    Fonts: Karnivore (Assets/Fonts/Karnivore, Apostrophic Lab) for headings and UI elements: Lite by default (labels,
    values, buttons, tiles), Bold for titles and alerts (class chopper-title). Longer text (descriptions, sentences)
-   uses Chakra Petch Regular (Assets/Fonts/ChakraPetch, OFL), class chopper-body, in sentence case: Karnivore is hard
+   uses Kode Mono Regular (Assets/Fonts/KodeMono, OFL; owner pick 2 Dec 2026: a near-future terminal font, was Chakra
+   Petch), class chopper-body, in sentence case: Karnivore is hard
    to read in long runs and at small sizes (its K looks like H). Two display cuts for small decoration only (serials, index numbers, readouts that carry no
    information the player needs): chopper-deco-dot (Karnivore Digit, dot matrix) and chopper-deco-seven (Karnivore
    Seven, segments). Never on titles, buttons, values, states or anything the player must read to play.
@@ -31,6 +32,28 @@
   --chopper-green-dim: rgba(0, 255, 148, 0.35);
   --chopper-green-faint: rgba(0, 255, 148, 0.12);
   --chopper-green-dark: var(--palette-console-green-dark);
+  /* The UI green at more fixed alphas (percent in the name; -02 is 2.5%), and the dark green fills: screens use these,
+     never the raw values, so a terminal colour (TerminalColours.uss) can set them all again. */
+  --chopper-green-02: rgba(0, 255, 148, 0.025);
+  --chopper-green-04: rgba(0, 255, 148, 0.04);
+  --chopper-green-08: rgba(0, 255, 148, 0.08);
+  --chopper-green-10: rgba(0, 255, 148, 0.1);
+  --chopper-green-14: rgba(0, 255, 148, 0.14);
+  --chopper-green-25: rgba(0, 255, 148, 0.25);
+  --chopper-green-40: rgba(0, 255, 148, 0.4);
+  --chopper-green-45: rgba(0, 255, 148, 0.45);
+  --chopper-green-50: rgba(0, 255, 148, 0.5);
+  --chopper-green-55: rgba(0, 255, 148, 0.55);
+  --chopper-green-90: rgba(0, 255, 148, 0.9);
+  --chopper-fill-60: rgba(8, 27, 10, 0.6);
+  --chopper-fill-78: rgba(8, 27, 10, 0.78);
+  --chopper-fill-80: rgba(8, 27, 10, 0.8);
+  --chopper-fill-85: rgba(8, 27, 10, 0.85);
+  --chopper-deep: rgb(2, 8, 4);
+  --chopper-deep-78: rgba(2, 8, 4, 0.78);
+  --chopper-deep-88: rgba(2, 8, 4, 0.88);
+  --chopper-deep-90: rgba(2, 8, 4, 0.9);
+  --chopper-deep-94: rgba(2, 8, 4, 0.94);
   --chopper-cyan: var(--palette-dream-cyan);
   --chopper-cyan-dark: var(--palette-dream-cyan-dark);
   --chopper-yellow: var(--palette-lightning-yellow);
@@ -47,12 +70,14 @@
   --chopper-panel: rgba(8, 27, 10, 0.72);
   --chopper-terminal: rgba(8, 27, 10, 0.94);
   --chopper-text: #d8ffe9;
+  /* Frosted glass tint (the blurred city under home buttons): grey with a little accent. */
+  --chopper-glass: rgb(110, 150, 125);
 
   --chopper-border-width: 1px;
   --chopper-radius: 0;
 
   -unity-font-definition: url("/Assets/Chopper/UI/Fonts/KARNIVOL Centred.asset");
-  /* Karnivore sets tight: extra letter spacing everywhere (chopper-body resets it for Chakra Petch). */
+  /* Karnivore sets tight: extra letter spacing everywhere (chopper-body resets it for Kode Mono). */
   letter-spacing: 1px;
   color: var(--chopper-text);
 }
@@ -65,7 +90,7 @@
 
 /* Longer text: descriptions and sentences (see the header). */
 .chopper-body {
-  -unity-font-definition: url("/Assets/Fonts/ChakraPetch/ChakraPetch-Regular.ttf");
+  -unity-font-definition: url("/Assets/Fonts/KodeMono/KodeMono-Regular.ttf");
   font-size: 13px;
   letter-spacing: 0;
 }
@@ -119,7 +144,7 @@
   padding: 2px 8px 2px 10px;
   height: 24px;
   --unity-cursor-color: var(--chopper-green);
-  --unity-selection-color: rgba(0, 255, 148, 0.35);
+  --unity-selection-color: var(--chopper-green-dim);
 }
 
 .unity-base-popup-field:hover:enabled > .unity-base-popup-field__input,
@@ -252,6 +277,16 @@
 
 .unity-base-slider__dragger-border {
   display: none;
+}
+
+/* A slider's value at its right (SliderReadouts). */
+.slider-value {
+  min-width: 64px;
+  margin: 0 0 0 12px;
+  padding: 0;
+  font-size: 13px;
+  -unity-text-align: middle-right;
+  color: var(--chopper-text);
 }
 
 /* Focused field: brighter green, not the default blue. */

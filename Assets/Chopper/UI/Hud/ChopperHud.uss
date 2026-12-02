@@ -226,7 +226,7 @@
 
 .hud-kd__stat--kills > .hud-kd__value {
   color: var(--chopper-green);
-  text-shadow: 0 0 8px rgba(0, 255, 148, 0.45);
+  text-shadow: 0 0 8px var(--chopper-green-45);
 }
 
 .hud-kd__stat--deaths > .hud-kd__value {
@@ -255,7 +255,7 @@
   border-width: var(--chopper-border-width);
   border-color: var(--chopper-green-dim);
   border-radius: var(--chopper-radius);
-  text-shadow: 0 0 6px rgba(0, 255, 148, 0.35);
+  text-shadow: 0 0 6px var(--chopper-green-dim);
 }
 
 .hud-match__feed {
@@ -277,7 +277,7 @@
   font-size: 72px;
   color: var(--chopper-green);
   -unity-text-align: middle-center;
-  text-shadow: 0 0 12px rgba(0, 255, 148, 0.5);
+  text-shadow: 0 0 12px var(--chopper-green-50);
 }
 
 .hud-match__banner--hidden {
@@ -636,7 +636,7 @@
   min-width: 170px;
   margin-bottom: 10px;
   padding: 4px 12px 4px 10px;
-  background-color: rgba(8, 27, 10, 0.6);
+  background-color: var(--chopper-fill-60);
   border-width: var(--chopper-border-width);
   border-color: var(--chopper-green-dim);
   border-radius: var(--chopper-radius);
@@ -659,7 +659,7 @@
   padding: 0;
   margin: 0;
   /* Neon glow without post-processing */
-  text-shadow: 0 0 6px rgba(0, 255, 148, 0.35);
+  text-shadow: 0 0 6px var(--chopper-green-dim);
 }
 
 .hud-readout__unit {
@@ -820,8 +820,8 @@
   top: -18px;
   right: -18px;
   bottom: -18px;
-  --arc-fill: rgba(0, 255, 148, 0.9);
-  --arc-track: rgba(0, 255, 148, 0.12);
+  --arc-fill: var(--chopper-green-90);
+  --arc-track: var(--chopper-green-faint);
 }
 
 /* Not enough to start a boost: yellow (caution) */
@@ -1075,7 +1075,7 @@
   color: var(--chopper-green);
   padding: 0;
   -unity-text-align: middle-right;
-  text-shadow: 0 0 6px rgba(0, 255, 148, 0.35);
+  text-shadow: 0 0 6px var(--chopper-green-dim);
 }
 
 /* Zoom step of the optics module. Cyan: a view mode, not a weapon state. */
@@ -1454,7 +1454,7 @@
   font-size: 20px;
   letter-spacing: 2px;
   color: rgb(255, 255, 255);
-  text-shadow: 0 0 8px rgba(0, 255, 150, 0.95);
+  text-shadow: 0 0 8px var(--chopper-green-90);
   margin-top: 2px;
   -unity-text-align: middle-center;
 }
@@ -1468,7 +1468,25 @@
   font-size: 11px;
   letter-spacing: 2px;
   color: var(--chopper-green);
-  text-shadow: 0 0 8px rgba(0, 255, 150, 0.6);
+  text-shadow: 0 0 8px var(--chopper-green-55);
   -unity-text-align: upper-center;
   margin-top: 2px;
+}
+
+/* Radar (RadarScope, as the cockpit's), bottom right; colours from the theme so it follows the terminal colour. */
+.hud-radar {
+  position: absolute;
+  right: 40px;
+  bottom: 40px;
+  width: 220px;
+  height: 220px;
+  --radar-line: var(--chopper-green);
+  --radar-air: var(--chopper-red);
+  --radar-ground: var(--chopper-yellow);
+  --radar-alert: var(--chopper-red);
+}
+
+/* In a cockpit view the cockpit's own radar screen shows the same contacts. */
+.hud-radar--hidden {
+  display: none;
 }

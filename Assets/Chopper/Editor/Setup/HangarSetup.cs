@@ -5,6 +5,7 @@ using Chopper.App;
 using Chopper.Presentation.Bridge;
 using Chopper.Presentation.Config;
 using Chopper.Presentation.Hangar;
+using Chopper.Presentation.Menu;
 using Chopper.Simulation;
 using Chopper.Simulation.Loadout;
 using Chopper.UI.Audio;
@@ -291,7 +292,11 @@ namespace Chopper.Editor.Setup
             if (sounds == null) sounds = uiObject.AddComponent<UISoundBinder>();
             sounds.SetBridge(bridge);
 
-            foreach (var component in new Object[] { camera, volume, bridge, stage, scope, panel, view, sounds }) EditorUtility.SetDirty(component);
+            // The terminal colour tints the backdrop behind the see-through panels (console green keeps ConsoleGreenDark).
+            var tint = camera.GetComponent<TerminalSceneTint>();
+            if (tint == null) tint = camera.gameObject.AddComponent<TerminalSceneTint>();
+            tint.Configure(bridge, null, camera);
+            foreach (var component in new Object[] { camera, volume, bridge, stage, scope, panel, view, sounds, tint }) EditorUtility.SetDirty(component);
             EditorSceneManager.MarkSceneDirty(scene);
         }
 

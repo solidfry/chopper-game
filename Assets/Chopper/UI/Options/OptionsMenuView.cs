@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 namespace Chopper.UI.Options
 {
     /// <summary>
-    /// In-game options overlay (<c>OptionsMenu.uxml</c>): controls (mouse steer, sensitivity, invert), start camera view, HUD look preset,
+    /// In-game options overlay (<c>OptionsMenu.uxml</c>): controls (mouse steer, sensitivity, invert), start camera view, terminal colour, home screen grid, HUD look preset,
     /// "reduce flicker / effects", volumes, and HANGAR (leave the match to change the loadout).
     /// Escape or gamepad Start opens and closes it. While open, the cursor is free and flight input is blocked
     /// (<see cref="PresentationContext.MenuOpen"/>). Values are saved by the services they belong to
@@ -38,15 +38,26 @@ namespace Chopper.UI.Options
         private Toggle _invertPitch;
         private DropdownField _defaultView;
         private DropdownField _hudLook;
+        private DropdownField _terminalColour;
+        private TerminalColourPicker _picker;
+        private SliderInt _gridSize;
+        private Slider _gridStrength;
+        private Slider _gridGap;
+        private SliderReadouts _readouts;
+        private ScreenGridBinding _gridPreview;
+        private HudPreview _hudPreview;
         private Toggle _reduceEffects;
         private Button _resume;
         private Button _hangar;
         private Button _home;
         private InputPromptLabels _prompts;
+        private TerminalColourBinding _terminal;
         private readonly List<(Slider Slider, AudioChannel Channel)> _volumes = new();
-        private readonly List<(Slider Slider, HudGroup Group)> _hudOpacity = new();
+        private HudGroupSettings _hudGroups;
         private readonly List<(Button Tab, VisualElement Group, System.Action Show)> _tabs = new();
         private int _tab;
+        /// <summary>Same order as the option's choices (<see cref="TerminalColourOption.ChoiceName"/>).</summary>
+        private readonly List<string> _terminalNames = new();
         /// <summary>Same order as <see cref="HudLookPreset"/>.</summary>
         private readonly List<string> _presetNames = new() { "CLEAN", "VECTOR", "CRT 84" };
         /// <summary>Same order as <see cref="InputOptions.MouseSteerIndex"/>.</summary>
@@ -92,6 +103,10 @@ namespace Chopper.UI.Options
             _invertPitch = _root.Q<Toggle>("invert-pitch");
             _defaultView = _root.Q<DropdownField>("default-view");
             _hudLook = _root.Q<DropdownField>("hud-look");
+            _terminalColour = _root.Q<DropdownField>("terminal-colour");
+            _gridSize = _root.Q<SliderInt>("screen-grid-size");
+            _gridStrength = _root.Q<Slider>("screen-grid-strength");
+            _gridGap = _root.Q<Slider>("screen-grid-gap");
             _reduceEffects = _root.Q<Toggle>("reduce-effects");
             _resume = _root.Q<Button>("resume");
             _hangar = _root.Q<Button>("hangar");
@@ -104,6 +119,26 @@ namespace Chopper.UI.Options
             _defaultView.choices = _viewNames;
             _defaultView.RegisterValueChangedCallback(OnDefaultViewChanged);
             _hudLook.choices = _presetNames;
+            if (_gridSize != null)
+            {
+                _gridSize.lowValue = ScreenGridOption.MinSize;
+                _gridSize.highValue = ScreenGridOption.MaxSize;
+                _gridSize.RegisterValueChangedCallback(OnGridSizeChanged);
+            }
+            _gridStrength?.RegisterValueChangedCallback(OnGridStrengthChanged);
+            if (_gridGap != null)
+            {
+                _gridGap.lowValue = 0f;
+                _gridGap.highValue = ScreenGridOption.MaxGap;
+                _gridGap.RegisterValueChangedCallback(OnGridGapChanged);
+            }
+            if (_terminalColour != null)
+            {
+                _terminalNames.Clear();
+                for (var i = 0; i < TerminalColourOption.ChoiceCount; i++) _terminalNames.Add(TerminalColourOption.ChoiceName(i));
+                _terminalColour.choices = _terminalNames;
+                _terminalColour.RegisterValueChangedCallback(OnTerminalColourChanged);
+            }
             _hudLook.RegisterValueChangedCallback(OnHudLookChanged);
             _reduceEffects.RegisterValueChangedCallback(OnReduceEffectsChanged);
             _resume.clicked += Close;
@@ -116,15 +151,6 @@ namespace Chopper.UI.Options
             AddVolume("volume-effects", AudioChannel.Effects);
             AddVolume("volume-ui", AudioChannel.UI);
             AddVolume("volume-ambient", AudioChannel.Ambient);
-
-            _hudOpacity.Clear();
-            AddHudOpacity("hud-opacity-horizon", HudGroup.Horizon);
-            AddHudOpacity("hud-opacity-ring", HudGroup.FlightRing);
-            AddHudOpacity("hud-opacity-readouts", HudGroup.Readouts);
-            AddHudOpacity("hud-opacity-weapons", HudGroup.Weapons);
-            AddHudOpacity("hud-opacity-targeting", HudGroup.Targeting);
-            AddHudOpacity("hud-opacity-match", HudGroup.MatchInfo);
-            AddHudOpacity("hud-opacity-pilot", HudGroup.Pilot);
 
             _tabs.Clear();
             for (var i = 0; i < TabNames.Length; i++)
@@ -140,6 +166,18 @@ namespace Chopper.UI.Options
             ShowTab(_tab);
 
             _prompts = new InputPromptLabels(_root, _context.Prompts);
+            _terminal = new TerminalColourBinding(_root, _context.TerminalColour);
+            _picker = new TerminalColourPicker(_root.Q("terminal-custom"), _context.TerminalColour);
+            // Each number slider shows its value at its right (the colour picker has its own).
+            _gridPreview = new ScreenGridBinding(_root.Q(className: "options__grid-preview-dots"), _context.ScreenGrid);
+            _hudPreview = new HudPreview(_root.Q("hud-preview"), _context);
+            _hudGroups = new HudGroupSettings(_root.Q("hud-groups"), _context);
+            _readouts = new SliderReadouts();
+            _readouts.Add(_mouseSensitivity, SliderReadouts.Times);
+            _readouts.Add(_gridSize, size => size + " PX");
+            _readouts.Add(_gridGap, SliderReadouts.Percent);
+            _readouts.Add(_gridStrength, SliderReadouts.Percent);
+            foreach (var (slider, _) in _volumes) _readouts.Add(slider, SliderReadouts.Percent);
             SetOpen(IsOpen);
         }
 
@@ -155,18 +193,33 @@ namespace Chopper.UI.Options
         {
             if (_root == null) return;
             _prompts?.Dispose();
+            _terminal?.Dispose();
+            _terminal = null;
+            _picker?.Dispose();
+            _readouts?.Dispose();
+            _readouts = null;
+            _gridPreview?.Dispose();
+            _gridPreview = null;
+            _hudPreview?.Dispose();
+            _hudPreview = null;
+            _hudGroups?.Dispose();
+            _hudGroups = null;
+            _picker = null;
             _prompts = null;
             _mouseSteer.UnregisterValueChangedCallback(OnMouseSteerChanged);
             _mouseSensitivity.UnregisterValueChangedCallback(OnSensitivityChanged);
             _invertPitch.UnregisterValueChangedCallback(OnInvertPitchChanged);
             _defaultView.UnregisterValueChangedCallback(OnDefaultViewChanged);
             _hudLook.UnregisterValueChangedCallback(OnHudLookChanged);
+            _terminalColour?.UnregisterValueChangedCallback(OnTerminalColourChanged);
+            _gridSize?.UnregisterValueChangedCallback(OnGridSizeChanged);
+            _gridStrength?.UnregisterValueChangedCallback(OnGridStrengthChanged);
+            _gridGap?.UnregisterValueChangedCallback(OnGridGapChanged);
             _reduceEffects.UnregisterValueChangedCallback(OnReduceEffectsChanged);
             _resume.clicked -= Close;
             if (_hangar != null) _hangar.clicked -= OpenHangar;
             if (_home != null) _home.clicked -= OpenHome;
             foreach (var (slider, _) in _volumes) slider.UnregisterValueChangedCallback(OnVolumeChanged);
-            foreach (var (slider, _) in _hudOpacity) slider.UnregisterValueChangedCallback(OnHudOpacityChanged);
             foreach (var (tab, _, show) in _tabs) tab.clicked -= show;
             _tabs.Clear();
             _root = null;
@@ -219,9 +272,15 @@ namespace Chopper.UI.Options
             _invertPitch.SetValueWithoutNotify(input.InvertPitch);
             ShowDefaultView();
             _hudLook.SetValueWithoutNotify(_presetNames[Mathf.Clamp((int)_context.HudLook.Preset, 0, _presetNames.Count - 1)]);
+            _terminalColour?.SetValueWithoutNotify(TerminalColourOption.ChoiceName(_context.TerminalColour.Index));
+            _picker?.Refresh();
+            _gridSize?.SetValueWithoutNotify(_context.ScreenGrid.Size);
+            _gridStrength?.SetValueWithoutNotify(_context.ScreenGrid.Strength);
             _reduceEffects.SetValueWithoutNotify(_context.HudLook.ReduceEffects);
             foreach (var (slider, channel) in _volumes) slider.SetValueWithoutNotify(_context.Audio.GetVolume(channel));
-            foreach (var (slider, group) in _hudOpacity) slider.SetValueWithoutNotify(_context.HudOpacity.Get(group));
+            _hudGroups?.Refresh();
+            _gridGap?.SetValueWithoutNotify(_context.ScreenGrid.Gap);
+            _readouts?.Refresh();
             _hangar?.EnableInClassList(ButtonHiddenClass, !_context.CanOpenHangar);
             _home?.EnableInClassList(ButtonHiddenClass, !_context.CanOpenHome);
             _resume.Focus();
@@ -248,20 +307,6 @@ namespace Chopper.UI.Options
             _volumes.Add((slider, channel));
         }
 
-        private void AddHudOpacity(string elementName, HudGroup group)
-        {
-            var slider = _root.Q<Slider>(elementName);
-            if (slider == null) return;
-            slider.userData = group;
-            slider.RegisterValueChangedCallback(OnHudOpacityChanged);
-            _hudOpacity.Add((slider, group));
-        }
-
-        private void OnHudOpacityChanged(ChangeEvent<float> evt)
-        {
-            if (evt.target is Slider { userData: HudGroup group })
-                _context.HudOpacity.Set(group, evt.newValue);
-        }
 
         private void OnMouseSteerChanged(ChangeEvent<string> evt)
         {
@@ -311,6 +356,20 @@ namespace Chopper.UI.Options
         }
 
         private void OnReduceEffectsChanged(ChangeEvent<bool> evt) => _context.HudLook.ReduceEffects = evt.newValue;
+
+        /// <summary>The home screen's dot grid follows at once (<see cref="ScreenGridBinding"/>); saved.</summary>
+        private void OnGridSizeChanged(ChangeEvent<int> evt) => _context.ScreenGrid.Size = evt.newValue;
+
+        private void OnGridStrengthChanged(ChangeEvent<float> evt) => _context.ScreenGrid.Strength = evt.newValue;
+
+        private void OnGridGapChanged(ChangeEvent<float> evt) => _context.ScreenGrid.Gap = evt.newValue;
+
+        /// <summary>Every screen takes it at once (<see cref="TerminalColourBinding"/>); saved.</summary>
+        private void OnTerminalColourChanged(ChangeEvent<string> evt)
+        {
+            var index = _terminalNames.IndexOf(evt.newValue);
+            if (index >= 0) _context.TerminalColour.Index = index;
+        }
 
         private void OnVolumeChanged(ChangeEvent<float> evt)
         {

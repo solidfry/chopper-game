@@ -14,6 +14,8 @@ namespace Chopper.Presentation.Hud
         MatchInfo = 5,
         /// <summary>The pilot portrait (bottom left).</summary>
         Pilot = 6,
+        /// <summary>The radar (bottom right).</summary>
+        Radar = 7,
     }
 
     /// <summary>

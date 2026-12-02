@@ -308,6 +308,10 @@ namespace Chopper.Editor.Setup
             if (volume == null) volume = volumeObject.AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = EnsureVolume();
+            // The player's terminal colour tints the picture (console green keeps the asset).
+            var tint = volumeObject.GetComponent<TerminalSceneTint>();
+            if (tint == null) tint = volumeObject.AddComponent<TerminalSceneTint>();
+            tint.Configure(bridge, volume);
             // Submenus: blur and darken the city (the flyover fades this one in).
             var focusObject = FindOrCreate(scene, "Home Focus Volume");
             var focus = focusObject.GetComponent<Volume>();
@@ -344,7 +348,7 @@ namespace Chopper.Editor.Setup
             view.Configure(bridge, options);
             var sounds = Sounds(uiObject, bridge);
 
-            foreach (var component in new Object[] { camera, bridge, optionsPanel, options, optionsSounds, panel, view, sounds })
+            foreach (var component in new Object[] { camera, bridge, tint, optionsPanel, options, optionsSounds, panel, view, sounds })
                 EditorUtility.SetDirty(component);
             EditorSceneManager.MarkSceneDirty(scene);
         }

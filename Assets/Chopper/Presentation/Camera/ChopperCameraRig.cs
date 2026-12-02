@@ -238,10 +238,11 @@ namespace Chopper.Presentation.Camera
         /// </summary>
         /// <param name="mode">None = the normal picture.</param>
         /// <param name="blend">0..1: how much of the view is on (it fades).</param>
-        /// <param name="glows">Marked targets of this frame.</param>
+        /// <param name="glows">Marks with no model this frame.</param>
+        /// <param name="shapes">Mesh parts of the marked targets this frame (they turn blue).</param>
         public void ShowVision(Chopper.Simulation.Combat.VisionMode mode, float blend,
-            System.Collections.Generic.IReadOnlyList<VisionGlow> glows) =>
-            _vision?.Apply(Settings, Settings.VisionLookFor(mode), blend, glows);
+            System.Collections.Generic.IReadOnlyList<VisionGlow> glows, System.Collections.Generic.IReadOnlyList<VisionShape> shapes) =>
+            _vision?.Apply(Settings, Settings.VisionLookFor(mode), blend, glows, shapes);
 
         /// <summary>Adds camera shake. 0..1; trauma is capped at 1 and the shake grows with its square.</summary>
         public void AddShake(float trauma) => _trauma = Mathf.Clamp01(_trauma + trauma);

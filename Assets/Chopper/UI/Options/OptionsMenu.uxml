@@ -33,18 +33,25 @@
           <ui:VisualElement name="group-display" class="options__group">
             <ui:Label text="// DISPLAY" class="options__section chopper-title" />
             <ui:DropdownField name="default-view" label="START VIEW" class="options__row" />
+            <ui:DropdownField name="terminal-colour" label="TERMINAL COLOUR" class="options__row" />
+            <!-- CUSTOM terminal colour: HUE, STRENGTH and the shades (made by TerminalColourPicker) -->
+            <ui:VisualElement name="terminal-custom" />
+            <ui:SliderInt name="screen-grid-size" label="SCREEN GRID SIZE" class="options__row" />
+            <ui:Slider name="screen-grid-gap" label="SCREEN GRID GAP" low-value="0" high-value="0.8" class="options__row" />
+            <!-- Live preview of the home dot grid (size, gap, strength) over a bright fill -->
+            <ui:VisualElement class="options__grid-preview" picking-mode="Ignore">
+              <ui:VisualElement class="options__grid-preview-dots chopper-screen-grid" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Slider name="screen-grid-strength" label="SCREEN GRID STRENGTH" low-value="0" high-value="1" class="options__row" />
             <ui:DropdownField name="hud-look" label="HUD LOOK" class="options__row" />
             <ui:Toggle name="reduce-effects" label="REDUCE FLICKER / EFFECTS" class="options__row" />
           </ui:VisualElement>
           <ui:VisualElement name="group-hud" class="options__group">
-            <ui:Label text="// HUD OPACITY" class="options__section chopper-title" />
-            <ui:Slider name="hud-opacity-horizon" label="HORIZON" low-value="0" high-value="1" class="options__row" />
-            <ui:Slider name="hud-opacity-ring" label="FLIGHT RING" low-value="0" high-value="1" class="options__row" />
-            <ui:Slider name="hud-opacity-readouts" label="SPEED / ALT / HULL" low-value="0" high-value="1" class="options__row" />
-            <ui:Slider name="hud-opacity-weapons" label="WEAPONS" low-value="0" high-value="1" class="options__row" />
-            <ui:Slider name="hud-opacity-targeting" label="RETICLE / MARKERS" low-value="0" high-value="1" class="options__row" />
-            <ui:Slider name="hud-opacity-match" label="SCORE / TIMER" low-value="0" high-value="1" class="options__row" />
-            <ui:Slider name="hud-opacity-pilot" label="PILOT PORTRAIT" low-value="0" high-value="1" class="options__row" />
+            <ui:Label text="// HUD" class="options__section chopper-title" />
+            <!-- Live preview: the real HUD layout scaled down, each group at its opacity and colour (HudPreview) -->
+            <ui:VisualElement name="hud-preview" class="options__hud-preview" picking-mode="Ignore" />
+            <!-- One block per HUD group: OPACITY, COLOUR and the custom picker (made by HudGroupSettings) -->
+            <ui:VisualElement name="hud-groups" class="options__hud-groups" />
           </ui:VisualElement>
           <ui:VisualElement name="group-audio" class="options__group">
             <ui:Label text="// AUDIO" class="options__section chopper-title" />

@@ -179,7 +179,8 @@ namespace Chopper.Presentation.Camera
         [SerializeField, Tooltip("Exposure flash when a boost starts (EV).")] private float boostFlash = 0.6f;
 
         [Header("Optics: special views")]
-        [SerializeField, Tooltip("Glow on marked targets (Hidden/Chopper/VisionGlow). Set by Chopper → Setup.")] private Shader visionGlowShader;
+        [SerializeField, Tooltip("Glow on marks with no model (Hidden/Chopper/VisionGlow). Set by Chopper → Setup.")] private Shader visionGlowShader;
+        [SerializeField, Tooltip("A marked target's model, drawn again in blue (Hidden/Chopper/VisionShape). Set by Chopper → Setup.")] private Shader visionShapeShader;
         [SerializeField, Tooltip("Look per special view (night, thermal, ...). A mode with no entry uses the built-in look.")]
         private List<VisionLook> visionLooks = new();
         /// <summary>Built-in looks made on demand (not saved).</summary>
@@ -246,6 +247,7 @@ namespace Chopper.Presentation.Camera
         public float BoostFlash => boostFlash;
         public Shader SpeedLineShader => speedLineShader;
         public Shader VisionGlowShader => visionGlowShader;
+        public Shader VisionShapeShader => visionShapeShader;
 
         /// <summary>The look of a special view: the entry of <see cref="visionLooks"/> for the mode, else the built-in one.</summary>
         public VisionLook VisionLookFor(Chopper.Simulation.Combat.VisionMode mode)
@@ -261,6 +263,9 @@ namespace Chopper.Presentation.Camera
 
         /// <summary>Editor only: used by the setup tool.</summary>
         public void SetVisionGlowShader(Shader shader) => visionGlowShader = shader;
+
+        /// <summary>Editor only: used by the setup tool.</summary>
+        public void SetVisionShapeShader(Shader shader) => visionShapeShader = shader;
 
         /// <summary>Editor only: used by the setup tool. Copies the built-in looks into the asset so they can be tuned.</summary>
         public bool EnsureVisionLooks()

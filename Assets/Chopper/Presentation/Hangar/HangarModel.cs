@@ -370,6 +370,14 @@ namespace Chopper.Presentation.Hangar
             SelectChassis(Equipped(_classes[classIndex]));
         }
 
+        /// <summary>Shop only: the next (+1) or previous (-1) class tab; wraps round (Q / E, shoulder buttons).</summary>
+        public void CycleShopClass(int step)
+        {
+            if (!ShopOpen || _classes.Count < 2) return;
+            var current = Math.Max(0, ClassIndex);
+            ShowShopClass(((current + step) % _classes.Count + _classes.Count) % _classes.Count);
+        }
+
         /// <summary>
         /// Sets the shown brand's class to it. The shop stays open so other classes can be assigned too; closing then
         /// stays on the last equipped chassis. Locked: nothing.

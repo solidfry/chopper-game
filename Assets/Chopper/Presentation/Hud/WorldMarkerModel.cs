@@ -40,6 +40,13 @@ namespace Chopper.Presentation.Hud
         public bool Pinged;
         /// <summary>Capture the Nuke: the local chopper is inside its own hook range of this nuke (it can hook).</summary>
         public bool InRange;
+        /// <summary>
+        /// No HUD marker: an enemy chopper outside the view cone or behind a wall (<see cref="WorldMarkerSystem"/>). It
+        /// can still be on the radar.
+        /// </summary>
+        public bool HudHidden;
+        /// <summary>Not on the radar: an enemy chopper that is not in sight and has not fired lately.</summary>
+        public bool RadarHidden;
     }
 
     /// <summary>

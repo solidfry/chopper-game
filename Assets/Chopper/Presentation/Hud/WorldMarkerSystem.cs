@@ -17,6 +17,11 @@ namespace Chopper.Presentation.Hud
     /// with no target near the nose it shows where the rockets hit (free aim; hidden when nothing is in range). A gun whose
     /// rounds take time to fly also gets its own lead (a small ring), on the same target with the same intercept step.
     /// No HUD code reads ECS; this is the one place.
+    /// Enemy choppers are not always marked (owner, 2 Dec 2026: "the user needs to make use of their map and
+    /// equipment"): the HUD marks one only inside the view cone (<see cref="ViewConeDegrees"/>, round the screen centre)
+    /// with nothing solid between the camera and it; the radar shows it while in sight or for
+    /// <see cref="FiredRadarSeconds"/> after it fires. The own Ping, the lock target, team mates, ground targets and
+    /// objectives always show.
     /// </summary>
     [WorldSystemFilter(WorldSystemFilterFlags.ClientSimulation)]
     [UpdateInGroup(typeof(PresentationSystemGroup))]
@@ -32,6 +37,17 @@ namespace Chopper.Presentation.Hud
         private const int ArcPieces = 32;
 
         private readonly List<(float DistanceSq, WorldMarker Marker)> _candidates = new();
+
+        /// <summary>The HUD marks an enemy chopper only inside this cone round the screen centre (full angle).</summary>
+        public const float ViewConeDegrees = 145f;
+        private static readonly float ViewConeCos = math.cos(math.radians(ViewConeDegrees * 0.5f));
+        /// <summary>An enemy chopper stays on the radar this long after it fires (gun round, rocket, missile).</summary>
+        public const float FiredRadarSeconds = 5f;
+
+        /// <summary>Each enemy's shot counters as last seen, and when it last fired (client clock).</summary>
+        private readonly Dictionary<Entity, (uint Shots, int Rounds, double FiredAt)> _fire = new();
+        private readonly HashSet<Entity> _fireSeen = new();
+        private readonly List<Entity> _fireGone = new();
 
         protected override void OnCreate()
         {
@@ -66,7 +82,7 @@ namespace Chopper.Presentation.Hud
                         SystemAPI.HasComponent<Simulation.Match.NukeHookConfig>(self)
                             ? SystemAPI.GetComponent<Simulation.Match.NukeHookConfig>(self).Range
                             : Simulation.Match.NukeHookConfig.Base.Range);
-                AddMarkers(model, camera, pose.ValueRO.Position, pose.ValueRO.Forward, targetLock.ValueRO.Target, ping, selfTeam);
+                AddMarkers(model, camera, self, pose.ValueRO.Position, pose.ValueRO.Forward, targetLock.ValueRO.Target, ping, selfTeam);
                 UpdateLead(model, camera, self, pose.ValueRO, velocity.ValueRO.Linear, targetLock.ValueRO, selection.ValueRO);
                 UpdateGunLead(model, camera, self, pose.ValueRO, velocity.ValueRO.Linear, targetLock.ValueRO);
                 model.End();
@@ -76,11 +92,16 @@ namespace Chopper.Presentation.Hud
             model.Clear();
         }
 
-        private void AddMarkers(WorldMarkerModel model, UnityEngine.Camera camera, float3 position, float3 forward, Entity lockTarget, bool ping,
+        private void AddMarkers(WorldMarkerModel model, UnityEngine.Camera camera, Entity self, float3 position, float3 forward, Entity lockTarget, bool ping,
             byte selfTeam)
         {
             var heading = math.atan2(forward.x, forward.z);
             _candidates.Clear();
+            _fireSeen.Clear();
+            var now = SystemAPI.Time.ElapsedTime;
+            float3 eye = camera.transform.position;
+            float3 look = camera.transform.forward;
+            var hasPhysics = SystemAPI.TryGetSingleton<PhysicsWorldSingleton>(out var physics);
             foreach (var (targetable, health, pose, entity) in SystemAPI
                          .Query<RefRO<Targetable>, RefRO<Health>, RefRO<LocalToWorld>>()
                          .WithNone<GhostOwnerIsLocal>()
@@ -93,6 +114,20 @@ namespace Chopper.Presentation.Hud
                 var ally = Simulation.Match.TeamRules.AreAllies(selfTeam, team);
                 var pinged = ping && air && !ally;
                 if (!pinged && distanceSq > MarkerRange * MarkerRange) continue;
+
+                // Enemy choppers: the HUD marks them only in sight, the radar only in sight or after they fire.
+                var hudHidden = false;
+                var radarHidden = false;
+                if (air && !ally && !pinged)
+                {
+                    var fired = Fired(entity, now);
+                    var inSight = entity == lockTarget ||
+                                  InViewCone(eye, look, pose.ValueRO.Position) &&
+                                  (!hasPhysics || InLineOfSight(physics.CollisionWorld, self, eye, pose.ValueRO.Position, entity));
+                    hudHidden = !inSight;
+                    radarHidden = !inSight && !fired;
+                    if (hudHidden && radarHidden) continue;
+                }
 
                 var distance = math.sqrt(distanceSq);
                 var onScreen = WorldMarkerModel.Place(camera.WorldToViewportPoint(pose.ValueRO.Position), out var viewport, out var angle);
@@ -108,12 +143,59 @@ namespace Chopper.Presentation.Hud
                     HealthFraction = (pinged || ally || distance <= HealthBarRange) && max > 0f ? math.saturate(health.ValueRO.Current / max) : -1f,
                     IsLockTarget = entity == lockTarget,
                     Pinged = pinged,
+                    HudHidden = hudHidden,
+                    RadarHidden = radarHidden,
                 }));
             }
+            ForgetGoneShooters();
 
             _candidates.Sort((a, b) => a.DistanceSq.CompareTo(b.DistanceSq));
             foreach (var candidate in _candidates)
                 if (!model.Add(candidate.Marker)) break;
+        }
+
+        /// <summary>Inside the view cone round the screen centre.</summary>
+        public static bool InViewCone(float3 eye, float3 look, float3 target)
+        {
+            var toTarget = target - eye;
+            var length = math.length(toTarget);
+            return length < 1e-3f || math.dot(toTarget / length, look) >= ViewConeCos;
+        }
+
+        /// <summary>Nothing solid (terrain, a building, another chopper) between the camera and the target.</summary>
+        private static bool InLineOfSight(in CollisionWorld world, Entity self, float3 eye, float3 target, Entity targetEntity) =>
+            !Explosions.TryRaycast(world, self, eye, target, out var hit) || hit.Entity == targetEntity;
+
+        /// <summary>
+        /// True while the enemy fired in the last <see cref="FiredRadarSeconds"/>: its gun's shot count or its pylons'
+        /// used rounds went up (both are sent to every client).
+        /// </summary>
+        private bool Fired(Entity entity, double now)
+        {
+            _fireSeen.Add(entity);
+            var shots = SystemAPI.HasComponent<HitscanWeaponState>(entity) ? SystemAPI.GetComponent<HitscanWeaponState>(entity).ShotCount : 0u;
+            var rounds = 0;
+            if (SystemAPI.HasBuffer<PylonWeaponState>(entity))
+                foreach (var pylon in EntityManager.GetBuffer<PylonWeaponState>(entity, true)) rounds += pylon.RoundsUsed;
+            if (!_fire.TryGetValue(entity, out var last))
+            {
+                // First sight: the counters are the start, not a shot.
+                _fire[entity] = (shots, rounds, double.NegativeInfinity);
+                return false;
+            }
+            var firedAt = shots > last.Shots || rounds > last.Rounds ? now : last.FiredAt;
+            _fire[entity] = (shots, rounds, firedAt);
+            return now - firedAt <= FiredRadarSeconds;
+        }
+
+        /// <summary>Drops the records of enemies that are gone (dead, left, out of range).</summary>
+        private void ForgetGoneShooters()
+        {
+            if (_fire.Count == _fireSeen.Count) return;
+            _fireGone.Clear();
+            foreach (var entity in _fire.Keys)
+                if (!_fireSeen.Contains(entity)) _fireGone.Add(entity);
+            foreach (var entity in _fireGone) _fire.Remove(entity);
         }
 
         /// <summary>Base markers float this high over the zone centre, metres.</summary>

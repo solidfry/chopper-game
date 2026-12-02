@@ -115,13 +115,14 @@ namespace Chopper.Editor.Setup
             var night = Vision("Ability_NightSight", VisionMode.Night, 0f, 2f);
             var thermal = Vision("Ability_ThermalImager", VisionMode.Thermal, 1200f, 2f, 4f);
             var kinetic = Vision("Ability_KineticTracker", VisionMode.Motion, 900f);
-            var deepScan = Vision("Ability_DeepScan", VisionMode.DeepScan, 250f);
+            // Deep scan reaches far (owner, 2 Dec 2026): HUD markers no longer show enemies behind walls; this does.
+            var deepScan = Vision("Ability_DeepScan", VisionMode.DeepScan, 1500f);
             Optics(catalog, NightSightId, "Night Sight", "Night vision and 2x zoom. Light.", "Utility_NightSight", 4f, 5, night);
-            Optics(catalog, ThermalImagerId, "Thermal Imager", "Hot things glow, to 1200 m: engines, boost, missiles. Zoom 2x and 4x.",
+            Optics(catalog, ThermalImagerId, "Thermal Imager", "Hot targets turn blue, to 1200 m: engines, boost, missiles. Zoom 2x and 4x.",
                 "Utility_ThermalImager", 8f, 10, thermal);
-            Optics(catalog, KineticTrackerId, "Kinetic Tracker", "Only what moves glows, to 900 m. A hovering chopper is not seen.",
+            Optics(catalog, KineticTrackerId, "Kinetic Tracker", "Only what moves turns blue, to 900 m. A hovering chopper is not seen.",
                 "Utility_KineticTracker", 6f, 16, kinetic);
-            Optics(catalog, DeepScanId, "Deep Scan", "Targets glow through walls, to 250 m. Dark, noisy picture. Heavy.",
+            Optics(catalog, DeepScanId, "Deep Scan", "Targets turn blue through walls, to 1500 m. Dark, noisy picture. Heavy.",
                 "Utility_DeepScan", 12f, 22, deepScan);
         }
 

@@ -81,6 +81,8 @@
         <!-- Own pilot call sign under the portrait (bound to MatchHudModel.LocalPilotText) -->
         <ui:Label name="local-pilot" text="" class="hud-pilot__name chopper-title" />
       </ui:VisualElement>
+      <!-- Radar, as the cockpit tactical page: contacts by bearing and distance, nose up, inbound missile spoke -->
+      <Chopper.UI.Cockpit.RadarScope name="radar" class="hud-radar" range="500" picking-mode="Ignore" />
       <!-- World markers: pooled elements made by WorldMarkerView -->
       <ui:VisualElement name="markers" class="hud-layer" picking-mode="Ignore" />
       <ui:VisualElement name="aim-layer" class="hud-layer" picking-mode="Ignore">

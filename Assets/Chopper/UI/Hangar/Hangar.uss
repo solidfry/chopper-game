@@ -428,8 +428,8 @@
   top: 0;
   right: 0;
   bottom: 0;
-  --line-color: rgba(0, 255, 148, 0.55);
-  --line-highlight: rgb(0, 255, 148); /* the linked slot (hovered tile or card): full green, as the card border */
+  --line-color: var(--chopper-green-55);
+  --line-highlight: var(--chopper-green); /* the linked slot (hovered tile or card): full green, as the card border */
 }
 
 .hangar-callout {
@@ -590,7 +590,7 @@
   padding: 5px;
   align-items: stretch;
   justify-content: space-between;
-  background-color: rgba(8, 27, 10, 0.78);
+  background-color: var(--chopper-fill-78);
   border-width: var(--chopper-border-width);
   border-color: var(--chopper-green-faint);
   border-radius: 0;
@@ -680,7 +680,7 @@
   padding: 6px 8px;
   justify-content: space-between;
   align-items: stretch;
-  background-color: rgba(8, 27, 10, 0.78);
+  background-color: var(--chopper-fill-78);
   border-width: var(--chopper-border-width);
   border-color: var(--chopper-green-faint);
   border-radius: 0;
@@ -834,7 +834,7 @@
 }
 
 .hangar-pilot:hover {
-  background-color: rgba(0, 255, 148, 0.08);
+  background-color: var(--chopper-green-08);
 }
 
 .hangar-pilot__mono {
@@ -879,7 +879,7 @@
   right: 0;
   bottom: 0;
   padding: 24px 40px;
-  background-color: rgba(2, 8, 4, 0.94);
+  background-color: var(--chopper-deep-94);
 }
 
 /* Faint moving scan band over everything (USS: a tall gradient-like band that slides down). */
@@ -889,7 +889,7 @@
   right: 0;
   top: -20%;
   height: 20%;
-  background-color: rgba(0, 255, 148, 0.025);
+  background-color: var(--chopper-green-02);
   translate: 0 0;
   transition-property: translate;
   transition-duration: 4s;
@@ -959,7 +959,7 @@
   font-size: 150px;
   color: var(--chopper-green);
   padding: 0;
-  text-shadow: 0 0 24px rgba(0, 255, 148, 0.5);
+  text-shadow: 0 0 24px var(--chopper-green-50);
 }
 
 .pilot-feature__serial {
@@ -1024,7 +1024,7 @@
   padding: 3px 8px;
   margin: 0 6px 6px 0;
   color: var(--chopper-green);
-  background-color: rgba(0, 255, 148, 0.1);
+  background-color: var(--chopper-green-10);
   border-left-width: 2px;
   border-color: var(--chopper-green);
 }
@@ -1085,7 +1085,7 @@
   padding: 6px 8px;
   justify-content: space-between;
   align-items: stretch;
-  background-color: rgba(8, 27, 10, 0.8);
+  background-color: var(--chopper-fill-80);
   border-width: var(--chopper-border-width);
   border-bottom-width: 3px;
   border-color: var(--chopper-green-faint);
@@ -1097,13 +1097,13 @@
 .pilot-tile:hover,
 .pilot-tile:focus {
   translate: 0 -4px;
-  background-color: rgba(0, 255, 148, 0.1);
+  background-color: var(--chopper-green-10);
 }
 
 .pilot-tile--shown {
   border-width: 2px;
   border-bottom-width: 3px;
-  background-color: rgba(0, 255, 148, 0.12);
+  background-color: var(--chopper-green-faint);
 }
 
 .pilot-tile--locked {
@@ -1193,7 +1193,7 @@
 .pilot-tile--art .pilot-tile__sign {
   margin: 0 -8px -6px -8px;
   padding: 3px 0 4px 0;
-  background-color: rgba(2, 8, 4, 0.78);
+  background-color: var(--chopper-deep-78);
 }
 
 /* Wireframe toggle under the paint tiles (owner, 27 Nov). */
@@ -1296,6 +1296,26 @@
   padding: 0 0 4px 0;
 }
 
+/* Close (<, as on the HOME button) in front of the title: closes the bay, as Escape and gamepad B do. */
+.chassis-shop__close {
+  width: 38px;
+  height: 38px;
+  margin: 0 14px 0 0;
+  padding: 0;
+  font-size: 22px;
+  -unity-text-align: middle-center;
+  color: var(--chopper-yellow);
+  border-color: var(--chopper-yellow);
+  align-self: center;
+}
+
+.chassis-shop__close:hover,
+.chassis-shop__close:focus {
+  background-color: var(--chopper-yellow);
+  border-color: var(--chopper-yellow);
+  color: var(--chopper-yellow-dark);
+}
+
 .chassis-shop__header-gap {
   flex-grow: 1;
 }
@@ -1317,7 +1337,7 @@
 .chassis-shop__offers-panel {
   width: 380px;
   padding: 14px;
-  background-color: rgba(2, 8, 4, 0.88);
+  background-color: var(--chopper-deep-88);
   border-width: var(--chopper-border-width);
   border-color: var(--chopper-green-dim);
 }
@@ -1326,12 +1346,6 @@
   flex-grow: 1;
 }
 
-.chassis-shop__hint {
-  font-size: 10px;
-  color: var(--chopper-green-dim);
-  padding: 0;
-  margin: 8px 0 0 0;
-}
 
 .chassis-offer {
   flex-direction: row;
@@ -1441,7 +1455,7 @@
   width: 500px;
   margin-left: 12px;
   padding: 18px 20px;
-  background-color: rgba(2, 8, 4, 0.9);
+  background-color: var(--chopper-deep-90);
   border-width: var(--chopper-border-width);
   border-top-width: 3px;
   border-color: var(--chopper-yellow);

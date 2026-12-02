@@ -29,6 +29,10 @@ namespace Chopper.UI.Transitions
         private int _briefVersion = -1;
         private int _typed = -1;
         private bool _shown;
+        /// <summary>The terminal colour's shades while it shows; null = console green (the settings' colours).</summary>
+        private Chopper.Presentation.Bridge.TerminalShades? _terminal;
+        /// <summary>The player's dot grid settings on this screen's grid (read again each time it shows).</summary>
+        private ScreenGridBinding _grid;
         private float _infoOpacity = -1f;
         private int _codeStep = -1;
 
@@ -48,11 +52,15 @@ namespace Chopper.UI.Transitions
         private void OnDisable()
         {
             if (_renderer != null) _renderer.UnregisterUIReloadCallback(OnUIReload);
+            _grid?.Dispose();
+            _grid = null;
             _root = null;
         }
 
         private void OnUIReload(PanelRenderer panelRenderer, VisualElement rootElement, int version)
         {
+            _grid?.Dispose();
+            _grid = null;
             _root = rootElement?.Q("transition");
             if (_root == null) return;
             _wipe = _root.Q<DigitalWipe>("wipe");
@@ -77,6 +85,21 @@ namespace Chopper.UI.Transitions
             _root.EnableInClassList("transition--hidden", true);
         }
 
+        /// <summary>
+        /// The player's terminal colour (saved; this view outlives the scenes, so it reads the option each time it shows):
+        /// the class on this panel's root, the wipe's glowing front and background in its shades (the settings'
+        /// colours are for console green), and the player's dot grid.
+        /// </summary>
+        private void ShowTerminalColour()
+        {
+            var option = new Chopper.Presentation.Bridge.TerminalColourOption();
+            TerminalColourBinding.Apply(_root, option.Current);
+            _terminal = option.Index != 0 ? option.Current.Shades : null;
+            // The dot grid as on the home screen (size, gap, strength from Options > Display).
+            _grid?.Dispose();
+            _grid = new ScreenGridBinding(_root.Q(className: "transition__lcd-grid"), new Chopper.Presentation.Bridge.ScreenGridOption());
+        }
+
         /// <summary>Each frame it shows, so changes to the settings asset show at once while tuning in play mode.</summary>
         private void ApplySettings()
         {
@@ -89,8 +112,9 @@ namespace Chopper.UI.Transitions
             _wipe.glitchBars = _settings.GlitchBars;
             _wipe.glitchStrength = _settings.GlitchStrength;
             _wipe.scanLines = _settings.ScanLines;
-            _wipe.background = _settings.Background;
-            _wipe.edge = _settings.Edge;
+            var edge = _settings.Edge;
+            _wipe.background = _terminal?.Deep ?? _settings.Background;
+            _wipe.edge = _terminal.HasValue ? new Color(_terminal.Value.Mid.r, _terminal.Value.Mid.g, _terminal.Value.Mid.b, edge.a) : edge;
             _wipe.accent = _settings.Accent;
             _wipe.glitch = _settings.Glitch;
         }
@@ -103,6 +127,7 @@ namespace Chopper.UI.Transitions
             if (visible != _shown)
             {
                 _shown = visible;
+                if (visible) ShowTerminalColour();
                 _root.EnableInClassList("transition--hidden", !visible);
                 _root.pickingMode = visible ? PickingMode.Position : PickingMode.Ignore;
             }

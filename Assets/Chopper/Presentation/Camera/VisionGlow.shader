@@ -1,5 +1,5 @@
-// The glow on a target in a special view (thermal, kinetic, deep scan; see VisionEffects). A soft round additive
-// blob, unlit and with no fog, so it shows through haze. HDR colour feeds bloom. _ZTest Always = seen through walls.
+// The glow on a mark with no model in a special view (flares, rockets, blasts; see VisionEffects; targets with a model
+// turn blue instead, VisionShape.shader). A soft round additive blob, unlit and with no fog, so it shows through haze. HDR colour feeds bloom. _ZTest Always = seen through walls.
 Shader "Hidden/Chopper/VisionGlow"
 {
     Properties

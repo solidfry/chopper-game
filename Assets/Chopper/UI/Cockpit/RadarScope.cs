@@ -41,7 +41,9 @@ namespace Chopper.UI.Cockpit
         public void SetContacts(ReadOnlySpan<WorldMarker> markers)
         {
             _contacts.Clear();
-            foreach (var marker in markers) _contacts.Add(marker);
+            // Enemies show only when in sight or after they fire (WorldMarkerSystem).
+            foreach (var marker in markers)
+                if (!marker.RadarHidden) _contacts.Add(marker);
             MarkDirtyRepaint();
         }
 

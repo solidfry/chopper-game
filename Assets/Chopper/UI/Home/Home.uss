@@ -7,15 +7,7 @@
   top: 0;
   right: 0;
   bottom: 0;
-  background-color: rgb(2, 8, 4);
-}
-
-.home__backdrop {
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  background-color: var(--chopper-deep);
 }
 
 /* Darker at the left, so the menu reads over the grid. */
@@ -26,7 +18,7 @@
   bottom: 0;
   width: 46%;
   background-image: none;
-  background-color: rgba(0, 6, 2, 0.55);
+  background-color: rgba(0, 0, 0, 0.55);
 }
 
 .home--hidden {
@@ -150,13 +142,14 @@
   bottom: 0;
   display: none;
   opacity: 0.75;
+  /* Read by CodecScan: the CRT wash follows the terminal colour. */
+  --scan-tint: var(--chopper-green);
 }
 
 .home--live {
   background-color: rgba(0, 0, 0, 0);
 }
 
-.home--live .home__backdrop,
 .home--live .home__shade {
   display: none;
 }
@@ -196,7 +189,7 @@
   top: 0;
   right: 0;
   bottom: 0;
-  -unity-background-image-tint-color: rgb(110, 150, 125);
+  -unity-background-image-tint-color: var(--chopper-glass);
   transition-property: opacity;
   transition-duration: 0.12s;
 }
@@ -386,7 +379,7 @@
 .home-profile:hover,
 .home-profile:focus {
   border-color: var(--chopper-green);
-  background-color: rgba(0, 255, 148, 0.08);
+  background-color: var(--chopper-green-08);
 }
 
 .home-profile__portrait {
@@ -542,7 +535,7 @@
   letter-spacing: 12px;
   color: var(--chopper-green);
   padding: 0 0 0 18px;
-  text-shadow: 0 0 16px rgba(0, 255, 148, 0.45);
+  text-shadow: 0 0 16px var(--chopper-green-45);
 }
 
 .codex__count {
@@ -573,7 +566,7 @@
   justify-content: flex-end;
   align-items: stretch;
   overflow: hidden;
-  background-color: rgba(8, 27, 10, 0.8);
+  background-color: var(--chopper-fill-80);
   border-width: var(--chopper-border-width);
   border-bottom-width: 3px;
   border-color: var(--chopper-green-faint);
@@ -585,7 +578,7 @@
 .codex-tile:hover,
 .codex-tile:focus {
   translate: 0 -4px;
-  background-color: rgba(0, 255, 148, 0.1);
+  background-color: var(--chopper-green-10);
 }
 
 .codex-tile--shown {
@@ -594,7 +587,7 @@
   border-left-color: var(--chopper-green);
   border-right-color: var(--chopper-green);
   border-top-color: var(--chopper-green);
-  background-color: rgba(0, 255, 148, 0.12);
+  background-color: var(--chopper-green-faint);
 }
 
 /* The head fills the tile (size and place set from the face points), in the UI green. */
@@ -643,7 +636,7 @@
   letter-spacing: 3px;
   color: var(--chopper-text);
   -unity-text-align: middle-center;
-  background-color: rgba(2, 8, 4, 0.78);
+  background-color: var(--chopper-deep-78);
 }
 
 .codex-tile--shown .codex-tile__sign {
@@ -724,7 +717,7 @@
   letter-spacing: 10px;
   padding: 0;
   margin-bottom: 4px;
-  text-shadow: 0 0 20px rgba(0, 255, 148, 0.35);
+  text-shadow: 0 0 20px var(--chopper-green-dim);
 }
 
 .codex-feature__body {

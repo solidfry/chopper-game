@@ -148,6 +148,7 @@ namespace Chopper.UI.Hangar
 
         private PilotSelectView _pilots;
         private InputPromptLabels _prompts;
+        private TerminalColourBinding _terminal;
 
         private void OnEnable()
         {
@@ -242,8 +243,9 @@ namespace Chopper.UI.Hangar
             }
             _model.MatchStatusChanged += RefreshMatch;
             _pilots = new PilotSelectView(_root, _model.Pilots, bridge.Context);
-            _shop = new ChassisShopView(_root, _model, bridge.Context, Hologram);
+            _shop = new ChassisShopView(_root, _model, bridge.Context, Hologram, () => (_model.Searching ? _findMatch : _launch)?.Focus());
             _prompts = new InputPromptLabels(_root, bridge.Context.Prompts);
+            _terminal = new TerminalColourBinding(_root, bridge.Context.TerminalColour);
             Refresh();
             _launch.Focus();
         }
@@ -267,6 +269,8 @@ namespace Chopper.UI.Hangar
             _shop?.Dispose();
             _shop = null;
             _prompts?.Dispose();
+            _terminal?.Dispose();
+            _terminal = null;
             _prompts = null;
             _cards.Clear();
             _root = null;
@@ -284,6 +288,7 @@ namespace Chopper.UI.Hangar
                 // Overview, no search: back to the main menu.
                 else OnHome();
             }
+            _shop?.Update();
             TickSearchTime();
             TurnChopper();
             PlaceCallouts();

@@ -89,12 +89,15 @@ namespace Chopper.UI.Hud
             // The panel dropped this tree (rebuild before the view's reload callback): its elements can no longer be styled.
             if (_layer.panel == null) return;
             var markers = _model.Markers;
+            var next = 0;
             for (var i = 0; i < _slots.Length; i++)
             {
+                // Skip markers kept for the radar only (enemies out of the view cone or behind walls).
+                while (next < markers.Length && markers[next].HudHidden) next++;
                 var slot = _slots[i];
-                var visible = i < markers.Length;
+                var visible = next < markers.Length;
                 slot.Root.EnableInClassList(HiddenClass, !visible);
-                if (visible) Show(slot, markers[i]);
+                if (visible) Show(slot, markers[next++]);
             }
 
             if (_gunLead != null)
