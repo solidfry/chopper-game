@@ -34,6 +34,7 @@ namespace Chopper.Presentation.Hud
         [Header("Flight")]
         [SerializeField, Tooltip("Values move as in flight. Off: they hold still (easier to judge a layout).")] private bool animate = true;
         [SerializeField, Range(0f, 1f)] private float hull = 0.72f;
+        [SerializeField, Range(0f, 50f), Tooltip("Aegis shield points left (of 50); 0 = no shield.")] private float shield;
         [SerializeField, Range(0f, 1f)] private float boost = 0.6f;
         [SerializeField] private float speed = 54f;
         [SerializeField] private float altitude = 120f;
@@ -128,6 +129,7 @@ namespace Chopper.Presentation.Hud
             hud.Update(speed + wave * 18f + (boosting ? 30f : 0f), altitude + wave * 25f,
                 animate ? Mathf.Clamp01(boost + Mathf.Sin(_time * 0.3f) * 0.3f) : boost, boosting, 0.2f);
             hud.UpdateHealth(hull * 160f, 160f);
+            hud.UpdateShield(shield, 50f);
             hud.UpdateAttitude(wave * 18f, yawRate: wave * 20f, pitchRate: Mathf.Cos(_time * 0.6f) * 6f, pitchDegrees: wave * 6f,
                 headingDegrees: Mathf.Repeat(40f + _time * 8f, 360f) - 180f);
             hud.UpdateAim(new Vector3(0.5f, 0.52f, 200f));

@@ -136,6 +136,28 @@ namespace Chopper.Tests
         }
 
         [Test]
+        public void UpdateShield_ShowsPointsAndBarWhileUp()
+        {
+            var model = new ChopperHudModel();
+            Assert.That(model.ShieldUp, Is.False);
+            Assert.That(model.ShieldText, Is.Empty);
+
+            model.UpdateShield(50f, 50f);
+            Assert.That(model.ShieldUp, Is.True);
+            Assert.That(model.ShieldText, Is.EqualTo("+50"));
+            Assert.That(model.ShieldFraction, Is.EqualTo(1f));
+
+            model.UpdateShield(12.3f, 50f);
+            Assert.That(model.ShieldText, Is.EqualTo("+13"), "points round up: a sliver of shield still shows");
+            Assert.That(model.ShieldFraction, Is.EqualTo(0.24f).Within(1e-4f));
+
+            model.UpdateShield(0f, 50f);
+            Assert.That(model.ShieldUp, Is.False);
+            Assert.That(model.ShieldText, Is.Empty);
+            Assert.That(model.ShieldFraction, Is.EqualTo(0f));
+        }
+
+        [Test]
         public void UpdateAttitude_RoundsRollToFineSteps()
         {
             var model = new ChopperHudModel();

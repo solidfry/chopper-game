@@ -57,8 +57,11 @@ namespace Chopper.Simulation.Combat
         [GhostField] public float JammedLeft;
         /// <summary>Goes up at each use: clients play the start effect and sound.</summary>
         [GhostField] public uint Uses;
-        /// <summary>Server only (not sent): Aegis shield points left.</summary>
-        public float Shield;
+        /// <summary>
+        /// Aegis shield points left. The server takes hits off it; sent so the owner's HUD shows it (owner 3 Dec: "shields
+        /// in the UI"; protocol change). Unquantized like the timers: code tests it against 0.
+        /// </summary>
+        [GhostField] public float Shield;
 
         public bool Active => ActiveLeft > 0f;
         public bool Jammed => JammedLeft > 0f;

@@ -208,6 +208,34 @@ namespace Chopper.Presentation.Hud
             private set => Set(ref _healthLow, value, nameof(HealthLow));
         }
 
+        /// <summary>A shield (Aegis) is up: the hull card shows it in blue.</summary>
+        [CreateProperty]
+        public bool ShieldUp
+        {
+            get => _shieldUp;
+            private set => Set(ref _shieldUp, value, nameof(ShieldUp));
+        }
+        private bool _shieldUp;
+
+        /// <summary>"+50" while a shield is up, else empty (whole points, rounded up).</summary>
+        [CreateProperty]
+        public string ShieldText
+        {
+            get => _shieldText;
+            private set => Set(ref _shieldText, value, nameof(ShieldText));
+        }
+        private string _shieldText = "";
+        private int _shieldShown;
+
+        /// <summary>Shield left of its full strength, 0..1 in steps of 2%: the blue bar over the hull bar.</summary>
+        [CreateProperty]
+        public float ShieldFraction
+        {
+            get => _shieldFraction;
+            private set => Set(ref _shieldFraction, value, nameof(ShieldFraction));
+        }
+        private float _shieldFraction;
+
         /// <summary>False when the gun's aim point is behind the camera.</summary>
         [CreateProperty]
         public bool AimVisible
@@ -491,6 +519,15 @@ namespace Chopper.Presentation.Hud
             Boosting = boosting;
             // No boost while repairing: the tank shows as not ready.
             BoostReady = boosting || (energy >= boostStartEnergy && Repair != HudRepair.Active);
+        }
+
+        /// <summary>The shield on top of the hull (Aegis): <paramref name="points"/> left of <paramref name="strength"/>.</summary>
+        public void UpdateShield(float points, float strength)
+        {
+            var whole = (int)MathF.Ceiling(MathF.Max(0f, points) - 0.001f);
+            ShieldUp = whole > 0;
+            if (Changed(ref _shieldShown, whole)) ShieldText = whole > 0 ? "+" + whole : "";
+            ShieldFraction = whole > 0 && strength > 0f ? MathF.Round(Math.Clamp(points / strength, 0f, 1f) * 50f) / 50f : 0f;
         }
 
         public void UpdateHealth(float current, float max)

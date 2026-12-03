@@ -155,9 +155,15 @@
             <ui:VisualElement name="health" class="hud-readout hud-readout--hull" picking-mode="Ignore">
               <ui:VisualElement class="hud-readout__row" picking-mode="Ignore">
                 <ui:Label text="HULL" class="hud-readout__label" />
+                <!-- Shield (owner 3 Dec): blue points on top of the hull, in a fixed box that stays when empty -->
+                <ui:Label name="shield-value" text="" class="hud-shield__value" />
                 <ui:Label name="health-value" text="0" class="hud-readout__value" />
               </ui:VisualElement>
-              <Chopper.UI.Cockpit.SegmentBar name="hull-bar" class="hud-hull-bar" segments="10" gap="3" />
+              <!-- The blue shield bar lies over the hull bar and drains as the shield takes hits -->
+              <ui:VisualElement class="hud-hull-bars" picking-mode="Ignore">
+                <Chopper.UI.Cockpit.SegmentBar name="hull-bar" class="hud-hull-bar" segments="10" gap="3" />
+                <Chopper.UI.Cockpit.SegmentBar name="shield-bar" class="hud-shield-bar" segments="10" gap="3" />
+              </ui:VisualElement>
             </ui:VisualElement>
           </ui:VisualElement>
         </ui:VisualElement>

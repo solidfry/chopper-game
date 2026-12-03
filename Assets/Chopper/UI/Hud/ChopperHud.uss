@@ -756,11 +756,51 @@
   align-items: flex-end;
 }
 
+.hud-hull-bars {
+  margin: 2px 0 4px 0;
+}
+
 .hud-hull-bar {
   height: 12px;
-  margin: 2px 0 4px 0;
   --bar-fill: var(--chopper-green);
   --bar-track: var(--chopper-green-14);
+}
+
+/* Shield (Aegis, owner 3 Dec): blue points before the hull number, a blue bar over the hull bar, a blue card edge.
+   The points box keeps its width when empty, so nothing moves. */
+.hud-shield__value {
+  width: 58px;
+  font-size: 20px;
+  -unity-text-align: lower-right;
+  color: var(--chopper-ally);
+  text-shadow: 0 0 8px rgba(77, 157, 255, 0.6);
+  margin: 0 0 3px 0;
+  padding: 0;
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 0.15s;
+}
+
+.hud-shield-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  --bar-fill: var(--chopper-ally);
+  --bar-track: rgba(0, 0, 0, 0);
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 0.15s;
+}
+
+.hud-readout--shield .hud-shield__value,
+.hud-readout--shield .hud-shield-bar {
+  opacity: 1;
+}
+
+.hud-readout.hud-readout--shield {
+  border-color: var(--chopper-ally);
 }
 
 .hud-readout--low .hud-hull-bar {

@@ -25,6 +25,7 @@ namespace Chopper.UI.Hud
         /// <summary>On the chopper layer while boosting: USS drives the HUD's boost look from it.</summary>
         private const string BoostingClass = "hud--boosting";
         private const string HealthLowClass = "hud-readout--low";
+        private const string ShieldUpClass = "hud-readout--shield";
         private const string ArcLowClass = "hud-arc--low";
         private const string AimHiddenClass = "hud-aim--hidden";
         private const string HitClass = "hud-aim--hit";
@@ -250,6 +251,8 @@ namespace Chopper.UI.Hud
             Bind(_chopper.Q<ArcGauge>("boost"), nameof(ArcGauge.value), nameof(ChopperHudModel.BoostEnergy));
             Bind(_chopper.Q<ArcGauge>("hull-arc"), nameof(ArcGauge.value), nameof(ChopperHudModel.HealthFraction));
             Bind(_chopper.Q<SegmentBar>("hull-bar"), nameof(SegmentBar.value), nameof(ChopperHudModel.HealthFraction));
+            Bind(_chopper.Q<SegmentBar>("shield-bar"), nameof(SegmentBar.value), nameof(ChopperHudModel.ShieldFraction));
+            Bind(_chopper.Q<Label>("shield-value"), "text", nameof(ChopperHudModel.ShieldText));
 
             var match = root.Q("match");
             _matchScores = match.Q("match-scores");
@@ -475,6 +478,7 @@ namespace Chopper.UI.Hud
                      args.propertyName == nameof(ChopperHudModel.BoostReady) ||
                      args.propertyName == nameof(ChopperHudModel.Boosting) ||
                      args.propertyName == nameof(ChopperHudModel.HealthLow) ||
+                     args.propertyName == nameof(ChopperHudModel.ShieldUp) ||
                      args.propertyName == nameof(ChopperHudModel.OutOfBounds) ||
                      args.propertyName == nameof(ChopperHudModel.DamageIndicatorVisible) ||
                      args.propertyName == nameof(ChopperHudModel.AimVisible) ||
@@ -498,6 +502,7 @@ namespace Chopper.UI.Hud
             _boost.EnableInClassList(BoostReadyClass, _model.BoostReady);
             _chopper.EnableInClassList(BoostingClass, _model.Boosting);
             _health.EnableInClassList(HealthLowClass, _model.HealthLow);
+            _health.EnableInClassList(ShieldUpClass, _model.ShieldUp);
             _hullArc.EnableInClassList(ArcLowClass, _model.HealthLow);
             _aim.EnableInClassList(AimHiddenClass, !_model.AimVisible);
             _aim.EnableInClassList(HitClass, _model.HitMarkerVisible);
