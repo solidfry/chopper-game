@@ -22,7 +22,8 @@
           <ui:Label name="leader" text="" class="hud-match__leader" />
         </ui:VisualElement>
         <ui:Label name="timer" text="00:00" class="hud-match__timer" />
-        <ui:Label name="kill-feed" text="" class="hud-match__feed" />
+        <!-- Kill feed: rows made by KillFeedView (killer, weapon or way down, victim) -->
+        <ui:VisualElement name="kill-feed" class="hud-feed" picking-mode="Ignore" />
       </ui:VisualElement>
       <ui:VisualElement name="death-alert" class="hud-death-alert hud-death-alert--hidden" picking-mode="Ignore">
         <ui:Label name="death-alert-text" text="" class="hud-death-alert__text chopper-title" />
@@ -75,11 +76,74 @@
           <ui:VisualElement class="hud-damage__arc" picking-mode="Ignore" />
         </ui:VisualElement>
       </ui:VisualElement>
-      <!-- The pilot: a live portrait (PilotPortraitRig) that breathes, blinks, talks on radio lines and takes the scene light -->
-      <ui:VisualElement name="pilot" class="hud-pilot hud-pilot--hidden" picking-mode="Ignore">
-        <ui:VisualElement name="pilot-picture" class="hud-pilot__picture" picking-mode="Ignore" />
-        <!-- Own pilot call sign under the portrait (bound to MatchHudModel.LocalPilotText) -->
-        <ui:Label name="local-pilot" text="" class="hud-pilot__name chopper-title" />
+      <!-- The dock (owner 3 Dec: "the ability, utilities, ammo, hull to the bottom of the screen in a row"): ability and
+           flares, the pilot in the centre of the screen, then ammo and hull. Fixed sizes, so a state change moves nothing.
+           The view lifts it by the sphere look's cut, as the corner elements. -->
+      <ui:VisualElement name="dock" class="hud-dock" picking-mode="Ignore">
+        <ui:VisualElement class="hud-dock__side hud-dock__side--left" picking-mode="Ignore">
+          <!-- Pilot ability (F / D-pad up): key, name, seconds; the bar is full when ready, empties while on, fills while it cools down -->
+          <ui:VisualElement name="ability" class="hud-card hud-ability hud-ability--hidden" picking-mode="Ignore">
+            <ui:VisualElement class="hud-card__row" picking-mode="Ignore">
+              <ui:Label name="ability-key" text="F" class="hud-ability__key" />
+              <ui:Label name="ability-name" text="" class="hud-ability__name" />
+              <ui:Label name="ability-state" text="" class="hud-ability__state" />
+            </ui:VisualElement>
+            <ui:VisualElement class="hud-card__bar" picking-mode="Ignore">
+              <ui:VisualElement name="ability-bar-fill" class="hud-card__fill" picking-mode="Ignore" />
+            </ui:VisualElement>
+          </ui:VisualElement>
+          <!-- Utility: flares. One pip per flare in the magazine (made from code), the count, the next flare's refill -->
+          <ui:VisualElement name="flares" class="hud-card hud-flares" picking-mode="Ignore">
+            <ui:VisualElement class="hud-card__row" picking-mode="Ignore">
+              <ui:VisualElement class="hud-card__side" picking-mode="Ignore">
+                <ui:Label text="FLARES" class="hud-card__label" />
+                <ui:VisualElement name="flare-pips" class="hud-card__pips" picking-mode="Ignore" />
+              </ui:VisualElement>
+              <ui:Label name="flare-count" text="" class="hud-card__count" />
+            </ui:VisualElement>
+            <!-- Refill bars stay in the layout (clear when full), so the cards do not jump -->
+            <ui:VisualElement name="flare-reload" class="hud-card__bar hud-card__bar--reload hud-reload--hidden" picking-mode="Ignore">
+              <ui:VisualElement name="flare-reload-fill" class="hud-card__fill" picking-mode="Ignore" />
+            </ui:VisualElement>
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <!-- The pilot (owner 3 Dec: in the centre of the bar): a live portrait (PilotPortraitRig) that breathes, blinks,
+             talks on radio lines and takes the scene light -->
+        <ui:VisualElement name="pilot" class="hud-pilot hud-pilot--hidden" picking-mode="Ignore">
+          <ui:VisualElement name="pilot-picture" class="hud-pilot__picture" picking-mode="Ignore" />
+          <!-- Own pilot call sign under the portrait (bound to MatchHudModel.LocalPilotText) -->
+          <ui:Label name="local-pilot" text="" class="hud-pilot__name chopper-title" />
+        </ui:VisualElement>
+        <ui:VisualElement class="hud-dock__side hud-dock__side--right" picking-mode="Ignore">
+          <!-- Ammo: the selected pylon weapon, one pip per round in its magazine (owner 3 Dec: "like flares"), the count ("3/4" or RELOAD) -->
+          <ui:VisualElement name="weapon" class="hud-card hud-weapon" picking-mode="Ignore">
+            <ui:VisualElement class="hud-card__row" picking-mode="Ignore">
+              <ui:VisualElement class="hud-card__side" picking-mode="Ignore">
+                <ui:Label name="pylon" text="" class="hud-weapon__name" />
+                <ui:VisualElement name="pylon-pips" class="hud-card__pips" picking-mode="Ignore" />
+              </ui:VisualElement>
+              <ui:Label name="pylon-ammo" text="" class="hud-pylon-ammo hud-weapon__ammo" />
+            </ui:VisualElement>
+            <ui:VisualElement name="pylon-reload" class="hud-card__bar hud-card__bar--reload hud-reload--hidden" picking-mode="Ignore">
+              <ui:VisualElement name="pylon-reload-fill" class="hud-card__fill" picking-mode="Ignore" />
+            </ui:VisualElement>
+          </ui:VisualElement>
+          <!-- Hull as on the cockpit SYS page (owner 3 Dec): the number and a 10-segment bar; the field repair line above it -->
+          <ui:VisualElement class="hud-dock__hull" picking-mode="Ignore">
+            <!-- Field repair (hold the repair key): hint when damaged, progress while repairing, lock after damage (the bar fills until it is ready) -->
+            <ui:VisualElement name="repair-line" class="hud-repair hud-repair--hidden" picking-mode="Ignore">
+              <ui:Label name="repair" text="" class="hud-repair__text" />
+              <ui:VisualElement name="repair-bar" class="hud-repair__bar" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="health" class="hud-readout hud-readout--hull" picking-mode="Ignore">
+              <ui:VisualElement class="hud-readout__row" picking-mode="Ignore">
+                <ui:Label text="HULL" class="hud-readout__label" />
+                <ui:Label name="health-value" text="0" class="hud-readout__value" />
+              </ui:VisualElement>
+              <Chopper.UI.Cockpit.SegmentBar name="hull-bar" class="hud-hull-bar" segments="10" gap="3" />
+            </ui:VisualElement>
+          </ui:VisualElement>
+        </ui:VisualElement>
       </ui:VisualElement>
       <!-- Radar, as the cockpit tactical page: contacts by bearing and distance, nose up, inbound missile spoke -->
       <Chopper.UI.Cockpit.RadarScope name="radar" class="hud-radar" range="500" picking-mode="Ignore" />
@@ -109,18 +173,6 @@
           <ui:VisualElement name="left" class="hud-frame__side hud-frame__side--left" picking-mode="Ignore">
             <!-- Optics module: "ZOOM 4x" while zoomed (Z / middle mouse / D-pad down) -->
             <ui:Label name="zoom" text="" class="hud-zoom" />
-            <ui:Label name="pylon" text="" class="hud-pylon" />
-            <ui:Label name="pylon-ammo" text="" class="hud-pylon-ammo" />
-            <!-- Refill bars: they grow to the right edge, shown only while the magazine is not full -->
-            <ui:VisualElement name="pylon-reload" class="hud-reload hud-reload--hidden" picking-mode="Ignore">
-              <ui:VisualElement name="pylon-reload-fill" class="hud-reload__fill" picking-mode="Ignore" />
-            </ui:VisualElement>
-            <ui:Label name="flares" text="FLARES" class="hud-flares" />
-            <!-- Pilot ability (F / D-pad up): ready, on, cooling down -->
-            <ui:Label name="ability" text="" class="hud-ability hud-ability--hidden" />
-            <ui:VisualElement name="flare-reload" class="hud-reload hud-reload--small hud-reload--hidden" picking-mode="Ignore">
-              <ui:VisualElement name="flare-reload-fill" class="hud-reload__fill" picking-mode="Ignore" />
-            </ui:VisualElement>
           </ui:VisualElement>
           <ui:VisualElement class="hud-frame__centre" picking-mode="Ignore">
           <!-- Same artificial horizon as the cockpit flight page, clipped to the circle. Beside the ring, not in it: each has its own opacity option. -->
@@ -146,15 +198,6 @@
               <ui:Label name="altitude-value" text="0" class="hud-readout__value" />
               <ui:Label text="M" class="hud-readout__unit" />
             </ui:VisualElement>
-          </ui:VisualElement>
-          <ui:VisualElement name="health" class="hud-readout hud-frame__hull" picking-mode="Ignore">
-            <ui:Label text="HULL" class="hud-readout__label" />
-            <ui:Label name="health-value" text="0" class="hud-readout__value" />
-          </ui:VisualElement>
-          <!-- Field repair (hold the repair key): hint when damaged, progress while repairing, lock after damage (the bar fills until it is ready) -->
-          <ui:VisualElement name="repair-line" class="hud-repair hud-repair--hidden" picking-mode="Ignore">
-            <ui:Label name="repair" text="" class="hud-repair__text" />
-            <ui:VisualElement name="repair-bar" class="hud-repair__bar" picking-mode="Ignore" />
           </ui:VisualElement>
         </ui:VisualElement>
       </ui:VisualElement>

@@ -404,7 +404,7 @@ namespace Chopper.Presentation.Bridge
             // Across a scene change the old scene's music is still playing: cross-fade into this scene's set.
             var fade = music != null && _flow != null ? music.SceneCrossFadeSeconds : 1.5f;
             if (_musicOverride != null) _audio.PlayMusic(_musicOverride, fade);
-            else if (music == null) return;
+            else if (music == null || _musicSet == MusicLibrary.Set.None) return;
             else if (_musicSet == MusicLibrary.Set.Menu) _audio.PlayMusic(music.Menu, fade);
             // From a match search: the queue track plays on through the loading screen; the playlist starts after it.
             else if (music.Queue != null && _audio.CurrentMusic == music.Queue && _flow != null) _playlistAfterCover = true;

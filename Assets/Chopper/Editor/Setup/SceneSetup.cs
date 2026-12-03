@@ -33,6 +33,17 @@ namespace Chopper.Editor.Setup
             bridge.Configure(config, EnsureCameraRig());
             EditorUtility.SetDirty(bridge);
 
+            EnsureHud(config, bridge);
+            EnsureOptions(config, bridge);
+            EnsureResults(config, bridge);
+            EnsureCockpitScreens(config, bridge);
+            EditorSceneManager.MarkSceneDirty(bridge.gameObject.scene);
+            Selection.activeGameObject = bridge.gameObject;
+        }
+
+        /// <summary>The in-flight HUD (panel, <see cref="ChopperHudView"/>, UI sounds) on the bridge. Also the HUD bench.</summary>
+        public static ChopperHudView EnsureHud(GameConfig config, PresentationBridge bridge)
+        {
             var hud = Object.FindAnyObjectByType<ChopperHudView>();
             var hudObject = hud != null ? hud.gameObject : CreateHudObject();
             // Old HUD objects held a component that no longer exists.
@@ -55,11 +66,7 @@ namespace Chopper.Editor.Setup
             EditorUtility.SetDirty(panel);
             EditorUtility.SetDirty(hud);
             EditorUtility.SetDirty(sounds);
-            EnsureOptions(config, bridge);
-            EnsureResults(config, bridge);
-            EnsureCockpitScreens(config, bridge);
-            EditorSceneManager.MarkSceneDirty(bridge.gameObject.scene);
-            Selection.activeGameObject = bridge.gameObject;
+            return hud;
         }
 
         /// <summary>The chase camera: on the existing main camera, or a new one if the scene has none.</summary>

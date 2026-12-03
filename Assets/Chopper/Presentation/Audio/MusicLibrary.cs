@@ -18,6 +18,8 @@ namespace Chopper.Presentation.Audio
         {
             Match = 0,
             Menu = 1,
+            /// <summary>No music: test benches (HUD bench).</summary>
+            None = 2,
         }
 
         [SerializeField, Tooltip("Hangar and menus: a calm track under the menus. Loops.")] private AudioClip menu;

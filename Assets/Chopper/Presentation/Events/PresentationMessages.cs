@@ -75,7 +75,24 @@ namespace Chopper.Presentation.Events
         /// <summary>0 = no killer (crash, bounds).</summary>
         public readonly int KillerNetworkId;
         public readonly int VictimNetworkId;
-        public PlayerKilled(int killer, int victim) { KillerNetworkId = killer; VictimNetworkId = victim; }
+        /// <summary>The killing blow's weapon module name; empty for a crash.</summary>
+        public readonly string Weapon;
+        public readonly DamageKind Kind;
+        /// <summary>A non-player (a pad turret) made the kill; <see cref="Weapon"/> names it.</summary>
+        public readonly bool ByNonPlayer;
+        /// <summary>The non-player killer's team; 0 = neutral.</summary>
+        public readonly byte NonPlayerTeam;
+
+        public PlayerKilled(int killer, int victim, string weapon = "", DamageKind kind = DamageKind.None, bool byNonPlayer = false,
+            byte nonPlayerTeam = 0)
+        {
+            KillerNetworkId = killer;
+            VictimNetworkId = victim;
+            Weapon = weapon ?? "";
+            Kind = kind;
+            ByNonPlayer = byNonPlayer;
+            NonPlayerTeam = nonPlayerTeam;
+        }
     }
 
     /// <summary>The local player died: seconds until the next chopper (server's <c>RespawnTimeRpc</c>).</summary>

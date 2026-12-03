@@ -20,7 +20,7 @@ namespace Chopper.Presentation.Feedback
                 events.Subscribe<ScoreChanged>(m => context.Match.ApplyScore(m.NetworkId, m.Kills, m.Deaths, m.Team)),
                 events.Subscribe<TeamScoreChanged>(m => context.Match.SetTeamScore(m.Team, m.Score)),
                 events.Subscribe<PlayerLeft>(m => context.Match.RemovePlayer(m.NetworkId)),
-                events.Subscribe<PlayerKilled>(m => context.Match.AddKill(m.KillerNetworkId, m.VictimNetworkId)),
+                events.Subscribe<PlayerKilled>(m => context.Match.AddKill(m.KillerNetworkId, m.VictimNetworkId, m.Weapon, m.Kind, m.ByNonPlayer, m.NonPlayerTeam)),
                 events.Subscribe<RespawnCountdown>(m => context.Match.SetRespawnCountdown(m.Seconds)),
                 events.Subscribe<MatchStateChanged>(OnMatchState),
                 events.Subscribe<MatchStatsReceived>(m => context.Results.ApplyStats(m.NetworkId, m.Stats)),

@@ -192,5 +192,52 @@ namespace Chopper.Tests
             Assert.That(model.FlaresText, Is.EqualTo("FLARES"));
             Assert.That(model.GunHeatText, Is.Empty);
         }
+
+        [Test]
+        public void Hud_FlareCard_HasPipsAndACount()
+        {
+            var model = new ChopperHudModel();
+
+            model.UpdateWeaponLimits(false, 0f, false, 0, 0, 2, 3);
+            Assert.That(model.FlareRounds, Is.EqualTo(2));
+            Assert.That(model.FlareMagazine, Is.EqualTo(3));
+            Assert.That(model.FlareCountText, Is.EqualTo("2"));
+
+            model.UpdateWeaponLimits(false, 0f, false, 3, 4, 2, 3);
+            Assert.That(model.PylonRounds, Is.EqualTo(3));
+            Assert.That(model.PylonMagazine, Is.EqualTo(4), "the ammo card's pips");
+
+            model.UpdateWeaponLimits(false, 0f, false, 0, 0, 0, 0);
+            Assert.That(model.FlareCountText, Is.Empty, "no magazine: no count");
+
+            model.UpdateWeaponLimits(false, 0f, false, 0, 0, 0, -1);
+            Assert.That(model.FlareMagazine, Is.EqualTo(-1), "no flares: the view hides the card");
+        }
+
+        [Test]
+        public void Hud_AbilityCard_StateTextAndBar()
+        {
+            var model = new ChopperHudModel();
+            model.SetPromptKeys("R", "F");
+
+            model.UpdateAbility("GHOST", 0f, 0f, 0f, duration: 5f, cooldown: 20f);
+            Assert.That(model.AbilityName, Is.EqualTo("GHOST"));
+            Assert.That(model.AbilityKeyText, Is.EqualTo("F"));
+            Assert.That(model.AbilityStateText, Is.Empty, "ready: the yellow card says it, no word");
+            Assert.That(model.AbilityBar, Is.EqualTo(1f));
+
+            model.UpdateAbility("GHOST", 1f, 20f, 0f, duration: 5f, cooldown: 20f);
+            Assert.That(model.Ability, Is.EqualTo(HudAbility.Active));
+            Assert.That(model.AbilityStateText, Is.EqualTo("1.0"));
+            Assert.That(model.AbilityBar, Is.EqualTo(0.2f).Within(0.001f), "empties while on");
+
+            model.UpdateAbility("GHOST", 0f, 16f, 0f, duration: 5f, cooldown: 20f);
+            Assert.That(model.AbilityStateText, Is.EqualTo("16"));
+            Assert.That(model.AbilityBar, Is.EqualTo(0.2f).Within(0.001f), "fills while it cools down");
+
+            model.UpdateAbility("", 0f, 0f, 0f);
+            Assert.That(model.Ability, Is.EqualTo(HudAbility.Hidden));
+            Assert.That(model.AbilityName, Is.Empty);
+        }
     }
 }

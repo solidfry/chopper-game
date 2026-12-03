@@ -58,7 +58,8 @@ namespace Chopper.Presentation.Hud
                 model.UpdateRepair(repair.State, repair.LockLeft, health.ValueRO.IsDead ? 1f : share, repairConfig.InterruptCooldown);
                 var abilityConfig = SystemAPI.HasComponent<AbilityConfig>(entity) ? SystemAPI.GetComponent<AbilityConfig>(entity) : default;
                 var ability = SystemAPI.HasComponent<AbilityState>(entity) ? SystemAPI.GetComponent<AbilityState>(entity) : default;
-                model.UpdateAbility(AbilityNames.Of(abilityConfig.Kind), ability.ActiveLeft, ability.CooldownLeft, ability.JammedLeft);
+                model.UpdateAbility(AbilityNames.Of(abilityConfig.Kind), ability.ActiveLeft, ability.CooldownLeft, ability.JammedLeft,
+                    abilityConfig.Duration, abilityConfig.Cooldown);
                 // Blackout: the HUD glitches for as long as the jam lasts.
                 if (ability.Jammed && !_wasJammed) context.HudLook.Disrupt(JamGlitch, ability.JammedLeft);
                 _wasJammed = ability.Jammed;

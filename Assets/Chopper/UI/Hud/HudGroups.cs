@@ -34,7 +34,7 @@ namespace Chopper.UI.Hud
             Add(into, HudGroup.Horizon, chopper?.Q("attitude"));
             Add(into, HudGroup.FlightRing, chopper?.Q("ring"));
             Add(into, HudGroup.Readouts, chopper?.Q("readouts"), chopper?.Q("health"));
-            Add(into, HudGroup.Weapons, chopper?.Q("left"));
+            Add(into, HudGroup.Weapons, chopper?.Q("left"), chopper?.Q("ability"), chopper?.Q("flares"), chopper?.Q("weapon"));
             Add(into, HudGroup.Targeting, chopper?.Q("aim-layer"), chopper?.Q("markers"));
             Add(into, HudGroup.MatchInfo, match?.Q("match-scores"), match?.Q("kill-feed"), match?.Q("timer"));
             Add(into, HudGroup.Pilot, chopper?.Q("pilot"));

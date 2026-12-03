@@ -166,8 +166,20 @@ namespace Chopper.Simulation.Combat
                     if (killed && _ownerLookup.TryGetComponent(victim, out var victimOwner))
                     {
                         var killer = attacker != 0 ? attacker : RecentAttacker(victim, now, rules.KillCreditSeconds);
+                        // No player gets it and a turret fired the blow: the feed names the turret (coloured by its team).
+                        var byTurret = false;
+                        byte turretTeam = 0;
+                        if (killer == 0 && _turretLookup.TryGetComponent(hit.Source, out var turret))
+                        {
+                            byTurret = true;
+                            turretTeam = turret.Team;
+                        }
                         var kill = ecb.CreateEntity();
-                        ecb.AddComponent(kill, new KillEvent { KillerNetworkId = killer, VictimNetworkId = victimOwner.NetworkId });
+                        ecb.AddComponent(kill, new KillEvent
+                        {
+                            KillerNetworkId = killer, VictimNetworkId = victimOwner.NetworkId, Weapon = hit.Weapon, Kind = (byte)hit.Kind,
+                            ByNonPlayer = byTurret, NonPlayerTeam = turretTeam,
+                        });
                         if (hasLog) log.Add(LogEntry(MatchLogKind.Kill, now, killer, victim, hit, 0f, true));
                     }
 

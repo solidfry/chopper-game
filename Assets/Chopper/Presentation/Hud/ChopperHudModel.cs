@@ -105,6 +105,15 @@ namespace Chopper.Presentation.Hud
         private string _flaresText = "FLARES";
         private int _flareRounds;
         private int _flareMagazine;
+        private int _flareRoundsValue;
+        private int _flareMagazineValue;
+        private int _pylonRoundsValue;
+        private int _pylonMagazineValue;
+        private string _flareCountText = "";
+        private string _abilityName = "";
+        private string _abilityKeyText = "F";
+        private string _abilityStateText = "";
+        private float _abilityBar;
         private bool _threatLocking;
         private bool _threatLocked;
         private bool _missileInbound;
@@ -374,10 +383,32 @@ namespace Chopper.Presentation.Hud
             if (Changed(ref _pylonRounds, pylonRounds) | Changed(ref _pylonMagazine, pylonMagazine))
                 PylonAmmoText = pylonMagazine <= 0 ? "" : pylonRounds <= 0 ? "RELOAD" : $"{pylonRounds}/{pylonMagazine}";
             PylonEmpty = pylonMagazine > 0 && pylonRounds <= 0;
+            PylonMagazine = pylonMagazine;
+            PylonRounds = pylonRounds;
 
             if (Changed(ref _flareRounds, flareRounds) | Changed(ref _flareMagazine, flareMagazine))
+            {
                 FlaresText = flareMagazine < 0 ? "NO FLARES" : flareMagazine > 0 ? $"FLARES {flareRounds}" : "FLARES";
+                FlareCountText = flareMagazine > 0 ? flareRounds.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+            }
+            FlareMagazine = flareMagazine;
+            FlareRounds = flareRounds;
         }
+
+        /// <summary>Pylon rounds loaded now: the lit pips on the HUD ammo card.</summary>
+        [CreateProperty] public int PylonRounds { get => _pylonRoundsValue; private set => Set(ref _pylonRoundsValue, value, nameof(PylonRounds)); }
+
+        /// <summary>The selected pylon weapon's magazine size: the ammo card's pips. 0 = no magazine (no pips).</summary>
+        [CreateProperty] public int PylonMagazine { get => _pylonMagazineValue; private set => Set(ref _pylonMagazineValue, value, nameof(PylonMagazine)); }
+
+        /// <summary>Flares loaded now: the lit pips on the HUD flare card.</summary>
+        [CreateProperty] public int FlareRounds { get => _flareRoundsValue; private set => Set(ref _flareRoundsValue, value, nameof(FlareRounds)); }
+
+        /// <summary>Flare magazine size: the card's pips. 0 = no magazine (no pips, no count); -1 = no flares (no card).</summary>
+        [CreateProperty] public int FlareMagazine { get => _flareMagazineValue; private set => Set(ref _flareMagazineValue, value, nameof(FlareMagazine)); }
+
+        /// <summary>The flare card's big number ("3"); empty with no magazine.</summary>
+        [CreateProperty] public string FlareCountText { get => _flareCountText; private set => Set(ref _flareCountText, value, nameof(FlareCountText)); }
 
         /// <param name="missileDistance">Distance to the closest missile chasing you; ignored when none.</param>
         public void UpdateThreats(bool locking, bool lockedOn, bool missileInbound, float missileDirectionDegrees, float missileDistance)
@@ -583,6 +614,21 @@ namespace Chopper.Presentation.Hud
 
         [CreateProperty] public string AbilityText { get => _abilityText; private set => Set(ref _abilityText, value, nameof(AbilityText)); }
 
+        /// <summary>The ability card: the ability's name ("GHOST").</summary>
+        [CreateProperty] public string AbilityName { get => _abilityName; private set => Set(ref _abilityName, value, nameof(AbilityName)); }
+
+        /// <summary>The ability card's key chip ("F").</summary>
+        [CreateProperty] public string AbilityKeyText { get => _abilityKeyText; private set => Set(ref _abilityKeyText, value, nameof(AbilityKeyText)); }
+
+        /// <summary>The ability card's seconds: left while on ("2.4"), to wait while it cools down ("12"); none when ready (the colour says it).</summary>
+        [CreateProperty] public string AbilityStateText { get => _abilityStateText; private set => Set(ref _abilityStateText, value, nameof(AbilityStateText)); }
+
+        /// <summary>
+        /// The ability card's bar, 0..1 in steps of 0.02: full when ready, empties while on, fills while it cools down. 0
+        /// when the full times are not known.
+        /// </summary>
+        [CreateProperty] public float AbilityBar { get => _abilityBar; private set => Set(ref _abilityBar, value, nameof(AbilityBar)); }
+
         /// <summary>Hit by a Blackout (pilot HEX): no locks for a moment.</summary>
         [CreateProperty] public bool Jammed { get => _jammed; private set => Set(ref _jammed, value, nameof(Jammed)); }
 
@@ -590,7 +636,9 @@ namespace Chopper.Presentation.Hud
         /// The pilot ability line: "[F] AEGIS" when ready, "AEGIS 2.4" while on, "AEGIS 12" while it cools down. Strings
         /// are made only when the shown number changes.
         /// </summary>
-        public void UpdateAbility(string name, float activeLeft, float cooldownLeft, float jammedLeft)
+        /// <param name="duration">How long the ability stays on (its config), for the card's bar.</param>
+        /// <param name="cooldown">Its full cool-down (its config), for the card's bar.</param>
+        public void UpdateAbility(string name, float activeLeft, float cooldownLeft, float jammedLeft, float duration = 0f, float cooldown = 0f)
         {
             Jammed = jammedLeft > 0f;
             var state = string.IsNullOrEmpty(name) ? HudAbility.Hidden
@@ -606,6 +654,7 @@ namespace Chopper.Presentation.Hud
             };
             // A new name (another pilot) is a new text too.
             if (Changed(ref _abilityShown, number) || (state != HudAbility.Hidden && !_abilityText.Contains(name)))
+            {
                 AbilityText = state switch
                 {
                     HudAbility.Active => name + " " + ((number - 100000) / 10f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture),
@@ -613,6 +662,23 @@ namespace Chopper.Presentation.Hud
                     HudAbility.Ready => $"[{_abilityKey}] {name}",
                     _ => "",
                 };
+                AbilityStateText = state switch
+                {
+                    HudAbility.Active => ((number - 100000) / 10f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture),
+                    HudAbility.Cooldown => (number - 200000).ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    _ => "",
+                };
+            }
+            AbilityName = state == HudAbility.Hidden ? "" : name;
+            AbilityKeyText = _abilityKey;
+            var bar = state switch
+            {
+                HudAbility.Ready => 1f,
+                HudAbility.Active => duration > 0f ? activeLeft / duration : 0f,
+                HudAbility.Cooldown => cooldown > 0f ? 1f - cooldownLeft / cooldown : 0f,
+                _ => 0f,
+            };
+            AbilityBar = MathF.Round(Math.Clamp(bar, 0f, 1f) * 50f) / 50f;
             Ability = state;
         }
 

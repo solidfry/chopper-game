@@ -1,12 +1,63 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Chopper.Simulation.Combat;
 using Chopper.Simulation.Match;
 using Unity.Properties;
 using UnityEngine.UIElements;
 
 namespace Chopper.Presentation.Hud
 {
+    /// <summary>Whose name it is, for its colour in the kill feed.</summary>
+    public enum KillFeedSide : byte
+    {
+        /// <summary>Nobody's side is known (no team yet in a team mode): plain text.</summary>
+        Other,
+        You,
+        Ally,
+        Enemy,
+    }
+
+    /// <summary>
+    /// One kill feed row: killer, how, victim. A crash or bounds death with nobody to credit has no killer. Rows are
+    /// made once per kill; <see cref="Remaining"/> counts down (the view fades a row out near the end).
+    /// </summary>
+    public readonly struct KillFeedEntry
+    {
+        /// <summary>Goes up by one per kill, so the view can tell a new row from one it already shows.</summary>
+        public readonly int Id;
+        /// <summary>Empty: nobody gets the kill.</summary>
+        public readonly string Killer;
+        public readonly KillFeedSide KillerSide;
+        /// <summary>The weapon ("HOMING MISSILES"), or the way down ("CRASH", "OUT OF BOUNDS"); may be empty.</summary>
+        public readonly string How;
+        /// <summary>True when <see cref="How"/> is a weapon name, false for a crash or bounds.</summary>
+        public readonly bool HowIsWeapon;
+        public readonly string Victim;
+        public readonly KillFeedSide VictimSide;
+        public readonly float Remaining;
+
+        public KillFeedEntry(int id, string killer, KillFeedSide killerSide, string how, bool howIsWeapon, string victim,
+            KillFeedSide victimSide, float remaining)
+        {
+            Id = id;
+            Killer = killer ?? "";
+            KillerSide = killerSide;
+            How = how ?? "";
+            HowIsWeapon = howIsWeapon;
+            Victim = victim ?? "";
+            VictimSide = victimSide;
+            Remaining = remaining;
+        }
+
+        public bool HasKiller => Killer.Length > 0;
+        /// <summary>You made this kill or died in it: the row stands out.</summary>
+        public bool InvolvesYou => KillerSide == KillFeedSide.You || VictimSide == KillFeedSide.You;
+
+        public KillFeedEntry WithRemaining(float remaining) =>
+            new(Id, Killer, KillerSide, How, HowIsWeapon, Victim, VictimSide, remaining);
+    }
+
     /// <summary>One player on the scoreboard. <see cref="MatchHudModel.Scoreboard"/> holds them best first.</summary>
     public readonly struct ScoreboardRow
     {
@@ -44,9 +95,13 @@ namespace Chopper.Presentation.Hud
     {
         public const int MaxKillFeedEntries = 5;
         public const float KillFeedEntrySeconds = 5f;
+        /// <summary>Your own kills and deaths stay longer: they matter more to you.</summary>
+        public const float KillFeedOwnEntrySeconds = 8f;
 
         private readonly Dictionary<int, (int Kills, int Deaths)> _scores = new();
-        private readonly List<(string Text, float Remaining)> _killFeed = new();
+        private readonly List<KillFeedEntry> _killFeed = new();
+        private int _killFeedNextId = 1;
+        private int _killFeedVersion;
         private readonly StringBuilder _builder = new();
 
         private int _localNetworkId;
@@ -184,7 +239,21 @@ namespace Chopper.Presentation.Hud
             private set => Set(ref _leaderText, value, nameof(LeaderText));
         }
 
-        /// <summary>Newest kill at the bottom, one per line.</summary>
+        /// <summary>HUD bench: kill feed rows do not run out, so they can be styled. Always off in the game.</summary>
+        public bool HoldKillFeed { get; set; }
+
+        /// <summary>The kill feed rows, oldest first (newest at the bottom).</summary>
+        public IReadOnlyList<KillFeedEntry> KillFeed => _killFeed;
+
+        /// <summary>Changes when a row is added or removed (not on each countdown step): the view rebuilds its rows then.</summary>
+        [CreateProperty]
+        public int KillFeedVersion
+        {
+            get => _killFeedVersion;
+            private set => Set(ref _killFeedVersion, value, nameof(KillFeedVersion));
+        }
+
+        /// <summary>The kill feed as plain text: newest kill at the bottom, one per line ("KILLER > VICTIM", "VICTIM CRASHED").</summary>
         [CreateProperty]
         public string KillFeedText
         {
@@ -494,25 +563,67 @@ namespace Chopper.Presentation.Hud
         }
 
         /// <param name="killerNetworkId">0 when nobody gets the kill (crash, bounds).</param>
-        public void AddKill(int killerNetworkId, int victimNetworkId)
+        /// <param name="weapon">The killing blow's weapon module name; empty for a crash.</param>
+        /// <param name="kind">The killing blow's kind: a crash or bounds shows as such, even when someone gets the kill.</param>
+        /// <param name="byNonPlayer">A non-player (a pad turret) made the kill: it is the killer, named by <paramref name="weapon"/>.</param>
+        /// <param name="nonPlayerTeam">That killer's team (0 = neutral, hostile to all): its colour.</param>
+        public void AddKill(int killerNetworkId, int victimNetworkId, string weapon = "", DamageKind kind = DamageKind.None,
+            bool byNonPlayer = false, byte nonPlayerTeam = 0)
         {
+            byNonPlayer &= !string.IsNullOrEmpty(weapon);
             var victim = PilotName(victimNetworkId);
-            var crashed = killerNetworkId == 0 || killerNetworkId == victimNetworkId;
-            var text = crashed
-                ? $"{victim} CRASHED"
-                : $"{PilotName(killerNetworkId)} > {victim}";
-
+            var crashed = !byNonPlayer && (killerNetworkId == 0 || killerNetworkId == victimNetworkId);
+            var killer = byNonPlayer ? weapon.ToUpperInvariant() : crashed ? "" : PilotName(killerNetworkId);
             if (victimNetworkId == _localNetworkId && _phase != MatchPhase.PostGame)
             {
-                DeathAlertText = crashed ? "YOU CRASHED" : $"SHOT DOWN BY {PilotName(killerNetworkId)}";
+                DeathAlertText = crashed ? "YOU CRASHED" : $"SHOT DOWN BY {killer}";
                 DeathAlertVisible = true;
             }
 
-            _killFeed.Add((text, KillFeedEntrySeconds));
+            // A non-player killer is named by its weapon, so the row has no weapon tag ("TURRET > VICTIM").
+            var how = HowText(crashed, weapon, kind, out var howIsWeapon);
+            if (byNonPlayer)
+            {
+                how = "";
+                howIsWeapon = false;
+            }
+            var victimSide = SideOf(victimNetworkId);
+            var killerSide = byNonPlayer ? NonPlayerSide(nonPlayerTeam) : crashed ? KillFeedSide.Other : SideOf(killerNetworkId);
+            var own = victimSide == KillFeedSide.You || killerSide == KillFeedSide.You;
+            _killFeed.Add(new KillFeedEntry(_killFeedNextId++, killer, killerSide, how, howIsWeapon,
+                victim, victimSide, own ? KillFeedOwnEntrySeconds : KillFeedEntrySeconds));
             if (_killFeed.Count > MaxKillFeedEntries)
                 _killFeed.RemoveAt(0);
             RefreshKillFeed();
         }
+
+        /// <summary>The middle of a kill feed row: the way down for a crash or bounds, else the weapon.</summary>
+        private static string HowText(bool crashed, string weapon, DamageKind kind, out bool isWeapon)
+        {
+            isWeapon = false;
+            if (kind == DamageKind.Bounds) return "OUT OF BOUNDS";
+            if (kind is DamageKind.Impact or DamageKind.Landing) return "CRASH";
+            if (!string.IsNullOrEmpty(weapon))
+            {
+                isWeapon = true;
+                return weapon.ToUpperInvariant();
+            }
+            return crashed ? "CRASH" : "";
+        }
+
+        /// <summary>You, a team mate or an enemy. In Free For All everyone else is an enemy (owner, 3 Dec: you green, enemies red).</summary>
+        private KillFeedSide SideOf(int networkId)
+        {
+            if (networkId == _localNetworkId) return KillFeedSide.You;
+            if (!IsTeamMode) return KillFeedSide.Enemy;
+            var local = LocalTeam;
+            if (local == TeamRules.None || !_teams.TryGetValue(networkId, out var team) || team == TeamRules.None) return KillFeedSide.Other;
+            return TeamRules.AreAllies(local, team) ? KillFeedSide.Ally : KillFeedSide.Enemy;
+        }
+
+        /// <summary>A turret or other non-player (owner, 3 Dec): your team's is an ally; a neutral or other team's is an enemy.</summary>
+        private KillFeedSide NonPlayerSide(byte team) =>
+            IsTeamMode && TeamRules.AreAllies(LocalTeam, team) ? KillFeedSide.Ally : KillFeedSide.Enemy;
 
         public void SetMatch(MatchPhase phase, float timeRemaining, int winnerNetworkId, MatchMode mode = MatchMode.FreeForAll,
             int teamCount = 0, byte winnerTeam = 0)
@@ -551,18 +662,17 @@ namespace Chopper.Presentation.Hud
             }
 
             var removed = false;
-            for (var i = _killFeed.Count - 1; i >= 0; i--)
+            for (var i = _killFeed.Count - 1; i >= 0 && !HoldKillFeed; i--)
             {
-                var entry = _killFeed[i];
-                entry.Remaining -= deltaTime;
-                if (entry.Remaining <= 0f)
+                var remaining = _killFeed[i].Remaining - deltaTime;
+                if (remaining <= 0f)
                 {
                     _killFeed.RemoveAt(i);
                     removed = true;
                 }
                 else
                 {
-                    _killFeed[i] = entry;
+                    _killFeed[i] = _killFeed[i].WithRemaining(remaining);
                 }
             }
             if (removed) RefreshKillFeed();
@@ -702,12 +812,14 @@ namespace Chopper.Presentation.Hud
         private void RefreshKillFeed()
         {
             _builder.Clear();
-            foreach (var (text, _) in _killFeed)
+            foreach (var entry in _killFeed)
             {
                 if (_builder.Length > 0) _builder.Append('\n');
-                _builder.Append(text);
+                if (entry.HasKiller) _builder.Append(entry.Killer).Append(" > ").Append(entry.Victim);
+                else _builder.Append(entry.Victim).Append(" CRASHED");
             }
             KillFeedText = _builder.ToString();
+            KillFeedVersion++;
         }
 
         private void RefreshBanner()

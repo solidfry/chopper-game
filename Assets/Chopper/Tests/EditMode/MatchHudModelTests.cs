@@ -1,4 +1,5 @@
 using Chopper.Presentation.Hud;
+using Chopper.Simulation.Combat;
 using Chopper.Simulation.Match;
 using NUnit.Framework;
 
@@ -44,6 +45,87 @@ namespace Chopper.Tests
             model.AddKill(killerNetworkId: 0, victimNetworkId: 2);
 
             Assert.That(model.KillFeedText, Is.EqualTo("YOU > PILOT 3\nPILOT 2 CRASHED"));
+        }
+
+        [Test]
+        public void KillFeed_RowsCarryTheWeaponOrTheWayDown()
+        {
+            var model = new MatchHudModel();
+            model.SetLocalPlayer(1);
+            model.AddKill(2, 3, "Homing Missiles", DamageKind.Explosion);
+            model.AddKill(0, 4, "", DamageKind.Bounds);
+            // A crash credited to the last attacker shows as a crash, with the killer.
+            model.AddKill(2, 1, "", DamageKind.Impact);
+
+            var feed = model.KillFeed;
+            Assert.That(feed, Has.Count.EqualTo(3));
+            Assert.That(feed[0].Killer, Is.EqualTo("PILOT 2"));
+            Assert.That(feed[0].How, Is.EqualTo("HOMING MISSILES"));
+            Assert.That(feed[0].HowIsWeapon, Is.True);
+            Assert.That(feed[1].HasKiller, Is.False);
+            Assert.That(feed[1].How, Is.EqualTo("OUT OF BOUNDS"));
+            Assert.That(feed[2].How, Is.EqualTo("CRASH"));
+            Assert.That(feed[2].HowIsWeapon, Is.False);
+            Assert.That(feed[2].VictimSide, Is.EqualTo(KillFeedSide.You));
+            Assert.That(feed[2].InvolvesYou, Is.True);
+            Assert.That(feed[2].Id, Is.GreaterThan(feed[1].Id));
+        }
+
+        [Test]
+        public void KillFeed_SidesFollowTeams_AndOwnRowsStayLonger()
+        {
+            var model = new MatchHudModel();
+            model.SetLocalPlayer(1);
+            model.SetMatch(MatchPhase.InProgress, 100f, 0, MatchMode.TeamDeathmatch, teamCount: 2);
+            model.ApplyScore(1, 0, 0, team: 1);
+            model.ApplyScore(2, 0, 0, team: 1);
+            model.ApplyScore(3, 0, 0, team: 2);
+            model.AddKill(2, 3, "Railgun", DamageKind.Bullet);
+            model.AddKill(1, 3, "Railgun", DamageKind.Bullet);
+
+            Assert.That(model.KillFeed[0].KillerSide, Is.EqualTo(KillFeedSide.Ally));
+            Assert.That(model.KillFeed[0].VictimSide, Is.EqualTo(KillFeedSide.Enemy));
+            Assert.That(model.KillFeed[1].KillerSide, Is.EqualTo(KillFeedSide.You));
+
+            var version = model.KillFeedVersion;
+            model.Tick(MatchHudModel.KillFeedEntrySeconds + 0.1f);
+            Assert.That(model.KillFeed, Has.Count.EqualTo(1), "your own kill stays longer");
+            Assert.That(model.KillFeedVersion, Is.Not.EqualTo(version), "a removed row changes the version");
+
+            model.HoldKillFeed = true;
+            model.Tick(60f);
+            Assert.That(model.KillFeed, Has.Count.EqualTo(1), "held rows do not run out");
+        }
+
+        [Test]
+        public void KillFeed_FreeForAllOthersAreEnemies()
+        {
+            var model = new MatchHudModel();
+            model.SetLocalPlayer(1);
+            model.AddKill(2, 3, "Rocket Pod", DamageKind.Explosion);
+            Assert.That(model.KillFeed[0].KillerSide, Is.EqualTo(KillFeedSide.Enemy));
+            Assert.That(model.KillFeed[0].VictimSide, Is.EqualTo(KillFeedSide.Enemy));
+        }
+
+        [Test]
+        public void KillFeed_TurretIsTheKiller_ColouredByItsTeam()
+        {
+            var model = new MatchHudModel();
+            model.SetLocalPlayer(1);
+            model.SetMatch(MatchPhase.InProgress, 100f, 0, MatchMode.CaptureTheNuke, teamCount: 2);
+            model.ApplyScore(1, 0, 0, team: 1);
+            model.ApplyScore(2, 0, 0, team: 2);
+            model.AddKill(0, 2, "Turret", DamageKind.Bullet, byNonPlayer: true, nonPlayerTeam: 1);
+            model.AddKill(0, 1, "Turret", DamageKind.Bullet, byNonPlayer: true, nonPlayerTeam: 2);
+            model.AddKill(0, 2, "Turret", DamageKind.Bullet, byNonPlayer: true, nonPlayerTeam: 0);
+
+            var feed = model.KillFeed;
+            Assert.That(feed[0].Killer, Is.EqualTo("TURRET"));
+            Assert.That(feed[0].How, Is.Empty, "the turret is named once, as the killer");
+            Assert.That(feed[0].KillerSide, Is.EqualTo(KillFeedSide.Ally));
+            Assert.That(feed[1].KillerSide, Is.EqualTo(KillFeedSide.Enemy));
+            Assert.That(feed[2].KillerSide, Is.EqualTo(KillFeedSide.Enemy), "a neutral turret shoots everyone");
+            Assert.That(model.DeathAlertText, Is.EqualTo("SHOT DOWN BY TURRET"), "not a crash");
         }
 
         [Test]

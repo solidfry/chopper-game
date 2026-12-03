@@ -1,3 +1,4 @@
+using Unity.Collections;
 using Unity.Entities;
 using Unity.NetCode;
 
@@ -78,6 +79,17 @@ namespace Chopper.Simulation.Match
         /// <summary>0 = no killer (crash or bounds with no recent attacker).</summary>
         public int KillerNetworkId;
         public int VictimNetworkId;
+        /// <summary>The killing blow's weapon module name (empty for a crash or a hit with no weapon).</summary>
+        public FixedString32Bytes Weapon;
+        /// <summary>The killing blow's <see cref="Combat.DamageKind"/> as a byte (crash, bounds, bullet, ...).</summary>
+        public byte Kind;
+        /// <summary>
+        /// A non-player made the kill (a pad turret) and no player gets it: the kill feed names it by <see cref="Weapon"/>
+        /// and colours it by <see cref="NonPlayerTeam"/> (owner, 3 Dec).
+        /// </summary>
+        public bool ByNonPlayer;
+        /// <summary>The non-player killer's team; 0 = neutral (hostile to every chopper).</summary>
+        public byte NonPlayerTeam;
     }
 
     public struct ScoreRpc : IRpcCommand
@@ -98,6 +110,12 @@ namespace Chopper.Simulation.Match
     {
         public int KillerNetworkId;
         public int VictimNetworkId;
+        /// <summary>As <see cref="KillEvent.Weapon"/>: the kill feed shows how the kill was made.</summary>
+        public FixedString32Bytes Weapon;
+        public byte Kind;
+        /// <summary>As <see cref="KillEvent.ByNonPlayer"/> and <see cref="KillEvent.NonPlayerTeam"/>.</summary>
+        public bool ByNonPlayer;
+        public byte NonPlayerTeam;
     }
 
     /// <summary>Sent when the phase changes and to players who join. Clients count the time down themselves.</summary>

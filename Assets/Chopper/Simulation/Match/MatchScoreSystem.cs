@@ -63,7 +63,11 @@ namespace Chopper.Simulation.Match
 
                 var killer = kill.ValueRO.KillerNetworkId;
                 var victim = kill.ValueRO.VictimNetworkId;
-                Broadcast(ecb, new KillFeedRpc { KillerNetworkId = killer, VictimNetworkId = victim });
+                Broadcast(ecb, new KillFeedRpc
+                {
+                    KillerNetworkId = killer, VictimNetworkId = victim, Weapon = kill.ValueRO.Weapon, Kind = kill.ValueRO.Kind,
+                    ByNonPlayer = kill.ValueRO.ByNonPlayer, NonPlayerTeam = kill.ValueRO.NonPlayerTeam,
+                });
 
                 if (connections.TryGetValue(victim, out var victimConnection))
                     ChangeScore(ref state, ecb, victimConnection, victim, kills: 0, deaths: 1);

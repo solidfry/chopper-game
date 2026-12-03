@@ -45,6 +45,13 @@ namespace Chopper.UI.Hud
         private const string FlaresReadyClass = "hud-flares--ready";
         private const string PylonAmmoEmptyClass = "hud-pylon-ammo--empty";
         private const string ReloadHiddenClass = "hud-reload--hidden";
+        private const string FlaresEmptyClass = "hud-flares--empty";
+        private const string FlaresNoneClass = "hud-flares--none";
+        private const string PipClass = "hud-card__pip";
+        private const string PipLitClass = "hud-card__pip--lit";
+        private const string WeaponEmptyClass = "hud-weapon--empty";
+        /// <summary>Most pips on a card (one row; they narrow to fit); a bigger magazine shows only its count.</summary>
+        private const int MaxPips = 20;
         private const string HeatNoneClass = "hud-heat--none";
         private const string HeatLabelHotClass = "hud-heat-label--hot";
         private const string AbilityHiddenClass = "hud-ability--hidden";
@@ -87,6 +94,10 @@ namespace Chopper.UI.Hud
         private VisualElement _repair;
         private VisualElement _repairBar;
         private VisualElement _ability;
+        private VisualElement _abilityBarFill;
+        private VisualElement _flarePips;
+        private VisualElement _pylonPips;
+        private VisualElement _weapon;
         private VisualElement _jamWarning;
         private VisualElement _aim;
         private PanelRenderer _renderer;
@@ -94,6 +105,7 @@ namespace Chopper.UI.Hud
         private ScoreboardView _scoreboard;
         private VisualElement _matchScores;
         private VisualElement _killFeed;
+        private KillFeedView _killFeedView;
         private VisualElement _deathTint;
         private VisualElement _deathAlert;
         private TerminalReveal _deathReveal;
@@ -108,6 +120,8 @@ namespace Chopper.UI.Hud
         private VisualElement _objectiveFill;
         private Label _nukeTimer;
         private VisualElement _pilot;
+        /// <summary>The bottom row: ability, flares, the pilot in the centre, ammo, hull.</summary>
+        private VisualElement _dock;
         private VisualElement _pilotPicture;
         private const string PilotHiddenClass = "hud-pilot--hidden";
         private readonly List<(HudGroup Group, VisualElement Element)> _opacityGroups = new();
@@ -197,7 +211,10 @@ namespace Chopper.UI.Hud
             if (_zoom != null) Bind(_zoom, "text", nameof(ChopperHudModel.ZoomText));
             // Plain text: fixed-width digits squeeze the letters of RELOAD and FLARES at this size.
             Bind(_chopper.Q<Label>("pylon-ammo"), "text", nameof(ChopperHudModel.PylonAmmoText));
-            Bind(_chopper.Q<Label>("flares"), "text", nameof(ChopperHudModel.FlaresText));
+            _flarePips = _chopper.Q("flare-pips");
+            _pylonPips = _chopper.Q("pylon-pips");
+            _weapon = _chopper.Q("weapon");
+            BindNumber(_chopper.Q<Label>("flare-count"), nameof(ChopperHudModel.FlareCountText));
             Bind(_chopper.Q<ArcGauge>("heat-arc"), nameof(ArcGauge.value), nameof(ChopperHudModel.GunHeat));
             var attitude = _chopper.Q<AttitudeIndicator>("attitude");
             Bind(attitude, nameof(AttitudeIndicator.roll), nameof(ChopperHudModel.RollDegrees));
@@ -208,15 +225,20 @@ namespace Chopper.UI.Hud
             _chopper.dataSource = _model;
             BindNumber(_chopper.Q<Label>("health-value"), nameof(ChopperHudModel.HealthText));
             BindLastNumber(_chopper.Q<Label>("repair"), nameof(ChopperHudModel.RepairText));
-            BindLastNumber(_chopper.Q<Label>("ability"), nameof(ChopperHudModel.AbilityText));
+            Bind(_chopper.Q<Label>("ability-key"), "text", nameof(ChopperHudModel.AbilityKeyText));
+            Bind(_chopper.Q<Label>("ability-name"), "text", nameof(ChopperHudModel.AbilityName));
+            BindLastNumber(_chopper.Q<Label>("ability-state"), nameof(ChopperHudModel.AbilityStateText));
+            _abilityBarFill = _chopper.Q("ability-bar-fill");
             BindNumber(_chopper.Q<Label>("speed-value"), nameof(ChopperHudModel.SpeedText));
             BindNumber(_chopper.Q<Label>("altitude-value"), nameof(ChopperHudModel.AltitudeText));
             Bind(_chopper.Q<ArcGauge>("boost"), nameof(ArcGauge.value), nameof(ChopperHudModel.BoostEnergy));
             Bind(_chopper.Q<ArcGauge>("hull-arc"), nameof(ArcGauge.value), nameof(ChopperHudModel.HealthFraction));
+            Bind(_chopper.Q<SegmentBar>("hull-bar"), nameof(SegmentBar.value), nameof(ChopperHudModel.HealthFraction));
 
             var match = root.Q("match");
             _matchScores = match.Q("match-scores");
             _killFeed = match.Q("kill-feed");
+            _killFeedView = new KillFeedView(_killFeed, _match);
             _panelInset = Vector2.zero;
             _banner = match.Q("banner");
             match.dataSource = _match;
@@ -231,7 +253,6 @@ namespace Chopper.UI.Hud
                 Bind(localPilot, "text", nameof(MatchHudModel.LocalPilotText));
             }
             Bind(match.Q<Label>("leader"), "text", nameof(MatchHudModel.LeaderText));
-            Bind(match.Q<Label>("kill-feed"), "text", nameof(MatchHudModel.KillFeedText));
             _bannerReveal = new TerminalReveal(_banner, _banner as Label, "#00FF94");
             _deathTint = match.Q("death-tint");
             _deathAlert = match.Q("death-alert");
@@ -254,6 +275,7 @@ namespace Chopper.UI.Hud
             HudGroups.Collect(root, _opacityGroups);
             _radar = _chopper.Q<RadarScope>("radar");
             _pilot = _chopper.Q("pilot");
+            _dock = _chopper.Q("dock");
             _pilotPicture = _pilot?.Q("pilot-picture");
             _panelInset = new Vector2(-1f, -1f);
 
@@ -291,6 +313,7 @@ namespace Chopper.UI.Hud
             _markers = null;
             _scoreboard?.Dispose();
             _scoreboard = null;
+            _killFeedView = null;
             if (_subscribed)
             {
                 _model.propertyChanged -= OnModelChanged;
@@ -421,8 +444,13 @@ namespace Chopper.UI.Hud
                 RefreshRepair();
             else if (args.propertyName == nameof(ChopperHudModel.RepairLockProgress))
                 RefreshRepairLock();
-            else if (args.propertyName == nameof(ChopperHudModel.Ability) || args.propertyName == nameof(ChopperHudModel.Jammed))
+            else if (args.propertyName == nameof(ChopperHudModel.Ability) || args.propertyName == nameof(ChopperHudModel.Jammed) ||
+                     args.propertyName == nameof(ChopperHudModel.AbilityBar))
                 RefreshAbility();
+            else if (args.propertyName == nameof(ChopperHudModel.FlareRounds) || args.propertyName == nameof(ChopperHudModel.FlareMagazine))
+                RefreshFlares();
+            else if (args.propertyName == nameof(ChopperHudModel.PylonRounds) || args.propertyName == nameof(ChopperHudModel.PylonMagazine))
+                SetPips(_pylonPips, _model.PylonMagazine, _model.PylonRounds);
             else if (args.propertyName == nameof(ChopperHudModel.DamageDirectionDegrees))
                 RefreshDamageDirection();
             else if (args.propertyName == nameof(ChopperHudModel.HasChopper) ||
@@ -465,7 +493,38 @@ namespace Chopper.UI.Hud
             _ability.EnableInClassList(AbilityHiddenClass, state == HudAbility.Hidden);
             _ability.EnableInClassList(AbilityReadyClass, state == HudAbility.Ready);
             _ability.EnableInClassList(AbilityActiveClass, state == HudAbility.Active);
+            if (_abilityBarFill != null) _abilityBarFill.style.width = Length.Percent(_model.AbilityBar * 100f);
             _jamWarning?.EnableInClassList(ThreatHiddenClass, !_model.Jammed);
+        }
+
+        /// <summary>The flare card: one pip per flare in the magazine (made when the size changes), lit while loaded.</summary>
+        private void RefreshFlares()
+        {
+            if (_flares == null) return;
+            var magazine = _model.FlareMagazine;
+            var rounds = _model.FlareRounds;
+            _flares.EnableInClassList(FlaresReadyClass, _model.FlaresReady);
+            _flares.EnableInClassList(FlaresNoneClass, magazine < 0);
+            _flares.EnableInClassList(FlaresEmptyClass, magazine > 0 && rounds <= 0);
+            SetPips(_flarePips, magazine, rounds);
+        }
+
+        /// <summary>
+        /// A card's magazine pips (flares, pylon rounds): one per round, made when the size changes, lit while loaded. No
+        /// magazine, or one bigger than <see cref="MaxPips"/>: none.
+        /// </summary>
+        private static void SetPips(VisualElement row, int magazine, int rounds)
+        {
+            if (row == null) return;
+            var pips = magazine > 0 && magazine <= MaxPips ? magazine : 0;
+            while (row.childCount < pips)
+            {
+                var pip = new VisualElement { pickingMode = PickingMode.Ignore };
+                pip.AddToClassList(PipClass);
+                row.Add(pip);
+            }
+            while (row.childCount > pips) row.RemoveAt(row.childCount - 1);
+            for (var i = 0; i < pips; i++) row[i].EnableInClassList(PipLitClass, i < rounds);
         }
 
         private void RefreshRepair()
@@ -518,8 +577,10 @@ namespace Chopper.UI.Hud
         private void RefreshWeapons()
         {
             _pylon.EnableInClassList(PylonNeedsLockClass, _model.PylonNeedsLock && !_model.Locked);
-            _flares.EnableInClassList(FlaresReadyClass, _model.FlaresReady);
+            RefreshFlares();
             _pylonAmmo.EnableInClassList(PylonAmmoEmptyClass, _model.PylonEmpty);
+            _weapon?.EnableInClassList(WeaponEmptyClass, _model.PylonEmpty);
+            SetPips(_pylonPips, _model.PylonMagazine, _model.PylonRounds);
             _heatArc.EnableInClassList(HeatNoneClass, !_model.GunHasHeat);
             _heatArc.EnableInClassList(ArcLowClass, _model.GunOverheated);
             _heatLabel.EnableInClassList(HeatNoneClass, !_model.GunHasHeat);
@@ -566,6 +627,8 @@ namespace Chopper.UI.Hud
             else if (args.propertyName == nameof(MatchHudModel.ObjectiveText) || args.propertyName == nameof(MatchHudModel.ObjectiveProgress) ||
                      args.propertyName == nameof(MatchHudModel.ObjectiveTone))
                 RefreshObjective(args.propertyName == nameof(MatchHudModel.ObjectiveText));
+            else if (args.propertyName == nameof(MatchHudModel.KillFeedVersion))
+                _killFeedView?.Refresh();
             else if (args.propertyName == nameof(MatchHudModel.NukeTimerText) || args.propertyName == nameof(MatchHudModel.NukeTimerTone) ||
                      args.propertyName == nameof(MatchHudModel.NukeTimerFinal))
                 RefreshNukeTimer();
@@ -643,10 +706,6 @@ namespace Chopper.UI.Hud
             _aim.style.top = Length.Percent((1f - viewport.y) * 100f);
         }
 
-        /// <summary>
-        /// The sphere look cuts off the panel's corners: the corner text moves in by that much, for any bend and window shape.
-        /// Each frame, so tuning the angle in the inspector and changing the window work at once. Writes only on a change.
-        /// </summary>
         /// <summary>The pilot portrait shows while the rig has a pilot with art (its texture is drawn by <see cref="LocalPilotPortraitSystem"/>).</summary>
         private void RefreshPilot()
         {
@@ -659,10 +718,16 @@ namespace Chopper.UI.Hud
             if (texture != rig.Texture) _pilotPicture.style.backgroundImage = Background.FromRenderTexture(rig.Texture);
         }
 
+        /// <summary>
+        /// The sphere look cuts off the panel's corners: the edge elements (scores, kill feed, the dock, radar) move in by
+        /// that much, for any bend and window shape. Each frame, so tuning the angle in the inspector and changing the
+        /// window work at once. Writes only on a change.
+        /// </summary>
         private void Update()
         {
             if (_matchScores == null || _matchScores.panel == null) return;
             RefreshPilot();
+            _killFeedView?.Tick();
             var look = bridge.Context.HudLook;
             _radar?.EnableInClassList(RadarHiddenClass, look.CockpitView);
             var inset = look.PanelInset;
@@ -675,7 +740,12 @@ namespace Chopper.UI.Hud
             _matchScores.style.top = down;
             _killFeed.style.right = sideways;
             _killFeed.style.top = down;
-            if (_pilot != null) _pilot.style.bottom = down;
+            if (_dock != null) _dock.style.bottom = down;
+            if (_radar != null)
+            {
+                _radar.style.right = sideways;
+                _radar.style.bottom = down;
+            }
 
             RefreshAim();
             RefreshLock();

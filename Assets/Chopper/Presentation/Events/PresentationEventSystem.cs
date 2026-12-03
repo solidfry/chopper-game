@@ -141,7 +141,8 @@ namespace Chopper.Presentation.Events
             foreach (var rpc in SystemAPI.Query<RefRO<PlayerLeftRpc>>().WithAll<ReceiveRpcCommandRequest>())
                 events.Publish(new PlayerLeft(rpc.ValueRO.NetworkId));
             foreach (var rpc in SystemAPI.Query<RefRO<KillFeedRpc>>().WithAll<ReceiveRpcCommandRequest>())
-                events.Publish(new PlayerKilled(rpc.ValueRO.KillerNetworkId, rpc.ValueRO.VictimNetworkId));
+                events.Publish(new PlayerKilled(rpc.ValueRO.KillerNetworkId, rpc.ValueRO.VictimNetworkId, rpc.ValueRO.Weapon.ToString(),
+                    (DamageKind)rpc.ValueRO.Kind, rpc.ValueRO.ByNonPlayer, rpc.ValueRO.NonPlayerTeam));
             foreach (var rpc in SystemAPI.Query<RefRO<RespawnTimeRpc>>().WithAll<ReceiveRpcCommandRequest>())
                 events.Publish(new RespawnCountdown(rpc.ValueRO.Seconds));
             foreach (var rpc in SystemAPI.Query<RefRO<XpAwardRpc>>().WithAll<ReceiveRpcCommandRequest>())

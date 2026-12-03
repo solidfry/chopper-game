@@ -74,21 +74,12 @@
   translate: 0 -100px;
 }
 
-/* Hull readout: in line with speed and altitude (ring radius 200 + side gap 264) */
-.hud-frame__hull {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  translate: 464px 0;
-  min-width: 170px;
-}
-
-/* Field repair line, just above the hull readout */
+/* Field repair line, just above the hull card in the dock (it takes no room in the row) */
 .hud-repair {
   position: absolute;
-  bottom: 86px;
-  left: 50%;
-  translate: 464px 0;
+  bottom: 100%;
+  right: 0;
+  margin-bottom: 6px;
   padding: 3px 10px 5px 10px;
   border-width: 0;
   transition-property: opacity, translate;
@@ -105,7 +96,7 @@
 
 .hud-repair--hidden {
   opacity: 0;
-  translate: 452px 0;
+  translate: 0 10px;
 }
 
 .hud-repair--active {
@@ -258,15 +249,100 @@
   text-shadow: 0 0 6px var(--chopper-green-dim);
 }
 
-.hud-match__feed {
+/* Kill feed, top right (KillFeedView): one row per kill on a dark plate, killer, how, victim; newest at the bottom.
+   Kode Mono Medium (owner 3 Dec: legibility) reads better than Karnivore at this size over a busy city. Names are
+   coloured by side (owner 3 Dec): you green, enemies red (every other player in Free For All), team mates blue. The
+   plate's left bar marks your own kills (green) and deaths (red); those rows also stay longer. */
+.hud-feed {
   position: absolute;
   right: 32px;
   top: 32px;
-  width: 360px;
-  font-size: 16px;
-  color: var(--chopper-text);
-  -unity-text-align: upper-right;
+  align-items: flex-end;
+  -unity-font-definition: url("/Assets/Fonts/KodeMono/KodeMono-Medium.ttf");
+  letter-spacing: 0;
+}
+
+.hud-feed__row {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 4px;
+  padding: 3px 12px 4px 10px;
+  background-color: var(--chopper-deep-78);
+  border-left-width: 3px;
+  border-color: var(--chopper-green-25);
+  transition-property: opacity, translate;
+  transition-duration: 0.18s, 0.18s;
+  transition-timing-function: ease-out-cubic, ease-out-cubic;
+}
+
+.hud-feed__row--hidden {
+  display: none;
+}
+
+/* Just added: off to the right and clear; the class comes off a frame later, so the row slides in. */
+.hud-feed__row--new {
+  opacity: 0;
+  translate: 48px 0;
+}
+
+.hud-feed__row--leaving {
+  opacity: 0;
+  transition-duration: 0.6s, 0.6s;
+}
+
+.hud-feed__row--you-scored {
+  border-left-width: 5px;
+  border-color: var(--chopper-you);
+  background-color: var(--chopper-fill-85);
+}
+
+.hud-feed__row--you-down {
+  border-left-width: 5px;
+  border-color: var(--chopper-red);
+  background-color: var(--chopper-red-dark);
+}
+
+.hud-feed__name {
+  font-size: 17px;
   padding: 0;
+  color: var(--chopper-text);
+  -unity-text-align: middle-left;
+}
+
+.hud-feed__name--you {
+  color: var(--chopper-you);
+  text-shadow: 0 0 6px var(--chopper-you-45);
+}
+
+.hud-feed__name--ally {
+  color: var(--chopper-ally);
+}
+
+.hud-feed__name--enemy {
+  color: var(--chopper-red);
+}
+
+/* How: the weapon, as a small tag between the names. A crash or bounds death is a yellow tag. */
+.hud-feed__how {
+  font-size: 12px;
+  margin: 0 8px;
+  padding: 1px 6px 2px 6px;
+  color: var(--chopper-green-90);
+  border-width: 1px;
+  border-color: var(--chopper-green-25);
+  background-color: var(--chopper-green-08);
+  -unity-text-align: middle-center;
+}
+
+.hud-feed__how--crash {
+  color: var(--chopper-yellow);
+  border-color: var(--chopper-yellow);
+  background-color: var(--chopper-yellow-dark);
+}
+
+/* A row with no killer (a crash) starts with the tag. */
+.hud-feed__part--hidden {
+  display: none;
 }
 
 .hud-match__banner {
@@ -670,6 +746,36 @@
   padding: 0;
 }
 
+/* Hull as on the cockpit SYS page (owner 3 Dec): the number on top, a 10-segment bar under it */
+.hud-readout--hull {
+  flex-direction: column;
+  align-items: stretch;
+  width: 210px;
+  min-width: 0;
+}
+
+.hud-readout__row {
+  flex-direction: row;
+  align-items: flex-end;
+}
+
+.hud-hull-bar {
+  height: 12px;
+  margin: 2px 0 4px 0;
+  --bar-fill: var(--chopper-green);
+  --bar-track: var(--chopper-green-14);
+}
+
+.hud-readout--low .hud-hull-bar {
+  --bar-fill: var(--chopper-red);
+  --bar-track: rgba(255, 66, 70, 0.18);
+}
+
+.hud-readout.hud-readout--repairing .hud-hull-bar {
+  --bar-fill: var(--chopper-cyan);
+  --bar-track: rgba(0, 240, 255, 0.14);
+}
+
 /* Health turns red when low */
 .hud-readout--low {
   border-color: var(--chopper-red);
@@ -1057,19 +1163,7 @@
   background-color: var(--chopper-red);
 }
 
-/* Selected pylon weapon and flares, left of the ring */
-.hud-pylon {
-  margin-top: 10px;
-  font-size: 16px;
-  color: var(--chopper-green);
-  padding: 0;
-  -unity-text-align: middle-right;
-}
-
-.hud-pylon--needs-lock {
-  color: var(--chopper-yellow);
-}
-
+/* Pylon magazine count in the ammo card (dock) */
 .hud-pylon-ammo {
   font-size: 24px;
   color: var(--chopper-green);
@@ -1099,40 +1193,219 @@
   text-shadow: 0 0 6px rgba(255, 66, 70, 0.5);
 }
 
-/* Magazine refill. Width of the fill is set from code. Cyan like the boost tank: it is a charge that fills up. */
-.hud-reload {
-  width: 110px;
-  height: 5px;
-  margin-top: 3px;
+/* A full magazine: the card's refill bar is clear but keeps its room, so the card does not change size */
+.hud-reload--hidden {
+  opacity: 0;
+}
+
+/* The dock (owner 3 Dec: ability, utilities, ammo and hull "at the bottom of the screen in a row"): ability and flares,
+   the pilot exactly in the screen centre (the two sides share the rest of the width), then ammo and hull. Cards are easy to see at a glance: the state shows in the colour, the bar and the big
+   text. No layout shift (owner 3 Dec): every card has a fixed width, numbers sit in fixed-width boxes, long names end
+   in "...", and a state changes only colours and bars. The view sets the bottom from the sphere look's cut. */
+.hud-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24px;
   flex-direction: row;
+  align-items: flex-end;
+}
+
+/* Each side takes half of what the pilot leaves, so the pilot stays centred. One fixed card height. */
+.hud-dock__side {
+  flex-grow: 1;
+  flex-basis: 0;
+  flex-direction: row;
+  height: 68px;
+  align-items: stretch;
+}
+
+.hud-dock__side--left {
   justify-content: flex-end;
+}
+
+.hud-dock__side--right {
+  justify-content: flex-start;
+}
+
+.hud-dock__hull {
+  margin: 0 5px;
+}
+
+.hud-dock__hull > .hud-readout {
+  flex-grow: 1;
+  margin: 0;
+}
+
+.hud-card {
+  width: 210px;
+  flex-shrink: 0;
+  margin: 0 5px;
+  justify-content: space-between;
+  padding: 5px 10px 6px 10px;
+  background-color: var(--chopper-fill-60);
+  border-width: var(--chopper-border-width);
+  border-color: var(--chopper-green-dim);
+  border-radius: var(--chopper-radius);
+  transition-property: border-color, background-color;
+  transition-duration: 0.15s;
+}
+
+.hud-card__row {
+  flex-direction: row;
+  align-items: center;
+}
+
+.hud-card__label {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--chopper-green-dim);
+  padding: 0;
+  margin: 0 0 5px 0;
+}
+
+.hud-card__bar {
+  height: 5px;
+  margin-top: 5px;
+  flex-direction: row;
+  background-color: var(--chopper-green-14);
+}
+
+.hud-card__fill {
+  height: 100%;
+  width: 0;
+  background-color: var(--chopper-green-dim);
+}
+
+/* Magazine refill (width from code). Cyan like the boost tank: a charge that fills up. */
+.hud-card__bar--reload {
   background-color: rgba(0, 240, 255, 0.14);
 }
 
-.hud-reload--small {
-  width: 70px;
-  height: 4px;
-}
-
-.hud-reload--hidden {
-  display: none;
-}
-
-.hud-reload__fill {
-  height: 100%;
+.hud-card__bar--reload .hud-card__fill {
   background-color: var(--chopper-cyan);
 }
 
-/* The gap splits the left side: weapon above the horizon line, flares and ability below it (more tilt on the sphere) */
-.hud-flares {
-  margin-top: 170px;
-  font-size: 15px;
+/* Flare card: label and one pip per flare on the left, the count big on the right. Ready to drop: bright. None
+   loaded: red. No flares in the loadout: no card. */
+.hud-card__side {
+  flex-grow: 1;
+  flex-shrink: 1;
+  overflow: hidden;
+}
+
+.hud-card__count {
+  width: 48px;
+  flex-shrink: 0;
+  font-size: 32px;
   color: var(--chopper-green-dim);
   padding: 0;
+  margin: 0 0 0 8px;
+  -unity-text-align: middle-right;
+}
+
+/* Magazine pips (flares, pylon rounds): one row that never wraps, so the card keeps its height. Up to 12 px each; a
+   big magazine makes them narrower to fit. */
+.hud-card__pips {
+  flex-direction: row;
+  height: 8px;
+}
+
+.hud-card__pip {
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  max-width: 12px;
+  height: 8px;
+  margin-right: 3px;
+  border-width: 1px;
+  border-color: var(--chopper-green-dim);
+}
+
+.hud-card__pip--lit {
+  background-color: var(--chopper-green-dim);
 }
 
 .hud-flares--ready {
+  border-color: var(--chopper-green);
+}
+
+.hud-flares--ready .hud-card__label {
   color: var(--chopper-green);
+}
+
+.hud-flares--ready .hud-card__pip {
+  border-color: var(--chopper-green);
+}
+
+.hud-flares--ready .hud-card__pip--lit {
+  background-color: var(--chopper-green);
+}
+
+.hud-flares--ready .hud-card__count {
+  color: var(--chopper-green);
+  text-shadow: 0 0 6px var(--chopper-green-dim);
+}
+
+.hud-flares--empty {
+  border-color: var(--chopper-red);
+  background-color: var(--chopper-red-dark);
+}
+
+.hud-flares--empty .hud-card__label,
+.hud-flares--empty .hud-card__count {
+  color: var(--chopper-red);
+}
+
+.hud-flares--empty .hud-card__pip {
+  border-color: var(--chopper-red);
+}
+
+.hud-flares--none {
+  display: none;
+}
+
+/* Ammo card: the selected pylon weapon and its magazine. Needs a lock: the name turns yellow. Empty: RELOAD in red. */
+.hud-weapon {
+  width: 290px;
+}
+
+.hud-weapon__name {
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: var(--chopper-green);
+  padding: 0;
+  margin: 0 0 5px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-weapon .hud-pylon--needs-lock {
+  color: var(--chopper-yellow);
+}
+
+.hud-weapon .hud-card__pip {
+  border-color: var(--chopper-green);
+}
+
+.hud-weapon .hud-card__pip--lit {
+  background-color: var(--chopper-green);
+}
+
+.hud-weapon--empty {
+  border-color: var(--chopper-red);
+}
+
+.hud-weapon--empty .hud-card__pip {
+  border-color: var(--chopper-red);
+}
+
+.hud-weapon__ammo {
+  width: 104px;
+  flex-shrink: 0;
+  font-size: 32px;
+  margin: 0 0 0 8px;
 }
 
 /* World markers (WorldMarkerView). Left/top are set from code; translate centres the marker on that point. */
@@ -1314,35 +1587,108 @@
   display: none;
 }
 
-/* Pilot ability line (under flares): dim while cooling down, bright when ready, pink while on */
-.hud-ability {
-  font-size: 13px;
-  letter-spacing: 3px;
-  padding: 2px 8px;
-  margin-top: 4px;
-  color: var(--chopper-green-dim);
-  transition-property: opacity, scale;
-  transition-duration: 0.15s;
-}
-
+/* Pilot ability card: key chip, name, seconds, bar. Cooling down (the base look): disabled, faint, the bar fills and the
+   seconds count down. Ready: yellow, a lit key chip and a full bar, no word (owner 3 Dec). On: pink, the bar empties. */
 .hud-ability--hidden {
   display: none;
 }
 
+.hud-ability {
+  width: 250px;
+  border-color: var(--chopper-green-25);
+}
+
+.hud-ability .hud-card__bar {
+  background-color: var(--chopper-green-08);
+}
+
+.hud-ability .hud-card__fill {
+  background-color: var(--chopper-green-25);
+}
+
+.hud-ability__key {
+  font-size: 15px;
+  width: 28px;
+  flex-shrink: 0;
+  padding: 1px 6px;
+  margin: 0 8px 0 0;
+  -unity-text-align: middle-center;
+  color: var(--chopper-green-40);
+  border-width: 1px;
+  border-color: var(--chopper-green-25);
+  border-radius: 2px;
+}
+
+.hud-ability__name {
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--chopper-green-40);
+  padding: 0;
+  margin: 0;
+  flex-grow: 1;
+  flex-shrink: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-ability__state {
+  width: 64px;
+  flex-shrink: 0;
+  font-size: 18px;
+  color: var(--chopper-green-40);
+  padding: 0;
+  margin: 0 0 0 8px;
+  -unity-text-align: middle-right;
+}
+
 .hud-ability--ready {
-  color: var(--chopper-yellow);
-  border-right-width: 2px;
   border-color: var(--chopper-yellow);
-  background-color: rgba(48, 40, 0, 0.5);
+  background-color: var(--chopper-yellow-dark);
+}
+
+.hud-ability--ready .hud-ability__key {
+  color: var(--chopper-deep);
+  background-color: var(--chopper-yellow);
+  border-color: var(--chopper-yellow);
+}
+
+.hud-ability--ready .hud-ability__name,
+.hud-ability--ready .hud-ability__state {
+  color: var(--chopper-yellow);
+  text-shadow: 0 0 8px rgba(255, 214, 0, 0.45);
+}
+
+.hud-ability--ready .hud-card__bar {
+  background-color: rgba(255, 214, 0, 0.15);
+}
+
+.hud-ability--ready .hud-card__fill {
+  background-color: var(--chopper-yellow);
 }
 
 .hud-ability--active {
-  color: var(--chopper-pink);
-  border-right-width: 2px;
   border-color: var(--chopper-pink);
-  background-color: rgba(60, 10, 30, 0.6);
+  background-color: rgba(60, 10, 30, 0.65);
+}
+
+.hud-ability--active .hud-ability__key {
+  color: var(--chopper-pink);
+  border-color: var(--chopper-pink);
+}
+
+.hud-ability--active .hud-ability__name,
+.hud-ability--active .hud-ability__state {
+  color: var(--chopper-pink);
   text-shadow: 0 0 8px rgba(255, 66, 137, 0.7);
-  scale: 1.08 1.08;
+}
+
+.hud-ability--active .hud-card__bar {
+  background-color: rgba(255, 66, 137, 0.18);
+}
+
+.hud-ability--active .hud-card__fill {
+  background-color: var(--chopper-pink);
 }
 
 .hud-threat--jam {
@@ -1359,19 +1705,18 @@
   background-color: var(--chopper-red);
 }
 
-/* The pilot portrait, low and a little left of centre, under the flight ring (a live render texture, in the UI
-   green). The picture fades out at its own bottom edge. */
+/* The pilot portrait, in the centre of the dock (a live render texture, in the UI green). The picture fades out at its own
+   bottom edge. */
 .hud-pilot {
-  position: absolute;
-  left: 42%;
-  bottom: -48px;
   width: 104px;
-  translate: -50% 0;
+  flex-shrink: 0;
+  margin: 0 5px;
   align-items: center;
 }
 
+/* No portrait: it keeps its room, so the dock does not move (owner 3 Dec: no layout shift) */
 .hud-pilot--hidden {
-  display: none;
+  visibility: hidden;
 }
 
 .hud-pilot__picture {
