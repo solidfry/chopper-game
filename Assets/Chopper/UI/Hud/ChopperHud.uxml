@@ -83,6 +83,8 @@
         <ui:VisualElement class="hud-dock__side hud-dock__side--left" picking-mode="Ignore">
           <!-- Pilot ability (F / D-pad up): key, name, seconds; the bar is full when ready, empties while on, fills while it cools down -->
           <ui:VisualElement name="ability" class="hud-card hud-ability hud-ability--hidden" picking-mode="Ignore">
+            <!-- Ready glow: a yellow halo just outside the card that breathes (ChopperHudView flips the glow class) -->
+            <ui:VisualElement class="hud-ability__glow" picking-mode="Ignore" />
             <ui:VisualElement class="hud-card__row" picking-mode="Ignore">
               <ui:Label name="ability-key" text="F" class="hud-ability__key" />
               <ui:Label name="ability-name" text="" class="hud-ability__name" />

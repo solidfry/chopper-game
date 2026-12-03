@@ -1030,13 +1030,17 @@
   translate: 0 0;
 }
 
-/* Boosting: the speed card turns pink (no scale: owner 3 Dec, a state changes only colours) */
+/* Boosting: the speed card turns pink and grows a little. Scale is a transform: it moves nothing else (owner 3 Dec:
+   a state may change size, but not the layout). */
 .hud-readout--speed {
-  transition-property: border-color, background-color;
+  transform-origin: center bottom;
+  transition-property: scale, border-color, background-color;
   transition-duration: 0.15s;
+  transition-timing-function: ease-out-back;
 }
 
 .hud--boosting .hud-readout--speed {
+  scale: 1.05 1.05;
   border-color: var(--chopper-pink);
   background-color: rgba(37, 26, 36, 0.7);
 }
@@ -1186,7 +1190,8 @@
 /* The dock (owner 3 Dec: ability, utilities, ammo and hull "at the bottom of the screen in a row"): ability and flares,
    the pilot exactly in the screen centre (the two sides share the rest of the width), then ammo and hull. Cards are easy to see at a glance: the state shows in the colour, the bar and the big
    text. No layout shift (owner 3 Dec): every card has a fixed width, numbers sit in fixed-width boxes, long names end
-   in "...", and a state changes only colours and bars. The view sets the bottom from the sphere look's cut. */
+   in "...", and a state changes colours, bars and at most a small scale (a transform: it moves nothing else). The view
+   sets the bottom from the sphere look's cut. */
 .hud-dock {
   position: absolute;
   left: 0;
@@ -1250,7 +1255,8 @@
   border-width: var(--chopper-border-width);
   border-color: var(--chopper-green-dim);
   border-radius: var(--chopper-radius);
-  transition-property: border-color, background-color;
+  transform-origin: center bottom;
+  transition-property: border-color, background-color, scale;
   transition-duration: 0.15s;
 }
 
@@ -1670,7 +1676,36 @@
   background-color: var(--chopper-yellow);
 }
 
+/* Ready glow (owner 3 Dec: "pulse glow"): a halo just outside the card (absolute, so it moves nothing). It shows only
+   while ready and breathes between faint and bright: the view flips hud-ability--glow every 0.7 s and the opacity
+   eases over the same time. */
+.hud-ability__glow {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  right: -4px;
+  bottom: -4px;
+  border-width: 2px;
+  border-radius: 4px;
+  border-color: rgba(255, 214, 0, 0.9);
+  background-color: rgba(255, 214, 0, 0.12);
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 0.7s;
+  transition-timing-function: ease-in-out-sine;
+}
+
+.hud-ability--ready .hud-ability__glow {
+  opacity: 0.15;
+}
+
+.hud-ability--ready.hud-ability--glow .hud-ability__glow {
+  opacity: 0.85;
+}
+
+/* On: pink and a little bigger (scale only, so the flares card beside it does not move) */
 .hud-ability--active {
+  scale: 1.05 1.05;
   border-color: var(--chopper-pink);
   background-color: rgba(60, 10, 30, 0.65);
 }

@@ -57,6 +57,13 @@ namespace Chopper.UI.Hud
         private const string AbilityHiddenClass = "hud-ability--hidden";
         private const string AbilityReadyClass = "hud-ability--ready";
         private const string AbilityActiveClass = "hud-ability--active";
+        /// <summary>
+        /// While the ability is ready its glow breathes (owner 3 Dec: "pulse glow"): this class flips at this period and
+        /// the USS opacity transition, as long as the period, makes the smooth rise and fall.
+        /// </summary>
+        private const string AbilityGlowClass = "hud-ability--glow";
+        private const long AbilityGlowMilliseconds = 700;
+        private IVisualElementScheduledItem _abilityGlow;
         private const string RepairHiddenClass = "hud-repair--hidden";
         private const string RepairActiveClass = "hud-repair--active";
         private const string RepairLockedClass = "hud-repair--locked";
@@ -318,6 +325,8 @@ namespace Chopper.UI.Hud
         /// <summary>Drops the old tree's elements and model events (before a rebuild, or on disable).</summary>
         private void Unbind()
         {
+            _abilityGlow?.Pause();
+            _abilityGlow = null;
             _markers?.Dispose();
             _markers = null;
             _scoreboard?.Dispose();
@@ -502,6 +511,17 @@ namespace Chopper.UI.Hud
             _ability.EnableInClassList(AbilityHiddenClass, state == HudAbility.Hidden);
             _ability.EnableInClassList(AbilityReadyClass, state == HudAbility.Ready);
             _ability.EnableInClassList(AbilityActiveClass, state == HudAbility.Active);
+            if (state == HudAbility.Ready)
+            {
+                var card = _ability;
+                _abilityGlow ??= card.schedule.Execute(() => card.ToggleInClassList(AbilityGlowClass)).Every(AbilityGlowMilliseconds);
+                _abilityGlow.Resume();
+            }
+            else
+            {
+                _abilityGlow?.Pause();
+                _ability.RemoveFromClassList(AbilityGlowClass);
+            }
             if (_abilityBarFill != null) _abilityBarFill.style.width = Length.Percent(_model.AbilityBar * 100f);
             _jamWarning?.EnableInClassList(ThreatHiddenClass, !_model.Jammed);
         }
