@@ -14,7 +14,9 @@ namespace Chopper.Presentation.Hud
     /// model. Hit markers come from messages (<see cref="Feedback.CombatFeedback"/>).
     /// </summary>
     [WorldSystemFilter(WorldSystemFilterFlags.ClientSimulation)]
+    // After the camera moves: screen points are worked out with this frame's camera, not last frame's (owner, 3 Dec: jitter).
     [UpdateInGroup(typeof(PresentationSystemGroup))]
+    [UpdateAfter(typeof(Camera.LocalChopperCameraSystem))]
     public partial class LocalChopperHudSystem : PresentationSystemBase
     {
         /// <summary>The reticle shows where the gun points at this distance (or the gun range, if shorter).</summary>

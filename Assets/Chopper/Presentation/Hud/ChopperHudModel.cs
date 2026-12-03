@@ -36,6 +36,10 @@ namespace Chopper.Presentation.Hud
     {
         private const float MetresPerSecondToKilometresPerHour = 3.6f;
         private const float LowHealthFraction = 0.3f;
+        /// <summary>Angles in 0.05 degree steps: smooth turns, still no update while the chopper is still.</summary>
+        private const float AttitudeSteps = 20f;
+        /// <summary>Screen points in 1/10000 of the screen (0.2 px at 2000 px): smooth movement of the reticle and the lock box.</summary>
+        private const float ViewportSteps = 10000f;
         /// <summary>Below this hull share the HUD shows how to repair.</summary>
         public const float RepairHintBelow = 0.75f;
         /// <summary>The key hint, for the device in use (<see cref="SetPromptKeys"/>).</summary>
@@ -352,8 +356,10 @@ namespace Chopper.Presentation.Hud
             LockVisible = hasLockTarget && lockViewport.z > 0f;
             LockTooLow = hasLockTarget && tooLow;
             if (LockVisible)
-                LockViewport = new Vector2(MathF.Round(lockViewport.x * 1000f) / 1000f, MathF.Round(lockViewport.y * 1000f) / 1000f);
-            LockProgress = hasLockTarget ? MathF.Round(Math.Clamp(progress, 0f, 1f) * 20f) / 20f : 0f;
+                LockViewport = new Vector2(MathF.Round(lockViewport.x * ViewportSteps) / ViewportSteps,
+                    MathF.Round(lockViewport.y * ViewportSteps) / ViewportSteps);
+            // The view eases the box toward this (it comes from the server in network steps).
+            LockProgress = hasLockTarget ? MathF.Round(Math.Clamp(progress, 0f, 1f) * 100f) / 100f : 0f;
             Locked = hasLockTarget && locked && !tooLow;
             PylonText = pylonName ?? "";
             PylonNeedsLock = needsLock;
@@ -416,7 +422,7 @@ namespace Chopper.Presentation.Hud
             ThreatLocking = locking;
             ThreatLocked = lockedOn;
             MissileInbound = missileInbound;
-            if (missileInbound) MissileDirectionDegrees = MathF.Round(missileDirectionDegrees);
+            if (missileInbound) MissileDirectionDegrees = MathF.Round(missileDirectionDegrees * AttitudeSteps) / AttitudeSteps;
             var urgency = missileInbound ? 1f - Math.Clamp(missileDistance / MissileWarningRange, 0f, 1f) : 0f;
             MissileUrgency = MathF.Round(urgency * 20f) / 20f;
         }
@@ -460,9 +466,10 @@ namespace Chopper.Presentation.Hud
         /// <param name="headingDegrees">Compass heading, any range (wrapped to 0..359).</param>
         public void UpdateAttitude(float rollDegrees, float yawRate, float pitchRate, float pitchDegrees = 0f, float headingDegrees = 0f)
         {
-            RollDegrees = MathF.Round(rollDegrees * 2f) / 2f;
-            PitchDegrees = MathF.Round(pitchDegrees * 2f) / 2f;
-            HeadingDegrees = (MathF.Round(headingDegrees) % 360f + 360f) % 360f;
+            // Fine steps (owner, 3 Dec: the attitude turned in visible 0.5 degree steps): they only stop updates when still.
+            RollDegrees = MathF.Round(rollDegrees * AttitudeSteps) / AttitudeSteps;
+            PitchDegrees = MathF.Round(pitchDegrees * AttitudeSteps) / AttitudeSteps;
+            HeadingDegrees = (MathF.Round(headingDegrees * AttitudeSteps) / AttitudeSteps % 360f + 360f) % 360f;
             // The frame swings against the turn, like a head-up display on a moving head.
             _swayTarget = new Vector2(
                 Math.Clamp(-yawRate * SwayPerDegreePerSecond, -MaxSway, MaxSway),
@@ -500,7 +507,7 @@ namespace Chopper.Presentation.Hud
         {
             AimVisible = viewport.z > 0f;
             if (AimVisible)
-                AimViewport = new Vector2(MathF.Round(viewport.x * 1000f) / 1000f, MathF.Round(viewport.y * 1000f) / 1000f);
+                AimViewport = new Vector2(MathF.Round(viewport.x * ViewportSteps) / ViewportSteps, MathF.Round(viewport.y * ViewportSteps) / ViewportSteps);
         }
 
         /// <summary>Confirmed hits so far: each change pulses the reticle once (owner, 25 Nov).</summary>
@@ -520,7 +527,7 @@ namespace Chopper.Presentation.Hud
         /// <param name="directionDegrees">0 = ahead, 90 = right, 180 = behind (camera space).</param>
         public void ShowDamageFrom(float directionDegrees)
         {
-            DamageDirectionDegrees = MathF.Round(directionDegrees);
+            DamageDirectionDegrees = MathF.Round(directionDegrees * AttitudeSteps) / AttitudeSteps;
             _damageIndicatorTime = DamageIndicatorDuration;
             DamageIndicatorVisible = true;
         }
@@ -538,7 +545,7 @@ namespace Chopper.Presentation.Hud
             TickWarningBlink(deltaTime);
 
             _swaySmoothed = Vector2.Lerp(_swaySmoothed, _swayTarget, 1f - MathF.Exp(-SwayResponse * deltaTime));
-            Sway = new Vector2(MathF.Round(_swaySmoothed.x * 2f) / 2f, MathF.Round(_swaySmoothed.y * 2f) / 2f);
+            Sway = new Vector2(MathF.Round(_swaySmoothed.x * 10f) / 10f, MathF.Round(_swaySmoothed.y * 10f) / 10f);
         }
 
         /// <summary>Missile: blink faster as it closes in (0.35 s to 0.08 s). Lock warning only: steady slow blink.</summary>

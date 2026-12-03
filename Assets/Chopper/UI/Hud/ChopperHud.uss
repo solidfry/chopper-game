@@ -1052,13 +1052,16 @@
 }
 
 /* Seeker lock brackets. Size and position are set from code; yellow while building, red when locked. */
+/* Lock brackets (LockBox): one fixed size (the largest square and its cross fit inside), centred on the target. The
+   view sets the drawn square's size; colour, line width and the cross are set here. */
 .hud-lock {
   position: absolute;
+  width: 180px;
+  height: 180px;
   translate: -50% -50%;
-  border-width: 2px;
-  border-color: var(--chopper-yellow);
-  align-items: center;
-  justify-content: flex-end;
+  --lock-colour: var(--chopper-yellow);
+  --lock-width: 2;
+  --lock-cross: 0;
 }
 
 .hud-lock--hidden {
@@ -1066,13 +1069,17 @@
 }
 
 .hud-lock--locked {
-  border-color: var(--chopper-red);
-  border-width: 3px;
+  --lock-colour: var(--chopper-red);
+  --lock-width: 3;
 }
 
+/* At the centre; LockBox moves it under the square */
 .hud-lock__label {
   position: absolute;
-  bottom: -26px;
+  top: 50%;
+  left: 0;
+  right: 0;
+  -unity-text-align: upper-center;
   font-size: 14px;
   color: var(--chopper-yellow);
   padding: 0;
@@ -1085,32 +1092,10 @@
 }
 
 /* Target under the lock floor (Combat.LockFloor): a cross, no lock. */
-.hud-lock__cross {
-  position: absolute;
-  left: -10%;
-  width: 120%;
-  top: 50%;
-  height: 3px;
-  margin-top: -1px;
-  background-color: var(--chopper-red);
-  display: none;
-}
-
-.hud-lock__cross--a {
-  rotate: 45deg;
-}
-
-.hud-lock__cross--b {
-  rotate: -45deg;
-}
-
 .hud-lock--low {
-  border-color: var(--chopper-red);
+  --lock-colour: var(--chopper-red);
+  --lock-cross: 1;
   opacity: 0.85;
-}
-
-.hud-lock--low .hud-lock__cross {
-  display: flex;
 }
 
 .hud-lock--low .hud-lock__label {

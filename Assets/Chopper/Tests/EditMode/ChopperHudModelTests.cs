@@ -129,28 +129,28 @@ namespace Chopper.Tests
             var model = new ChopperHudModel();
             model.ShowDamageFrom(-91.6f);
             Assert.That(model.DamageIndicatorVisible, Is.True);
-            Assert.That(model.DamageDirectionDegrees, Is.EqualTo(-92f));
+            Assert.That(model.DamageDirectionDegrees, Is.EqualTo(-91.6f).Within(1e-3f));
 
             model.Tick(ChopperHudModel.DamageIndicatorDuration + 0.01f);
             Assert.That(model.DamageIndicatorVisible, Is.False);
         }
 
         [Test]
-        public void UpdateAttitude_RoundsRollToHalfDegrees()
+        public void UpdateAttitude_RoundsRollToFineSteps()
         {
             var model = new ChopperHudModel();
-            model.UpdateAttitude(rollDegrees: 12.3f, yawRate: 0f, pitchRate: 0f);
-            Assert.That(model.RollDegrees, Is.EqualTo(12.5f));
+            model.UpdateAttitude(rollDegrees: 12.33f, yawRate: 0f, pitchRate: 0f);
+            Assert.That(model.RollDegrees, Is.EqualTo(12.35f).Within(1e-4f), "0.05 degree steps: a slow roll turns smoothly");
         }
 
         [Test]
         public void UpdateAttitude_PitchRoundsAndHeadingWraps()
         {
             var model = new ChopperHudModel();
-            model.UpdateAttitude(0f, 0f, 0f, pitchDegrees: -7.8f, headingDegrees: -90.4f);
-            Assert.That(model.PitchDegrees, Is.EqualTo(-8f));
-            Assert.That(model.HeadingDegrees, Is.EqualTo(270f));
-            model.UpdateAttitude(0f, 0f, 0f, headingDegrees: 359.7f);
+            model.UpdateAttitude(0f, 0f, 0f, pitchDegrees: -7.81f, headingDegrees: -90.4f);
+            Assert.That(model.PitchDegrees, Is.EqualTo(-7.8f).Within(1e-4f));
+            Assert.That(model.HeadingDegrees, Is.EqualTo(269.6f).Within(1e-3f));
+            model.UpdateAttitude(0f, 0f, 0f, headingDegrees: 359.99f);
             Assert.That(model.HeadingDegrees, Is.EqualTo(0f));
         }
 

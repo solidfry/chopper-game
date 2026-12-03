@@ -24,7 +24,9 @@ namespace Chopper.Presentation.Hud
     /// objectives always show.
     /// </summary>
     [WorldSystemFilter(WorldSystemFilterFlags.ClientSimulation)]
+    // After the camera moves: screen points are worked out with this frame's camera, not last frame's (owner, 3 Dec: jitter).
     [UpdateInGroup(typeof(PresentationSystemGroup))]
+    [UpdateAfter(typeof(Camera.LocalChopperCameraSystem))]
     public partial class WorldMarkerSystem : PresentationSystemBase
     {
         /// <summary>Targets further than this get no marker.</summary>

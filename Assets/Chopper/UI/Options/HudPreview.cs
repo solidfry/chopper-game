@@ -70,8 +70,7 @@ namespace Chopper.UI.Options
             {
                 lockBox.RemoveFromClassList("hud-lock--hidden");
                 Place(lockBox, LockTarget);
-                lockBox.style.width = 64;
-                lockBox.style.height = 64;
+                if (lockBox is LockBox drawn) drawn.size = 64f;
             }
 
             // Sample world markers, drawn by the real marker view.

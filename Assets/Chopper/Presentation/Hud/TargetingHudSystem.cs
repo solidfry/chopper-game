@@ -16,7 +16,9 @@ namespace Chopper.Presentation.Hud
     /// from <see cref="ThreatState"/>, the closest missile whose target is you).
     /// </summary>
     [WorldSystemFilter(WorldSystemFilterFlags.ClientSimulation)]
+    // After the camera moves: screen points are worked out with this frame's camera, not last frame's (owner, 3 Dec: jitter).
     [UpdateInGroup(typeof(PresentationSystemGroup))]
+    [UpdateAfter(typeof(Camera.LocalChopperCameraSystem))]
     public partial class TargetingHudSystem : PresentationSystemBase
     {
         // The selected pylon's name as text, made again only when the name changes (no string per frame).

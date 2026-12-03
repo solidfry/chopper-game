@@ -65,6 +65,11 @@ namespace Chopper.UI.Hud
         /// <summary>Lock bracket size in pixels: wide when the lock starts, tight when locked.</summary>
         private const float LockStartSize = 140f;
         private const float LockEndSize = 56f;
+        /// <summary>
+        /// How fast the drawn lock size follows the lock progress (per second). The progress comes from the server in
+        /// network steps; easing hides them (owner, 3 Dec: the lock box size change was jittery).
+        /// </summary>
+        private const float LockEase = 18f;
 
         private ChopperHudModel _model;
         private MatchHudModel _match;
@@ -73,6 +78,9 @@ namespace Chopper.UI.Hud
         private VisualElement _damageRing;
         private VisualElement _frame;
         private VisualElement _lock;
+        private LockBox _lockBox;
+        /// <summary>Lock progress as drawn (eased); below 0 = not shown yet, so the next lock starts at its own size.</summary>
+        private float _lockShown = -1f;
         private Label _lockLabel;
         private VisualElement _threats;
         private Label _missileWarning;
@@ -191,6 +199,7 @@ namespace Chopper.UI.Hud
             _damageRing = _chopper.Q("damage-ring");
             _frame = _chopper.Q("frame");
             _lock = _chopper.Q("lock");
+            _lockBox = _lock as LockBox;
             _lockLabel = _chopper.Q<Label>("lock-label");
             _threats = _chopper.Q("threats");
             _missileWarning = _chopper.Q<Label>("missile-warning");
@@ -556,9 +565,22 @@ namespace Chopper.UI.Hud
             var viewport = bridge.Context.HudLook.ToHud(_model.LockViewport);
             _lock.style.left = Length.Percent(viewport.x * 100f);
             _lock.style.top = Length.Percent((1f - viewport.y) * 100f);
-            var size = Mathf.Lerp(LockStartSize, LockEndSize, _model.LockProgress);
-            _lock.style.width = size;
-            _lock.style.height = size;
+        }
+
+        /// <summary>Each frame: the drawn lock square eases toward the lock progress; a drop (new target, lost lock) snaps.</summary>
+        private void EaseLockSize(float deltaTime)
+        {
+            if (_lockBox == null) return;
+            if (!_model.LockVisible)
+            {
+                _lockShown = -1f;
+                return;
+            }
+            var target = _model.LockProgress;
+            _lockShown = _lockShown < 0f || target < _lockShown - 0.25f
+                ? target
+                : Mathf.Lerp(_lockShown, target, 1f - Mathf.Exp(-LockEase * deltaTime));
+            _lockBox.size = Mathf.Lerp(LockStartSize, LockEndSize, _lockShown);
         }
 
         private void RefreshThreats()
@@ -728,6 +750,7 @@ namespace Chopper.UI.Hud
             if (_matchScores == null || _matchScores.panel == null) return;
             RefreshPilot();
             _killFeedView?.Tick();
+            EaseLockSize(Time.unscaledDeltaTime);
             var look = bridge.Context.HudLook;
             _radar?.EnableInClassList(RadarHiddenClass, look.CockpitView);
             var inset = look.PanelInset;

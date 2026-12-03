@@ -157,11 +157,10 @@
         <!-- Gun lead: put the gun reticle here so the rounds meet the target (guns with travel time only) -->
         <ui:VisualElement name="gun-lead" class="hud-gun-lead hud-gun-lead--hidden" picking-mode="Ignore" />
         <!-- Seeker lock: brackets close in on the target as the lock builds -->
-        <ui:VisualElement name="lock" class="hud-lock hud-lock--hidden" picking-mode="Ignore">
-          <ui:VisualElement class="hud-lock__cross hud-lock__cross--a" picking-mode="Ignore" />
-          <ui:VisualElement class="hud-lock__cross hud-lock__cross--b" picking-mode="Ignore" />
+        <!-- Lock brackets: drawn (LockBox), so the shrinking square needs no layout; the label rides under it -->
+        <Chopper.UI.Hud.LockBox name="lock" class="hud-lock hud-lock--hidden" picking-mode="Ignore">
           <ui:Label name="lock-label" text="LOCK" class="hud-lock__label" />
-        </ui:VisualElement>
+        </Chopper.UI.Hud.LockBox>
         <ui:VisualElement name="aim" class="hud-aim" picking-mode="Ignore">
           <ui:VisualElement class="hud-aim__dot" picking-mode="Ignore" />
           <ui:VisualElement name="hit-marker" class="hud-aim__hit" picking-mode="Ignore" />

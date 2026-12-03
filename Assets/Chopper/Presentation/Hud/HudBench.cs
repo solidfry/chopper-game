@@ -54,6 +54,7 @@ namespace Chopper.Presentation.Hud
         [SerializeField] private bool enemyLocking;
         [SerializeField] private bool missileInbound;
         [SerializeField, Tooltip("Your seeker locks a target in front (brackets close in, then LOCK).")] private bool seekerLock = true;
+        [SerializeField, Tooltip("The target is under the lock floor: a red cross, TOO LOW, no lock.")] private bool lockTooLow;
         [SerializeField, Range(0, 8)] private int radarContacts = 4;
 
         [Header("Match")]
@@ -194,7 +195,7 @@ namespace Chopper.Presentation.Hud
             var lockT = Mathf.Repeat(_time, 4f);
             var lockAt = new Vector3(0.62f + Mathf.Sin(_time * 0.4f) * 0.04f, 0.58f, 300f);
             hud.UpdateTargeting(seekerLock, lockAt, animate ? Mathf.Clamp01(lockT / 2f) : 1f, !animate || lockT >= 2f, pylonName, true,
-                _flaresLeft > 0);
+                _flaresLeft > 0, lockTooLow);
             hud.UpdateThreats(enemyLocking || missileInbound, enemyLocking, missileInbound, 140f, 420f);
 
             var markers = bridge.Context.Markers;
