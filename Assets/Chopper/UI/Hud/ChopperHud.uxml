@@ -115,6 +115,26 @@
           <ui:Label name="local-pilot" text="" class="hud-pilot__name chopper-title" />
         </ui:VisualElement>
         <ui:VisualElement class="hud-dock__side hud-dock__side--right" picking-mode="Ignore">
+          <!-- Speed and altitude (owner 3 Dec: "in the bottom bar too, on a new row, positioned right"): a second row over the
+               ammo and hull cards; it takes no room in the dock row. The boost tag rides over speed, the repair line over altitude. -->
+          <ui:VisualElement name="readouts" class="hud-dock__upper" picking-mode="Ignore">
+            <ui:Label name="boost-tag" text="&gt;&gt; BOOST" class="hud-boost-tag chopper-title" />
+            <!-- Field repair (hold the repair key): hint when damaged, progress while repairing, lock after damage (the bar fills until it is ready) -->
+            <ui:VisualElement name="repair-line" class="hud-repair hud-repair--hidden" picking-mode="Ignore">
+              <ui:Label name="repair" text="" class="hud-repair__text" />
+              <ui:VisualElement name="repair-bar" class="hud-repair__bar" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="speed" class="hud-readout hud-readout--speed" picking-mode="Ignore">
+              <ui:Label text="SPD" class="hud-readout__label" />
+              <ui:Label name="speed-value" text="0" class="hud-readout__value" />
+              <ui:Label text="KM/H" class="hud-readout__unit" />
+            </ui:VisualElement>
+            <ui:VisualElement name="altitude" class="hud-readout" picking-mode="Ignore">
+              <ui:Label text="ALT" class="hud-readout__label" />
+              <ui:Label name="altitude-value" text="0" class="hud-readout__value" />
+              <ui:Label text="M" class="hud-readout__unit" />
+            </ui:VisualElement>
+          </ui:VisualElement>
           <!-- Ammo: the selected pylon weapon, one pip per round in its magazine (owner 3 Dec: "like flares"), the count ("3/4" or RELOAD) -->
           <ui:VisualElement name="weapon" class="hud-card hud-weapon" picking-mode="Ignore">
             <ui:VisualElement class="hud-card__row" picking-mode="Ignore">
@@ -128,13 +148,8 @@
               <ui:VisualElement name="pylon-reload-fill" class="hud-card__fill" picking-mode="Ignore" />
             </ui:VisualElement>
           </ui:VisualElement>
-          <!-- Hull as on the cockpit SYS page (owner 3 Dec): the number and a 10-segment bar; the field repair line above it -->
+          <!-- Hull as on the cockpit SYS page (owner 3 Dec): the number and a 10-segment bar -->
           <ui:VisualElement class="hud-dock__hull" picking-mode="Ignore">
-            <!-- Field repair (hold the repair key): hint when damaged, progress while repairing, lock after damage (the bar fills until it is ready) -->
-            <ui:VisualElement name="repair-line" class="hud-repair hud-repair--hidden" picking-mode="Ignore">
-              <ui:Label name="repair" text="" class="hud-repair__text" />
-              <ui:VisualElement name="repair-bar" class="hud-repair__bar" picking-mode="Ignore" />
-            </ui:VisualElement>
             <ui:VisualElement name="health" class="hud-readout hud-readout--hull" picking-mode="Ignore">
               <ui:VisualElement class="hud-readout__row" picking-mode="Ignore">
                 <ui:Label text="HULL" class="hud-readout__label" />
@@ -185,19 +200,8 @@
             <ui:Label name="heat-label" text="GUN" class="hud-heat-label" />
           </ui:VisualElement>
           </ui:VisualElement>
-          <ui:VisualElement name="readouts" class="hud-frame__side hud-frame__side--right" picking-mode="Ignore">
-            <ui:Label name="boost-tag" text="&gt;&gt; BOOST" class="hud-boost-tag chopper-title" />
-            <ui:VisualElement name="speed" class="hud-readout hud-readout--speed" picking-mode="Ignore">
-              <ui:Label text="SPD" class="hud-readout__label" />
-              <ui:Label name="speed-value" text="0" class="hud-readout__value" />
-              <ui:Label text="KM/H" class="hud-readout__unit" />
-            </ui:VisualElement>
-            <ui:VisualElement name="altitude" class="hud-readout" picking-mode="Ignore">
-              <ui:Label text="ALT" class="hud-readout__label" />
-              <ui:Label name="altitude-value" text="0" class="hud-readout__value" />
-              <ui:Label text="M" class="hud-readout__unit" />
-            </ui:VisualElement>
-          </ui:VisualElement>
+          <!-- Empty: it balances the left side, so the ring stays in the centre (speed and altitude are in the dock) -->
+          <ui:VisualElement class="hud-frame__side hud-frame__side--right" picking-mode="Ignore" />
         </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>

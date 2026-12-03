@@ -69,16 +69,13 @@
 
 .hud-frame__side--right {
   align-items: flex-start;
-  padding-left: 264px;
-  /* Away from the horizon line: on the sphere, the further from it, the more the text tilts. */
-  translate: 0 -100px;
 }
 
-/* Field repair line, just above the hull card in the dock (it takes no room in the row) */
+/* Field repair line, above the altitude card in the dock (it takes no room in the row) */
 .hud-repair {
   position: absolute;
   bottom: 100%;
-  right: 0;
+  right: 5px;
   margin-bottom: 6px;
   padding: 3px 10px 5px 10px;
   border-width: 0;
@@ -1010,11 +1007,16 @@
   scale: 1.04 1.04;
 }
 
+/* Over the speed card in the dock; it slides in while boosting (it takes no room in the row) */
 .hud-boost-tag {
+  position: absolute;
+  bottom: 100%;
+  left: 5px;
+  margin-bottom: 4px;
   font-size: 15px;
   letter-spacing: 4px;
   color: var(--chopper-pink);
-  padding: 0 0 4px 2px;
+  padding: 0 0 2px 2px;
   opacity: 0;
   translate: -24px 0;
   text-shadow: 0 0 8px rgba(255, 66, 137, 0.8);
@@ -1028,15 +1030,13 @@
   translate: 0 0;
 }
 
+/* Boosting: the speed card turns pink (no scale: owner 3 Dec, a state changes only colours) */
 .hud-readout--speed {
-  transform-origin: left bottom;
-  transition-property: scale, border-color, background-color;
+  transition-property: border-color, background-color;
   transition-duration: 0.15s;
-  transition-timing-function: ease-out-back;
 }
 
 .hud--boosting .hud-readout--speed {
-  scale: 1.18 1.18;
   border-color: var(--chopper-pink);
   background-color: rgba(37, 26, 36, 0.7);
 }
@@ -1214,6 +1214,24 @@
 }
 
 .hud-dock__hull {
+  margin: 0 5px;
+}
+
+/* Speed and altitude: a second row over the ammo and hull cards (same widths, so they line up). Absolute, so the dock
+   row and the pilot do not move. */
+.hud-dock__upper {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  margin-bottom: 8px;
+  flex-direction: row;
+  align-items: flex-end;
+}
+
+.hud-dock__upper > .hud-readout {
+  width: 210px;
+  min-width: 0;
+  flex-shrink: 0;
   margin: 0 5px;
 }
 
