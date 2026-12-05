@@ -46,9 +46,13 @@ Ethnocentric fonts. Its code (`_LegacyNGO~/Networking/LobbyManager.cs`) is a stu
 
 1. ~~Team colours~~ **Decided (owner, 5 Dec):** the game's colours, not the Figma ones: your team blue, enemies red
    (as the HUD and kill feed); your own card green. Use the theme's existing team colour variables.
-2. **Recommended (5 Dec, owner to confirm):** the lobby waits at most **60 s** from the first player. When it
-   is full, a short **10 s** countdown starts at once. At 60 s the match starts with the players there; bots fill the
-   empty slots. Backfill can still add players into the match after it starts (they replace bots). Both times are data
-   (mode rules), not code constants.
+2. **Decided (owner, 5 Dec): two kinds of lobby.**
+   - **Public (matchmade):** waits until it has **4 players on each team** (4 v 4). When full, a short **10 s**
+     countdown, then the match. Backfill fills the places of players who leave. The team size is data (mode rules).
+     The `tdm` queue today allows 2 teams of 1-4 (`Matchmaker/Tdm.mmq`): it needs a minimum of 4 per team, or backfill
+     into the lobby, before this works.
+   - **Custom (friends, Relay):** starts when the **creator** presses Start. No wait limit; empty slots stay empty
+     (bots optional, creator's choice — not decided).
+   - Not decided: a public lobby with a thin queue has no time limit, so it can wait long. FFA lobby size.
 3. **Decided (owner, 5 Dec): yes**, players can change their loadout in the lobby (hangar loadouts, the same server
    gate as now). The loadout locks 3 s before the match starts; the last one sent is used.
