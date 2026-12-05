@@ -53,6 +53,9 @@ Ethnocentric fonts. Its code (`_LegacyNGO~/Networking/LobbyManager.cs`) is a stu
      into the lobby, before this works.
    - **Custom (friends, Relay):** starts when the **creator** presses Start. No wait limit; empty slots stay empty
      (bots optional, creator's choice — not decided).
-   - Not decided: a public lobby with a thin queue has no time limit, so it can wait long. FFA lobby size.
+   - **Both have a wait time (owner, 5 Dec).** At the end of it the match starts with the players there; bots fill
+     the empty slots. Recommended (owner to confirm): public **120 s** from the first player; custom **5 min** from
+     when the lobby opens (the creator can start before). The timer shows in the lobby. Both are data (mode rules).
+   - Not decided: FFA lobby size.
 3. **Decided (owner, 5 Dec): yes**, players can change their loadout in the lobby (hangar loadouts, the same server
    gate as now). The loadout locks 3 s before the match starts; the last one sent is used.
