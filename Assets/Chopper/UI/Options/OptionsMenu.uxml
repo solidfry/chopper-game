@@ -3,7 +3,7 @@
   <!-- Options: Escape / Start opens it (OptionsMenuView). Hidden at start. Full screen, terminal style:
        commands on the left, one settings tab at a time on the right (scrolls, so it never runs off the screen). -->
   <ui:VisualElement name="options" class="options options--hidden">
-    <ui:VisualElement class="options__frame">
+    <ui:VisualElement class="options__frame chopper-safe-frame">
       <ui:VisualElement class="options__side">
         <ui:Label text="CHOPPER//SYS" class="options__bar-text chopper-title" />
         <ui:Label text="SYSTEM_" class="options__title chopper-title" />

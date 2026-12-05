@@ -50,6 +50,8 @@ namespace Chopper.UI.Lobby
         private Button _pilotNext;
         private bool _loadoutShownOpen = true;
         private TerminalColourBinding _terminal;
+        /// <summary>Keeps the content in a centred 16:9 frame on wide screens.</summary>
+        private SafeFrameBinding _safeFrame;
         private ScreenGridBinding _screenGrid;
         private readonly List<LobbySlot> _slots = new();
         private bool _ownsMenu;
@@ -111,6 +113,7 @@ namespace Chopper.UI.Lobby
             _scan = _root.Q<CodecScan>("scan");
             // The player's terminal colour and screen grid (Options), as Home and the hangar.
             _terminal = new TerminalColourBinding(_root, _context.TerminalColour);
+            _safeFrame = new SafeFrameBinding(_root);
             _screenGrid = new ScreenGridBinding(_root.Q(className: "lobby__grid"), _context.ScreenGrid);
             if (_chatSend != null) _chatSend.clicked += SendChat;
             _loadout = _root.Q("loadout");
@@ -136,6 +139,8 @@ namespace Chopper.UI.Lobby
         {
             _terminal?.Dispose();
             _terminal = null;
+            _safeFrame?.Dispose();
+            _safeFrame = null;
             _screenGrid?.Dispose();
             _screenGrid = null;
             if (_start != null) _start.clicked -= OnStart;
@@ -151,6 +156,7 @@ namespace Chopper.UI.Lobby
         private void Update()
         {
             if (_root == null || !_model.Visible) return;
+            FocusChatOnEnter();
             if (_model.LoadoutOpen != _loadoutShownOpen) FillLoadout();
             var seconds = Mathf.CeilToInt(_model.SecondsLeft);
             if (seconds == _shownSeconds) return;
@@ -420,6 +426,20 @@ namespace Chopper.UI.Lobby
             }
             // Newest line in view once the layout has run.
             _chatLines.schedule.Execute(() => _chatLines.scrollOffset = new Vector2(0f, float.MaxValue));
+        }
+
+        /// <summary>
+        /// Enter anywhere in the lobby puts the cursor in the chat; Enter in the chat sends (<see cref="OnChatKey"/>)
+        /// and keeps the cursor there (owner, 5 Dec).
+        /// </summary>
+        private void FocusChatOnEnter()
+        {
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (keyboard == null || _chatInput == null) return;
+            if (!keyboard.enterKey.wasPressedThisFrame && !keyboard.numpadEnterKey.wasPressedThisFrame) return;
+            var focused = _chatInput.panel?.focusController?.focusedElement as VisualElement;
+            if (focused != null && (focused == _chatInput || _chatInput.Contains(focused))) return;
+            _chatInput.Focus();
         }
 
         private void OnChatKey(KeyDownEvent e)

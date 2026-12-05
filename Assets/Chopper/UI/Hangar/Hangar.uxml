@@ -9,7 +9,7 @@
       <hangar:CalloutLines name="callout-lines" class="hangar__callout-lines" picking-mode="Ignore" />
     </ui:VisualElement>
 
-    <ui:VisualElement class="hangar__bar">
+    <ui:VisualElement class="hangar__bar chopper-safe-frame">
       <!-- Back to the main menu (home screen); hidden when the home scene is not in the build -->
       <ui:Button name="home" text="&lt; HOME" class="hangar__bar-home chopper-title" />
       <ui:Label text="HANGAR//SYS" class="hangar__bar-text chopper-title" />
@@ -21,7 +21,7 @@
 
     <!-- Overview header across the page (owner, 27 Nov): chassis name, chassis cards, pilot and builds side by side,
          so the chopper has room left and right. -->
-    <ui:VisualElement name="overview-panel" class="hangar__block hangar__header">
+    <ui:VisualElement name="overview-panel" class="hangar__block hangar__header chopper-safe-frame">
       <ui:VisualElement class="hangar__header-group hangar__header-group--name">
         <ui:Label name="chassis-name" text="CHASSIS" class="hangar__title chopper-title" />
         <ui:Label name="chassis-description" class="hangar__description chopper-body" />
@@ -61,7 +61,7 @@
       </ui:VisualElement>
     </ui:VisualElement>
 
-    <ui:VisualElement class="hangar__main" picking-mode="Ignore">
+    <ui:VisualElement class="hangar__main chopper-safe-frame" picking-mode="Ignore">
       <ui:VisualElement class="hangar__column hangar__column--left" picking-mode="Ignore">
         <ui:VisualElement name="focus-panel" class="hangar__focus">
           <ui:VisualElement class="hangar__focus-header">
@@ -106,7 +106,7 @@
       </ui:VisualElement>
     </ui:VisualElement>
 
-    <ui:VisualElement class="hangar__bottom" picking-mode="Ignore">
+    <ui:VisualElement class="hangar__bottom chopper-safe-frame" picking-mode="Ignore">
       <ui:VisualElement class="hangar__tiles-frame" picking-mode="Ignore">
         <ui:Label name="tiles-title" text="// SLOTS" class="hangar__section chopper-title" />
         <ui:ScrollView name="tiles-scroll" mode="Vertical" class="hangar__tiles-scroll">
@@ -124,7 +124,7 @@
 
     <!-- Pilot select (plan section 5b): fighting-game style. The shown pilot large on the left (call sign slams in),
          the roster grid on the right, LOCK IN at the bottom. Filled by PilotSelectView. -->
-    <ui:VisualElement name="pilot-select" class="pilot-select hangar--hidden">
+    <ui:VisualElement name="pilot-select" class="pilot-select chopper-safe-frame hangar--hidden">
       <ui:VisualElement class="pilot-select__scan" picking-mode="Ignore" />
       <ui:VisualElement class="pilot-select__header" picking-mode="Ignore">
         <ui:Label text="// SELECT PILOT" class="pilot-select__title chopper-title" />
@@ -163,7 +163,7 @@
     <!-- Chassis bay (owner, 1 Dec 2026): looks like a shop, is not called one. Class tabs and offers left, the shown offer next to
          them (logo, name, slogan, copy, specs, EQUIP), the chopper on the right as a turning wireframe hologram.
          Filled by ChassisShopView. -->
-    <ui:VisualElement name="chassis-shop" class="chassis-shop hangar--hidden" picking-mode="Ignore">
+    <ui:VisualElement name="chassis-shop" class="chassis-shop chopper-safe-frame hangar--hidden" picking-mode="Ignore">
       <ui:VisualElement class="chassis-shop__header" picking-mode="Ignore">
         <!-- Close: back to the hangar overview (owner, 2 Dec 2026: "a close button < up near CHASSIS BAY"). -->
         <ui:Button name="shop-close" text="&lt;" tooltip="Close the chassis bay" class="hangar__button chassis-shop__close chopper-title" />

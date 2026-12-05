@@ -59,6 +59,8 @@ namespace Chopper.UI.Home
         private VisualElement _root;
         private InputPromptLabels _prompts;
         private TerminalColourBinding _terminal;
+        /// <summary>Keeps the content in a centred 16:9 frame on wide screens.</summary>
+        private SafeFrameBinding _safeFrame;
         private ScreenGridBinding _screenGrid;
 
         private VisualElement _pageMain;
@@ -152,6 +154,7 @@ namespace Chopper.UI.Home
             _model.Changed += Refresh;
             _model.ShotCut += OnShotCut;
             _model.ShownChanged += ShowPilot;
+            if (_model.Identity != null) _model.Identity.Changed += Refresh;
             _bootText = string.Join("\n", BootLines);
             _renderer = GetComponent<PanelRenderer>();
             _renderer.RegisterUIReloadCallback(OnUIReload);
@@ -168,6 +171,7 @@ namespace Chopper.UI.Home
                 _model.Changed -= Refresh;
                 _model.ShotCut -= OnShotCut;
                 _model.ShownChanged -= ShowPilot;
+                if (_model.Identity != null) _model.Identity.Changed -= Refresh;
             }
             if (_renderer != null) _renderer.UnregisterUIReloadCallback(OnUIReload);
             Unbind();
@@ -180,6 +184,7 @@ namespace Chopper.UI.Home
             if (_root == null) return;
             _prompts = new InputPromptLabels(_root, _context.Prompts);
             _terminal = new TerminalColourBinding(_root, _context.TerminalColour);
+            _safeFrame = new SafeFrameBinding(_root);
             _screenGrid = new ScreenGridBinding(_root.Q(className: "home__grid"), _context.ScreenGrid);
 
             _pageMain = _root.Q("page-main");
@@ -295,6 +300,8 @@ namespace Chopper.UI.Home
             _prompts?.Dispose();
             _terminal?.Dispose();
             _terminal = null;
+            _safeFrame?.Dispose();
+            _safeFrame = null;
             _screenGrid?.Dispose();
             _screenGrid = null;
             _prompts = null;
@@ -577,8 +584,27 @@ namespace Chopper.UI.Home
                 _profileSign.style.color = card.Accent;
             }
             if (_profileRole != null) _profileRole.text = card.Role;
-            ShowFace(_profilePortrait, _profileDrawn, card);
-            if (_profileScan != null) _profileScan.tint = card.Accent;
+            // The profile card shows the player's own Steam avatar (owner, 5 Dec); the pilot face only off Steam.
+            if (!ShowAvatar(_profilePortrait, _profileDrawn, _model.Identity?.Avatar, card.Accent))
+                ShowFace(_profilePortrait, _profileDrawn, card);
+            if (_profileScan != null)
+            {
+                _profileScan.tint = card.Accent;
+                _profileScan.style.display = _model.Identity?.Avatar != null ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+        }
+
+        /// <summary>The account's square picture in the frame (true), or false when there is none.</summary>
+        private static bool ShowAvatar(VisualElement frame, PilotPortrait drawn, Texture2D avatar, Color accent)
+        {
+            if (frame == null) return avatar != null;
+            frame.EnableInClassList("home-profile__portrait--avatar", avatar != null);
+            if (avatar == null) return false;
+            frame.style.backgroundImage = new StyleBackground(avatar);
+            frame.style.unityBackgroundImageTintColor = Color.white;
+            frame.style.borderTopColor = frame.style.borderBottomColor = frame.style.borderLeftColor = frame.style.borderRightColor = accent;
+            if (drawn != null) drawn.style.display = DisplayStyle.None;
+            return true;
         }
 
         /// <summary>

@@ -16,7 +16,7 @@
     <ui:VisualElement class="home__shade" picking-mode="Ignore" />
 
     <!-- Top bar -->
-    <ui:VisualElement class="home__bar" picking-mode="Ignore">
+    <ui:VisualElement class="home__bar chopper-safe-frame" picking-mode="Ignore">
       <ui:Label text="AWN//OS 2.6" class="home__bar-text chopper-title" />
       <ui:Label text="0451-K7" class="chopper-deco-seven home__bar-deco" picking-mode="Ignore" />
       <ui:VisualElement class="home__bar-fill" picking-mode="Ignore" />
@@ -25,7 +25,7 @@
     </ui:VisualElement>
 
     <!-- Main page -->
-    <ui:VisualElement name="page-main" class="home__page home__page--main" picking-mode="Ignore">
+    <ui:VisualElement name="page-main" class="home__page home__page--main chopper-safe-frame" picking-mode="Ignore">
       <ui:VisualElement class="home__left" picking-mode="Ignore">
         <!-- The logo: four stacked layers of the same size (UI/Home/Logo); wings slide in, NITRO glitches -->
         <ui:VisualElement name="title" class="home-title" picking-mode="Ignore">
@@ -114,7 +114,7 @@
 
     <!-- Mode select (PLAY): one card per GameModeCatalog entry (made by ModesPage); hover or focus shows a mode,
          click or DEPLOY saves it and opens the hangar, whose FIND MATCH joins its queue. -->
-    <ui:VisualElement name="page-modes" class="home__page home__page--modes home--hidden">
+    <ui:VisualElement name="page-modes" class="home__page home__page--modes chopper-safe-frame home--hidden">
       <ui:VisualElement class="codex__head" picking-mode="Ignore">
         <ui:Button name="modes-back" text="&lt; BACK" class="home__button home__button--small chopper-title" />
         <ui:Label text="SELECT MODE" class="codex__title chopper-title" picking-mode="Ignore" />
@@ -138,7 +138,7 @@
 
     <!-- Custom games (lobby step 6): the server browser (open games through Unity Relay) and the HOST form.
          Filled by CustomGamesPage from CustomGamesModel. -->
-    <ui:VisualElement name="page-custom" class="home__page home__page--custom home--hidden">
+    <ui:VisualElement name="page-custom" class="home__page home__page--custom chopper-safe-frame home--hidden">
       <ui:VisualElement class="codex__head" picking-mode="Ignore">
         <ui:Button name="custom-back" text="&lt; BACK" class="home__button home__button--small chopper-title" />
         <ui:Label text="CUSTOM GAMES" class="codex__title chopper-title" picking-mode="Ignore" />
@@ -174,7 +174,7 @@
     </ui:VisualElement>
 
     <!-- Pilot codex -->
-    <ui:VisualElement name="page-pilots" class="home__page home__page--pilots home--hidden">
+    <ui:VisualElement name="page-pilots" class="home__page home__page--pilots chopper-safe-frame home--hidden">
       <ui:VisualElement class="codex__head" picking-mode="Ignore">
         <ui:Button name="codex-back" text="&lt; BACK" class="home__button home__button--small chopper-title" />
         <ui:Label text="PILOT CODEX" class="codex__title chopper-title" picking-mode="Ignore" />
@@ -214,7 +214,7 @@
 
     <!-- Unlocks (UnlocksPage): what progression unlocks. Tabs: account levels, chassis mastery chains, pilot mastery.
          Lists are filled from code. -->
-    <ui:VisualElement name="page-unlocks" class="home__page home__page--unlocks home--hidden">
+    <ui:VisualElement name="page-unlocks" class="home__page home__page--unlocks chopper-safe-frame home--hidden">
       <ui:VisualElement class="codex__head" picking-mode="Ignore">
         <ui:Button name="unlocks-back" text="&lt; BACK" class="home__button home__button--small chopper-title" />
         <ui:Label text="UNLOCKS" class="codex__title chopper-title" picking-mode="Ignore" />
@@ -231,7 +231,7 @@
 
     <!-- Controls (ControlsPage): every control with its keys on keyboard and mouse and on a gamepad; the column of the
          device in use is lit. Rows are made in code (InputPrompts.ControlRows). -->
-    <ui:VisualElement name="page-controls" class="home__page home__page--controls home--hidden">
+    <ui:VisualElement name="page-controls" class="home__page home__page--controls chopper-safe-frame home--hidden">
       <ui:VisualElement class="codex__head" picking-mode="Ignore">
         <ui:Button name="controls-back" text="&lt; BACK" class="home__button home__button--small chopper-title" />
         <ui:Label text="CONTROLS" class="codex__title chopper-title" picking-mode="Ignore" />
@@ -251,7 +251,7 @@
 
     <!-- Player profile (ProfilePage): who you are, lifetime stats, the award case, achievements, recent matches.
          Lists are filled from code. The data is local now; the server writes it later (plan section 6). -->
-    <ui:VisualElement name="page-profile" class="home__page home__page--profile home--hidden">
+    <ui:VisualElement name="page-profile" class="home__page home__page--profile chopper-safe-frame home--hidden">
       <ui:VisualElement class="codex__head" picking-mode="Ignore">
         <ui:Button name="profile-back" text="&lt; BACK" class="home__button home__button--small chopper-title" />
         <ui:Label text="PILOT PROFILE" class="codex__title chopper-title" picking-mode="Ignore" />

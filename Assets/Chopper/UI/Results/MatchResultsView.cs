@@ -35,6 +35,8 @@ namespace Chopper.UI.Results
         private MatchResultsModel _model;
         private PanelRenderer _renderer;
         private VisualElement _root;
+        /// <summary>Keeps the content in a centred 16:9 frame on wide screens.</summary>
+        private SafeFrameBinding _safeFrame;
         private Label _banner;
         private Label _next;
         private Label _kills;
@@ -102,6 +104,7 @@ namespace Chopper.UI.Results
             Unbind();
             _root = rootElement?.Q("results");
             if (_root == null) return;
+            _safeFrame = new SafeFrameBinding(_root);
             _banner = _root.Q<Label>("banner");
             _next = _root.Q<Label>("next");
             _kills = _root.Q<Label>("kills");
@@ -134,6 +137,8 @@ namespace Chopper.UI.Results
             if (_home != null) _home.clicked -= OnHome;
             _playAgain = null;
             _home = null;
+            _safeFrame?.Dispose();
+            _safeFrame = null;
             _root = null;
         }
 

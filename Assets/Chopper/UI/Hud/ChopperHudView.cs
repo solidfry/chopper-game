@@ -143,6 +143,8 @@ namespace Chopper.UI.Hud
         private readonly List<(HudGroup Group, VisualElement Element)> _opacityGroups = new();
         private Vector2 _panelInset;
         private TerminalColourBinding _terminal;
+        /// <summary>Keeps the content in a centred 16:9 frame on wide screens.</summary>
+        private SafeFrameBinding _safeFrame;
         private RadarScope _radar;
         /// <summary>The HUD radar hides in a cockpit view: the cockpit has its own radar screen.</summary>
         private const string RadarHiddenClass = "hud-radar--hidden";
@@ -304,6 +306,7 @@ namespace Chopper.UI.Hud
             bridge.Context.HudColours.Changed += RefreshColours;
             bridge.Context.Markers.Changed += OnRadarMarkers;
             _terminal = new TerminalColourBinding(root, bridge.Context.TerminalColour);
+            _safeFrame = new SafeFrameBinding(root);
             _subscribed = true;
             RefreshOpacity();
             RefreshColours();
@@ -344,6 +347,8 @@ namespace Chopper.UI.Hud
                 bridge.Context.Markers.Changed -= OnRadarMarkers;
                 _terminal?.Dispose();
                 _terminal = null;
+                _safeFrame?.Dispose();
+                _safeFrame = null;
                 _subscribed = false;
             }
             _chopper = null;

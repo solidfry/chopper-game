@@ -95,6 +95,11 @@ namespace Chopper.Presentation.Camera
         private float _trauma;
         /// <summary>A menu is open (<see cref="SetCursorFree"/>): no view switching.</summary>
         private bool _menuOpen;
+        /// <summary>
+        /// Open requests to free the cursor (lobby, options, results can overlap): the cursor locks again only when the
+        /// last one closes. Owner, 5 Dec: closing Options in the lobby locked the mouse.
+        /// </summary>
+        private int _freeRequests;
         private float _headYaw;
         private float _headPitch;
         /// <summary>The chassis's cockpit eye this frame (chopper space), if it has one.</summary>
@@ -575,7 +580,7 @@ namespace Chopper.Presentation.Camera
 
         private void OnEnable()
         {
-            if (!lockCursor) return;
+            if (!lockCursor || _menuOpen) return;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
@@ -583,7 +588,9 @@ namespace Chopper.Presentation.Camera
         /// <summary>Free: cursor visible and unlocked (a menu is open). Not free: back to this rig's setting.</summary>
         public void SetCursorFree(bool free)
         {
-            _menuOpen = free;
+            _freeRequests = Mathf.Max(0, _freeRequests + (free ? 1 : -1));
+            _menuOpen = _freeRequests > 0;
+            free = _menuOpen;
             var locked = !free && lockCursor && isActiveAndEnabled;
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;

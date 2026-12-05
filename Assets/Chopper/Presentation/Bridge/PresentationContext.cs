@@ -388,8 +388,31 @@ namespace Chopper.Presentation.Bridge
         /// <summary>Stops the netcode worlds and leaves a custom game (the host's leave closes it for everyone).</summary>
         public void StopSession()
         {
+            if (CustomGames == null || !CustomGames.InGame)
+            {
+                Simulation.Session.LocalSession.Stop();
+                return;
+            }
+            // Custom game: leave the session first. Its Relay handler cleans up the drivers in the worlds, so the worlds
+            // must still exist ("LeaveModule NetworkModule failed: The World has already been Disposed" otherwise).
+            Cysharp.Threading.Tasks.UniTaskExtensions.Forget(LeaveThenStop(CustomGames));
+        }
+
+        /// <summary>Most seconds to wait for the session to close before the worlds stop anyway.</summary>
+        private const float LeaveTimeoutSeconds = 3f;
+
+        private static async Cysharp.Threading.Tasks.UniTask LeaveThenStop(Services.Sessions.ICustomGameService games)
+        {
+            try
+            {
+                await Cysharp.Threading.Tasks.UniTaskExtensions.Timeout(games.LeaveAsync(),
+                    TimeSpan.FromSeconds(LeaveTimeoutSeconds), Cysharp.Threading.Tasks.DelayType.Realtime);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[Custom] Leaving the session took too long or failed ({e.Message}); stopping anyway.");
+            }
             Simulation.Session.LocalSession.Stop();
-            Cysharp.Threading.Tasks.UniTaskExtensions.Forget(CustomGames?.LeaveAsync() ?? Cysharp.Threading.Tasks.UniTask.CompletedTask);
         }
 
         public void UseSceneFlow(SceneFlow flow)

@@ -10,10 +10,12 @@
     <!-- Pixel-grid screen, as Home and the loading screen (Options > SCREEN GRID). -->
     <ui:VisualElement class="lobby__grid chopper-screen-grid" picking-mode="Ignore" />
 
-    <ui:VisualElement class="lobby__frame">
-      <ui:VisualElement class="lobby__head" picking-mode="Ignore">
-        <ui:Label text="// MATCHMAKING" class="lobby__kicker chopper-title" picking-mode="Ignore" />
-        <ui:Label text="LOBBY" class="lobby__title chopper-title" picking-mode="Ignore" />
+    <ui:VisualElement class="lobby__frame chopper-safe-frame">
+      <ui:VisualElement class="lobby__head">
+        <ui:VisualElement class="lobby__heading" picking-mode="Ignore">
+          <ui:Label text="// MATCHMAKING" class="lobby__kicker chopper-title" picking-mode="Ignore" />
+          <ui:Label text="LOBBY" class="lobby__title chopper-title" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement class="lobby__status-row">
           <ui:Label name="status" text="WAITING FOR PILOTS 1/8" class="lobby__status chopper-title" picking-mode="Ignore" />
           <ui:Label name="timer" text="2:00" class="lobby__timer chopper-title" picking-mode="Ignore" />
@@ -21,6 +23,8 @@
           <ui:Button name="start" text="START" class="lobby__start chopper-title" />
         </ui:VisualElement>
       </ui:VisualElement>
+      <!-- Thin rule under the head. -->
+      <ui:VisualElement class="lobby__rule" picking-mode="Ignore" />
 
       <ui:VisualElement class="lobby__body">
         <ui:VisualElement class="lobby-team lobby-team--left" picking-mode="Ignore">
@@ -29,7 +33,11 @@
         </ui:VisualElement>
 
         <ui:VisualElement class="lobby__centre">
-          <ui:Label text="VS" class="lobby__vs chopper-title" picking-mode="Ignore" />
+          <ui:VisualElement class="lobby__vs-row" picking-mode="Ignore">
+            <ui:VisualElement class="lobby__vs-line" picking-mode="Ignore" />
+            <ui:Label text="VS" class="lobby__vs chopper-title" picking-mode="Ignore" />
+            <ui:VisualElement class="lobby__vs-line" picking-mode="Ignore" />
+          </ui:VisualElement>
           <!-- Loadout picker (owner, 5 Dec): unlocked chassis and pilots; locks just before the start. -->
           <ui:VisualElement name="loadout" class="lobby-loadout">
             <ui:Label name="loadout-head" text="// LOADOUT" class="lobby-chat__head chopper-title" picking-mode="Ignore" />
@@ -63,7 +71,7 @@
       </ui:VisualElement>
     </ui:VisualElement>
 
-    <ui:Label text="0451-K7" class="lobby__deco lobby__deco--left chopper-deco-seven" picking-mode="Ignore" />
-    <ui:Label text="AWN//LOBBY" class="lobby__deco lobby__deco--right chopper-deco-seven" picking-mode="Ignore" />
+    <ui:Label text="0451-K7" class="lobby__deco lobby__deco--left chopper-safe-frame chopper-deco-seven" picking-mode="Ignore" />
+    <ui:Label text="AWN//LOBBY" class="lobby__deco lobby__deco--right chopper-safe-frame chopper-deco-seven" picking-mode="Ignore" />
   </ui:VisualElement>
 </ui:UXML>

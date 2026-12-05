@@ -393,6 +393,13 @@
   overflow: hidden;
 }
 
+/* The player's Steam avatar: square (Steam gives 184 x 184). */
+.home-profile__portrait--avatar {
+  width: 128px;
+  height: 128px;
+  -unity-background-scale-mode: scale-and-crop;
+}
+
 .home-profile__drawn {
   position: absolute;
   left: 0;

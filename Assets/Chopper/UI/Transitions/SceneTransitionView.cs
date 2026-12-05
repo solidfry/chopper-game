@@ -17,6 +17,8 @@ namespace Chopper.UI.Transitions
         private SceneTransitionSettings _settings;
         private PanelRenderer _renderer;
         private VisualElement _root;
+        /// <summary>Keeps the log and code in a centred 16:9 frame on wide screens.</summary>
+        private SafeFrameBinding _safeFrame;
         private DigitalWipe _wipe;
         private VisualElement _info;
         private Label _status;
@@ -54,6 +56,8 @@ namespace Chopper.UI.Transitions
             if (_renderer != null) _renderer.UnregisterUIReloadCallback(OnUIReload);
             _grid?.Dispose();
             _grid = null;
+            _safeFrame?.Dispose();
+            _safeFrame = null;
             _root = null;
         }
 
@@ -63,6 +67,8 @@ namespace Chopper.UI.Transitions
             _grid = null;
             _root = rootElement?.Q("transition");
             if (_root == null) return;
+            _safeFrame?.Dispose();
+            _safeFrame = new SafeFrameBinding(_root);
             _wipe = _root.Q<DigitalWipe>("wipe");
             _info = _root.Q("info");
             _status = _root.Q<Label>("status");

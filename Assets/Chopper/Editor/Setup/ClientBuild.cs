@@ -45,12 +45,29 @@ namespace Chopper.Editor.Setup
             });
 
             var summary = report.summary;
+            if (summary.result == BuildResult.Succeeded) CopySteamAppId();
             var result = $"{summary.result}: {summary.totalErrors} error(s), {summary.totalSize / (1024f * 1024f):0} MB, " +
                          $"{summary.totalTime.TotalSeconds:0} s, scenes {string.Join(", ", scenes.Select(Path.GetFileNameWithoutExtension))}";
             File.WriteAllText(ResultFile, result);
             if (summary.result == BuildResult.Succeeded) Debug.Log($"Client build: {result} → {summary.outputPath}");
             else Debug.LogError($"Client build {result}. See the errors above.");
             return summary.result == BuildResult.Succeeded;
+        }
+
+        /// <summary>
+        /// Steam starts in a player only with <c>steam_appid.txt</c> next to the exe when the game is not launched from
+        /// the Steam library (the project's copy serves the editor). Without it SteamAPI.Init fails and the game signs in
+        /// without Steam (no Steam name or picture; owner, 5 Dec). Not needed once the game ships through Steam.
+        /// </summary>
+        private static void CopySteamAppId()
+        {
+            const string file = "steam_appid.txt";
+            if (!File.Exists(file))
+            {
+                Debug.LogWarning("Client build: no steam_appid.txt in the project folder, so Steam will not start in the build.");
+                return;
+            }
+            File.Copy(file, Path.Combine(OutputFolder, file), true);
         }
     }
 }

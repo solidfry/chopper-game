@@ -149,6 +149,8 @@ namespace Chopper.UI.Hangar
         private PilotSelectView _pilots;
         private InputPromptLabels _prompts;
         private TerminalColourBinding _terminal;
+        /// <summary>Keeps the content in a centred 16:9 frame on wide screens.</summary>
+        private SafeFrameBinding _safeFrame;
 
         private void OnEnable()
         {
@@ -246,6 +248,7 @@ namespace Chopper.UI.Hangar
             _shop = new ChassisShopView(_root, _model, bridge.Context, Hologram, () => (_model.Searching ? _findMatch : _launch)?.Focus());
             _prompts = new InputPromptLabels(_root, bridge.Context.Prompts);
             _terminal = new TerminalColourBinding(_root, bridge.Context.TerminalColour);
+            _safeFrame = new SafeFrameBinding(_root);
             Refresh();
             _launch.Focus();
         }
@@ -271,6 +274,8 @@ namespace Chopper.UI.Hangar
             _prompts?.Dispose();
             _terminal?.Dispose();
             _terminal = null;
+            _safeFrame?.Dispose();
+            _safeFrame = null;
             _prompts = null;
             _cards.Clear();
             _root = null;

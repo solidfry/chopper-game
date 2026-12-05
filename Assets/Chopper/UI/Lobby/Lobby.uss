@@ -1,6 +1,8 @@
-/* Pre-match lobby (Lobby.uxml). From the owner's Figma frame "Lobby" (1920 x 1080): two columns of 594 x 91 player
-   cards with a VS between them. Team colours are the game's (owner, 5 Dec): your team ally blue, enemies red, your
-   own card green. Cards: dark fill, 2px border, a soft glow, white corner ticks. */
+/* Pre-match lobby (Lobby.uxml). Layout from the owner's Figma frame "Lobby" (1920 x 1080): two team columns of
+   player cards with VS and the panels between them. Restyled 5 Dec (owner: "a bit more elegant"): thin rules
+   instead of heavy borders, one team-colour edge per card, quiet panels, more space. Team colours are the game's:
+   your team ally blue, enemies red, your own card green. The content sits in the 16:9 safe frame on wide screens
+   (SafeFrameBinding). */
 
 .lobby {
   position: absolute;
@@ -27,7 +29,7 @@
   background-color: var(--chopper-deep);
 }
 
-/* The faint green-to-cyan wash of the Figma frame (7 %). */
+/* The faint wash of the Figma frame. */
 .lobby__glow {
   position: absolute;
   left: 0;
@@ -43,71 +45,90 @@
   top: 0;
   right: 0;
   bottom: 0;
-  opacity: 0.35;
+  opacity: 0.2;
   /* Read by CodecScan: the CRT wash follows the terminal colour (as on Home). */
   --scan-tint: var(--chopper-green);
 }
 
 .lobby__frame {
   flex-grow: 1;
-  padding: 56px 80px 64px 80px;
+  padding: 64px 96px 72px 96px;
 }
 
-/* Head */
+/* Head: title on the left, state on the right, a thin rule under both */
+.lobby__head {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
 .lobby__kicker {
-  font-size: 18px;
+  font-size: 15px;
   color: var(--chopper-green-45);
-  letter-spacing: 4px;
+  letter-spacing: 6px;
 }
 
 .lobby__title {
-  font-size: 72px;
+  font-size: 56px;
   color: var(--chopper-green);
-  letter-spacing: 10px;
-  margin-top: 4px;
-  text-shadow: 0 0 18px var(--chopper-green-55);
+  letter-spacing: 14px;
+  margin-top: 2px;
+  text-shadow: 0 0 14px var(--chopper-green-25);
 }
 
 .lobby__status-row {
   flex-direction: row;
   align-items: center;
-  margin-top: 8px;
+  margin-bottom: 10px;
 }
 
 .lobby__status {
-  font-size: 22px;
-  color: var(--chopper-text);
-  letter-spacing: 3px;
+  font-size: 18px;
+  color: var(--chopper-green-90);
+  letter-spacing: 4px;
 }
 
 .lobby__timer {
-  font-size: 22px;
+  font-size: 18px;
   color: var(--chopper-yellow);
-  letter-spacing: 3px;
-  margin-left: 24px;
-  -unity-text-align: middle-left;
+  letter-spacing: 4px;
+  margin-left: 18px;
+  padding: 3px 12px;
+  border-width: 1px;
+  border-color: var(--chopper-yellow-dark);
+  -unity-text-align: middle-center;
 }
 
 .lobby__timer--full {
   color: var(--chopper-green);
+  border-color: var(--chopper-green-40);
+}
+
+.lobby__rule {
+  height: 1px;
+  margin-top: 18px;
+  background-color: var(--chopper-green-25);
 }
 
 /* Body: team, centre, team */
 .lobby__body {
   flex-grow: 1;
   flex-direction: row;
-  margin-top: 36px;
+  margin-top: 40px;
 }
 
 .lobby-team {
-  width: 594px;
+  width: 560px;
   flex-shrink: 1;
 }
 
 .lobby-team__name {
-  font-size: 28px;
-  letter-spacing: 4px;
-  margin-bottom: 14px;
+  font-size: 20px;
+  letter-spacing: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+  border-bottom-width: 1px;
+  border-color: var(--chopper-green-14);
 }
 
 .lobby-team--right .lobby-team__name {
@@ -116,12 +137,12 @@
 
 .lobby-team--ally .lobby-team__name {
   color: var(--chopper-ally);
-  text-shadow: 0 0 12px rgba(77, 157, 255, 0.55);
+  border-color: rgba(77, 157, 255, 0.35);
 }
 
 .lobby-team--enemy .lobby-team__name {
   color: var(--chopper-red);
-  text-shadow: 0 0 12px rgba(255, 60, 60, 0.55);
+  border-color: rgba(255, 60, 60, 0.35);
 }
 
 .lobby-team--none .lobby-team__name {
@@ -132,108 +153,112 @@
   flex-direction: column;
 }
 
-/* Player card */
+/* Player card: a dark glass strip with one coloured edge on the team's side */
 .lobby-card {
-  height: 91px;
-  margin-bottom: 21px;
+  height: 76px;
+  margin-bottom: 12px;
   flex-direction: row;
   align-items: center;
-  padding: 0 24px;
-  border-width: 2px;
-  background-color: rgb(28, 32, 40);
+  padding: 0 20px;
+  background-color: rgba(18, 22, 28, 0.82);
+  border-width: 1px;
+  border-left-width: 3px;
+  border-color: rgba(255, 255, 255, 0.06);
+  transition-property: background-color, border-color, opacity;
+  transition-duration: 0.15s;
 }
 
 .lobby-team--right .lobby-card {
   flex-direction: row-reverse;
+  border-left-width: 1px;
+  border-right-width: 3px;
 }
 
 .lobby-card--ally {
-  border-color: var(--chopper-ally);
-  background-color: rgb(24, 32, 46);
+  border-left-color: var(--chopper-ally);
+  border-right-color: var(--chopper-ally);
 }
 
 .lobby-card--enemy {
-  border-color: var(--chopper-red);
-  background-color: rgb(44, 26, 28);
+  border-left-color: var(--chopper-red);
+  border-right-color: var(--chopper-red);
 }
 
 .lobby-card--you {
-  border-color: var(--chopper-you);
-  background-color: rgb(20, 40, 32);
+  border-left-color: var(--chopper-you);
+  border-right-color: var(--chopper-you);
+  background-color: rgba(24, 40, 30, 0.85);
+}
+
+.lobby-team--left .lobby-card--ally,
+.lobby-team--left .lobby-card--enemy,
+.lobby-team--left .lobby-card--you {
+  border-right-color: rgba(255, 255, 255, 0.06);
+}
+
+.lobby-team--right .lobby-card--ally,
+.lobby-team--right .lobby-card--enemy,
+.lobby-team--right .lobby-card--you {
+  border-left-color: rgba(255, 255, 255, 0.06);
 }
 
 .lobby-card--empty {
-  border-color: rgba(216, 255, 233, 0.18);
-  background-color: rgba(28, 32, 30, 0.5);
-  opacity: 0.7;
+  background-color: rgba(18, 22, 28, 0.35);
+  border-color: rgba(255, 255, 255, 0.05);
 }
 
-/* White corner ticks, top-left and bottom-right. */
+/* The old corner ticks: not used in this style. */
 .lobby-card__tick {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-color: rgb(255, 255, 255);
-}
-
-.lobby-card__tick--top {
-  left: -2px;
-  top: -2px;
-  border-left-width: 2px;
-  border-top-width: 2px;
-}
-
-.lobby-card__tick--bottom {
-  right: -2px;
-  bottom: -2px;
-  border-right-width: 2px;
-  border-bottom-width: 2px;
+  display: none;
 }
 
 .lobby-card__avatar {
-  width: 60px;
-  height: 60px;
-  border-radius: 30px;
-  border-width: 2px;
-  border-color: rgba(216, 255, 233, 0.22);
-  background-color: rgba(216, 255, 233, 0.08);
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.04);
+  justify-content: center;
+  align-items: center;
+}
+
+.lobby-card--empty .lobby-card__avatar {
+  border-color: rgba(255, 255, 255, 0.08);
+  background-color: rgba(0, 0, 0, 0);
 }
 
 .lobby-card__avatar--picture {
-  border-color: rgba(255, 255, 255, 0.35);
   -unity-background-scale-mode: scale-and-crop;
   overflow: hidden;
 }
 
 .lobby-card__monogram {
-  flex-grow: 1;
-  font-size: 28px;
-  -unity-text-align: middle-center;
+  font-size: 22px;
   color: var(--chopper-text);
+  -unity-text-align: middle-center;
+  flex-grow: 1;
 }
 
 .lobby-card__text {
   flex-grow: 1;
-  margin: 0 18px;
+  flex-shrink: 1;
+  margin: 0 16px;
+  overflow: hidden;
 }
 
-.lobby-team--right .lobby-card__text {
-  align-items: flex-end;
+.lobby-team--right .lobby-card__name,
+.lobby-team--right .lobby-card__sub {
+  -unity-text-align: upper-right;
 }
 
 .lobby-card__name {
-  font-size: 26px;
-  letter-spacing: 3px;
+  font-size: 21px;
+  letter-spacing: 2px;
   color: var(--chopper-text);
-}
-
-.lobby-card--ally .lobby-card__name {
-  color: var(--chopper-ally);
-}
-
-.lobby-card--enemy .lobby-card__name {
-  color: var(--chopper-red);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .lobby-card--you .lobby-card__name {
@@ -241,52 +266,85 @@
 }
 
 .lobby-card--empty .lobby-card__name {
-  color: rgba(216, 255, 233, 0.45);
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 17px;
+  letter-spacing: 4px;
 }
 
 .lobby-card__sub {
-  font-size: 16px;
-  color: rgba(216, 255, 233, 0.6);
-  margin-top: 2px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.45);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.lobby-card--empty .lobby-card__sub {
+  color: rgba(255, 255, 255, 0.2);
 }
 
 .lobby-card__level {
-  font-size: 18px;
-  color: var(--chopper-text);
+  font-size: 14px;
   letter-spacing: 2px;
+  flex-shrink: 0;
+  padding: 2px 8px;
+  color: var(--chopper-green-90);
+  border-width: 1px;
+  border-color: var(--chopper-green-25);
 }
 
-/* Centre: VS and the chat */
+/* Centre: VS between two thin lines, then the loadout and comms panels */
 .lobby__centre {
   flex-grow: 1;
+  align-items: stretch;
+  margin: 0 48px;
+}
+
+.lobby__vs-row {
+  flex-direction: row;
   align-items: center;
-  margin: 0 40px;
+  margin: 18px 0 24px 0;
+}
+
+.lobby__vs-line {
+  flex-grow: 1;
+  height: 1px;
+  background-color: var(--chopper-green-14);
 }
 
 .lobby__vs {
-  font-size: 160px;
-  color: var(--chopper-green);
+  font-size: 44px;
   letter-spacing: 12px;
-  text-shadow: 0 0 40px var(--chopper-green-55);
-  margin-top: 20px;
+  margin: 0 20px;
+  padding-left: 12px;
+  color: var(--chopper-green-45);
+}
+
+/* Panels: quiet glass, one hairline, a small head */
+.lobby-loadout,
+.lobby-chat {
+  padding: 14px 18px;
+  background-color: rgba(10, 14, 18, 0.7);
+  border-width: 1px;
+  border-color: var(--chopper-green-14);
+}
+
+.lobby-loadout {
+  margin-bottom: 16px;
 }
 
 .lobby-chat {
   flex-grow: 1;
-  align-self: stretch;
-  margin-top: 16px;
-  padding: 12px 16px;
-  border-width: 1px;
-  border-color: var(--chopper-green-45);
-  background-color: var(--chopper-deep-90);
   min-height: 200px;
 }
 
 .lobby-chat__head {
-  font-size: 14px;
+  font-size: 13px;
+  letter-spacing: 5px;
   color: var(--chopper-green-45);
-  letter-spacing: 4px;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 
 .lobby-chat__lines {
@@ -294,34 +352,35 @@
 }
 
 .lobby-chat__line {
-  font-size: 16px;
-  white-space: normal;
-  color: var(--chopper-text);
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.75);
   margin-bottom: 4px;
+  white-space: normal;
 }
 
 .lobby-chat__line--you {
-  color: var(--chopper-you);
+  color: var(--chopper-green);
 }
 
 .lobby-chat__entry {
   flex-direction: row;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .lobby-chat__input {
   flex-grow: 1;
   margin: 0;
-  font-size: 16px;
 }
 
 .lobby-chat__input > .unity-text-field__input {
-  background-color: rgba(0, 0, 0, 0.6);
-  border-width: 1px;
+  background-color: rgba(0, 0, 0, 0.35);
+  border-width: 0;
+  border-bottom-width: 1px;
+  border-color: var(--chopper-green-25);
   border-radius: 0;
-  border-color: var(--chopper-green-45);
   color: var(--chopper-text);
-  padding: 4px 8px;
+  font-size: 15px;
+  padding: 6px 10px;
 }
 
 .lobby-chat__input:focus > .unity-text-field__input {
@@ -329,28 +388,28 @@
 }
 
 .lobby-chat__send {
-  margin: 0 0 0 8px;
-  padding: 0 16px;
-  font-size: 16px;
+  margin: 0 0 0 10px;
+  padding: 0 18px;
+  font-size: 14px;
   letter-spacing: 3px;
   color: var(--chopper-green);
-  background-color: var(--chopper-green-08);
+  background-color: rgba(0, 0, 0, 0);
   border-width: 1px;
-  border-color: var(--chopper-green-45);
+  border-color: var(--chopper-green-40);
   border-radius: 0;
 }
 
 .lobby-chat__send:hover {
-  background-color: var(--chopper-green-25);
+  background-color: var(--chopper-green-10);
 }
 
-/* Custom lobby: START (creator) and clickable slots */
+/* Custom lobby: the creator's START, and clickable slots */
 .lobby__start {
   display: none;
-  margin: 0 0 0 24px;
-  padding: 4px 28px;
-  font-size: 22px;
-  letter-spacing: 4px;
+  margin: 0 0 0 18px;
+  padding: 5px 30px;
+  font-size: 18px;
+  letter-spacing: 6px;
   color: var(--chopper-deep);
   background-color: var(--chopper-green);
   border-width: 0;
@@ -358,7 +417,7 @@
 }
 
 .lobby__start:hover {
-  background-color: var(--chopper-text);
+  background-color: var(--chopper-green-90);
 }
 
 .lobby-card--clickable {
@@ -366,60 +425,55 @@
 }
 
 .lobby-card--add:hover {
-  border-color: var(--chopper-green);
   background-color: var(--chopper-green-08);
+  border-color: var(--chopper-green-40);
+}
+
+.lobby-card--add:hover .lobby-card__name {
+  color: var(--chopper-green);
 }
 
 .lobby-card--removable:hover {
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
 /* Loadout picker */
-.lobby-loadout {
-  align-self: stretch;
-  margin-top: 8px;
-  padding: 10px 16px;
-  border-width: 1px;
-  border-color: var(--chopper-green-45);
-  background-color: var(--chopper-deep-90);
-}
-
 .lobby-loadout__row {
   flex-direction: row;
   align-items: center;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .lobby-loadout__label {
-  width: 96px;
-  font-size: 14px;
+  width: 90px;
+  font-size: 13px;
   letter-spacing: 3px;
   color: var(--chopper-green-45);
 }
 
 .lobby-loadout__value {
   flex-grow: 1;
-  font-size: 18px;
+  font-size: 17px;
   letter-spacing: 2px;
-  -unity-text-align: middle-center;
   color: var(--chopper-text);
+  -unity-text-align: middle-center;
 }
 
 .lobby-loadout__step {
-  width: 32px;
-  height: 28px;
+  width: 30px;
+  height: 26px;
   margin: 0;
   padding: 0;
-  font-size: 20px;
+  font-size: 18px;
   color: var(--chopper-green);
-  background-color: var(--chopper-green-08);
+  background-color: rgba(0, 0, 0, 0);
   border-width: 1px;
+  border-color: var(--chopper-green-25);
   border-radius: 0;
-  border-color: var(--chopper-green-45);
 }
 
 .lobby-loadout__step:hover {
-  background-color: var(--chopper-green-25);
+  background-color: var(--chopper-green-10);
 }
 
 .lobby-loadout--locked .lobby-loadout__step {
@@ -430,18 +484,18 @@
   color: var(--chopper-green-45);
 }
 
-/* Corner deco numbers */
+/* Corner decoration */
 .lobby__deco {
   position: absolute;
-  bottom: 24px;
-  font-size: 14px;
-  color: var(--chopper-green-45);
+  bottom: 28px;
+  font-size: 12px;
+  opacity: 0.5;
 }
 
 .lobby__deco--left {
-  left: 80px;
+  left: 96px;
 }
 
 .lobby__deco--right {
-  right: 80px;
+  right: 96px;
 }

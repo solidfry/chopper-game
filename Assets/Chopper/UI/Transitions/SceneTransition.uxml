@@ -12,7 +12,7 @@
     </ui:VisualElement>
     <!-- A terminal log in the bottom left (owner, 26 Nov: "displayed like Claude would"): a prompt line, a bullet with
          the destination, then the briefing as indented result lines; the values type in. No tagline or rules. -->
-    <ui:VisualElement class="terminal" picking-mode="Ignore">
+    <ui:VisualElement class="terminal chopper-safe-frame" picking-mode="Ignore">
       <ui:VisualElement name="info" class="terminal__block" picking-mode="Ignore">
         <ui:VisualElement class="terminal__line" picking-mode="Ignore">
           <ui:Label text="&gt;" class="terminal__mark terminal__mark--prompt chopper-body" picking-mode="Ignore" />
@@ -46,6 +46,6 @@
         </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>
-    <ui:Label name="code" text="" class="transition__code chopper-deco-dot" />
+    <ui:Label name="code" text="" class="transition__code chopper-deco-dot chopper-safe-frame" />
   </ui:VisualElement>
 </ui:UXML>
