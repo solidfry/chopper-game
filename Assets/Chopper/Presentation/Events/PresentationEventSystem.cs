@@ -26,6 +26,7 @@ namespace Chopper.Presentation.Events
         private EntityQuery _xpAwards;
         private EntityQuery _matchStates;
         private EntityQuery _teamScores;
+        private EntityQuery _lobbyChat;
         private EntityQuery _matchStats;
         private EntityQuery _remoteRockets;
         private EntityQuery _localRockets;
@@ -51,6 +52,7 @@ namespace Chopper.Presentation.Events
             _xpAwards = Rpc<XpAwardRpc>();
             _matchStates = Rpc<MatchStateRpc>();
             _teamScores = Rpc<TeamScoreRpc>();
+            _lobbyChat = Rpc<LobbyChatRpc>();
             _matchStats = Rpc<MatchStatsRpc>();
             _remoteRockets = Rpc<RocketLaunchRpc>();
             _localRockets = GetEntityQuery(ComponentType.ReadOnly<LocalRocketLaunch>());
@@ -82,6 +84,7 @@ namespace Chopper.Presentation.Events
             EntityManager.DestroyEntity(_xpAwards);
             EntityManager.DestroyEntity(_matchStates);
             EntityManager.DestroyEntity(_teamScores);
+            EntityManager.DestroyEntity(_lobbyChat);
             EntityManager.DestroyEntity(_matchStats);
             EntityManager.DestroyEntity(_remoteRockets);
             EntityManager.DestroyEntity(_localRockets);
@@ -131,7 +134,7 @@ namespace Chopper.Presentation.Events
             // Match state first, so scores and kills land in the right match.
             foreach (var rpc in SystemAPI.Query<RefRO<MatchStateRpc>>().WithAll<ReceiveRpcCommandRequest>())
                 events.Publish(new MatchStateChanged((MatchPhase)rpc.ValueRO.Phase, rpc.ValueRO.TimeRemaining, rpc.ValueRO.WinnerNetworkId,
-                    (MatchMode)rpc.ValueRO.Mode, rpc.ValueRO.TeamCount, rpc.ValueRO.WinnerTeam));
+                    (MatchMode)rpc.ValueRO.Mode, rpc.ValueRO.TeamCount, rpc.ValueRO.WinnerTeam, rpc.ValueRO.LobbySize));
             foreach (var rpc in SystemAPI.Query<RefRO<TeamScoreRpc>>().WithAll<ReceiveRpcCommandRequest>())
                 events.Publish(new TeamScoreChanged(rpc.ValueRO.Team, rpc.ValueRO.Score));
             foreach (var rpc in SystemAPI.Query<RefRO<MatchStatsRpc>>().WithAll<ReceiveRpcCommandRequest>())
@@ -143,6 +146,8 @@ namespace Chopper.Presentation.Events
             foreach (var rpc in SystemAPI.Query<RefRO<KillFeedRpc>>().WithAll<ReceiveRpcCommandRequest>())
                 events.Publish(new PlayerKilled(rpc.ValueRO.KillerNetworkId, rpc.ValueRO.VictimNetworkId, rpc.ValueRO.Weapon.ToString(),
                     (DamageKind)rpc.ValueRO.Kind, rpc.ValueRO.ByNonPlayer, rpc.ValueRO.NonPlayerTeam));
+            foreach (var rpc in SystemAPI.Query<RefRO<LobbyChatRpc>>().WithAll<ReceiveRpcCommandRequest>())
+                events.Publish(new LobbyChatReceived(rpc.ValueRO.NetworkId, rpc.ValueRO.Text.ToString()));
             foreach (var rpc in SystemAPI.Query<RefRO<RespawnTimeRpc>>().WithAll<ReceiveRpcCommandRequest>())
                 events.Publish(new RespawnCountdown(rpc.ValueRO.Seconds));
             foreach (var rpc in SystemAPI.Query<RefRO<XpAwardRpc>>().WithAll<ReceiveRpcCommandRequest>())

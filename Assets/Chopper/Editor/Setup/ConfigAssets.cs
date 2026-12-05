@@ -17,6 +17,7 @@ namespace Chopper.Editor.Setup
         private const string HudLayoutPath = "Assets/Chopper/UI/Hud/ChopperHud.uxml";
         private const string OptionsLayoutPath = "Assets/Chopper/UI/Options/OptionsMenu.uxml";
         private const string ResultsLayoutPath = "Assets/Chopper/UI/Results/MatchResults.uxml";
+        private const string LobbyLayoutPath = "Assets/Chopper/UI/Lobby/Lobby.uxml";
         private const string CameraSettingsPath = "Assets/Chopper/Data/Camera/CameraSettings.asset";
         private const string SpeedLineShaderPath = "Assets/Chopper/Presentation/Camera/SpeedLine.shader";
         private const string VisionGlowShaderPath = "Assets/Chopper/Presentation/Camera/VisionGlow.shader";
@@ -70,6 +71,8 @@ namespace Chopper.Editor.Setup
 
             if (config.ResultsLayout == null)
                 config.SetResults(AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(ResultsLayoutPath));
+            if (config.LobbyLayout == null)
+                config.SetLobby(AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(LobbyLayoutPath));
 
             if (config.CockpitScreensLayout == null || config.CockpitScreensPanel == null)
                 config.SetCockpitScreens(

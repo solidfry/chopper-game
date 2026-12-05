@@ -40,6 +40,7 @@ namespace Chopper.Presentation.Config
         [SerializeField] private VisualTreeAsset hudLayout;
         [SerializeField, Tooltip("In-game options overlay (Escape).")] private VisualTreeAsset optionsLayout;
         [SerializeField, Tooltip("End-of-match screen (stats, awards, XP). Setup links it.")] private VisualTreeAsset resultsLayout;
+        [SerializeField, Tooltip("Pre-match lobby screen of a public server (players, time, chat). Setup links it.")] private VisualTreeAsset lobbyLayout;
         [SerializeField, Tooltip("Retro HUD look: presets, intensities, gameplay reactions. Empty = plain UI HUD.")]
         private HudLookSettings hudLook;
         [SerializeField, Tooltip("Hangar screen (loadout and skin). Setup step 7 links it.")] private VisualTreeAsset hangarLayout;
@@ -74,6 +75,7 @@ namespace Chopper.Presentation.Config
         public VisualTreeAsset HudLayout => hudLayout;
         public VisualTreeAsset OptionsLayout => optionsLayout;
         public VisualTreeAsset ResultsLayout => resultsLayout;
+        public VisualTreeAsset LobbyLayout => lobbyLayout;
         public HudLookSettings HudLook => hudLook;
         public VisualTreeAsset HangarLayout => hangarLayout;
         public VisualTreeAsset HomeLayout => homeLayout;
@@ -98,6 +100,7 @@ namespace Chopper.Presentation.Config
             Require(hudLayout, "HUD layout", problems);
             Require(optionsLayout, "options layout", problems);
             Require(resultsLayout, "match results layout", problems);
+            Require(lobbyLayout, "lobby layout", problems);
             Require(hudLook, "HUD look settings", problems);
             Require(cockpitScreensLayout, "cockpit screens layout", problems);
             Require(cockpitScreensPanel, "cockpit screens panel settings", problems);
@@ -160,6 +163,7 @@ namespace Chopper.Presentation.Config
 
         /// <summary>Editor only: used by the setup tool.</summary>
         public void SetResults(VisualTreeAsset layout) => resultsLayout = layout;
+        public void SetLobby(VisualTreeAsset layout) => lobbyLayout = layout;
 
         /// <summary>Editor only: used by the home screen step.</summary>
         public void SetHome(VisualTreeAsset layout) => homeLayout = layout;

@@ -75,6 +75,7 @@ namespace Chopper.Presentation.Bridge
             var progression = config != null ? config.Progression : null;
             Profile = new ProfileService(new PrefsProfileStore(new PlayerPrefsHangarPrefs()), progression);
             Results = new MatchResultsModel(Match, Profile, progression, LocalFlight);
+            Lobby = new Lobby.LobbyModel(Match);
             if (cameraRig != null && config != null) cameraRig.UseSettings(config.Camera);
 
             _owned.Add(new CombatFeedback(this));
@@ -127,6 +128,8 @@ namespace Chopper.Presentation.Bridge
         public MatchHudModel Match { get; } = new();
         /// <summary>End-of-match screen: stats, awards, XP (<see cref="Feedback.MatchFeedback"/> fills it).</summary>
         public MatchResultsModel Results { get; }
+        /// <summary>Pre-match lobby screen of a public server: players, time left, chat (<see cref="Feedback.MatchFeedback"/> fills it).</summary>
+        public Lobby.LobbyModel Lobby { get; }
         /// <summary>The player's lifetime record: XP, totals, awards, achievements (local saves until Cloud Save).</summary>
         public ProfileService Profile { get; }
         /// <summary>Name and avatar (local now, Steam later).</summary>
@@ -488,6 +491,7 @@ namespace Chopper.Presentation.Bridge
             UpdateOptics(unscaledDeltaTime);
             Match.Tick(deltaTime);
             Results.Tick(unscaledDeltaTime);
+            Lobby.Tick(unscaledDeltaTime);
             HudLook.CockpitView = CameraRig != null && CameraRig.HidesOwnChopper;
             HudLook.Tick(unscaledDeltaTime);
         }

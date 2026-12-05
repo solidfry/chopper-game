@@ -1,0 +1,49 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:home="Chopper.UI.Home" editor-extension-mode="False">
+  <Style src="Lobby.uss" />
+  <!-- Pre-match lobby of a public server (LobbyView, Docs/LobbyDesign.md; owner's Figma frame "Lobby"):
+       title and the time left, the two team columns of player cards with VS between them, and the chat.
+       Cards are made from code (LobbyView.Fill). -->
+  <ui:VisualElement name="lobby" class="lobby lobby--hidden">
+    <ui:VisualElement class="lobby__shade" picking-mode="Ignore" />
+    <ui:VisualElement class="lobby__glow" picking-mode="Ignore" />
+    <home:CodecScan name="scan" class="lobby__scan" picking-mode="Ignore" />
+
+    <ui:VisualElement class="lobby__frame">
+      <ui:VisualElement class="lobby__head" picking-mode="Ignore">
+        <ui:Label text="// MATCHMAKING" class="lobby__kicker chopper-title" picking-mode="Ignore" />
+        <ui:Label text="LOBBY" class="lobby__title chopper-title" picking-mode="Ignore" />
+        <ui:VisualElement class="lobby__status-row" picking-mode="Ignore">
+          <ui:Label name="status" text="WAITING FOR PILOTS 1/8" class="lobby__status chopper-title" picking-mode="Ignore" />
+          <ui:Label name="timer" text="2:00" class="lobby__timer chopper-title" picking-mode="Ignore" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+
+      <ui:VisualElement class="lobby__body">
+        <ui:VisualElement class="lobby-team lobby-team--left" picking-mode="Ignore">
+          <ui:Label name="team-left-name" text="TEAM A" class="lobby-team__name chopper-title" picking-mode="Ignore" />
+          <ui:VisualElement name="team-left" class="lobby-team__cards" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement class="lobby__centre">
+          <ui:Label text="VS" class="lobby__vs chopper-title" picking-mode="Ignore" />
+          <ui:VisualElement class="lobby-chat">
+            <ui:Label text="// COMMS" class="lobby-chat__head chopper-title" picking-mode="Ignore" />
+            <ui:ScrollView name="chat-lines" class="lobby-chat__lines" mode="Vertical" />
+            <ui:VisualElement class="lobby-chat__entry">
+              <ui:TextField name="chat-input" max-length="120" class="lobby-chat__input chopper-body" />
+              <ui:Button name="chat-send" text="SEND" class="lobby-chat__send chopper-title" />
+            </ui:VisualElement>
+          </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="lobby-team lobby-team--right" picking-mode="Ignore">
+          <ui:Label name="team-right-name" text="TEAM B" class="lobby-team__name chopper-title" picking-mode="Ignore" />
+          <ui:VisualElement name="team-right" class="lobby-team__cards" picking-mode="Ignore" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+
+    <ui:Label text="0451-K7" class="lobby__deco lobby__deco--left chopper-deco-seven" picking-mode="Ignore" />
+    <ui:Label text="AWN//LOBBY" class="lobby__deco lobby__deco--right chopper-deco-seven" picking-mode="Ignore" />
+  </ui:VisualElement>
+</ui:UXML>

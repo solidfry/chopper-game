@@ -63,6 +63,8 @@ namespace Chopper.Simulation.Match
         public Unity.Collections.FixedList64Bytes<int> TeamScores;
         /// <summary>Team Deathmatch winner; <see cref="TeamRules.None"/> = draw or still running.</summary>
         public byte WinnerTeam;
+        /// <summary>Lobby: players a full lobby has (<see cref="LobbyClock.Size"/>).</summary>
+        public byte LobbySize;
     }
 
     /// <summary>Server only, on a player entity (a connection or a server bot).</summary>
@@ -135,6 +137,8 @@ namespace Chopper.Simulation.Match
         /// <summary>Team modes: number of teams (0 in Free For All). Scores come in <see cref="TeamScoreRpc"/>.</summary>
         public byte TeamCount;
         public byte WinnerTeam;
+        /// <summary>As <see cref="MatchState.LobbySize"/>.</summary>
+        public byte LobbySize;
     }
 
     /// <summary>One team's kills: sent when it changes, and all of them to a player who joins.</summary>

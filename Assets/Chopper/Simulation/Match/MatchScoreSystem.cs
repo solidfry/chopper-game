@@ -115,6 +115,7 @@ namespace Chopper.Simulation.Match
                 // Lobby: wait for a full lobby (then the short countdown) or the end of the wait time.
                 var humans = SystemAPI.QueryBuilder().WithAll<PlayerId, NetworkId>().Build().CalculateEntityCount();
                 var size = LobbyClock.Size(match.Mode, teamCount, rules.Lobby);
+                match.LobbySize = (byte)System.Math.Min(size, 255);
                 match.TimeRemaining = rules.Lobby.Enabled
                     ? LobbyClock.Step(match.TimeRemaining, humans, size, rules.Lobby, SystemAPI.Time.DeltaTime)
                     : 0f;
@@ -271,6 +272,7 @@ namespace Chopper.Simulation.Match
             Mode = (byte)match.Mode,
             TeamCount = (byte)match.TeamScores.Length,
             WinnerTeam = match.WinnerTeam,
+            LobbySize = match.LobbySize,
         };
 
         private static void Broadcast<T>(EntityCommandBuffer ecb, T rpc) where T : unmanaged, IRpcCommand

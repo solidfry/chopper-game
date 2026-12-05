@@ -102,6 +102,18 @@ namespace Chopper.Presentation.Events
         public RespawnCountdown(float seconds) => Seconds = seconds;
     }
 
+    /// <summary>A lobby chat line from the server.</summary>
+    public readonly struct LobbyChatReceived
+    {
+        public readonly int NetworkId;
+        public readonly string Text;
+        public LobbyChatReceived(int networkId, string text)
+        {
+            NetworkId = networkId;
+            Text = text;
+        }
+    }
+
     public readonly struct MatchStateChanged
     {
         public readonly MatchPhase Phase;
@@ -112,9 +124,12 @@ namespace Chopper.Presentation.Events
         public readonly int TeamCount;
         /// <summary>Team modes: the winning team; 0 = draw or still running.</summary>
         public readonly byte WinnerTeam;
+        /// <summary>Lobby: players a full lobby has.</summary>
+        public readonly int LobbySize;
         public MatchStateChanged(MatchPhase phase, float timeRemaining, int winner, MatchMode mode = MatchMode.FreeForAll,
-            int teamCount = 0, byte winnerTeam = 0)
+            int teamCount = 0, byte winnerTeam = 0, int lobbySize = 0)
         {
+            LobbySize = lobbySize;
             Phase = phase;
             TimeRemaining = timeRemaining;
             WinnerNetworkId = winner;

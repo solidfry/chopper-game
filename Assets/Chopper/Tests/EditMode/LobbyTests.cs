@@ -57,3 +57,60 @@ namespace Chopper.Tests
         }
     }
 }
+
+namespace Chopper.Tests
+{
+    public class LobbyModelTests
+    {
+        private static Chopper.Presentation.Lobby.LobbyModel Model(out Chopper.Presentation.Hud.MatchHudModel match)
+        {
+            match = new Chopper.Presentation.Hud.MatchHudModel();
+            return new Chopper.Presentation.Lobby.LobbyModel(match);
+        }
+
+        [Test]
+        public void ShowsOnlyInTheLobbyPhase()
+        {
+            var lobby = Model(out _);
+            lobby.SetMatch(MatchPhase.Lobby, 120f, MatchMode.TeamDeathmatch, 2, 8);
+            Assert.IsTrue(lobby.Visible);
+            lobby.SetMatch(MatchPhase.InProgress, 600f, MatchMode.TeamDeathmatch, 2, 8);
+            Assert.IsFalse(lobby.Visible);
+        }
+
+        [Test]
+        public void EmptyPlaces_PerTeam()
+        {
+            var lobby = Model(out _);
+            lobby.SetMatch(MatchPhase.Lobby, 120f, MatchMode.TeamDeathmatch, 2, 8);
+            lobby.ApplyPlayer(1, 1);
+            lobby.ApplyPlayer(2, 2);
+            lobby.ApplyPlayer(3, 1);
+            Assert.AreEqual(2, lobby.EmptyOf(1));
+            Assert.AreEqual(3, lobby.EmptyOf(2));
+            lobby.RemovePlayer(3);
+            Assert.AreEqual(3, lobby.EmptyOf(1));
+        }
+
+        [Test]
+        public void Chat_QueuesOnlyInTheLobby_AndTrims()
+        {
+            var lobby = Model(out _);
+            lobby.Send("hi");
+            Assert.IsFalse(lobby.TakeOutgoing(out _));
+            lobby.SetMatch(MatchPhase.Lobby, 120f, MatchMode.FreeForAll, 0, 8);
+            lobby.Send("  hello  ");
+            Assert.IsTrue(lobby.TakeOutgoing(out var text));
+            Assert.AreEqual("hello", text);
+        }
+
+        [Test]
+        public void Timer_CountsDownBetweenServerUpdates()
+        {
+            var lobby = Model(out _);
+            lobby.SetMatch(MatchPhase.Lobby, 10f, MatchMode.FreeForAll, 0, 8);
+            lobby.Tick(2.5f);
+            Assert.AreEqual(7.5f, lobby.SecondsLeft, 1e-4f);
+        }
+    }
+}

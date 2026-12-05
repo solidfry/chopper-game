@@ -16,10 +16,23 @@ namespace Chopper.Presentation.Feedback
             var events = context.Events;
             _subscriptions = new[]
             {
-                events.Subscribe<LocalPlayerIdentified>(m => context.Match.SetLocalPlayer(m.NetworkId)),
-                events.Subscribe<ScoreChanged>(m => context.Match.ApplyScore(m.NetworkId, m.Kills, m.Deaths, m.Team)),
+                events.Subscribe<LocalPlayerIdentified>(m =>
+                {
+                    context.Match.SetLocalPlayer(m.NetworkId);
+                    context.Lobby.SetLocalPlayer(m.NetworkId);
+                }),
+                events.Subscribe<ScoreChanged>(m =>
+                {
+                    context.Match.ApplyScore(m.NetworkId, m.Kills, m.Deaths, m.Team);
+                    context.Lobby.ApplyPlayer(m.NetworkId, m.Team);
+                }),
                 events.Subscribe<TeamScoreChanged>(m => context.Match.SetTeamScore(m.Team, m.Score)),
-                events.Subscribe<PlayerLeft>(m => context.Match.RemovePlayer(m.NetworkId)),
+                events.Subscribe<PlayerLeft>(m =>
+                {
+                    context.Match.RemovePlayer(m.NetworkId);
+                    context.Lobby.RemovePlayer(m.NetworkId);
+                }),
+                events.Subscribe<LobbyChatReceived>(m => context.Lobby.AddLine(m.NetworkId, m.Text)),
                 events.Subscribe<PlayerKilled>(m => context.Match.AddKill(m.KillerNetworkId, m.VictimNetworkId, m.Weapon, m.Kind, m.ByNonPlayer, m.NonPlayerTeam)),
                 events.Subscribe<RespawnCountdown>(m => context.Match.SetRespawnCountdown(m.Seconds)),
                 events.Subscribe<MatchStateChanged>(OnMatchState),
@@ -46,6 +59,7 @@ namespace Chopper.Presentation.Feedback
             var wasOver = _context.Match.BannerVisible;
             _context.Match.SetMatch(state.Phase, state.TimeRemaining, state.WinnerNetworkId, state.Mode, state.TeamCount, state.WinnerTeam);
             _context.Results.SetMatch(state.Phase, state.WinnerNetworkId);
+            _context.Lobby.SetMatch(state.Phase, state.TimeRemaining, state.Mode, state.TeamCount, state.LobbySize);
 
             var sounds = _context.Sounds;
             if (!wasOver && _context.Match.BannerVisible && sounds != null)

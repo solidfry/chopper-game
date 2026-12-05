@@ -685,7 +685,7 @@ namespace Chopper.Presentation.Hud
         /// "VIPER 3" with a pilot (several players may fly the same pilot); else "PILOT 3". The one place names are made:
         /// Steam names come in here later (plan section 6, "NAME [VIPER]").
         /// </summary>
-        private string PlayerName(int networkId) =>
+        public string PlayerName(int networkId) =>
             _names.TryGetValue(networkId, out var name) && !string.IsNullOrEmpty(name) ? name
             : _callSigns.TryGetValue(networkId, out var sign) && !string.IsNullOrEmpty(sign) ? $"{sign} {networkId}"
             : $"PILOT {networkId}";

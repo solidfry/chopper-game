@@ -36,6 +36,7 @@ namespace Chopper.Editor.Setup
             EnsureHud(config, bridge);
             EnsureOptions(config, bridge);
             EnsureResults(config, bridge);
+            EnsureLobby(config, bridge);
             EnsureCockpitScreens(config, bridge);
             EditorSceneManager.MarkSceneDirty(bridge.gameObject.scene);
             Selection.activeGameObject = bridge.gameObject;
@@ -146,6 +147,39 @@ namespace Chopper.Editor.Setup
             var sounds = go.GetComponent<UISoundBinder>();
             if (sounds == null) sounds = Undo.AddComponent<UISoundBinder>(go);
             Undo.RecordObject(sounds, "Configure Match Results");
+            sounds.SetBridge(bridge);
+
+            EditorUtility.SetDirty(panel);
+            EditorUtility.SetDirty(view);
+            EditorUtility.SetDirty(sounds);
+        }
+
+        /// <summary>Pre-match lobby screen: its own flat panel, over the results (a lobby never shows with them).</summary>
+        private static void EnsureLobby(GameConfig config, PresentationBridge bridge)
+        {
+            var view = Object.FindAnyObjectByType<Chopper.UI.Lobby.LobbyView>(FindObjectsInactive.Include);
+            GameObject go;
+            if (view != null)
+            {
+                go = view.gameObject;
+            }
+            else
+            {
+                go = new GameObject("Lobby");
+                Undo.RegisterCreatedObjectUndo(go, "Add Lobby");
+            }
+
+            var panel = EnsurePanelRenderer(go, config != null ? config.PanelSettings : null, config != null ? config.LobbyLayout : null,
+                sortingOrder: 52);
+
+            view = go.GetComponent<Chopper.UI.Lobby.LobbyView>();
+            if (view == null) view = Undo.AddComponent<Chopper.UI.Lobby.LobbyView>(go);
+            Undo.RecordObject(view, "Configure Lobby");
+            view.SetBridge(bridge);
+
+            var sounds = go.GetComponent<UISoundBinder>();
+            if (sounds == null) sounds = Undo.AddComponent<UISoundBinder>(go);
+            Undo.RecordObject(sounds, "Configure Lobby");
             sounds.SetBridge(bridge);
 
             EditorUtility.SetDirty(panel);

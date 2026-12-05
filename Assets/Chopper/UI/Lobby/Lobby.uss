@@ -1,0 +1,333 @@
+/* Pre-match lobby (Lobby.uxml). From the owner's Figma frame "Lobby" (1920 x 1080): two columns of 594 x 91 player
+   cards with a VS between them. Team colours are the game's (owner, 5 Dec): your team ally blue, enemies red, your
+   own card green. Cards: dark fill, 2px border, a soft glow, white corner ticks. */
+
+.lobby {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  opacity: 1;
+  transition-property: opacity;
+  transition-duration: 0.35s;
+}
+
+.lobby--hidden {
+  display: none;
+  opacity: 0;
+}
+
+.lobby__shade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgb(0, 0, 0);
+}
+
+/* The faint green-to-cyan wash of the Figma frame (7 %). */
+.lobby__glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 255, 148, 0.05);
+}
+
+.lobby__scan {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  opacity: 0.45;
+}
+
+.lobby__frame {
+  flex-grow: 1;
+  padding: 56px 80px 64px 80px;
+}
+
+/* Head */
+.lobby__kicker {
+  font-size: 18px;
+  color: var(--chopper-you-45);
+  letter-spacing: 4px;
+}
+
+.lobby__title {
+  font-size: 72px;
+  color: var(--chopper-you);
+  letter-spacing: 10px;
+  margin-top: 4px;
+  text-shadow: 0 0 18px rgba(0, 255, 148, 0.6);
+}
+
+.lobby__status-row {
+  flex-direction: row;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.lobby__status {
+  font-size: 22px;
+  color: var(--chopper-text);
+  letter-spacing: 3px;
+}
+
+.lobby__timer {
+  font-size: 22px;
+  color: var(--chopper-yellow);
+  letter-spacing: 3px;
+  margin-left: 24px;
+  -unity-text-align: middle-left;
+}
+
+.lobby__timer--full {
+  color: var(--chopper-you);
+}
+
+/* Body: team, centre, team */
+.lobby__body {
+  flex-grow: 1;
+  flex-direction: row;
+  margin-top: 36px;
+}
+
+.lobby-team {
+  width: 594px;
+  flex-shrink: 1;
+}
+
+.lobby-team__name {
+  font-size: 28px;
+  letter-spacing: 4px;
+  margin-bottom: 14px;
+}
+
+.lobby-team--right .lobby-team__name {
+  -unity-text-align: upper-right;
+}
+
+.lobby-team--ally .lobby-team__name {
+  color: var(--chopper-ally);
+  text-shadow: 0 0 12px rgba(77, 157, 255, 0.55);
+}
+
+.lobby-team--enemy .lobby-team__name {
+  color: var(--chopper-red);
+  text-shadow: 0 0 12px rgba(255, 60, 60, 0.55);
+}
+
+.lobby-team--none .lobby-team__name {
+  color: var(--chopper-you-45);
+}
+
+.lobby-team__cards {
+  flex-direction: column;
+}
+
+/* Player card */
+.lobby-card {
+  height: 91px;
+  margin-bottom: 21px;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 24px;
+  border-width: 2px;
+  background-color: rgb(28, 32, 40);
+}
+
+.lobby-team--right .lobby-card {
+  flex-direction: row-reverse;
+}
+
+.lobby-card--ally {
+  border-color: var(--chopper-ally);
+  background-color: rgb(24, 32, 46);
+}
+
+.lobby-card--enemy {
+  border-color: var(--chopper-red);
+  background-color: rgb(44, 26, 28);
+}
+
+.lobby-card--you {
+  border-color: var(--chopper-you);
+  background-color: rgb(20, 40, 32);
+}
+
+.lobby-card--empty {
+  border-color: rgba(216, 255, 233, 0.18);
+  background-color: rgba(28, 32, 30, 0.5);
+  opacity: 0.7;
+}
+
+/* White corner ticks, top-left and bottom-right. */
+.lobby-card__tick {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: rgb(255, 255, 255);
+}
+
+.lobby-card__tick--top {
+  left: -2px;
+  top: -2px;
+  border-left-width: 2px;
+  border-top-width: 2px;
+}
+
+.lobby-card__tick--bottom {
+  right: -2px;
+  bottom: -2px;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+}
+
+.lobby-card__avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 30px;
+  border-width: 2px;
+  border-color: rgba(216, 255, 233, 0.22);
+  background-color: rgba(216, 255, 233, 0.08);
+  flex-shrink: 0;
+}
+
+.lobby-card__text {
+  flex-grow: 1;
+  margin: 0 18px;
+}
+
+.lobby-team--right .lobby-card__text {
+  align-items: flex-end;
+}
+
+.lobby-card__name {
+  font-size: 26px;
+  letter-spacing: 3px;
+  color: var(--chopper-text);
+}
+
+.lobby-card--ally .lobby-card__name {
+  color: var(--chopper-ally);
+}
+
+.lobby-card--enemy .lobby-card__name {
+  color: var(--chopper-red);
+}
+
+.lobby-card--you .lobby-card__name {
+  color: var(--chopper-you);
+}
+
+.lobby-card--empty .lobby-card__name {
+  color: rgba(216, 255, 233, 0.45);
+}
+
+.lobby-card__sub {
+  font-size: 16px;
+  color: rgba(216, 255, 233, 0.6);
+  margin-top: 2px;
+}
+
+.lobby-card__level {
+  font-size: 18px;
+  color: var(--chopper-text);
+  letter-spacing: 2px;
+}
+
+/* Centre: VS and the chat */
+.lobby__centre {
+  flex-grow: 1;
+  align-items: center;
+  margin: 0 40px;
+}
+
+.lobby__vs {
+  font-size: 160px;
+  color: var(--chopper-you);
+  letter-spacing: 12px;
+  text-shadow: 0 0 40px rgba(0, 255, 148, 0.6);
+  margin-top: 20px;
+}
+
+.lobby-chat {
+  flex-grow: 1;
+  align-self: stretch;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-width: 1px;
+  border-color: var(--chopper-you-45);
+  background-color: var(--chopper-deep-90);
+  min-height: 200px;
+}
+
+.lobby-chat__head {
+  font-size: 14px;
+  color: var(--chopper-you-45);
+  letter-spacing: 4px;
+  margin-bottom: 6px;
+}
+
+.lobby-chat__lines {
+  flex-grow: 1;
+}
+
+.lobby-chat__line {
+  font-size: 16px;
+  white-space: normal;
+  color: var(--chopper-text);
+  margin-bottom: 4px;
+}
+
+.lobby-chat__line--you {
+  color: var(--chopper-you);
+}
+
+.lobby-chat__entry {
+  flex-direction: row;
+  margin-top: 8px;
+}
+
+.lobby-chat__input {
+  flex-grow: 1;
+  margin: 0;
+  font-size: 16px;
+}
+
+.lobby-chat__send {
+  margin: 0 0 0 8px;
+  padding: 0 16px;
+  font-size: 16px;
+  letter-spacing: 3px;
+  color: var(--chopper-you);
+  background-color: rgba(0, 255, 148, 0.08);
+  border-width: 1px;
+  border-color: var(--chopper-you-45);
+  border-radius: 0;
+}
+
+.lobby-chat__send:hover {
+  background-color: rgba(0, 255, 148, 0.2);
+}
+
+/* Corner deco numbers */
+.lobby__deco {
+  position: absolute;
+  bottom: 24px;
+  font-size: 14px;
+  color: var(--chopper-you-45);
+}
+
+.lobby__deco--left {
+  left: 80px;
+}
+
+.lobby__deco--right {
+  right: 80px;
+}
