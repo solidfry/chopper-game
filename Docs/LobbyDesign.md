@@ -44,6 +44,7 @@ Ethnocentric fonts. Its code (`_LegacyNGO~/Networking/LobbyManager.cs`) is a stu
 
 ## Open questions for the owner
 
-1. Team colours: Figma uses cyan / yellow; the HUD uses blue for your team and red for enemies. Which one?
+1. ~~Team colours~~ **Decided (owner, 5 Dec):** the game's colours, not the Figma ones: your team blue, enemies red
+   (as the HUD and kill feed); your own card green. Use the theme's existing team colour variables.
 2. Lobby time limit before the round starts with bots or fewer players?
 3. Can players change loadout while in the lobby?
