@@ -83,6 +83,13 @@ custom-lobby step.
    the server keeps `PlayerCard` and sends `PlayerCardRpc` (name, Steam id, pilot, chassis, account XP) on join, on
    change and every 5 s (`PlayerCardSystem`). Avatars: `IAvatarSource` (`NoAvatars` until a Steam source exists:
    Steamworks.NET is not installed, and `LocalIdentity` has no name or Steam id yet).
-4. Loadout change in the lobby (re-send the loadout until the lock).
-5. Matchmaker: `tdm` queue min 4 per team / backfill into the lobby.
+4. **Loadout (built 5 Dec):** chassis and pilot picker in the lobby (`LobbyLoadout`, unlocked only; saved build or
+   stock modules). `LobbyLoadoutRpc` → `LobbyLoadoutSystem` takes it until 3 s before the start and runs the unlock
+   gate again.
+5. **Matchmaker backfill (written 5 Dec, not deployed):** all queues have `backfillEnabled`. A server starts sooner
+   (FFA: 1 player after 10 s; TDM / CTN: 1 team after 10 s, up to 4 per team). The allocator passes the matchmaker's
+   backfill ticket as `BACKFILL_TICKET_ID`; `ServerBackfillSystem` approves it every 1 s while the lobby waits (so
+   later players join this server, up to 8) and deletes it when the match starts. Uses the server's service account
+   token (`CloudProgressClient.TokenAsync`). Needs: deploy the queues and the Cloud Code module, give the service
+   account a Matchmaker role if the approval is refused, rebuild and release the server.
 6. Custom lobbies (Relay, creator Start, click slots to add bots) and the server browser.

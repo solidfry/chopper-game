@@ -9,12 +9,18 @@
     "timeoutSeconds": 120,
     "matchLogic": {
       "name": "Rules",
-      "backfillEnabled": false,
+      "backfillEnabled": true,
       "matchDefinition": {
         "teams": [
           {
             "name": "squad",
-            "teamCount": { "min": 2, "max": 2 },
+            "teamCount": {
+              "min": 2,
+              "max": 2,
+              "relaxations": [
+                { "type": "RangeControl.ReplaceMin", "ageType": "Oldest", "value": 1, "atSeconds": 10 }
+              ]
+            },
             "playerCount": {
               "min": 1,
               "max": 4,

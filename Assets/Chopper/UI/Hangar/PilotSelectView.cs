@@ -27,6 +27,7 @@ namespace Chopper.UI.Hangar
         private readonly PresentationContext _context;
         private readonly Button _card;
         private readonly Label _cardMono;
+        private readonly VisualElement _cardPicture;
         private readonly Label _cardSign;
         private readonly Label _cardRole;
         private readonly VisualElement _screen;
@@ -60,6 +61,7 @@ namespace Chopper.UI.Hangar
             _context = context;
             _card = root.Q<Button>("pilot-card");
             _cardMono = root.Q<Label>("pilot-card-mono");
+            _cardPicture = root.Q("pilot-card-picture");
             _cardSign = root.Q<Label>("pilot-card-sign");
             _cardRole = root.Q<Label>("pilot-card-role");
             _screen = root.Q("pilot-select");
@@ -125,6 +127,14 @@ namespace Chopper.UI.Hangar
             var accent = selected?.Accent ?? new Color(0f, 1f, 0.58f, 0.35f);
             _card.style.borderLeftColor = accent;
             _cardMono.style.color = accent;
+            var portrait = selected?.Portrait;
+            if (_cardPicture != null)
+            {
+                _cardPicture.style.backgroundImage = portrait != null ? new StyleBackground(portrait) : new StyleBackground(StyleKeyword.None);
+                _cardPicture.style.borderTopColor = _cardPicture.style.borderBottomColor =
+                    _cardPicture.style.borderLeftColor = _cardPicture.style.borderRightColor = accent;
+            }
+            _cardMono.style.display = portrait != null ? DisplayStyle.None : DisplayStyle.Flex;
 
             var open = _model.IsOpen;
             var wasOpen = _open;

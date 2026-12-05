@@ -79,6 +79,11 @@ public sealed class EdgegapAllocator(IGameApiClient gameApi, ILogger<EdgegapAllo
                 // (server: MatchModeSource reads MATCH_MODE; TeamRules.ParseMode). Plan section 7, step 4.
                 new JObject { ["key"] = "MATCH_MODE", ["value"] = ModeOfQueue(request.MatchmakingResults.QueueName), ["is_hidden"] = false },
             };
+            // Backfill (lobby step 5): the matchmaker made a ticket for the free places; the server approves it while
+            // its lobby waits, so later players join this server (Chopper ServerBackfillSystem).
+            var backfill = BackfillTicket(request.MatchmakingResults.MatchProperties);
+            if (!string.IsNullOrEmpty(backfill))
+                environment.Add(new JObject { ["key"] = "BACKFILL_TICKET_ID", ["value"] = backfill, ["is_hidden"] = false });
             await AddServerAccount(context, environment);
 
             var body = new JObject
@@ -181,6 +186,16 @@ public sealed class EdgegapAllocator(IGameApiClient gameApi, ILogger<EdgegapAllo
     }
 
     /// <summary>Valid public IPs from the players' ticket custom data.</summary>
+    /// <summary>The match's backfill ticket id ("" = none). Key case as for the players (the properties are raw JSON).</summary>
+    internal static string BackfillTicket(Dictionary<string, object>? matchProperties)
+    {
+        if (matchProperties == null) return "";
+        foreach (var key in new[] { "BackfillTicketId", "backfillTicketId" })
+            if (matchProperties.TryGetValue(key, out var value) && value != null)
+                return (value is JToken token ? token.Value<string>() : value.ToString()) ?? "";
+        return "";
+    }
+
     private static IEnumerable<string> PlayerIps(Dictionary<string, object> matchProperties)
     {
         if (!matchProperties.TryGetValue("Players", out var players) || players is not JArray list) yield break;

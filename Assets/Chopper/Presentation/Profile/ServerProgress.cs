@@ -27,9 +27,13 @@ namespace Chopper.Presentation.Profile
         public readonly string SecretKey;
         /// <summary>The matchmaker's match id ("" on a server started by hand).</summary>
         public readonly string MatchId;
+        /// <summary>The matchmaker's backfill ticket for this match ("" = none: backfill off or the match was full).</summary>
+        public readonly string BackfillTicketId;
 
-        private ServerCloudConfig(string projectId, string environmentId, string keyId, string secretKey, string matchId)
+        private ServerCloudConfig(string projectId, string environmentId, string keyId, string secretKey, string matchId,
+            string backfillTicketId)
         {
+            BackfillTicketId = backfillTicketId;
             ProjectId = projectId;
             EnvironmentId = environmentId;
             KeyId = keyId;
@@ -41,7 +45,8 @@ namespace Chopper.Presentation.Profile
                              !string.IsNullOrEmpty(KeyId) && !string.IsNullOrEmpty(SecretKey);
 
         public static ServerCloudConfig FromEnvironment() => new(
-            Read("UGS_PROJECT_ID"), Read("UGS_ENVIRONMENT_ID"), Read("UGS_KEY_ID"), Read("UGS_SECRET_KEY"), Read("MATCH_ID"));
+            Read("UGS_PROJECT_ID"), Read("UGS_ENVIRONMENT_ID"), Read("UGS_KEY_ID"), Read("UGS_SECRET_KEY"), Read("MATCH_ID"),
+            Read("BACKFILL_TICKET_ID"));
 
         private static string Read(string name) => (Environment.GetEnvironmentVariable(name) ?? "").Trim();
     }
@@ -102,11 +107,21 @@ namespace Chopper.Presentation.Profile
             }
         }
 
-        private async UniTask<string> CallOnceAsync(string function, string parametersJson)
+        /// <summary>A service-account token for other Unity services (matchmaker backfill, <see cref="ServerBackfillSystem"/>).</summary>
+        public async UniTask<string> TokenAsync()
         {
             if (_token == null || Time.realtimeSinceStartupAsDouble - _tokenTime > TokenSeconds) await RefreshToken();
+            return _token;
+        }
+
+        /// <summary>Get a new token on the next call (after a refused one).</summary>
+        public void ForgetToken() => _token = null;
+
+        private async UniTask<string> CallOnceAsync(string function, string parametersJson)
+        {
+            await TokenAsync();
             var url = $"{RunUrl}/{_config.ProjectId}/modules/{Module}/{function}";
-            var reply = await Post(url, "{\"params\":" + parametersJson + "}", "Bearer " + _token);
+            var reply = await Send(UnityWebRequest.kHttpVerbPOST, url, "{\"params\":" + parametersJson + "}", "Bearer " + _token);
             var parsed = JsonUtility.FromJson<StringReply>(reply);
             return parsed != null ? parsed.output ?? "" : "";
         }
@@ -115,16 +130,17 @@ namespace Chopper.Presentation.Profile
         {
             var basic = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{_config.KeyId}:{_config.SecretKey}"));
             var url = $"{TokenUrl}?projectId={_config.ProjectId}&environmentId={_config.EnvironmentId}";
-            var reply = await Post(url, "{}", "Basic " + basic);
+            var reply = await Send(UnityWebRequest.kHttpVerbPOST, url, "{}", "Basic " + basic);
             var parsed = JsonUtility.FromJson<TokenReply>(reply);
             if (parsed == null || string.IsNullOrEmpty(parsed.accessToken)) throw new InvalidOperationException("The token exchange gave no token.");
             _token = parsed.accessToken;
             _tokenTime = Time.realtimeSinceStartupAsDouble;
         }
 
-        private static async UniTask<string> Post(string url, string json, string authorization)
+        /// <summary>One web call with a JSON body; returns the reply text. Throws on a failed call.</summary>
+        public static async UniTask<string> Send(string method, string url, string json, string authorization)
         {
-            using var request = new UnityWebRequest(url, UnityWebRequest.kHttpVerbPOST);
+            using var request = new UnityWebRequest(url, method);
             request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json));
             request.downloadHandler = new DownloadHandlerBuffer();
             request.timeout = TimeoutSeconds;

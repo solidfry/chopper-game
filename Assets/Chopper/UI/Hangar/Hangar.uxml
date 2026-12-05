@@ -34,13 +34,19 @@
       <ui:VisualElement class="hangar__header-group hangar__header-group--pilot">
         <ui:Label text="// PILOT" class="hangar__section chopper-title" />
         <!-- The locked-in pilot; click opens the pilot select screen (PilotSelectView) -->
+        <!-- Redesign (owner, 5 Dec: the old one broke): picture and name on top, a full-width CHANGE strip under them,
+             as the chassis cards. Long names cut with "…" instead of running into the strip. -->
         <ui:Button name="pilot-card" class="hangar-pilot">
-          <ui:Label name="pilot-card-mono" class="hangar-pilot__mono chopper-title" picking-mode="Ignore" />
-          <ui:VisualElement class="hangar-pilot__text" picking-mode="Ignore">
-            <ui:Label name="pilot-card-sign" class="hangar-pilot__sign chopper-title" picking-mode="Ignore" />
-            <ui:Label name="pilot-card-role" class="hangar-pilot__role" picking-mode="Ignore" />
+          <ui:VisualElement class="hangar-pilot__top" picking-mode="Ignore">
+            <ui:VisualElement name="pilot-card-picture" class="hangar-pilot__picture" picking-mode="Ignore">
+              <ui:Label name="pilot-card-mono" class="hangar-pilot__mono chopper-title" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="hangar-pilot__text" picking-mode="Ignore">
+              <ui:Label name="pilot-card-sign" class="hangar-pilot__sign chopper-title" picking-mode="Ignore" />
+              <ui:Label name="pilot-card-role" class="hangar-pilot__role" picking-mode="Ignore" />
+            </ui:VisualElement>
           </ui:VisualElement>
-          <ui:Label text="CHANGE &gt;" class="hangar-pilot__change" picking-mode="Ignore" />
+          <ui:Label text="CHANGE PILOT &gt;" class="hangar-pilot__change chopper-title" picking-mode="Ignore" />
         </ui:Button>
       </ui:VisualElement>
       <ui:VisualElement class="hangar__header-group hangar__header-group--builds">

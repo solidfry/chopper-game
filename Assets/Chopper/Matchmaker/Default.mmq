@@ -9,7 +9,7 @@
     "timeoutSeconds": 120,
     "matchLogic": {
       "name": "Rules",
-      "backfillEnabled": false,
+      "backfillEnabled": true,
       "matchDefinition": {
         "teams": [
           {
@@ -19,7 +19,7 @@
               "min": 2,
               "max": 8,
               "relaxations": [
-                { "type": "RangeControl.ReplaceMin", "ageType": "Oldest", "value": 1, "atSeconds": 20 }
+                { "type": "RangeControl.ReplaceMin", "ageType": "Oldest", "value": 1, "atSeconds": 10 }
               ]
             }
           }

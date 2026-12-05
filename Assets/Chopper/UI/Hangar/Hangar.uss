@@ -821,53 +821,89 @@
 /* ---- Pilot card (overview, left) ---- */
 
 .hangar-pilot {
-  flex-direction: row;
-  align-items: center;
-  height: 58px;
-  margin: 0 0 4px 0;
-  padding: 4px 10px 4px 4px;
+  flex-direction: column;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
   background-color: rgba(0, 0, 0, 0.4);
   border-width: var(--chopper-border-width);
   border-left-width: 3px;
   border-color: var(--chopper-green-faint);
   border-radius: 0;
+  overflow: hidden;
 }
 
 .hangar-pilot:hover {
   background-color: var(--chopper-green-08);
 }
 
+.hangar-pilot__top {
+  flex-direction: row;
+  align-items: center;
+  padding: 6px 8px 6px 6px;
+}
+
+/* Portrait texture when the pilot has one, else the monogram. */
+.hangar-pilot__picture {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  margin-right: 10px;
+  background-color: rgba(0, 0, 0, 0.55);
+  border-width: 1px;
+  border-color: var(--chopper-green-faint);
+  -unity-background-scale-mode: scale-and-crop;
+  justify-content: center;
+}
+
 .hangar-pilot__mono {
-  width: 48px;
-  height: 48px;
-  font-size: 22px;
+  font-size: 18px;
   -unity-text-align: middle-center;
   color: var(--chopper-green);
-  background-color: rgba(0, 0, 0, 0.55);
-  margin-right: 10px;
   padding: 0;
+  margin: 0;
 }
 
 .hangar-pilot__text {
   flex-grow: 1;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.hangar-pilot__sign,
+.hangar-pilot__role {
+  padding: 0;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hangar-pilot__sign {
-  font-size: 18px;
+  font-size: 16px;
   color: var(--chopper-text);
-  padding: 0;
 }
 
 .hangar-pilot__role {
   font-size: 11px;
   color: var(--chopper-green-dim);
-  padding: 0;
 }
 
 .hangar-pilot__change {
+  margin: 0;
+  padding: 3px 8px;
   font-size: 11px;
+  letter-spacing: 1px;
+  -unity-text-align: middle-right;
   color: var(--chopper-yellow);
-  padding: 0;
+  background-color: rgba(0, 0, 0, 0.35);
+  border-top-width: 1px;
+  border-color: var(--chopper-green-faint);
+}
+
+.hangar-pilot:hover .hangar-pilot__change {
+  color: var(--chopper-text);
 }
 
 /* ---- Pilot select (fighting-game style) ---- */
