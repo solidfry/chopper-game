@@ -222,6 +222,46 @@ namespace Chopper.Presentation.Profile
         public event Action<ulong> Loaded { add { } remove { } }
     }
 
+    /// <summary>
+    /// The player and other players' pictures from the store platform (Steam): name, Steam id, avatar. Starts as
+    /// <see cref="LocalIdentity"/> would (no name, no picture) until the root scope gives the platform
+    /// (<see cref="Use"/>, on each scene load). Owner, 5 Dec: lobby cards show the Steam picture.
+    /// </summary>
+    public sealed class PlatformPlayer : IPlayerIdentity, IAvatarSource, IDisposable
+    {
+        private Services.Platform.IPlatformIdentity _platform;
+
+        public string DisplayName => _platform != null && _platform.IsAvailable ? _platform.DisplayName ?? "" : "";
+        public ulong SteamId => _platform != null && _platform.IsAvailable ? _platform.SteamId : 0;
+        public Texture2D Avatar => AvatarOf(SteamId);
+        public string Source => _platform != null && _platform.IsAvailable ? "STEAM" : "LOCAL";
+        public event Action Changed;
+        public event Action<ulong> Loaded;
+
+        public Texture2D AvatarOf(ulong steamId) => _platform != null && steamId != 0 ? _platform.AvatarOf(steamId) : null;
+
+        public void Use(Services.Platform.IPlatformIdentity platform)
+        {
+            if (platform == _platform) return;
+            if (_platform != null) _platform.AvatarLoaded -= OnAvatarLoaded;
+            _platform = platform;
+            if (_platform != null) _platform.AvatarLoaded += OnAvatarLoaded;
+            Changed?.Invoke();
+        }
+
+        public void Dispose()
+        {
+            if (_platform != null) _platform.AvatarLoaded -= OnAvatarLoaded;
+            _platform = null;
+        }
+
+        private void OnAvatarLoaded(ulong steamId)
+        {
+            Loaded?.Invoke(steamId);
+            if (steamId == SteamId) Changed?.Invoke();
+        }
+    }
+
     public sealed class LocalIdentity : IPlayerIdentity
     {
         /// <summary>No name known locally (Steam gives one later); screens show the call sign or "OPERATOR".</summary>

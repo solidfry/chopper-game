@@ -45,6 +45,7 @@ namespace Chopper.Presentation.Bridge
         /// </summary>
         public void UseSceneFlow(SceneFlow flow) => Context.UseSceneFlow(flow);
         public void UseCustomGames(Services.Sessions.ICustomGameService service) => Context.UseCustomGames(service);
+        public void UsePlatform(Services.Platform.IPlatformIdentity platform) => Context.UsePlatform(platform);
 
         private void Start() => Context.Start(music, musicOverride);
 

@@ -78,6 +78,7 @@ namespace Chopper.Presentation.Bridge
             Lobby = new Lobby.LobbyModel(Match, LobbyCardLook);
             LobbyLoadout = new Lobby.LobbyLoadout(config != null ? config.LoadoutCatalog : null, LoadoutChoices, HangarUnlocks);
             _owned.Add(new Lobby.AvatarRefresh(Avatars, Lobby));
+            _owned.Add(_player);
             if (cameraRig != null && config != null) cameraRig.UseSettings(config.Camera);
 
             _owned.Add(new CombatFeedback(this));
@@ -154,9 +155,14 @@ namespace Chopper.Presentation.Bridge
         /// <summary>The player's lifetime record: XP, totals, awards, achievements (local saves until Cloud Save).</summary>
         public ProfileService Profile { get; }
         /// <summary>Name and avatar (local now, Steam later).</summary>
-        public IPlayerIdentity Identity { get; } = new LocalIdentity();
-        /// <summary>Other players' Steam avatars (none until a Steam source is set up).</summary>
-        public IAvatarSource Avatars { get; } = new NoAvatars();
+        private readonly PlatformPlayer _player = new();
+        /// <summary>The player's name, Steam id and picture from the store platform (Steam), once the root scope gives it.</summary>
+        public IPlayerIdentity Identity => _player;
+        /// <summary>Other players' Steam avatars (the lobby cards).</summary>
+        public IAvatarSource Avatars => _player;
+
+        /// <summary>The root scope's store platform (Steam, or offline). Called when the scene loads.</summary>
+        public void UsePlatform(Services.Platform.IPlatformIdentity platform) => _player.Use(platform);
         /// <summary>Screen markers on other choppers and ground targets, and the rocket lead indicator.</summary>
         public WorldMarkerModel Markers { get; } = new();
         /// <summary>Retro HUD look: the HUD view attaches its document; gameplay drives glitches.</summary>

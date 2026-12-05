@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 
@@ -23,6 +24,15 @@ namespace Chopper.Services.Platform
         /// <summary>False when the platform is missing (Steam not running): sign in anonymously instead.</summary>
         bool IsAvailable { get; }
         string DisplayName { get; }
+        /// <summary>The player's Steam id; 0 off Steam.</summary>
+        ulong SteamId { get; }
+
+        /// <summary>
+        /// A player's account picture by Steam id (the lobby cards, the profile), or null while it loads or when there is
+        /// none; <see cref="AvatarLoaded"/> fires when one arrives.
+        /// </summary>
+        UnityEngine.Texture2D AvatarOf(ulong steamId);
+        event Action<ulong> AvatarLoaded;
 
         /// <summary>Returns null when <see cref="IsAvailable"/> is false or the platform gives no ticket.</summary>
         UniTask<PlatformTicket?> GetSignInTicketAsync(CancellationToken cancellationToken);
@@ -33,6 +43,9 @@ namespace Chopper.Services.Platform
     {
         public bool IsAvailable => false;
         public string DisplayName => "Pilot";
+        public ulong SteamId => 0;
+        public UnityEngine.Texture2D AvatarOf(ulong steamId) => null;
+        public event Action<ulong> AvatarLoaded { add { } remove { } }
 
         public UniTask<PlatformTicket?> GetSignInTicketAsync(CancellationToken cancellationToken)
             => UniTask.FromResult<PlatformTicket?>(null);
