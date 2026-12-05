@@ -177,7 +177,12 @@ namespace Chopper.Presentation.Camera
         private (Mesh, int)[] MeshesOf(Entity part)
         {
             if (!EntityManager.HasComponent<RenderMeshArray>(part)) return NoMeshes;
+            // RenderMeshArray holds managed arrays, and Entities Graphics (6.6) gives no unmanaged way to read a
+            // mesh range. Remove this when the package gives one; the single-mesh case could use
+            // MaterialMeshInfo.MeshID with EntitiesGraphicsSystem.GetMesh.
+#pragma warning disable CS0618
             var array = EntityManager.GetSharedComponentManaged<RenderMeshArray>(part);
+#pragma warning restore CS0618
             var info = EntityManager.GetComponentData<MaterialMeshInfo>(part);
             try
             {
