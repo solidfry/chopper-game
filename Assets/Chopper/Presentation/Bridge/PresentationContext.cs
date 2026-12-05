@@ -76,6 +76,7 @@ namespace Chopper.Presentation.Bridge
             Profile = new ProfileService(new PrefsProfileStore(new PlayerPrefsHangarPrefs()), progression);
             Results = new MatchResultsModel(Match, Profile, progression, LocalFlight);
             Lobby = new Lobby.LobbyModel(Match, LobbyCardLook);
+            LobbyLoadout = new Lobby.LobbyLoadout(config != null ? config.LoadoutCatalog : null, LoadoutChoices, HangarUnlocks);
             _owned.Add(new Lobby.AvatarRefresh(Avatars, Lobby));
             if (cameraRig != null && config != null) cameraRig.UseSettings(config.Camera);
 
@@ -148,6 +149,8 @@ namespace Chopper.Presentation.Bridge
         public MatchResultsModel Results { get; }
         /// <summary>Pre-match lobby screen of a public server: players, time left, chat (<see cref="Feedback.MatchFeedback"/> fills it).</summary>
         public Lobby.LobbyModel Lobby { get; }
+        /// <summary>The chassis and pilot picker in the lobby.</summary>
+        public Lobby.LobbyLoadout LobbyLoadout { get; }
         /// <summary>The player's lifetime record: XP, totals, awards, achievements (local saves until Cloud Save).</summary>
         public ProfileService Profile { get; }
         /// <summary>Name and avatar (local now, Steam later).</summary>

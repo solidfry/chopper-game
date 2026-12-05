@@ -130,6 +130,8 @@ namespace Chopper.Presentation.Lobby
         /// <summary>The players: sorted by team, then join order (network id).</summary>
         public IReadOnlyList<LobbySlot> Slots => _slots;
         public IReadOnlyList<LobbyChatLine> Lines => _lines;
+        /// <summary>The server still takes a loadout change (not in the last seconds before the start).</summary>
+        public bool LoadoutOpen => Visible && LobbyClock.LoadoutOpen(SecondsLeft, MatchRules.Default.Lobby);
         /// <summary>The lobby is full: the short countdown runs.</summary>
         public bool Full => Size > 0 && _slots.Count >= Size;
 

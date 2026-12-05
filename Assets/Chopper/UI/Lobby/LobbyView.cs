@@ -37,6 +37,15 @@ namespace Chopper.UI.Lobby
         private TextField _chatInput;
         private Button _chatSend;
         private CodecScan _scan;
+        private VisualElement _loadout;
+        private Label _loadoutHead;
+        private Label _chassisName;
+        private Label _pilotName;
+        private Button _chassisPrev;
+        private Button _chassisNext;
+        private Button _pilotPrev;
+        private Button _pilotNext;
+        private bool _loadoutShownOpen = true;
         private TerminalColourBinding _terminal;
         private ScreenGridBinding _screenGrid;
         private readonly List<LobbySlot> _slots = new();
@@ -59,6 +68,7 @@ namespace Chopper.UI.Lobby
             _model.VisibleChanged += RefreshVisible;
             _model.SlotsChanged += Fill;
             _model.LinesChanged += FillChat;
+            _context.LobbyLoadout.Changed += FillLoadout;
             _renderer = GetComponent<PanelRenderer>();
             _renderer.RegisterUIReloadCallback(OnUIReload);
         }
@@ -72,6 +82,7 @@ namespace Chopper.UI.Lobby
                 _model.SlotsChanged -= Fill;
                 _model.LinesChanged -= FillChat;
             }
+            if (_context != null) _context.LobbyLoadout.Changed -= FillLoadout;
             Unbind();
             ReleaseMenu();
         }
@@ -97,6 +108,18 @@ namespace Chopper.UI.Lobby
             _terminal = new TerminalColourBinding(_root, _context.TerminalColour);
             _screenGrid = new ScreenGridBinding(_root.Q(className: "lobby__grid"), _context.ScreenGrid);
             if (_chatSend != null) _chatSend.clicked += SendChat;
+            _loadout = _root.Q("loadout");
+            _loadoutHead = _root.Q<Label>("loadout-head");
+            _chassisName = _root.Q<Label>("chassis-name");
+            _pilotName = _root.Q<Label>("pilot-name");
+            _chassisPrev = _root.Q<Button>("chassis-prev");
+            _chassisNext = _root.Q<Button>("chassis-next");
+            _pilotPrev = _root.Q<Button>("pilot-prev");
+            _pilotNext = _root.Q<Button>("pilot-next");
+            if (_chassisPrev != null) _chassisPrev.clicked += ChassisPrev;
+            if (_chassisNext != null) _chassisNext.clicked += ChassisNext;
+            if (_pilotPrev != null) _pilotPrev.clicked += PilotPrev;
+            if (_pilotNext != null) _pilotNext.clicked += PilotNext;
             _chatInput?.RegisterCallback<KeyDownEvent>(OnChatKey, TrickleDown.TrickleDown);
             _shownSeconds = -1;
             Fill();
@@ -111,6 +134,10 @@ namespace Chopper.UI.Lobby
             _screenGrid?.Dispose();
             _screenGrid = null;
             if (_chatSend != null) _chatSend.clicked -= SendChat;
+            if (_chassisPrev != null) _chassisPrev.clicked -= ChassisPrev;
+            if (_chassisNext != null) _chassisNext.clicked -= ChassisNext;
+            if (_pilotPrev != null) _pilotPrev.clicked -= PilotPrev;
+            if (_pilotNext != null) _pilotNext.clicked -= PilotNext;
             _chatInput?.UnregisterCallback<KeyDownEvent>(OnChatKey, TrickleDown.TrickleDown);
             _root = null;
         }
@@ -118,6 +145,7 @@ namespace Chopper.UI.Lobby
         private void Update()
         {
             if (_root == null || !_model.Visible) return;
+            if (_model.LoadoutOpen != _loadoutShownOpen) FillLoadout();
             var seconds = Mathf.CeilToInt(_model.SecondsLeft);
             if (seconds == _shownSeconds) return;
             _shownSeconds = seconds;
@@ -135,6 +163,7 @@ namespace Chopper.UI.Lobby
                 _context.MenuOpen = true;
                 if (_context.CameraRig != null) _context.CameraRig.SetCursorFree(true);
                 _scan?.Burst();
+                _context.LobbyLoadout.Refresh();
                 Fill();
                 _chatInput?.Focus();
             }
@@ -298,6 +327,31 @@ namespace Chopper.UI.Lobby
             text.Add(nameLabel);
             text.Add(subLabel);
             card.Add(text);
+        }
+
+        private void ChassisPrev() => StepLoadout(chassis: -1);
+        private void ChassisNext() => StepLoadout(chassis: 1);
+        private void PilotPrev() => StepLoadout(pilot: -1);
+        private void PilotNext() => StepLoadout(pilot: 1);
+
+        private void StepLoadout(int chassis = 0, int pilot = 0)
+        {
+            if (!_model.LoadoutOpen) return;
+            if (chassis != 0) _context.LobbyLoadout.StepChassis(chassis);
+            if (pilot != 0) _context.LobbyLoadout.StepPilot(pilot);
+        }
+
+        /// <summary>The picker's names, and its locked look in the last seconds.</summary>
+        private void FillLoadout()
+        {
+            if (_loadout == null) return;
+            var loadout = _context.LobbyLoadout;
+            _loadout.style.display = loadout.Available ? DisplayStyle.Flex : DisplayStyle.None;
+            _chassisName.text = loadout.ChassisName.ToUpperInvariant();
+            _pilotName.text = loadout.PilotName.ToUpperInvariant();
+            _loadoutShownOpen = _model.LoadoutOpen;
+            _loadout.EnableInClassList("lobby-loadout--locked", !_loadoutShownOpen);
+            _loadoutHead.text = _loadoutShownOpen ? "// LOADOUT" : "// LOADOUT LOCKED";
         }
 
         private void FillChat()

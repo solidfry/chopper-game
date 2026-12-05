@@ -7,8 +7,9 @@ using Unity.NetCode;
 namespace Chopper.Presentation.Lobby
 {
     /// <summary>
-    /// Client only. Sends the chat lines the player typed in the lobby (<see cref="LobbyModel.TakeOutgoing"/>) to the
-    /// server as <see cref="LobbyChatSendRpc"/>. The server checks them and sends them to everyone (<see cref="LobbyChatSystem"/>).
+    /// Client only. Sends what the player did in the lobby: chat lines (<see cref="LobbyModel.TakeOutgoing"/>) as
+    /// <see cref="LobbyChatSendRpc"/> (the server checks them and sends them to everyone, <see cref="LobbyChatSystem"/>),
+    /// and a changed loadout (<see cref="LobbyLoadout.TakeOutgoing"/>) as <see cref="LobbyLoadoutRpc"/>.
     /// </summary>
     [WorldSystemFilter(WorldSystemFilterFlags.ClientSimulation)]
     [UpdateInGroup(typeof(PresentationSystemGroup))]
@@ -29,6 +30,12 @@ namespace Chopper.Presentation.Lobby
                 message.CopyFromTruncated(text);
                 var rpc = EntityManager.CreateEntity();
                 EntityManager.AddComponentData(rpc, new LobbyChatSendRpc { Text = message });
+                EntityManager.AddComponentData(rpc, new SendRpcCommandRequest());
+            }
+            if (context.Lobby.LoadoutOpen && context.LobbyLoadout.TakeOutgoing(out var loadout))
+            {
+                var rpc = EntityManager.CreateEntity();
+                EntityManager.AddComponentData(rpc, loadout);
                 EntityManager.AddComponentData(rpc, new SendRpcCommandRequest());
             }
         }

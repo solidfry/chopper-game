@@ -28,6 +28,22 @@
 
         <ui:VisualElement class="lobby__centre">
           <ui:Label text="VS" class="lobby__vs chopper-title" picking-mode="Ignore" />
+          <!-- Loadout picker (owner, 5 Dec): unlocked chassis and pilots; locks just before the start. -->
+          <ui:VisualElement name="loadout" class="lobby-loadout">
+            <ui:Label name="loadout-head" text="// LOADOUT" class="lobby-chat__head chopper-title" picking-mode="Ignore" />
+            <ui:VisualElement class="lobby-loadout__row">
+              <ui:Label text="CHASSIS" class="lobby-loadout__label chopper-title" picking-mode="Ignore" />
+              <ui:Button name="chassis-prev" text="‹" class="lobby-loadout__step chopper-title" />
+              <ui:Label name="chassis-name" text="-" class="lobby-loadout__value chopper-title" picking-mode="Ignore" />
+              <ui:Button name="chassis-next" text="›" class="lobby-loadout__step chopper-title" />
+            </ui:VisualElement>
+            <ui:VisualElement class="lobby-loadout__row">
+              <ui:Label text="PILOT" class="lobby-loadout__label chopper-title" picking-mode="Ignore" />
+              <ui:Button name="pilot-prev" text="‹" class="lobby-loadout__step chopper-title" />
+              <ui:Label name="pilot-name" text="-" class="lobby-loadout__value chopper-title" picking-mode="Ignore" />
+              <ui:Button name="pilot-next" text="›" class="lobby-loadout__step chopper-title" />
+            </ui:VisualElement>
+          </ui:VisualElement>
           <ui:VisualElement class="lobby-chat">
             <ui:Label text="// COMMS" class="lobby-chat__head chopper-title" picking-mode="Ignore" />
             <ui:ScrollView name="chat-lines" class="lobby-chat__lines" mode="Vertical" />

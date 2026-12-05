@@ -344,6 +344,62 @@
   background-color: var(--chopper-green-25);
 }
 
+/* Loadout picker */
+.lobby-loadout {
+  align-self: stretch;
+  margin-top: 8px;
+  padding: 10px 16px;
+  border-width: 1px;
+  border-color: var(--chopper-green-45);
+  background-color: var(--chopper-deep-90);
+}
+
+.lobby-loadout__row {
+  flex-direction: row;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.lobby-loadout__label {
+  width: 96px;
+  font-size: 14px;
+  letter-spacing: 3px;
+  color: var(--chopper-green-45);
+}
+
+.lobby-loadout__value {
+  flex-grow: 1;
+  font-size: 18px;
+  letter-spacing: 2px;
+  -unity-text-align: middle-center;
+  color: var(--chopper-text);
+}
+
+.lobby-loadout__step {
+  width: 32px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  font-size: 20px;
+  color: var(--chopper-green);
+  background-color: var(--chopper-green-08);
+  border-width: 1px;
+  border-radius: 0;
+  border-color: var(--chopper-green-45);
+}
+
+.lobby-loadout__step:hover {
+  background-color: var(--chopper-green-25);
+}
+
+.lobby-loadout--locked .lobby-loadout__step {
+  opacity: 0.3;
+}
+
+.lobby-loadout--locked .lobby-loadout__value {
+  color: var(--chopper-green-45);
+}
+
 /* Corner deco numbers */
 .lobby__deco {
   position: absolute;
