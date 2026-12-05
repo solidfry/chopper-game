@@ -352,19 +352,25 @@
   opacity: 1;
 }
 
-/* ---- Profile card (top right) ---- */
+/* ---- Profile card (top right) ----
+   Restyled 5 Dec (owner: "make it elegant"): dark glass with a hairline and one accent edge, the square Steam
+   avatar, left-aligned text that never runs out of the card, a thin XP line. */
 .home-profile {
   position: absolute;
   right: 64px;
   top: 48px;
-  width: 420px;
-  height: 172px;
+  width: 470px;
+  height: 148px;
   flex-direction: row;
-  padding: 12px;
+  align-items: center;
+  padding: 12px 18px 12px 12px;
   margin: 0;
-  background-color: var(--chopper-panel);
+  background-color: rgba(8, 10, 14, 0.78);
   border-width: 1px;
-  border-color: var(--chopper-green-dim);
+  border-left-width: 3px;
+  border-color: rgba(255, 255, 255, 0.08);
+  border-left-color: var(--chopper-green);
+  border-radius: 0;
   opacity: 0;
   translate: 40px 0;
   transition-property: opacity, translate, border-color, background-color;
@@ -378,25 +384,27 @@
 
 .home-profile:hover,
 .home-profile:focus {
-  border-color: var(--chopper-green);
-  background-color: var(--chopper-green-08);
+  border-color: var(--chopper-green-40);
+  border-left-color: var(--chopper-green);
+  background-color: rgba(14, 18, 24, 0.88);
 }
 
 .home-profile__portrait {
-  /* 2:3, the live portrait's shape (PilotPortraitRig 256 x 384) */
-  width: 98px;
-  height: 147px;
+  /* 2:3, the live portrait's shape (PilotPortraitRig 256 x 384), when there is no Steam avatar */
+  width: 82px;
+  height: 123px;
+  flex-shrink: 0;
   background-color: rgba(0, 0, 0, 0.6);
   border-width: 1px;
-  border-color: var(--chopper-green);
+  border-color: rgba(255, 255, 255, 0.12);
   -unity-background-scale-mode: stretch-to-fill;
   overflow: hidden;
 }
 
 /* The player's Steam avatar: square (Steam gives 184 x 184). */
 .home-profile__portrait--avatar {
-  width: 128px;
-  height: 128px;
+  width: 122px;
+  height: 122px;
   -unity-background-scale-mode: scale-and-crop;
 }
 
@@ -418,7 +426,18 @@
 
 .home-profile__text {
   flex-grow: 1;
-  padding-left: 16px;
+  flex-shrink: 1;
+  align-self: stretch;
+  justify-content: center;
+  padding-left: 18px;
+  overflow: hidden;
+}
+
+.home-profile__text > Label {
+  -unity-text-align: middle-left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 
 .home__section {
@@ -430,28 +449,34 @@
 }
 
 .home-profile__text > .home__section {
-  margin-top: 0;
+  margin: 0 0 4px 0;
+  font-size: 10px;
+  letter-spacing: 5px;
+  color: rgba(255, 255, 255, 0.35);
 }
 
 .home-profile__name {
-  font-size: 22px;
-  letter-spacing: 6px;
+  font-size: 19px;
+  letter-spacing: 2px;
   color: var(--chopper-text);
   padding: 0;
+  margin: 0;
 }
 
 .home-profile__sign {
-  font-size: 15px;
-  letter-spacing: 5px;
+  font-size: 13px;
+  letter-spacing: 4px;
   color: var(--chopper-green);
   padding: 0;
-  margin-top: 2px;
+  margin: 4px 0 0 0;
 }
 
 .home-profile__role {
-  font-size: 12px;
-  color: var(--chopper-green-dim);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.4);
   padding: 0;
+  margin: 1px 0 0 0;
 }
 
 .home-profile__level-row {
@@ -461,15 +486,18 @@
 }
 
 .home-profile__level {
-  font-size: 13px;
+  font-size: 12px;
+  letter-spacing: 2px;
   color: var(--chopper-yellow);
   padding: 0;
-  width: 74px;
+  margin: 0;
+  width: 60px;
+  -unity-text-align: middle-left;
 }
 
 .home-profile__xp {
   flex-grow: 1;
-  height: 10px;
+  height: 4px;
   color: var(--chopper-yellow);
 }
 
