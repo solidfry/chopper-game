@@ -87,6 +87,8 @@ namespace Chopper.UI.Home
         private UnlocksPage _unlocksPage;
         private VisualElement _pageControls;
         private ControlsPage _controlsPage;
+        private VisualElement _pageCustom;
+        private CustomGamesPage _customPage;
         private VisualElement _profilePortrait;
         private PilotPortrait _profileDrawn;
         private CodecScan _profileScan;
@@ -188,6 +190,9 @@ namespace Chopper.UI.Home
             _pageControls = _root.Q("page-controls");
             _controlsPage = _pageControls != null ? new ControlsPage(_pageControls) : null;
             if (_controlsPage?.Back != null) _controlsPage.Back.clicked += Back;
+            _pageCustom = _root.Q("page-custom");
+            _customPage = _pageCustom != null ? new CustomGamesPage(_pageCustom, new CustomGamesModel(_context)) : null;
+            if (_customPage?.Back != null) _customPage.Back.clicked += Back;
             _unlocksPage = _pageUnlocks != null ? new UnlocksPage(_pageUnlocks) : null;
             if (_unlocksPage?.Back != null) _unlocksPage.Back.clicked += Back;
             _modesPage = _pageModes != null ? new ModesPage(_pageModes, _model) : null;
@@ -210,6 +215,7 @@ namespace Chopper.UI.Home
             AddNav("nav-play", OpenModes, () => _model.HasModes
                 ? $"DEPLOY: PICK A MODE ({_model.SelectedMode.DisplayName.ToUpperInvariant()}), BUILD YOUR CHOPPER, FIND A MATCH"
                 : "DEPLOY: BUILD YOUR CHOPPER, THEN FIND A MATCH");
+            AddNav("nav-custom", () => _model.ShowPage(HomePage.Custom), () => "HOST A GAME FOR FRIENDS, OR JOIN ONE FROM THE LIST");
             AddNav("nav-training", StartTraining, () =>
                 _model.HasTrainingMap ? $"FLY SOLO // {_model.TrainingMapName}" : "NO TRAINING MAP SET UP");
             AddNav("nav-hangar", OpenHangar, () => "CHASSIS, MODULES, SKINS AND PILOT");
@@ -297,6 +303,13 @@ namespace Chopper.UI.Home
             if (_profile != null) _profile.clicked -= OpenProfile;
             if (_profilePage?.Back != null) _profilePage.Back.clicked -= Back;
             _profilePage = null;
+            if (_customPage != null)
+            {
+                if (_customPage.Back != null) _customPage.Back.clicked -= Back;
+                _customPage.Hide();
+                _customPage.Dispose();
+                _customPage = null;
+            }
             if (_controlsPage != null)
             {
                 if (_controlsPage.Back != null) _controlsPage.Back.clicked -= Back;
@@ -393,6 +406,7 @@ namespace Chopper.UI.Home
                 case HomePage.Modes: _modesPage?.FocusShown(); break;
                 case HomePage.Unlocks: _unlocksPage?.Back?.Focus(); break;
                 case HomePage.Controls: _controlsPage?.Back?.Focus(); break;
+                case HomePage.Custom: _customPage?.Focus(); break;
                 case HomePage.Profile: _profilePage?.Back?.Focus(); break;
                 case HomePage.Pilots:
                     var shown = _model.ShownPilot;
@@ -525,6 +539,10 @@ namespace Chopper.UI.Home
                 _modesPage.Build();
                 _modesPage.FocusShown();
             }
+            var custom = _model.Page == HomePage.Custom;
+            _pageCustom?.EnableInClassList(HiddenClass, !custom);
+            if (_customPage != null && custom && _refreshedPage != HomePage.Custom) _customPage.Show();
+            if (_customPage != null && !custom && _refreshedPage == HomePage.Custom) _customPage.Hide();
             _refreshedPage = _model.Page;
             ShowProfile();
             if (profile) ShowProfilePage();
@@ -809,7 +827,7 @@ namespace Chopper.UI.Home
             var from = _model.Page;
             if (!_model.Back()) return;
             if (from == HomePage.Profile) _profile?.Focus();
-            else FocusNav(from == HomePage.Modes ? "nav-play" : from == HomePage.Unlocks ? "nav-unlocks"
+            else FocusNav(from == HomePage.Modes ? "nav-play" : from == HomePage.Custom ? "nav-custom" : from == HomePage.Unlocks ? "nav-unlocks"
                 : from == HomePage.Controls ? "nav-controls" : "nav-pilots");
         }
 

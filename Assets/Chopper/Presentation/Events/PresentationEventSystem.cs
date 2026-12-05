@@ -38,6 +38,8 @@ namespace Chopper.Presentation.Events
         private EntityQuery _disconnects;
         private EntityQuery _nukeDetonations;
         private int _localNetworkId;
+        /// <summary>The events the local id last went to: a new scene's context hears it again (custom games connect on Home).</summary>
+        private PresentationEvents _identifiedTo;
         private NukeState _nuke;
         private bool _hasNuke;
 
@@ -128,16 +130,18 @@ namespace Chopper.Presentation.Events
         {
             PublishNuke(events);
             var localId = SystemAPI.TryGetSingleton<NetworkId>(out var id) ? id.Value : 0;
-            if (localId != _localNetworkId)
+            if (localId != _localNetworkId || events != _identifiedTo)
             {
                 _localNetworkId = localId;
+                _identifiedTo = events;
                 events.Publish(new LocalPlayerIdentified(localId));
             }
 
             // Match state first, so scores and kills land in the right match.
             foreach (var rpc in SystemAPI.Query<RefRO<MatchStateRpc>>().WithAll<ReceiveRpcCommandRequest>())
                 events.Publish(new MatchStateChanged((MatchPhase)rpc.ValueRO.Phase, rpc.ValueRO.TimeRemaining, rpc.ValueRO.WinnerNetworkId,
-                    (MatchMode)rpc.ValueRO.Mode, rpc.ValueRO.TeamCount, rpc.ValueRO.WinnerTeam, rpc.ValueRO.LobbySize));
+                    (MatchMode)rpc.ValueRO.Mode, rpc.ValueRO.TeamCount, rpc.ValueRO.WinnerTeam, rpc.ValueRO.LobbySize,
+                    rpc.ValueRO.Custom != 0, rpc.ValueRO.CreatorNetworkId));
             foreach (var rpc in SystemAPI.Query<RefRO<TeamScoreRpc>>().WithAll<ReceiveRpcCommandRequest>())
                 events.Publish(new TeamScoreChanged(rpc.ValueRO.Team, rpc.ValueRO.Score));
             foreach (var rpc in SystemAPI.Query<RefRO<MatchStatsRpc>>().WithAll<ReceiveRpcCommandRequest>())

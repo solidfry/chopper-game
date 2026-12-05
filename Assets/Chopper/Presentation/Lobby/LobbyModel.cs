@@ -59,6 +59,8 @@ namespace Chopper.Presentation.Lobby
         public readonly bool IsLocal;
         public readonly PlayerCardInfo Card;
         public readonly CardLook Look;
+        /// <summary>A server bot (the creator of a custom lobby can remove it).</summary>
+        public bool IsBot => Chopper.Simulation.Bots.BotIds.IsBot(NetworkId);
 
         public LobbySlot(int networkId, string name, byte team, bool isLocal, PlayerCardInfo card, CardLook look)
         {
@@ -134,6 +136,44 @@ namespace Chopper.Presentation.Lobby
         public bool LoadoutOpen => Visible && LobbyClock.LoadoutOpen(SecondsLeft, MatchRules.Default.Lobby);
         /// <summary>The lobby is full: the short countdown runs.</summary>
         public bool Full => Size > 0 && _slots.Count >= Size;
+        /// <summary>A custom lobby: no wait limit, the creator starts it and adds bots (lobby step 6).</summary>
+        public bool IsCustom { get; private set; }
+        public int CreatorNetworkId { get; private set; }
+        /// <summary>This player made the custom lobby: they see START and can click slots to add or remove bots.</summary>
+        public bool IsCreator => IsCustom && CreatorNetworkId != 0 && CreatorNetworkId == _localNetworkId;
+        /// <summary>Custom lobby and the creator has not pressed START (the server holds the full wait time).</summary>
+        public bool WaitingForCreator => IsCustom && SecondsLeft > MatchRules.Default.Lobby.FullCountdownSeconds + 0.5f;
+
+        private readonly Queue<LobbyBotRpc> _botChanges = new();
+        private bool _startPending;
+
+        /// <summary>The creator presses START.</summary>
+        public void RequestStart()
+        {
+            if (IsCreator && WaitingForCreator) _startPending = true;
+        }
+
+        /// <summary>The creator clicked an empty slot of <paramref name="team"/>: add a bot there.</summary>
+        public void RequestBot(byte team)
+        {
+            if (IsCreator && WaitingForCreator) _botChanges.Enqueue(new LobbyBotRpc { Team = team });
+        }
+
+        /// <summary>The creator clicked a bot's card: remove it.</summary>
+        public void RequestRemoveBot(int networkId)
+        {
+            if (IsCreator && WaitingForCreator && Chopper.Simulation.Bots.BotIds.IsBot(networkId))
+                _botChanges.Enqueue(new LobbyBotRpc { RemoveNetworkId = networkId });
+        }
+
+        public bool TakeStart()
+        {
+            var pending = _startPending;
+            _startPending = false;
+            return pending;
+        }
+
+        public bool TakeBotChange(out LobbyBotRpc change) => _botChanges.TryDequeue(out change);
 
         /// <summary>Visible on or off.</summary>
         public event Action VisibleChanged;
@@ -149,8 +189,13 @@ namespace Chopper.Presentation.Lobby
             Rebuild();
         }
 
-        public void SetMatch(MatchPhase phase, float timeRemaining, MatchMode mode, int teamCount, int lobbySize)
+        public void SetMatch(MatchPhase phase, float timeRemaining, MatchMode mode, int teamCount, int lobbySize,
+            bool custom = false, int creatorNetworkId = 0)
         {
+            var wasCreator = IsCreator;
+            IsCustom = custom;
+            CreatorNetworkId = creatorNetworkId;
+            if (IsCreator != wasCreator) SlotsChanged?.Invoke();
             Mode = mode;
             TeamCount = teamCount;
             Size = lobbySize;
@@ -158,7 +203,12 @@ namespace Chopper.Presentation.Lobby
             var visible = phase == MatchPhase.Lobby;
             if (visible == Visible) return;
             Visible = visible;
-            if (!visible) _outgoing.Clear();
+            if (!visible)
+            {
+                _outgoing.Clear();
+                _botChanges.Clear();
+                _startPending = false;
+            }
             VisibleChanged?.Invoke();
         }
 

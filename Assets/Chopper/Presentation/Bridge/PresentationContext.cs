@@ -210,7 +210,7 @@ namespace Chopper.Presentation.Bridge
         {
             if (!CanOpenHome) return;
             MenuOpen = false;
-            LoadScene(Menu.HomeModel.SceneName, Simulation.Session.LocalSession.Stop, "HOME");
+            LoadScene(Menu.HomeModel.SceneName, StopSession, "HOME");
         }
 
         /// <summary>Starts a local training match on <paramref name="scene"/> (worlds start once the screen is covered).</summary>
@@ -301,7 +301,7 @@ namespace Chopper.Presentation.Bridge
             if (!CanOpenHangar) return;
             MenuOpen = false;
             // Stopped once the screen is covered, so the match does not vanish before the transition.
-            LoadScene(HangarStage.SceneName, Simulation.Session.LocalSession.Stop);
+            LoadScene(HangarStage.SceneName, StopSession);
         }
 
         /// <summary>A scene of the match pool or training list: the hangar is the only menu scene so far.</summary>
@@ -345,14 +345,14 @@ namespace Chopper.Presentation.Bridge
         {
             if (!IsMatchScene)
             {
-                Simulation.Session.LocalSession.Stop();
+                StopSession();
                 _linkLost = false;
                 return false;
             }
             MenuOpen = false;
-            if (CanOpenHome) return LoadScene(Menu.HomeModel.SceneName, Simulation.Session.LocalSession.Stop, "LINK LOST");
-            if (CanOpenHangar) return LoadScene(HangarStage.SceneName, Simulation.Session.LocalSession.Stop, "LINK LOST");
-            Simulation.Session.LocalSession.Stop();
+            if (CanOpenHome) return LoadScene(Menu.HomeModel.SceneName, StopSession, "LINK LOST");
+            if (CanOpenHangar) return LoadScene(HangarStage.SceneName, StopSession, "LINK LOST");
+            StopSession();
             return true;
         }
 
@@ -373,6 +373,19 @@ namespace Chopper.Presentation.Bridge
         /// The game's scene flow (root scope; it outlives this scene): music and volumes move to it, and this scene tells
         /// it when it is ready to show. Called when the scene loads; music already started moves over.
         /// </summary>
+        /// <summary>Custom games (Relay host and join, the server browser); from the root scope. Null without services.</summary>
+        public Services.Sessions.ICustomGameService CustomGames { get; private set; }
+
+        /// <summary>The root scope's custom game service (it outlives this scene). Called when the scene loads.</summary>
+        public void UseCustomGames(Services.Sessions.ICustomGameService service) => CustomGames = service;
+
+        /// <summary>Stops the netcode worlds and leaves a custom game (the host's leave closes it for everyone).</summary>
+        public void StopSession()
+        {
+            Simulation.Session.LocalSession.Stop();
+            Cysharp.Threading.Tasks.UniTaskExtensions.Forget(CustomGames?.LeaveAsync() ?? Cysharp.Threading.Tasks.UniTask.CompletedTask);
+        }
+
         public void UseSceneFlow(SceneFlow flow)
         {
             if (flow == null || flow == _flow || flow.IsDisposed) return;

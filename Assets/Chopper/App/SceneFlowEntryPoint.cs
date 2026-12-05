@@ -27,8 +27,12 @@ namespace Chopper.App
         private readonly NotificationFeed _notices;
         private SceneFlow _flow;
 
-        public SceneFlowEntryPoint(SceneTransitionSettings settings, NotificationFeed notices)
+        private readonly Services.Sessions.ICustomGameService _customGames;
+
+        public SceneFlowEntryPoint(SceneTransitionSettings settings, NotificationFeed notices,
+            Services.Sessions.ICustomGameService customGames = null)
         {
+            _customGames = customGames;
             _settings = settings;
             _notices = notices;
         }
@@ -59,7 +63,10 @@ namespace Chopper.App
             if (_flow == null || !scene.isLoaded) return;
             foreach (var root in scene.GetRootGameObjects())
             foreach (var bridge in root.GetComponentsInChildren<PresentationBridge>(true))
+            {
                 bridge.UseSceneFlow(_flow);
+                bridge.UseCustomGames(_customGames);
+            }
         }
 
         /// <summary>Own panel on the flow's persistent object. Without panel settings or layout: no overlay (scenes still cut).</summary>

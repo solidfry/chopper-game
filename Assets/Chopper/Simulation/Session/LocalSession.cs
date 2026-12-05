@@ -119,10 +119,22 @@ namespace Chopper.Simulation.Session
         /// <param name="steamId">Steam id for the avatar others see (0 = none).</param>
         public static bool Join(string address, ushort port, string accountId = null, string displayName = null, ulong steamId = 0)
         {
+            if (!NetworkEndpoint.TryParse(address, port, out var endpoint)) return false;
+            if (!CreateClient(accountId, displayName, steamId)) return false;
+            var client = ClientServerBootstrap.ClientWorld;
+            var connect = client.EntityManager.CreateEntity(typeof(NetworkStreamRequestConnect));
+            client.EntityManager.SetComponentData(connect, new NetworkStreamRequestConnect { Endpoint = endpoint });
+            return true;
+        }
+
+        /// <summary>
+        /// Custom game, joining (lobby step 6): only a client world, with no connect request; the Multiplayer package's
+        /// Relay handler connects it (<c>ICustomGameService.JoinAsync</c>). False if netcode worlds already run.
+        /// </summary>
+        public static bool CreateClient(string accountId = null, string displayName = null, ulong steamId = 0)
+        {
             foreach (var world in World.All)
                 if (world.IsServer() || world.IsClient()) return false;
-            if (!NetworkEndpoint.TryParse(address, port, out var endpoint)) return false;
-
             var menuWorlds = new List<World>();
             foreach (var world in World.All)
                 if ((world.Flags & WorldFlags.Game) == WorldFlags.Game) menuWorlds.Add(world);
@@ -130,16 +142,42 @@ namespace Chopper.Simulation.Session
             ClientServerBootstrap.AutoConnectPort = 0;
             var client = ClientServerBootstrap.CreateClientWorld("ClientWorld");
             foreach (var world in menuWorlds) world.Dispose();
+            AddClaim(client, accountId, displayName, steamId);
+            World.DefaultGameObjectInjectionWorld = client;
+            return true;
+        }
 
-            var connect = client.EntityManager.CreateEntity(typeof(NetworkStreamRequestConnect));
-            client.EntityManager.SetComponentData(connect, new NetworkStreamRequestConnect { Endpoint = endpoint });
+        /// <summary>
+        /// Custom game, hosting (lobby step 6): a server and a client world with no listen or connect request; the
+        /// Multiplayer package's Relay handler makes the drivers, listens and connects the host's client to its server
+        /// (<c>ICustomGameService.HostAsync</c>). The server holds a custom lobby in <paramref name="mode"/>.
+        /// False if netcode worlds already run.
+        /// </summary>
+        public static bool CreateHost(Match.MatchMode mode, string accountId = null, string displayName = null, ulong steamId = 0)
+        {
+            foreach (var world in World.All)
+                if (world.IsServer() || world.IsClient()) return false;
+            var menuWorlds = new List<World>();
+            foreach (var world in World.All)
+                if ((world.Flags & WorldFlags.Game) == WorldFlags.Game) menuWorlds.Add(world);
+
+            ClientServerBootstrap.AutoConnectPort = 0;
+            var server = ClientServerBootstrap.CreateServerWorld("ServerWorld");
+            var client = ClientServerBootstrap.CreateClientWorld("ClientWorld");
+            foreach (var world in menuWorlds) world.Dispose();
+            server.EntityManager.CreateSingleton(new Match.CustomLobby { Mode = mode }, "CustomLobby");
+            AddClaim(client, accountId, displayName, steamId);
+            World.DefaultGameObjectInjectionWorld = server;
+            return true;
+        }
+
+        private static void AddClaim(World client, string accountId, string displayName, ulong steamId)
+        {
             // Account ids are 28 characters; anything longer is not one.
             var claim = new Progression.AccountClaim { SteamId = steamId };
             if (!string.IsNullOrEmpty(accountId) && accountId.Length <= 60) claim.Id = accountId;
             if (!string.IsNullOrEmpty(displayName)) claim.DisplayName.CopyFromTruncated(displayName);
             client.EntityManager.CreateSingleton(claim, "AccountClaim");
-            World.DefaultGameObjectInjectionWorld = client;
-            return true;
         }
 
         /// <summary>

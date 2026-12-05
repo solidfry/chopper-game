@@ -32,12 +32,22 @@ namespace Chopper.Presentation.Lobby
                 EntityManager.AddComponentData(rpc, new LobbyChatSendRpc { Text = message });
                 EntityManager.AddComponentData(rpc, new SendRpcCommandRequest());
             }
+            // Custom lobby, creator only (the server checks it again): START and the bot slots.
+            if (context.Lobby.TakeStart()) Send(new LobbyStartRpc());
+            while (context.Lobby.TakeBotChange(out var botChange)) Send(botChange);
             if (context.Lobby.LoadoutOpen && context.LobbyLoadout.TakeOutgoing(out var loadout))
             {
                 var rpc = EntityManager.CreateEntity();
                 EntityManager.AddComponentData(rpc, loadout);
                 EntityManager.AddComponentData(rpc, new SendRpcCommandRequest());
             }
+        }
+
+        private void Send<T>(T rpc) where T : unmanaged, IRpcCommand
+        {
+            var entity = EntityManager.CreateEntity();
+            EntityManager.AddComponentData(entity, rpc);
+            EntityManager.AddComponentData(entity, new SendRpcCommandRequest());
         }
     }
 }

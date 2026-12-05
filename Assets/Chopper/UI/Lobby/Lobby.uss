@@ -344,6 +344,36 @@
   background-color: var(--chopper-green-25);
 }
 
+/* Custom lobby: START (creator) and clickable slots */
+.lobby__start {
+  display: none;
+  margin: 0 0 0 24px;
+  padding: 4px 28px;
+  font-size: 22px;
+  letter-spacing: 4px;
+  color: var(--chopper-deep);
+  background-color: var(--chopper-green);
+  border-width: 0;
+  border-radius: 0;
+}
+
+.lobby__start:hover {
+  background-color: var(--chopper-text);
+}
+
+.lobby-card--clickable {
+  cursor: link;
+}
+
+.lobby-card--add:hover {
+  border-color: var(--chopper-green);
+  background-color: var(--chopper-green-08);
+}
+
+.lobby-card--removable:hover {
+  opacity: 0.6;
+}
+
 /* Loadout picker */
 .lobby-loadout {
   align-self: stretch;

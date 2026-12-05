@@ -27,6 +27,9 @@ namespace Chopper.UI.Lobby
         private VisualElement _root;
         private Label _status;
         private Label _timer;
+        private Button _start;
+        /// <summary>The creator can still edit the custom lobby (START, bot slots) as last drawn.</summary>
+        private bool _shownEditable;
         private Label _leftName;
         private Label _rightName;
         private VisualElement _leftTeam;
@@ -94,6 +97,8 @@ namespace Chopper.UI.Lobby
             if (_root == null) return;
             _status = _root.Q<Label>("status");
             _timer = _root.Q<Label>("timer");
+            _start = _root.Q<Button>("start");
+            if (_start != null) _start.clicked += OnStart;
             _leftName = _root.Q<Label>("team-left-name");
             _rightName = _root.Q<Label>("team-right-name");
             _leftCards = _root.Q("team-left");
@@ -133,6 +138,7 @@ namespace Chopper.UI.Lobby
             _terminal = null;
             _screenGrid?.Dispose();
             _screenGrid = null;
+            if (_start != null) _start.clicked -= OnStart;
             if (_chatSend != null) _chatSend.clicked -= SendChat;
             if (_chassisPrev != null) _chassisPrev.clicked -= ChassisPrev;
             if (_chassisNext != null) _chassisNext.clicked -= ChassisNext;
@@ -181,19 +187,37 @@ namespace Chopper.UI.Lobby
         private void RefreshStatus()
         {
             if (_status == null) return;
+            if (Editable != _shownEditable)
+            {
+                Fill();
+                return;
+            }
             var size = _model.Size;
-            _status.text = _model.Full
-                ? "LOBBY FULL · MATCH STARTS IN"
-                : size > 0 ? $"WAITING FOR PILOTS {_model.PlayerCount}/{size}" : "WAITING FOR PILOTS";
+            var count = size > 0 ? $" {_model.PlayerCount}/{size}" : "";
+            var waiting = _model.WaitingForCreator;
+            _status.text = waiting
+                ? _model.IsCreator ? "PRESS START WHEN READY" + count : "WAITING FOR THE HOST" + count
+                : _model.IsCustom ? "MATCH STARTS IN"
+                : _model.Full ? "LOBBY FULL · MATCH STARTS IN"
+                : "WAITING FOR PILOTS" + count;
             var seconds = Mathf.Max(0, Mathf.CeilToInt(_model.SecondsLeft));
             _timer.text = $"{seconds / 60}:{seconds % 60:00}";
-            _timer.EnableInClassList("lobby__timer--full", _model.Full);
+            // Custom lobby: no wait limit, so no clock until START.
+            _timer.style.display = waiting ? DisplayStyle.None : DisplayStyle.Flex;
+            _timer.EnableInClassList("lobby__timer--full", _model.Full || (_model.IsCustom && !waiting));
+            if (_start != null) _start.style.display = Editable ? DisplayStyle.Flex : DisplayStyle.None;
         }
+
+        /// <summary>The creator of a custom lobby before START: the START button and clickable slots.</summary>
+        private bool Editable => _model.IsCreator && _model.WaitingForCreator;
+
+        private void OnStart() => _model.RequestStart();
 
         /// <summary>The two columns from the model's players.</summary>
         private void Fill()
         {
             if (_root == null) return;
+            _shownEditable = Editable;
             _leftCards.Clear();
             _rightCards.Clear();
             var teams = _model.IsTeamMode;
@@ -219,7 +243,7 @@ namespace Chopper.UI.Lobby
                 for (var i = 0; i < total; i++)
                 {
                     var column = i < half ? _leftCards : _rightCards;
-                    column.Add(i < _slots.Count ? Card(_slots[i], ally: false) : EmptyCard());
+                    column.Add(i < _slots.Count ? Slot(_slots[i], ally: false) : Empty(LobbyModel.NoTeam));
                 }
             }
             RefreshStatus();
@@ -228,9 +252,37 @@ namespace Chopper.UI.Lobby
         private void FillColumn(VisualElement column, byte team, bool ally)
         {
             _model.SlotsOf(team, _slots);
-            foreach (var slot in _slots) column.Add(Card(slot, ally));
+            foreach (var slot in _slots) column.Add(Slot(slot, ally));
             var empty = _model.EmptyOf(team);
-            for (var i = 0; i < empty; i++) column.Add(EmptyCard());
+            for (var i = 0; i < empty; i++) column.Add(Empty(team));
+        }
+
+        /// <summary>A player's card; for the creator, a bot's card removes the bot on a click.</summary>
+        private VisualElement Slot(in LobbySlot slot, bool ally)
+        {
+            var card = Card(slot, ally);
+            if (!_shownEditable || !slot.IsBot) return card;
+            var id = slot.NetworkId;
+            MakeClickable(card, "lobby-card--removable", () => _model.RequestRemoveBot(id));
+            return card;
+        }
+
+        /// <summary>An empty place: SEARCHING in a public lobby; in a custom lobby the creator clicks it to add a bot.</summary>
+        private VisualElement Empty(byte team)
+        {
+            if (!_model.IsCustom) return EmptyCard("SEARCHING…", "OPEN SLOT");
+            if (!_shownEditable) return EmptyCard("EMPTY", "OPEN SLOT");
+            var card = EmptyCard("+ ADD BOT", "CLICK TO FILL");
+            MakeClickable(card, "lobby-card--add", () => _model.RequestBot(team));
+            return card;
+        }
+
+        private static void MakeClickable(VisualElement card, string className, System.Action onClick)
+        {
+            card.pickingMode = PickingMode.Position;
+            card.AddToClassList("lobby-card--clickable");
+            card.AddToClassList(className);
+            card.RegisterCallback<ClickEvent>(_ => onClick());
         }
 
         private byte LocalTeam()
@@ -288,11 +340,11 @@ namespace Chopper.UI.Lobby
             return card;
         }
 
-        private static VisualElement EmptyCard()
+        private static VisualElement EmptyCard(string title, string sub)
         {
             var card = Frame();
             card.AddToClassList("lobby-card--empty");
-            AddText(card, "SEARCHING…", "OPEN SLOT");
+            AddText(card, title, sub);
             return card;
         }
 

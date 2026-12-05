@@ -112,5 +112,16 @@ namespace Chopper.Tests
             lobby.Tick(2.5f);
             Assert.AreEqual(7.5f, lobby.SecondsLeft, 1e-4f);
         }
+
+        [Test]
+        public void CustomLobby_HoldsUntilStart_ThenCountsDownTheShortCountdown()
+        {
+            var rules = LobbyRules.Default;
+            var held = LobbyClock.StepCustom(120f, false, rules, 50f);
+            Assert.AreEqual(rules.WaitSeconds, held, 1e-4f, "no wait limit before START");
+            var started = LobbyClock.StepCustom(held, true, rules, 1f);
+            Assert.AreEqual(rules.FullCountdownSeconds - 1f, started, 1e-4f, "START cuts to the short countdown");
+            Assert.Less(LobbyClock.StepCustom(0.5f, true, rules, 1f), 0f, "then the match starts");
+        }
     }
 }

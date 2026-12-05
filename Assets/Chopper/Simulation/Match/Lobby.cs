@@ -55,6 +55,16 @@ namespace Chopper.Simulation.Match
             return remaining - deltaTime;
         }
 
+        /// <summary>
+        /// Custom lobby: the time is held at the full wait until the creator presses Start, then cuts to the short
+        /// countdown and runs down.
+        /// </summary>
+        public static float StepCustom(float remaining, bool started, in LobbyRules rules, float deltaTime)
+        {
+            if (!started) return math.max(rules.WaitSeconds, rules.FullCountdownSeconds + 1f);
+            return math.min(remaining, rules.FullCountdownSeconds) - deltaTime;
+        }
+
         /// <summary>Loadout changes are still taken (not in the last <see cref="LobbyRules.LoadoutLockSeconds"/>).</summary>
         public static bool LoadoutOpen(float remaining, in LobbyRules rules) => remaining > rules.LoadoutLockSeconds;
     }

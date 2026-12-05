@@ -65,6 +65,10 @@ namespace Chopper.Simulation.Match
         public byte WinnerTeam;
         /// <summary>Lobby: players a full lobby has (<see cref="LobbyClock.Size"/>).</summary>
         public byte LobbySize;
+        /// <summary>A custom lobby (<see cref="CustomLobby"/>): no wait limit, the creator starts it.</summary>
+        public bool Custom;
+        /// <summary>Custom lobby: the creator's network id (0 = not known yet).</summary>
+        public int CreatorNetworkId;
     }
 
     /// <summary>Server only, on a player entity (a connection or a server bot).</summary>
@@ -139,6 +143,9 @@ namespace Chopper.Simulation.Match
         public byte WinnerTeam;
         /// <summary>As <see cref="MatchState.LobbySize"/>.</summary>
         public byte LobbySize;
+        /// <summary>1 = custom lobby (<see cref="MatchState.Custom"/>).</summary>
+        public byte Custom;
+        public int CreatorNetworkId;
     }
 
     /// <summary>One team's kills: sent when it changes, and all of them to a player who joins.</summary>

@@ -1,4 +1,4 @@
-# Match lobby (design, 5 Dec 2026 — not built)
+# Match lobby (design, 5 Dec 2026 — built, steps 1-6)
 
 Owner TODO (5 Dec): a lobby screen where the match fills and players can chat while they wait. It must work with the
 Matchmaker. Add Relay for friend matches.
@@ -92,4 +92,14 @@ custom-lobby step.
    later players join this server, up to 8) and deletes it when the match starts. Uses the server's service account
    token (`CloudProgressClient.TokenAsync`). Needs: deploy the queues and the Cloud Code module, give the service
    account a Matchmaker role if the approval is refused, rebuild and release the server.
-6. Custom lobbies (Relay, creator Start, click slots to add bots) and the server browser.
+6. **Custom games and server browser (built 5 Dec):** Home > CUSTOM GAMES. The browser lists open games
+   (`ICustomGameService.ListAsync`, Unity Multiplayer Sessions, type `chopper-custom`; name, map, mode, pilots) with
+   REFRESH and JOIN. HOST (name, map, mode) makes the server and client worlds (`LocalSession.CreateHost`, with a
+   `CustomLobby` singleton), then a Relay session: the Multiplayer package's Netcode for Entities handler makes the
+   drivers and connects the host to itself; joiners make a client world (`LocalSession.CreateClient`) and connect
+   through Relay; the map loads from the session's `map` property. Server: `MatchState.Custom` / `CreatorNetworkId`
+   (first player), no wait limit until the creator's `LobbyStartRpc` (then 10 s, `LobbyClock.StepCustom`).
+   `LobbyBotRpc`: the creator clicks an empty slot to add a bot to that team (`TeamWish`) or a bot's card to remove
+   it (`CustomLobbySystem` checks creator, lobby and free slots; `ServerBotFillSystem` makes it; no auto fill).
+   Leaving a match leaves the session (the host's leave closes it). Checked in the editor 5 Dec (host, bots on both
+   teams, START, countdown, match). Not checked yet: a second PC joining.

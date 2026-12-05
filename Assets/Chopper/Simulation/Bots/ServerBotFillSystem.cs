@@ -33,6 +33,12 @@ namespace Chopper.Simulation.Bots
 
         public void OnUpdate(ref SystemState state)
         {
+            // Custom lobby: only the bots the creator adds or removes (Match.CustomLobbySystem); no auto fill.
+            if (SystemAPI.TryGetSingleton<MatchState>(out var current) && current.Custom)
+            {
+                ApplyCreatorRequests(ref state);
+                return;
+            }
             var now = SystemAPI.Time.ElapsedTime;
             if (now < _nextStep) return;
 
@@ -80,7 +86,40 @@ namespace Chopper.Simulation.Bots
             entities.Dispose();
         }
 
-        private void Add(ref SystemState state, Entity spawner, int slot)
+        /// <summary>Custom lobby: the creator's checked bot changes (add to a team, or remove one bot).</summary>
+        private void ApplyCreatorRequests(ref SystemState state)
+        {
+            var query = SystemAPI.QueryBuilder().WithAll<Match.LobbyBotRequest>().Build();
+            if (query.IsEmpty) return;
+            var requests = query.ToComponentDataArray<Match.LobbyBotRequest>(Allocator.Temp);
+            state.EntityManager.DestroyEntity(query);
+            var spawner = SystemAPI.GetSingletonEntity<ChopperSpawner>();
+            foreach (var request in requests)
+            {
+                var bots = new NativeList<BotStanding>(8, Allocator.Temp);
+                var removed = Entity.Null;
+                foreach (var (bot, id, entity) in SystemAPI.Query<RefRO<ServerBot>, RefRO<PlayerId>>().WithEntityAccess())
+                {
+                    bots.Add(new BotStanding { Slot = bot.ValueRO.Slot });
+                    if (request.RemoveNetworkId != 0 && id.ValueRO.Value == request.RemoveNetworkId) removed = entity;
+                }
+                if (removed != Entity.Null)
+                {
+                    UnityEngine.Debug.Log($"[Bots] The creator removed bot {request.RemoveNetworkId}.");
+                    // The linked group takes the chopper with it.
+                    state.EntityManager.DestroyEntity(removed);
+                }
+                else if (request.RemoveNetworkId == 0)
+                {
+                    var made = Add(ref state, spawner, BotFill.FreeSlot(bots.AsArray()));
+                    if (made != Entity.Null) state.EntityManager.AddComponentData(made, new Match.TeamWish { Value = request.Team });
+                }
+                bots.Dispose();
+            }
+            requests.Dispose();
+        }
+
+        private Entity Add(ref SystemState state, Entity spawner, int slot)
         {
             var id = BotIds.Id(slot);
             var loadout = default(Loadout.LoadoutCode);
@@ -106,7 +145,7 @@ namespace Chopper.Simulation.Bots
             if (!hasRow && !hasMapHandling)
             {
                 UnityEngine.Debug.LogWarning("[Bots] No bot profile on the spawner or the roster row: no bot added. Press Chopper > Setup, step 4.");
-                return;
+                return Entity.Null;
             }
 
             var manager = state.EntityManager;
@@ -124,6 +163,7 @@ namespace Chopper.Simulation.Bots
             manager.AddBuffer<LinkedEntityGroup>(bot).Add(new LinkedEntityGroup { Value = bot });
             BotWorld.AddBotParts(manager, bot, (uint)id * 7919u + 17u);
             UnityEngine.Debug.Log($"[Bots] Bot {id} ({name}) joins, chassis {loadout.ChassisId}.");
+            return bot;
         }
     }
 }

@@ -44,6 +44,7 @@ namespace Chopper.Presentation.Bridge
         /// changes and scene loads show the block transition. Without it the scene plays its own music.
         /// </summary>
         public void UseSceneFlow(SceneFlow flow) => Context.UseSceneFlow(flow);
+        public void UseCustomGames(Services.Sessions.ICustomGameService service) => Context.UseCustomGames(service);
 
         private void Start() => Context.Start(music, musicOverride);
 

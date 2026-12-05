@@ -14,9 +14,11 @@
       <ui:VisualElement class="lobby__head" picking-mode="Ignore">
         <ui:Label text="// MATCHMAKING" class="lobby__kicker chopper-title" picking-mode="Ignore" />
         <ui:Label text="LOBBY" class="lobby__title chopper-title" picking-mode="Ignore" />
-        <ui:VisualElement class="lobby__status-row" picking-mode="Ignore">
+        <ui:VisualElement class="lobby__status-row">
           <ui:Label name="status" text="WAITING FOR PILOTS 1/8" class="lobby__status chopper-title" picking-mode="Ignore" />
           <ui:Label name="timer" text="2:00" class="lobby__timer chopper-title" picking-mode="Ignore" />
+          <!-- Custom lobby, creator only: starts the 10 s countdown (lobby step 6). -->
+          <ui:Button name="start" text="START" class="lobby__start chopper-title" />
         </ui:VisualElement>
       </ui:VisualElement>
 

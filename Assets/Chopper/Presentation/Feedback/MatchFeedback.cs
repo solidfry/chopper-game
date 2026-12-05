@@ -65,7 +65,8 @@ namespace Chopper.Presentation.Feedback
             var wasOver = _context.Match.BannerVisible;
             _context.Match.SetMatch(state.Phase, state.TimeRemaining, state.WinnerNetworkId, state.Mode, state.TeamCount, state.WinnerTeam);
             _context.Results.SetMatch(state.Phase, state.WinnerNetworkId);
-            _context.Lobby.SetMatch(state.Phase, state.TimeRemaining, state.Mode, state.TeamCount, state.LobbySize);
+            _context.Lobby.SetMatch(state.Phase, state.TimeRemaining, state.Mode, state.TeamCount, state.LobbySize, state.Custom,
+                state.CreatorNetworkId);
 
             var sounds = _context.Sounds;
             if (!wasOver && _context.Match.BannerVisible && sounds != null)

@@ -4,6 +4,7 @@
   <Style src="Modes.uss" />
   <Style src="Unlocks.uss" />
   <Style src="Controls.uss" />
+  <Style src="Custom.uss" />
   <!-- Home screen (HomeView): the main menu over the live city (HomeFlyover), the profile card, and the pilot codex.
        Lists are filled from code. The ready class (HomeView.ReadyClass, added after the boot log) brings the menu in. -->
   <ui:VisualElement name="home" class="home">
@@ -43,39 +44,44 @@
             <ui:Label text="[01]" class="home-nav__index" picking-mode="Ignore" />
             <ui:Label text="PLAY" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
-          <ui:Button name="nav-training" class="home-nav__item">
+          <ui:Button name="nav-custom" class="home-nav__item">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
             <ui:Label text="[02]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:Label text="CUSTOM GAMES" class="home-nav__label" picking-mode="Ignore" />
+          </ui:Button>
+          <ui:Button name="nav-training" class="home-nav__item">
+            <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
+            <ui:Label text="[03]" class="home-nav__index" picking-mode="Ignore" />
             <ui:Label text="TRAINING" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
           <ui:Button name="nav-hangar" class="home-nav__item">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
-            <ui:Label text="[03]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:Label text="[04]" class="home-nav__index" picking-mode="Ignore" />
             <ui:Label text="HANGAR" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
           <ui:Button name="nav-pilots" class="home-nav__item">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
-            <ui:Label text="[04]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:Label text="[05]" class="home-nav__index" picking-mode="Ignore" />
             <ui:Label text="PILOTS" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
           <ui:Button name="nav-unlocks" class="home-nav__item">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
-            <ui:Label text="[05]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:Label text="[06]" class="home-nav__index" picking-mode="Ignore" />
             <ui:Label text="UNLOCKS" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
           <ui:Button name="nav-controls" class="home-nav__item">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
-            <ui:Label text="[06]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:Label text="[07]" class="home-nav__index" picking-mode="Ignore" />
             <ui:Label text="CONTROLS" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
           <ui:Button name="nav-options" class="home-nav__item">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
-            <ui:Label text="[07]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:Label text="[08]" class="home-nav__index" picking-mode="Ignore" />
             <ui:Label text="OPTIONS" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
           <ui:Button name="nav-quit" class="home-nav__item home-nav__item--quit">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
-            <ui:Label text="[08]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:Label text="[09]" class="home-nav__index" picking-mode="Ignore" />
             <ui:Label text="QUIT" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
         </ui:VisualElement>
@@ -127,6 +133,43 @@
       </ui:VisualElement>
       <ui:VisualElement class="home__footer" picking-mode="Ignore">
         <ui:Label text="{Submit} = DEPLOY    {Back} = BACK    {Prev} / {Next} = MODE" class="home__footer-text input-prompt" picking-mode="Ignore" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- Custom games (lobby step 6): the server browser (open games through Unity Relay) and the HOST form.
+         Filled by CustomGamesPage from CustomGamesModel. -->
+    <ui:VisualElement name="page-custom" class="home__page home__page--custom home--hidden">
+      <ui:VisualElement class="codex__head" picking-mode="Ignore">
+        <ui:Button name="custom-back" text="&lt; BACK" class="home__button home__button--small chopper-title" />
+        <ui:Label text="CUSTOM GAMES" class="codex__title chopper-title" picking-mode="Ignore" />
+        <ui:Label name="custom-status" class="codex__count chopper-title" picking-mode="Ignore" />
+      </ui:VisualElement>
+      <ui:VisualElement class="custom__body" picking-mode="Ignore">
+        <ui:VisualElement class="custom-browser" picking-mode="Ignore">
+          <ui:VisualElement class="custom__section-row" picking-mode="Ignore">
+            <ui:Label text="// OPEN GAMES" class="custom__section chopper-title" picking-mode="Ignore" />
+            <ui:Button name="custom-refresh" text="REFRESH" class="home__button home__button--small chopper-title" />
+          </ui:VisualElement>
+          <ui:VisualElement class="custom-row custom-row--head" picking-mode="Ignore">
+            <ui:Label text="NAME" class="custom-row__name" picking-mode="Ignore" />
+            <ui:Label text="MAP" class="custom-row__map" picking-mode="Ignore" />
+            <ui:Label text="MODE" class="custom-row__mode" picking-mode="Ignore" />
+            <ui:Label text="PILOTS" class="custom-row__count" picking-mode="Ignore" />
+          </ui:VisualElement>
+          <ui:ScrollView name="custom-list" class="custom-browser__list" mode="Vertical" />
+          <ui:Button name="custom-join" text="[ JOIN ]" class="home__button custom__action chopper-title" />
+        </ui:VisualElement>
+        <ui:VisualElement class="custom-host" picking-mode="Ignore">
+          <ui:Label text="// HOST A GAME" class="custom__section chopper-title" picking-mode="Ignore" />
+          <ui:TextField name="custom-name" label="NAME" class="custom-host__field" />
+          <ui:DropdownField name="custom-map" label="MAP" class="custom-host__field" />
+          <ui:DropdownField name="custom-mode" label="MODE" class="custom-host__field" />
+          <ui:Label text="You host on this PC through Unity Relay. In the lobby, click empty slots to add bots, then press START." class="custom-host__hint chopper-body" picking-mode="Ignore" />
+          <ui:Button name="custom-host" text="[ HOST ]" class="home__button custom__action chopper-title" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement class="home__footer" picking-mode="Ignore">
+        <ui:Label text="{Submit} = JOIN    {Back} = BACK" class="home__footer-text input-prompt" picking-mode="Ignore" />
       </ui:VisualElement>
     </ui:VisualElement>
 

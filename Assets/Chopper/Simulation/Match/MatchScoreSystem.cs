@@ -48,6 +48,7 @@ namespace Chopper.Simulation.Match
             var matchEntity = SystemAPI.GetSingletonEntity<MatchState>();
             var match = SystemAPI.GetComponent<MatchState>(matchEntity);
             var previousPhase = match.Phase;
+            ApplyCustomLobby(ref state, ref match, rules);
             // Team modes: one score per team (a baked rules singleton can arrive after OnCreate).
             var teamCount = TeamRules.IsTeamMode(match.Mode) ? TeamRules.ClampTeamCount(rules.TeamCount) : 0;
             if (match.TeamScores.Length != teamCount) match.TeamScores = TeamRules.Zeros(teamCount);
@@ -116,7 +117,13 @@ namespace Chopper.Simulation.Match
                 var humans = SystemAPI.QueryBuilder().WithAll<PlayerId, NetworkId>().Build().CalculateEntityCount();
                 var size = LobbyClock.Size(match.Mode, teamCount, rules.Lobby);
                 match.LobbySize = (byte)System.Math.Min(size, 255);
-                match.TimeRemaining = rules.Lobby.Enabled
+                if (match.Custom)
+                {
+                    // Custom: no wait limit; the creator's Start (LobbyStartSystem) begins the countdown.
+                    var started = SystemAPI.GetSingleton<CustomLobby>().Started;
+                    match.TimeRemaining = LobbyClock.StepCustom(match.TimeRemaining, started, rules.Lobby, SystemAPI.Time.DeltaTime);
+                }
+                else match.TimeRemaining = rules.Lobby.Enabled
                     ? LobbyClock.Step(match.TimeRemaining, humans, size, rules.Lobby, SystemAPI.Time.DeltaTime)
                     : 0f;
                 if (match.TimeRemaining <= 0f) StartMatch(ref state, ref match, rules, teamCount, ecb);
@@ -163,7 +170,11 @@ namespace Chopper.Simulation.Match
             foreach (var (networkId, connection) in SystemAPI.Query<RefRO<PlayerId>>().WithNone<PlayerScore>().WithEntityAccess())
             {
                 var id = networkId.ValueRO.Value;
-                var joined = TeamRules.JoinTeam(match.Mode, members);
+                // A bot the creator put on a team (custom lobby) goes there; anyone else to the smallest team.
+                var joined = SystemAPI.HasComponent<TeamWish>(connection) && TeamRules.IsTeamMode(match.Mode)
+                    ? SystemAPI.GetComponent<TeamWish>(connection).Value
+                    : TeamRules.JoinTeam(match.Mode, members);
+                if (joined > members.Length) joined = TeamRules.JoinTeam(match.Mode, members);
                 if (joined != TeamRules.None) members[joined - 1]++;
                 ecb.AddComponent<PlayerScore>(connection);
                 ecb.AddComponent(connection, new PlayerScoreCleanup { NetworkId = id });
@@ -273,7 +284,34 @@ namespace Chopper.Simulation.Match
             TeamCount = (byte)match.TeamScores.Length,
             WinnerTeam = match.WinnerTeam,
             LobbySize = match.LobbySize,
+            Custom = (byte)(match.Custom ? 1 : 0),
+            CreatorNetworkId = match.CreatorNetworkId,
         };
+
+        /// <summary>
+        /// A custom lobby (a player hosts with Relay, <see cref="CustomLobby"/> made by the host after the world): once,
+        /// its mode and the lobby phase; then the creator is the first player who joins (the host's own client).
+        /// </summary>
+        private void ApplyCustomLobby(ref SystemState state, ref MatchState match, in MatchRules rules)
+        {
+            if (!SystemAPI.TryGetSingletonRW<CustomLobby>(out var custom)) return;
+            if (!custom.ValueRO.Applied)
+            {
+                custom.ValueRW.Applied = true;
+                match.Mode = custom.ValueRO.Mode;
+                match.Custom = true;
+                match.Phase = MatchPhase.Lobby;
+                match.TimeRemaining = rules.Lobby.WaitSeconds;
+            }
+            if (custom.ValueRO.CreatorNetworkId == 0)
+            {
+                var first = 0;
+                foreach (var id in SystemAPI.Query<RefRO<NetworkId>>().WithAll<PlayerId>())
+                    if (first == 0 || id.ValueRO.Value < first) first = id.ValueRO.Value;
+                custom.ValueRW.CreatorNetworkId = first;
+            }
+            match.CreatorNetworkId = custom.ValueRO.CreatorNetworkId;
+        }
 
         private static void Broadcast<T>(EntityCommandBuffer ecb, T rpc) where T : unmanaged, IRpcCommand
             => Send(ecb, Entity.Null, rpc);

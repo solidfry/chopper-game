@@ -43,6 +43,8 @@ namespace Chopper.App
             builder.Register<NotificationFeed>(Lifetime.Singleton);
             // Unity Matchmaker; its queue's pool allocates Edgegap servers (Cloud Code module CloudCode/ChopperAllocator).
             builder.Register<UnityMatchmakingService>(Lifetime.Singleton).As<IMatchmakingService>();
+            // Custom games: a player hosts through Relay, others join from the server browser (lobby step 6).
+            builder.Register<Services.Sessions.UnityCustomGameService>(Lifetime.Singleton).As<Services.Sessions.ICustomGameService>();
 
 #if !UNITY_SERVER
             // A dedicated server does not sign in as a player (later: a service account for Cloud Code, Phase 3).
