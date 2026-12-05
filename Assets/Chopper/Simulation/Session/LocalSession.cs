@@ -1,3 +1,4 @@
+using Unity.Collections;
 using System.Collections.Generic;
 using Unity.Entities;
 using Unity.NetCode;
@@ -114,7 +115,9 @@ namespace Chopper.Simulation.Session
         /// the address is not valid (nothing is changed then).
         /// </summary>
         /// <param name="accountId">The player's Unity account id, for server-side progress ("" or null = none).</param>
-        public static bool Join(string address, ushort port, string accountId = null)
+        /// <param name="displayName">Name shown to other players ("" = the pilot call sign).</param>
+        /// <param name="steamId">Steam id for the avatar others see (0 = none).</param>
+        public static bool Join(string address, ushort port, string accountId = null, string displayName = null, ulong steamId = 0)
         {
             foreach (var world in World.All)
                 if (world.IsServer() || world.IsClient()) return false;
@@ -131,8 +134,10 @@ namespace Chopper.Simulation.Session
             var connect = client.EntityManager.CreateEntity(typeof(NetworkStreamRequestConnect));
             client.EntityManager.SetComponentData(connect, new NetworkStreamRequestConnect { Endpoint = endpoint });
             // Account ids are 28 characters; anything longer is not one.
-            if (!string.IsNullOrEmpty(accountId) && accountId.Length <= 60)
-                client.EntityManager.CreateSingleton(new Progression.AccountClaim { Id = accountId }, "AccountClaim");
+            var claim = new Progression.AccountClaim { SteamId = steamId };
+            if (!string.IsNullOrEmpty(accountId) && accountId.Length <= 60) claim.Id = accountId;
+            if (!string.IsNullOrEmpty(displayName)) claim.DisplayName.CopyFromTruncated(displayName);
+            client.EntityManager.CreateSingleton(claim, "AccountClaim");
             World.DefaultGameObjectInjectionWorld = client;
             return true;
         }

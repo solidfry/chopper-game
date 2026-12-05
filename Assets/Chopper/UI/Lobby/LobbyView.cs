@@ -37,6 +37,8 @@ namespace Chopper.UI.Lobby
         private TextField _chatInput;
         private Button _chatSend;
         private CodecScan _scan;
+        private TerminalColourBinding _terminal;
+        private ScreenGridBinding _screenGrid;
         private readonly List<LobbySlot> _slots = new();
         private bool _ownsMenu;
         private int _shownSeconds = -1;
@@ -91,6 +93,9 @@ namespace Chopper.UI.Lobby
             _chatInput = _root.Q<TextField>("chat-input");
             _chatSend = _root.Q<Button>("chat-send");
             _scan = _root.Q<CodecScan>("scan");
+            // The player's terminal colour and screen grid (Options), as Home and the hangar.
+            _terminal = new TerminalColourBinding(_root, _context.TerminalColour);
+            _screenGrid = new ScreenGridBinding(_root.Q(className: "lobby__grid"), _context.ScreenGrid);
             if (_chatSend != null) _chatSend.clicked += SendChat;
             _chatInput?.RegisterCallback<KeyDownEvent>(OnChatKey, TrickleDown.TrickleDown);
             _shownSeconds = -1;
@@ -101,6 +106,10 @@ namespace Chopper.UI.Lobby
 
         private void Unbind()
         {
+            _terminal?.Dispose();
+            _terminal = null;
+            _screenGrid?.Dispose();
+            _screenGrid = null;
             if (_chatSend != null) _chatSend.clicked -= SendChat;
             _chatInput?.UnregisterCallback<KeyDownEvent>(OnChatKey, TrickleDown.TrickleDown);
             _root = null;
@@ -213,11 +222,40 @@ namespace Chopper.UI.Lobby
             team.EnableInClassList("lobby-team--none", ally == null);
         }
 
+        /// <summary>
+        /// A player's card: picture (Steam avatar, else the pilot portrait, else the pilot's letter), name, the pilot
+        /// and chassis they fly, and the account level.
+        /// </summary>
         private static VisualElement Card(in LobbySlot slot, bool ally)
         {
             var card = Frame();
             card.AddToClassList(slot.IsLocal ? "lobby-card--you" : ally ? "lobby-card--ally" : "lobby-card--enemy");
-            AddText(card, slot.IsLocal ? $"{slot.Name} (YOU)" : slot.Name, "PILOT");
+            var look = slot.Look;
+            var avatar = card.Q(className: "lobby-card__avatar");
+            if (look.Picture != null)
+            {
+                avatar.style.backgroundImage = new StyleBackground(look.Picture);
+                avatar.AddToClassList("lobby-card__avatar--picture");
+            }
+            else
+            {
+                var letter = new Label(look.Monogram) { pickingMode = PickingMode.Ignore };
+                letter.AddToClassList("lobby-card__monogram");
+                letter.AddToClassList("chopper-title");
+                avatar.Add(letter);
+            }
+            var sub = look.Pilot.Length > 0 && look.Chassis.Length > 0 ? $"PILOT {look.Pilot} · {look.Chassis}"
+                : look.Pilot.Length > 0 ? $"PILOT {look.Pilot}"
+                : look.Chassis.Length > 0 ? look.Chassis
+                : "PILOT";
+            AddText(card, slot.IsLocal ? $"{slot.Name} (YOU)" : slot.Name, sub.ToUpperInvariant());
+            if (look.Level > 0)
+            {
+                var level = new Label($"LVL {look.Level}") { pickingMode = PickingMode.Ignore };
+                level.AddToClassList("lobby-card__level");
+                level.AddToClassList("chopper-title");
+                card.Add(level);
+            }
             return card;
         }
 

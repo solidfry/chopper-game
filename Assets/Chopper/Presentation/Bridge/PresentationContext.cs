@@ -75,7 +75,8 @@ namespace Chopper.Presentation.Bridge
             var progression = config != null ? config.Progression : null;
             Profile = new ProfileService(new PrefsProfileStore(new PlayerPrefsHangarPrefs()), progression);
             Results = new MatchResultsModel(Match, Profile, progression, LocalFlight);
-            Lobby = new Lobby.LobbyModel(Match);
+            Lobby = new Lobby.LobbyModel(Match, LobbyCardLook);
+            _owned.Add(new Lobby.AvatarRefresh(Avatars, Lobby));
             if (cameraRig != null && config != null) cameraRig.UseSettings(config.Camera);
 
             _owned.Add(new CombatFeedback(this));
@@ -95,6 +96,23 @@ namespace Chopper.Presentation.Bridge
         {
             if (Config.Progression != null && Config.Progression.LocksOn) return new ProfileUnlocks(Profile);
             return new AllUnlocked();
+        }
+
+        /// <summary>
+        /// A lobby card's look: the pilot's call sign and portrait, the chassis name, the account level, and the Steam
+        /// avatar when the player has one (owner, 5 Dec: "what pilots they are" and "their display picture").
+        /// </summary>
+        private Lobby.CardLook LobbyCardLook(Lobby.PlayerCardInfo card, string name)
+        {
+            var catalog = Config != null ? Config.LoadoutCatalog : null;
+            var pilot = catalog != null ? catalog.FindPilot(card.PilotId) : null;
+            var chassis = catalog != null && catalog.TryGetChassis(card.ChassisId, out var spec) ? spec.Name : "";
+            var level = card.Known ? Profile.AccountProgress(card.AccountXp).Level : 0;
+            var picture = card.SteamId != 0 ? Avatars.AvatarOf(card.SteamId) : null;
+            if (picture == null && pilot != null) picture = pilot.Portrait;
+            var monogram = pilot != null && !string.IsNullOrEmpty(pilot.CallSign) ? pilot.CallSign.Substring(0, 1)
+                : !string.IsNullOrEmpty(name) ? name.Substring(0, 1) : "?";
+            return new Lobby.CardLook(pilot != null ? pilot.CallSign : "", chassis, level, picture, monogram);
         }
 
         /// <summary>
@@ -134,6 +152,8 @@ namespace Chopper.Presentation.Bridge
         public ProfileService Profile { get; }
         /// <summary>Name and avatar (local now, Steam later).</summary>
         public IPlayerIdentity Identity { get; } = new LocalIdentity();
+        /// <summary>Other players' Steam avatars (none until a Steam source is set up).</summary>
+        public IAvatarSource Avatars { get; } = new NoAvatars();
         /// <summary>Screen markers on other choppers and ground targets, and the rocket lead indicator.</summary>
         public WorldMarkerModel Markers { get; } = new();
         /// <summary>Retro HUD look: the HUD view attaches its document; gameplay drives glitches.</summary>

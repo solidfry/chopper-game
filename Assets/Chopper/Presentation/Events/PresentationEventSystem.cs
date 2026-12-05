@@ -27,6 +27,7 @@ namespace Chopper.Presentation.Events
         private EntityQuery _matchStates;
         private EntityQuery _teamScores;
         private EntityQuery _lobbyChat;
+        private EntityQuery _playerCards;
         private EntityQuery _matchStats;
         private EntityQuery _remoteRockets;
         private EntityQuery _localRockets;
@@ -53,6 +54,7 @@ namespace Chopper.Presentation.Events
             _matchStates = Rpc<MatchStateRpc>();
             _teamScores = Rpc<TeamScoreRpc>();
             _lobbyChat = Rpc<LobbyChatRpc>();
+            _playerCards = Rpc<PlayerCardRpc>();
             _matchStats = Rpc<MatchStatsRpc>();
             _remoteRockets = Rpc<RocketLaunchRpc>();
             _localRockets = GetEntityQuery(ComponentType.ReadOnly<LocalRocketLaunch>());
@@ -85,6 +87,7 @@ namespace Chopper.Presentation.Events
             EntityManager.DestroyEntity(_matchStates);
             EntityManager.DestroyEntity(_teamScores);
             EntityManager.DestroyEntity(_lobbyChat);
+            EntityManager.DestroyEntity(_playerCards);
             EntityManager.DestroyEntity(_matchStats);
             EntityManager.DestroyEntity(_remoteRockets);
             EntityManager.DestroyEntity(_localRockets);
@@ -146,6 +149,9 @@ namespace Chopper.Presentation.Events
             foreach (var rpc in SystemAPI.Query<RefRO<KillFeedRpc>>().WithAll<ReceiveRpcCommandRequest>())
                 events.Publish(new PlayerKilled(rpc.ValueRO.KillerNetworkId, rpc.ValueRO.VictimNetworkId, rpc.ValueRO.Weapon.ToString(),
                     (DamageKind)rpc.ValueRO.Kind, rpc.ValueRO.ByNonPlayer, rpc.ValueRO.NonPlayerTeam));
+            foreach (var rpc in SystemAPI.Query<RefRO<PlayerCardRpc>>().WithAll<ReceiveRpcCommandRequest>())
+                events.Publish(new PlayerCardReceived(rpc.ValueRO.NetworkId, rpc.ValueRO.Name.ToString(), rpc.ValueRO.SteamId,
+                    rpc.ValueRO.PilotId, rpc.ValueRO.ChassisId, rpc.ValueRO.AccountXp));
             foreach (var rpc in SystemAPI.Query<RefRO<LobbyChatRpc>>().WithAll<ReceiveRpcCommandRequest>())
                 events.Publish(new LobbyChatReceived(rpc.ValueRO.NetworkId, rpc.ValueRO.Text.ToString()));
             foreach (var rpc in SystemAPI.Query<RefRO<RespawnTimeRpc>>().WithAll<ReceiveRpcCommandRequest>())

@@ -33,6 +33,12 @@ namespace Chopper.Presentation.Feedback
                     context.Lobby.RemovePlayer(m.NetworkId);
                 }),
                 events.Subscribe<LobbyChatReceived>(m => context.Lobby.AddLine(m.NetworkId, m.Text)),
+                events.Subscribe<PlayerCardReceived>(m =>
+                {
+                    // A display name (Steam or set) names the player everywhere: feed, scoreboard, lobby.
+                    if (!string.IsNullOrEmpty(m.Name)) context.Match.SetPlayerName(m.NetworkId, m.Name);
+                    context.Lobby.ApplyCard(m.NetworkId, new Lobby.PlayerCardInfo(m.SteamId, m.PilotId, m.ChassisId, m.AccountXp));
+                }),
                 events.Subscribe<PlayerKilled>(m => context.Match.AddKill(m.KillerNetworkId, m.VictimNetworkId, m.Weapon, m.Kind, m.ByNonPlayer, m.NonPlayerTeam)),
                 events.Subscribe<RespawnCountdown>(m => context.Match.SetRespawnCountdown(m.Seconds)),
                 events.Subscribe<MatchStateChanged>(OnMatchState),

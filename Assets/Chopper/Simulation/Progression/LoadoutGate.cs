@@ -36,6 +36,10 @@ namespace Chopper.Simulation.Progression
     public struct AccountClaim : IComponentData
     {
         public FixedString64Bytes Id;
+        /// <summary>The player's display name (Steam persona or set name; "" = none). Shown to others in the lobby.</summary>
+        public FixedString32Bytes DisplayName;
+        /// <summary>The player's Steam id (0 = none): other clients load the Steam avatar from it.</summary>
+        public ulong SteamId;
     }
 
     /// <summary>

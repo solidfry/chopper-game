@@ -24,7 +24,7 @@
   top: 0;
   right: 0;
   bottom: 0;
-  background-color: rgb(0, 0, 0);
+  background-color: var(--chopper-deep);
 }
 
 /* The faint green-to-cyan wash of the Figma frame (7 %). */
@@ -34,7 +34,7 @@
   top: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 255, 148, 0.025);
+  background-color: var(--chopper-green-02);
 }
 
 .lobby__scan {
@@ -43,7 +43,9 @@
   top: 0;
   right: 0;
   bottom: 0;
-  opacity: 0.12;
+  opacity: 0.35;
+  /* Read by CodecScan: the CRT wash follows the terminal colour (as on Home). */
+  --scan-tint: var(--chopper-green);
 }
 
 .lobby__frame {
@@ -54,16 +56,16 @@
 /* Head */
 .lobby__kicker {
   font-size: 18px;
-  color: var(--chopper-you-45);
+  color: var(--chopper-green-45);
   letter-spacing: 4px;
 }
 
 .lobby__title {
   font-size: 72px;
-  color: var(--chopper-you);
+  color: var(--chopper-green);
   letter-spacing: 10px;
   margin-top: 4px;
-  text-shadow: 0 0 18px rgba(0, 255, 148, 0.6);
+  text-shadow: 0 0 18px var(--chopper-green-55);
 }
 
 .lobby__status-row {
@@ -87,7 +89,7 @@
 }
 
 .lobby__timer--full {
-  color: var(--chopper-you);
+  color: var(--chopper-green);
 }
 
 /* Body: team, centre, team */
@@ -123,7 +125,7 @@
 }
 
 .lobby-team--none .lobby-team__name {
-  color: var(--chopper-you-45);
+  color: var(--chopper-green-45);
 }
 
 .lobby-team__cards {
@@ -198,6 +200,19 @@
   flex-shrink: 0;
 }
 
+.lobby-card__avatar--picture {
+  border-color: rgba(255, 255, 255, 0.35);
+  -unity-background-scale-mode: scale-and-crop;
+  overflow: hidden;
+}
+
+.lobby-card__monogram {
+  flex-grow: 1;
+  font-size: 28px;
+  -unity-text-align: middle-center;
+  color: var(--chopper-text);
+}
+
 .lobby-card__text {
   flex-grow: 1;
   margin: 0 18px;
@@ -250,9 +265,9 @@
 
 .lobby__vs {
   font-size: 160px;
-  color: var(--chopper-you);
+  color: var(--chopper-green);
   letter-spacing: 12px;
-  text-shadow: 0 0 40px rgba(0, 255, 148, 0.6);
+  text-shadow: 0 0 40px var(--chopper-green-55);
   margin-top: 20px;
 }
 
@@ -262,14 +277,14 @@
   margin-top: 16px;
   padding: 12px 16px;
   border-width: 1px;
-  border-color: var(--chopper-you-45);
+  border-color: var(--chopper-green-45);
   background-color: var(--chopper-deep-90);
   min-height: 200px;
 }
 
 .lobby-chat__head {
   font-size: 14px;
-  color: var(--chopper-you-45);
+  color: var(--chopper-green-45);
   letter-spacing: 4px;
   margin-bottom: 6px;
 }
@@ -304,13 +319,13 @@
   background-color: rgba(0, 0, 0, 0.6);
   border-width: 1px;
   border-radius: 0;
-  border-color: var(--chopper-you-45);
+  border-color: var(--chopper-green-45);
   color: var(--chopper-text);
   padding: 4px 8px;
 }
 
 .lobby-chat__input:focus > .unity-text-field__input {
-  border-color: var(--chopper-you);
+  border-color: var(--chopper-green);
 }
 
 .lobby-chat__send {
@@ -318,15 +333,15 @@
   padding: 0 16px;
   font-size: 16px;
   letter-spacing: 3px;
-  color: var(--chopper-you);
-  background-color: rgba(0, 255, 148, 0.08);
+  color: var(--chopper-green);
+  background-color: var(--chopper-green-08);
   border-width: 1px;
-  border-color: var(--chopper-you-45);
+  border-color: var(--chopper-green-45);
   border-radius: 0;
 }
 
 .lobby-chat__send:hover {
-  background-color: rgba(0, 255, 148, 0.2);
+  background-color: var(--chopper-green-25);
 }
 
 /* Corner deco numbers */
@@ -334,7 +349,7 @@
   position: absolute;
   bottom: 24px;
   font-size: 14px;
-  color: var(--chopper-you-45);
+  color: var(--chopper-green-45);
 }
 
 .lobby__deco--left {

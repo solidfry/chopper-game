@@ -20,6 +20,9 @@ namespace Chopper.Simulation.Session
         public int PilotXp;
         /// <summary>The player's Unity account id ("" offline): see <see cref="Progression.PlayerAccount"/>.</summary>
         public FixedString64Bytes AccountId;
+        /// <summary>As <see cref="Progression.AccountClaim.DisplayName"/> and <see cref="Progression.AccountClaim.SteamId"/>.</summary>
+        public FixedString32Bytes DisplayName;
+        public ulong SteamId;
     }
 
     /// <summary>Client: once connected, mark the connection in game and ask the server for a chopper.</summary>
@@ -40,7 +43,8 @@ namespace Chopper.Simulation.Session
             var hasChoice = SystemAPI.TryGetSingleton<LoadoutChoice>(out var chosen);
             var choice = hasChoice ? chosen.Code : default;
             var skin = hasChoice ? chosen.SkinId : (ushort)0;
-            var accountId = SystemAPI.TryGetSingleton<Progression.AccountClaim>(out var account) ? account.Id : default;
+            var hasAccount = SystemAPI.TryGetSingleton<Progression.AccountClaim>(out var account);
+            var accountId = hasAccount ? account.Id : default;
             var ecb = new EntityCommandBuffer(Allocator.Temp);
             foreach (var (_, connection) in SystemAPI.Query<RefRO<NetworkId>>().WithNone<NetworkStreamInGame>().WithEntityAccess())
             {
@@ -57,6 +61,8 @@ namespace Chopper.Simulation.Session
                     ChassisXp = hasChoice ? chosen.ChassisXp : 0,
                     PilotXp = hasChoice ? chosen.PilotXp : 0,
                     AccountId = accountId,
+                    DisplayName = hasAccount ? account.DisplayName : default,
+                    SteamId = hasAccount ? account.SteamId : 0,
                 });
                 ecb.AddComponent(request, new SendRpcCommandRequest { TargetConnection = connection });
                 UnityEngine.Debug.Log("[Client] Connected; asking the server for a chopper.");
@@ -112,6 +118,7 @@ namespace Chopper.Simulation.Session
                     JoinTime = SystemAPI.Time.ElapsedTime,
                 });
                 ecb.AddComponent(connection, new Progression.PlayerAccount { Id = goInGame.ValueRO.AccountId });
+                ecb.AddComponent(connection, new Match.PlayerCard { Name = goInGame.ValueRO.DisplayName, SteamId = goInGame.ValueRO.SteamId });
                 // No spawn until LoadoutGateSystem has checked the loadout.
                 ecb.AddComponent<Progression.LoadoutPending>(connection);
                 ecb.AddComponent(connection, new RespawnTimer { Remaining = 0f });

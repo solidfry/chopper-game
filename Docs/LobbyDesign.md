@@ -75,8 +75,14 @@ custom-lobby step.
    (`-lobby 0` turns it off; editor and training never have one); no spawns (`ChopperRespawnSystem`) and no bots
    (`ServerBotFillSystem`) until the start, then all spawn together and bots fill. Chat: `LobbyChatSendRpc` →
    `LobbyChatSystem` (120 chars, 1 line/s) → `LobbyChatRpc` to all. Match log phase `lobby`. Tests `LobbyTests`.
-2. Client: lobby model (phase, time, roster from `ScoreRpc`, chat) and the UI Toolkit screen.
-3. Roster details: names, level, chassis on the cards (a server roster RPC).
+2. **Client (built 5 Dec):** lobby model (phase, time, roster from `ScoreRpc`, chat) and the UI Toolkit screen.
+3. **Cards (built 5 Dec):** the screen follows the Options terminal colour and screen grid (owner: "match the theme in
+   the options"); your card stays green, enemies red, allies blue. Each card shows the display name, the pilot and
+   chassis ("PILOT VIPER · SCOUT"), the account level, and a picture: Steam avatar, else the pilot portrait, else the
+   pilot's letter. Data: the client sends display name and Steam id at join (`AccountClaim` → `GoInGameRequest`);
+   the server keeps `PlayerCard` and sends `PlayerCardRpc` (name, Steam id, pilot, chassis, account XP) on join, on
+   change and every 5 s (`PlayerCardSystem`). Avatars: `IAvatarSource` (`NoAvatars` until a Steam source exists:
+   Steamworks.NET is not installed, and `LocalIdentity` has no name or Steam id yet).
 4. Loadout change in the lobby (re-send the loadout until the lock).
 5. Matchmaker: `tdm` queue min 4 per team / backfill into the lobby.
 6. Custom lobbies (Relay, creator Start, click slots to add bots) and the server browser.

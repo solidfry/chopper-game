@@ -102,6 +102,26 @@ namespace Chopper.Presentation.Events
         public RespawnCountdown(float seconds) => Seconds = seconds;
     }
 
+    /// <summary>A player's card from the server: display name, Steam id (avatar), pilot, chassis, account XP.</summary>
+    public readonly struct PlayerCardReceived
+    {
+        public readonly int NetworkId;
+        public readonly string Name;
+        public readonly ulong SteamId;
+        public readonly ushort PilotId;
+        public readonly ushort ChassisId;
+        public readonly int AccountXp;
+        public PlayerCardReceived(int networkId, string name, ulong steamId, ushort pilotId, ushort chassisId, int accountXp)
+        {
+            NetworkId = networkId;
+            Name = name;
+            SteamId = steamId;
+            PilotId = pilotId;
+            ChassisId = chassisId;
+            AccountXp = accountXp;
+        }
+    }
+
     /// <summary>A lobby chat line from the server.</summary>
     public readonly struct LobbyChatReceived
     {

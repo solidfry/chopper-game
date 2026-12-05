@@ -1222,7 +1222,9 @@ namespace Chopper.Presentation.Hangar
         {
             // Test: "-account ID" gives the account id for a direct join ("-join"), which has no matchmaker to give it.
             accountId ??= ServerArgs.String("-account");
-            if (!LocalSession.Join(address, port, accountId))
+            // Name and Steam id for the other players' lobby cards (owner, 5 Dec).
+            var identity = _context.Identity;
+            if (!LocalSession.Join(address, port, accountId, identity?.DisplayName, identity?.SteamId ?? 0))
             {
                 _model.SetMatchStatus($"CANNOT CONNECT TO {address}:{port}", false);
                 return;

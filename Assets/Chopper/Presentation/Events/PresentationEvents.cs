@@ -28,6 +28,7 @@ namespace Chopper.Presentation.Events
             builder.AddMessageBroker<XpAwarded>();
             builder.AddMessageBroker<MatchStateChanged>();
             builder.AddMessageBroker<LobbyChatReceived>();
+            builder.AddMessageBroker<PlayerCardReceived>();
             builder.AddMessageBroker<TeamScoreChanged>();
             builder.AddMessageBroker<MatchStatsReceived>();
             builder.AddMessageBroker<RocketLaunched>();

@@ -2,9 +2,54 @@ using System;
 using System.Collections.Generic;
 using Chopper.Presentation.Hud;
 using Chopper.Simulation.Match;
+using UnityEngine;
 
 namespace Chopper.Presentation.Lobby
 {
+    /// <summary>What the server tells about a player for the card (<c>PlayerCardRpc</c>).</summary>
+    public readonly struct PlayerCardInfo
+    {
+        /// <summary>0 = no Steam account: the card shows the pilot portrait.</summary>
+        public readonly ulong SteamId;
+        public readonly ushort PilotId;
+        public readonly ushort ChassisId;
+        public readonly int AccountXp;
+        /// <summary>The card came (false = only the team is known yet).</summary>
+        public readonly bool Known;
+
+        public PlayerCardInfo(ulong steamId, ushort pilotId, ushort chassisId, int accountXp)
+        {
+            SteamId = steamId;
+            PilotId = pilotId;
+            ChassisId = chassisId;
+            AccountXp = accountXp;
+            Known = true;
+        }
+    }
+
+    /// <summary>What a card shows, worked out from <see cref="PlayerCardInfo"/> (catalog, profile curve, avatars).</summary>
+    public readonly struct CardLook
+    {
+        /// <summary>The pilot's call sign ("" = no pilot).</summary>
+        public readonly string Pilot;
+        /// <summary>The chassis name ("" = not known).</summary>
+        public readonly string Chassis;
+        /// <summary>Account level (0 = not known).</summary>
+        public readonly int Level;
+        /// <summary>Steam avatar, else the pilot portrait, else null (the card shows <see cref="Monogram"/>).</summary>
+        public readonly Texture2D Picture;
+        public readonly string Monogram;
+
+        public CardLook(string pilot, string chassis, int level, Texture2D picture, string monogram)
+        {
+            Pilot = pilot ?? "";
+            Chassis = chassis ?? "";
+            Level = level;
+            Picture = picture;
+            Monogram = monogram ?? "";
+        }
+    }
+
     /// <summary>One card in the lobby: a player who is in the lobby.</summary>
     public readonly struct LobbySlot
     {
@@ -12,13 +57,17 @@ namespace Chopper.Presentation.Lobby
         public readonly string Name;
         public readonly byte Team;
         public readonly bool IsLocal;
+        public readonly PlayerCardInfo Card;
+        public readonly CardLook Look;
 
-        public LobbySlot(int networkId, string name, byte team, bool isLocal)
+        public LobbySlot(int networkId, string name, byte team, bool isLocal, PlayerCardInfo card, CardLook look)
         {
+            Look = look;
             NetworkId = networkId;
             Name = name;
             Team = team;
             IsLocal = isLocal;
+            Card = card;
         }
     }
 
@@ -53,12 +102,20 @@ namespace Chopper.Presentation.Lobby
 
         private readonly MatchHudModel _match;
         private readonly Dictionary<int, byte> _teams = new();
+        private readonly Dictionary<int, PlayerCardInfo> _cards = new();
         private readonly List<LobbySlot> _slots = new();
         private readonly List<LobbyChatLine> _lines = new();
         private readonly Queue<string> _outgoing = new();
         private int _localNetworkId;
 
-        public LobbyModel(MatchHudModel match) => _match = match;
+        private readonly Func<PlayerCardInfo, string, CardLook> _look;
+
+        /// <param name="look">Works out a card's look from its info and the player's name (null = name only).</param>
+        public LobbyModel(MatchHudModel match, Func<PlayerCardInfo, string, CardLook> look = null)
+        {
+            _match = match;
+            _look = look;
+        }
 
         /// <summary>The lobby is on (the server is in its lobby phase).</summary>
         public bool Visible { get; private set; }
@@ -112,7 +169,18 @@ namespace Chopper.Presentation.Lobby
 
         public void RemovePlayer(int networkId)
         {
+            _cards.Remove(networkId);
             if (_teams.Remove(networkId)) Rebuild();
+        }
+
+        /// <summary>A player's card (name goes through the match model; pilot, chassis, XP, Steam id here).</summary>
+        public void ApplyCard(int networkId, PlayerCardInfo card)
+        {
+            // The server resends every card as a heartbeat: redraw only on a change.
+            if (_cards.TryGetValue(networkId, out var known) && known.SteamId == card.SteamId && known.PilotId == card.PilotId &&
+                known.ChassisId == card.ChassisId && known.AccountXp == card.AccountXp) return;
+            _cards[networkId] = card;
+            if (_teams.ContainsKey(networkId)) Rebuild();
         }
 
         public void AddLine(int networkId, string text)
@@ -176,9 +244,38 @@ namespace Chopper.Presentation.Lobby
         {
             _slots.Clear();
             foreach (var pair in _teams)
-                _slots.Add(new LobbySlot(pair.Key, _match.PlayerName(pair.Key), pair.Value, pair.Key == _localNetworkId));
+            {
+                _cards.TryGetValue(pair.Key, out var card);
+                var name = _match.PlayerName(pair.Key);
+                var look = _look != null ? _look(card, name) : new CardLook("", "", 0, null, name.Length > 0 ? name.Substring(0, 1) : "");
+                _slots.Add(new LobbySlot(pair.Key, name, pair.Value, pair.Key == _localNetworkId, card, look));
+            }
             _slots.Sort((a, b) => a.Team != b.Team ? a.Team.CompareTo(b.Team) : a.NetworkId.CompareTo(b.NetworkId));
             SlotsChanged?.Invoke();
         }
+    }
+}
+
+namespace Chopper.Presentation.Lobby
+{
+    /// <summary>A Steam avatar that arrives late redraws the lobby cards.</summary>
+    public sealed class AvatarRefresh : IDisposable
+    {
+        private readonly Profile.IAvatarSource _avatars;
+        private readonly LobbyModel _lobby;
+
+        public AvatarRefresh(Profile.IAvatarSource avatars, LobbyModel lobby)
+        {
+            _avatars = avatars;
+            _lobby = lobby;
+            if (_avatars != null) _avatars.Loaded += OnLoaded;
+        }
+
+        public void Dispose()
+        {
+            if (_avatars != null) _avatars.Loaded -= OnLoaded;
+        }
+
+        private void OnLoaded(ulong steamId) => _lobby.RefreshNames();
     }
 }

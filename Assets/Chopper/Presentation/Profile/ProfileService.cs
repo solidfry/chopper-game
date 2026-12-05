@@ -195,6 +195,8 @@ namespace Chopper.Presentation.Profile
     public interface IPlayerIdentity
     {
         string DisplayName { get; }
+        /// <summary>The Steam id (0 = not on Steam): other players load the avatar from it (<see cref="IAvatarSource"/>).</summary>
+        ulong SteamId { get; }
         /// <summary>The account picture, or null (screens fall back to the selected pilot's portrait).</summary>
         Texture2D Avatar { get; }
         /// <summary>"LOCAL", "STEAM": shown small on the profile.</summary>
@@ -203,10 +205,28 @@ namespace Chopper.Presentation.Profile
         event Action Changed;
     }
 
+    /// <summary>
+    /// Other players' account pictures by Steam id (the lobby cards). Steam loads them late: <see cref="Loaded"/> says
+    /// when one arrives. Null = none (the card shows the pilot portrait).
+    /// </summary>
+    public interface IAvatarSource
+    {
+        Texture2D AvatarOf(ulong steamId);
+        event Action<ulong> Loaded;
+    }
+
+    /// <summary>No account pictures (not on Steam, or Steamworks.NET is not installed).</summary>
+    public sealed class NoAvatars : IAvatarSource
+    {
+        public Texture2D AvatarOf(ulong steamId) => null;
+        public event Action<ulong> Loaded { add { } remove { } }
+    }
+
     public sealed class LocalIdentity : IPlayerIdentity
     {
         /// <summary>No name known locally (Steam gives one later); screens show the call sign or "OPERATOR".</summary>
         public string DisplayName => "";
+        public ulong SteamId => 0;
         public Texture2D Avatar => null;
         public string Source => "LOCAL";
         public event Action Changed { add { } remove { } }
