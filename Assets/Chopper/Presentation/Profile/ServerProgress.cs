@@ -58,9 +58,12 @@ namespace Chopper.Presentation.Profile
         public const string Module = "ChopperAllocator";
         private const string TokenUrl = "https://services.api.unity.com/auth/v1/token-exchange";
         private const string RunUrl = "https://cloud-code.services.api.unity.com/v1/projects";
-        /// <summary>A token is asked for again after this long (it lasts longer; a refused call also asks again).</summary>
+        /// <summary>A token is asked for again after this long (it lasts longer; a failed call also asks again, see CallAsync).</summary>
         private const double TokenSeconds = 1200.0;
         private const int TimeoutSeconds = 15;
+        /// <summary>Tries per call; each try after the first waits RetrySeconds times the try number.</summary>
+        private const int Attempts = 3;
+        private const double RetrySeconds = 2.0;
 
         [Serializable] private sealed class TokenReply { public string accessToken; }
         [Serializable] private sealed class StringReply { public string output; }
@@ -82,6 +85,24 @@ namespace Chopper.Presentation.Profile
             CallAsync("Progress_Write", JsonUtility.ToJson(new WriteParams { playerId = playerId, matchId = _config.MatchId, profile = profileJson }));
 
         private async UniTask<string> CallAsync(string function, string parametersJson)
+        {
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    return await CallOnceAsync(function, parametersJson);
+                }
+                catch (Exception e) when (attempt < Attempts)
+                {
+                    // A refused or old token, or a network fault: get a new token and try again after a short wait.
+                    Debug.LogWarning($"[Progress] {function} failed (try {attempt} of {Attempts}): {e.Message}. Trying again.");
+                    _token = null;
+                    await UniTask.Delay(TimeSpan.FromSeconds(RetrySeconds * attempt), ignoreTimeScale: true);
+                }
+            }
+        }
+
+        private async UniTask<string> CallOnceAsync(string function, string parametersJson)
         {
             if (_token == null || Time.realtimeSinceStartupAsDouble - _tokenTime > TokenSeconds) await RefreshToken();
             var url = $"{RunUrl}/{_config.ProjectId}/modules/{Module}/{function}";
