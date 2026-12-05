@@ -8,6 +8,25 @@ using UnityEngine;
 
 namespace Chopper.Presentation.Menu
 {
+    /// <summary>One pilot on the profile page: the card (name, role, accent, portrait), mastery and record.</summary>
+    public readonly struct PilotStatsRow
+    {
+        public readonly PilotCard Card;
+        public readonly TrackProgress Mastery;
+        public readonly PilotRecord Record;
+
+        public PilotStatsRow(PilotCard card, TrackProgress mastery, PilotRecord record)
+        {
+            Card = card;
+            Mastery = mastery;
+            Record = record;
+        }
+
+        /// <summary>Flown at least once: a record, or mastery XP from before records were kept (5 Dec).</summary>
+        public bool Flown => Record.seconds > 0f || Mastery.TotalXp > 0;
+        public float KillRatio => Record.deaths > 0 ? (float)Record.kills / Record.deaths : Record.kills;
+    }
+
     /// <summary>The home screen's pages: the main menu, the pilot codex, the player's profile, mode select (PLAY), unlocks.</summary>
     public enum HomePage { Main, Pilots, Profile, Modes, Unlocks, Controls, Custom }
 
@@ -108,14 +127,31 @@ namespace Chopper.Presentation.Menu
         /// <summary>What progression unlocks (the UNLOCKS page).</summary>
         public UnlocksModel Unlocks { get; }
 
-        /// <summary>Mastery for the profile page: every chassis class, then every pilot. Empty without a profile.</summary>
+        /// <summary>Chassis class mastery for the profile page (pilots have their own section). Empty without a profile.</summary>
         public List<TrackProgress> MasteryTracks()
         {
             var tracks = new List<TrackProgress>();
             if (_profile == null) return tracks;
             tracks.AddRange(_profile.ChassisTracks());
-            foreach (var pilot in _pilots) tracks.Add(_profile.PilotProgress(pilot.Id, pilot.CallSign));
             return tracks;
+        }
+
+        /// <summary>The profile's PILOTS section: every pilot with mastery and record, most flown first.</summary>
+        public List<PilotStatsRow> PilotStats()
+        {
+            var rows = new List<PilotStatsRow>();
+            foreach (var pilot in _pilots)
+            {
+                var mastery = _profile != null ? _profile.PilotProgress(pilot.Id, pilot.CallSign) : default;
+                var record = _profile != null ? _profile.Profile.PilotStatsOf(pilot.Id) : new PilotRecord { key = pilot.Id };
+                rows.Add(new PilotStatsRow(pilot, mastery, record));
+            }
+            rows.Sort((a, b) =>
+            {
+                var bySeconds = b.Record.seconds.CompareTo(a.Record.seconds);
+                return bySeconds != 0 ? bySeconds : b.Mastery.TotalXp.CompareTo(a.Mastery.TotalXp);
+            });
+            return rows;
         }
         public IPlayerIdentity Identity => _identity;
         /// <summary>From the profile's XP; level 1 and an empty bar without one.</summary>

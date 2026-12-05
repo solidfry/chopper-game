@@ -23,6 +23,8 @@ namespace Chopper.Presentation.Profile
         public List<TrackXp> chassisXp = new();
         /// <summary>Version 2. Mastery XP per pilot (key = pilot id).</summary>
         public List<TrackXp> pilotXp = new();
+        /// <summary>Per pilot: matches, wins, kills, deaths, time (the profile's PILOTS section; owner, 5 Dec).</summary>
+        public List<PilotRecord> pilotStats = new();
 
         public int matches;
         public int wins;
@@ -59,6 +61,15 @@ namespace Chopper.Presentation.Profile
         public int ChassisXpOf(int chassisClass) => XpOf(chassisXp, chassisClass);
         public int PilotXpOf(int pilotId) => XpOf(pilotXp, pilotId);
 
+        /// <summary>The pilot's record; an empty one when never flown.</summary>
+        public PilotRecord PilotStatsOf(int pilotId)
+        {
+            if (pilotStats != null)
+                foreach (var record in pilotStats)
+                    if (record.key == pilotId) return record;
+            return new PilotRecord { key = pilotId };
+        }
+
         private static int XpOf(List<TrackXp> list, int key)
         {
             if (list == null) return 0;
@@ -88,6 +99,21 @@ namespace Chopper.Presentation.Profile
     {
         public int key;
         public int xp;
+    }
+
+    /// <summary>
+    /// One pilot's record. The match (and its win, kills, deaths) counts for the pilot flown longest in it; the time
+    /// counts for every pilot flown.
+    /// </summary>
+    [Serializable]
+    public struct PilotRecord
+    {
+        public int key;
+        public int matches;
+        public int wins;
+        public int kills;
+        public int deaths;
+        public float seconds;
     }
 
     [Serializable]

@@ -430,3 +430,93 @@
 .pf-ach--done .pf-ach__amount {
   color: var(--chopper-yellow);
 }
+
+/* ---- PILOTS section (owner, 5 Dec): one row per pilot, most flown first ---- */
+.pf-pilots {
+  flex-direction: column;
+  margin-bottom: 8px;
+}
+
+.pf-pilot {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 6px;
+  padding: 8px 10px;
+  background-color: rgba(8, 10, 14, 0.7);
+  border-width: 1px;
+  border-left-width: 3px;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.pf-pilot--unflown {
+  opacity: 0.45;
+}
+
+.pf-pilot__face {
+  width: 40px;
+  height: 60px;
+  flex-shrink: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.1);
+  -unity-background-scale-mode: scale-and-crop;
+  justify-content: center;
+  align-items: center;
+}
+
+.pf-pilot__monogram {
+  font-size: 18px;
+  color: var(--chopper-text);
+}
+
+.pf-pilot__body {
+  flex-grow: 1;
+  flex-shrink: 1;
+  margin-left: 12px;
+  overflow: hidden;
+}
+
+.pf-pilot__head {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pf-pilot__name {
+  font-size: 15px;
+  letter-spacing: 3px;
+  padding: 0;
+  margin: 0;
+}
+
+.pf-pilot__level {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--chopper-yellow);
+  padding: 0;
+  margin: 0;
+}
+
+.pf-pilot__role {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.4);
+  padding: 0;
+  margin: 1px 0 0 0;
+}
+
+.pf-pilot__bar {
+  height: 3px;
+  margin: 5px 0 4px 0;
+}
+
+.pf-pilot__stats {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.65);
+  padding: 0;
+  margin: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}

@@ -49,6 +49,7 @@ namespace Chopper.Presentation.Profile
             var s = match.Stats;
             p.totalXp += Math.Max(0, match.Xp);
             AddMastery(p, match);
+            AddPilotStats(p, match);
             p.matches++;
             if (match.Won) p.wins++;
             if (match.Draw) p.draws++;
@@ -116,6 +117,35 @@ namespace Chopper.Presentation.Profile
             for (var i = 0; i < keys.Count; i++) AddXp(p.pilotXp, keys[i], shares[i]);
         }
 
+        /// <summary>Time to every pilot flown; the match, win, kills and deaths to the pilot flown longest.</summary>
+        private static void AddPilotStats(PlayerProfile p, in MatchOutcome match)
+        {
+            if (match.Flown == null || match.Flown.Count == 0) return;
+            var keys = new List<int>();
+            var seconds = new List<float>();
+            MasterySplit.Collect(match.Flown, ProgressTrack.Pilot, keys, seconds);
+            if (keys.Count == 0) return;
+            p.pilotStats ??= new List<PilotRecord>();
+            var main = 0;
+            for (var i = 1; i < keys.Count; i++)
+                if (seconds[i] > seconds[main]) main = i;
+            for (var i = 0; i < keys.Count; i++)
+            {
+                var at = p.pilotStats.FindIndex(r => r.key == keys[i]);
+                var record = at >= 0 ? p.pilotStats[at] : new PilotRecord { key = keys[i] };
+                record.seconds += seconds[i];
+                if (i == main)
+                {
+                    record.matches++;
+                    if (match.Won) record.wins++;
+                    record.kills += match.Stats.Kills;
+                    record.deaths += match.Stats.Deaths;
+                }
+                if (at >= 0) p.pilotStats[at] = record;
+                else p.pilotStats.Add(record);
+            }
+        }
+
         private static void AddXp(List<TrackXp> list, int key, int xp)
         {
             if (xp <= 0) return;
@@ -175,6 +205,7 @@ namespace Chopper.Presentation.Profile
                 // Version 1 had no mastery lists: they start empty. Nothing else changed.
                 profile.chassisXp ??= new List<TrackXp>();
                 profile.pilotXp ??= new List<TrackXp>();
+                profile.pilotStats ??= new List<PilotRecord>();
                 profile.version = PlayerProfile.CurrentVersion;
                 return profile;
             }

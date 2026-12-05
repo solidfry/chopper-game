@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Chopper.Presentation.Menu;
 using Chopper.Presentation.Profile;
 using Chopper.Presentation.Results;
 using Chopper.UI.Cockpit;
@@ -22,7 +23,6 @@ namespace Chopper.UI.Home
         private readonly Label _source;
         private readonly VisualElement _avatar;
         private readonly Label _name;
-        private readonly Label _pilot;
         private readonly Label _level;
         private readonly SegmentBar _xp;
         private readonly Label _xpText;
@@ -38,8 +38,10 @@ namespace Chopper.UI.Home
         private readonly Label _awardsTitle;
         private readonly VisualElement _achievements;
         private readonly Label _achievementsTitle;
-        /// <summary>Chassis and pilot mastery rows (null with an old layout).</summary>
+        /// <summary>Chassis class mastery rows (null with an old layout).</summary>
         private readonly VisualElement _mastery;
+        /// <summary>One row per pilot: mastery and record (null with an old layout).</summary>
+        private readonly VisualElement _pilots;
 
         public ProfilePage(VisualElement root)
         {
@@ -48,7 +50,6 @@ namespace Chopper.UI.Home
             _avatar = root.Q("pf-avatar");
             Scan = root.Q<CodecScan>("pf-scan");
             _name = root.Q<Label>("pf-name");
-            _pilot = root.Q<Label>("pf-pilot");
             _level = root.Q<Label>("pf-level");
             _xp = root.Q<SegmentBar>("pf-xp");
             _xpText = root.Q<Label>("pf-xp-text");
@@ -65,6 +66,7 @@ namespace Chopper.UI.Home
             _achievements = root.Q("pf-achievements");
             _achievementsTitle = root.Q<Label>("pf-achievements-title");
             _mastery = root.Q("pf-mastery");
+            _pilots = root.Q("pf-pilots");
             Back = root.Q<Button>("profile-back");
         }
 
@@ -77,15 +79,13 @@ namespace Chopper.UI.Home
         public CodecScan Scan { get; }
 
         /// <summary>Fills the page. True when the account has its own avatar (else the caller shows the pilot).</summary>
-        public bool Show(ProfileService service, IPlayerIdentity identity, string pilotCallSign, Color pilotAccent,
-            IReadOnlyList<TrackProgress> mastery = null)
+        public bool Show(ProfileService service, IPlayerIdentity identity, IReadOnlyList<TrackProgress> mastery = null,
+            IReadOnlyList<PilotStatsRow> pilots = null)
         {
             var p = service != null ? service.Profile : new PlayerProfile();
             var hasAvatar = identity != null && identity.Avatar != null;
             _source.text = identity != null ? $"ID // {identity.Source}" : "ID // LOCAL";
             _name.text = identity != null && !string.IsNullOrWhiteSpace(identity.DisplayName) ? identity.DisplayName : "OPERATOR";
-            _pilot.text = string.IsNullOrEmpty(pilotCallSign) ? "NO PILOT" : $"FLYING {pilotCallSign}";
-            _pilot.style.color = pilotAccent;
             // A Steam avatar is square; the pilot portrait is 2:3.
             _avatar.EnableInClassList("pf-id__avatar--square", hasAvatar);
             if (hasAvatar)
@@ -109,6 +109,7 @@ namespace Chopper.UI.Home
                 _xpText.text = $"{into:N0} / {needed:N0} XP    TOTAL {p.totalXp:N0}";
             }
             FillMastery(mastery);
+            FillPilots(pilots);
 
             _kills.text = p.kills.ToString(CultureInfo.InvariantCulture);
             _deaths.text = p.deaths.ToString(CultureInfo.InvariantCulture);
@@ -264,6 +265,64 @@ namespace Chopper.UI.Home
             3 => "3RD",
             _ => $"{place}TH",
         };
+
+        /// <summary>
+        /// One row per pilot (most flown first): portrait, call sign and role in the pilot's colour, mastery level and
+        /// bar, then matches, wins, kills / deaths, K/D and time flown. Pilots never flown are dim.
+        /// </summary>
+        private void FillPilots(IReadOnlyList<PilotStatsRow> pilots)
+        {
+            if (_pilots == null) return;
+            _pilots.Clear();
+            if (pilots == null) return;
+            foreach (var row in pilots)
+            {
+                var card = row.Card;
+                var item = Element("pf-pilot");
+                item.EnableInClassList("pf-pilot--unflown", !row.Flown);
+                item.style.borderLeftColor = card.Accent;
+
+                var face = Element("pf-pilot__face");
+                if (card.Portrait != null)
+                {
+                    face.style.backgroundImage = new StyleBackground(card.Portrait);
+                    face.style.unityBackgroundImageTintColor = card.Accent;
+                }
+                else face.Add(Text(card.Monogram, "pf-pilot__monogram", "chopper-title"));
+                item.Add(face);
+
+                var body = Element("pf-pilot__body");
+                var head = Element("pf-pilot__head");
+                var name = Text(card.CallSign.ToUpperInvariant(), "pf-pilot__name", "chopper-title");
+                name.style.color = card.Accent;
+                head.Add(name);
+                head.Add(Text(row.Mastery.Label != null ? row.Mastery.LevelText : "LVL 1", "pf-pilot__level", "chopper-title"));
+                body.Add(head);
+                body.Add(Text((card.Role ?? "").ToUpperInvariant(), "pf-pilot__role", "chopper-body"));
+
+                var bar = new SegmentBar { segments = 20, gap = 2, value = row.Mastery.Label != null ? row.Mastery.Fill : 0f };
+                bar.AddToClassList("pf-pilot__bar");
+                bar.style.color = card.Accent;
+                body.Add(bar);
+
+                var r = row.Record;
+                var stats = !row.Flown ? "NOT FLOWN YET"
+                    : r.matches == 0 ? $"{row.Mastery.TotalXp:N0} XP   STATS COUNT FROM YOUR NEXT MATCH"
+                    : $"{r.matches} MATCHES   {r.wins} WINS   {r.kills} K / {r.deaths} D   K/D {row.KillRatio:0.00}   {Duration(r.seconds)}";
+                body.Add(Text(stats, "pf-pilot__stats", "chopper-body"));
+                item.Add(body);
+                _pilots.Add(item);
+            }
+        }
+
+        /// <summary>"2H 05M", "14M", "40S".</summary>
+        private static string Duration(float seconds)
+        {
+            var total = Mathf.Max(0, Mathf.RoundToInt(seconds));
+            if (total >= 3600) return $"{total / 3600}H {total % 3600 / 60:00}M";
+            if (total >= 60) return $"{total / 60}M";
+            return $"{total}S";
+        }
 
         private static VisualElement Element(string className)
         {

@@ -30,6 +30,30 @@ namespace Chopper.Tests
         }
 
         [Test]
+        public void Record_GivesTheMatchToThePilotFlownLongest_AndTimeToEveryPilot()
+        {
+            var profile = new PlayerProfile();
+            var flown = new List<Chopper.Simulation.Progression.FlightShare>
+            {
+                new(Chopper.Simulation.Loadout.ChassisClass.Gunship, 3, 200f),
+                new(Chopper.Simulation.Loadout.ChassisClass.Gunship, 5, 50f),
+            };
+            ProfileRules.Record(profile, new MatchOutcome(new PlayerMatchStats { Kills = 4, Deaths = 2 }, new List<Award>(),
+                true, draw: false, place: 1, players: 4, xp: 300, score: 400, pilot: "VIPER", flown: flown), 1);
+
+            var main = profile.PilotStatsOf(3);
+            Assert.That(main.matches, Is.EqualTo(1));
+            Assert.That(main.wins, Is.EqualTo(1));
+            Assert.That(main.kills, Is.EqualTo(4));
+            Assert.That(main.deaths, Is.EqualTo(2));
+            Assert.That(main.seconds, Is.EqualTo(200f));
+            var other = profile.PilotStatsOf(5);
+            Assert.That(other.matches, Is.EqualTo(0), "Only the pilot flown longest gets the match.");
+            Assert.That(other.seconds, Is.EqualTo(50f));
+            Assert.That(profile.PilotStatsOf(9).matches, Is.EqualTo(0), "Never flown: an empty record.");
+        }
+
+        [Test]
         public void Record_AddsTotalsAwardsAndRecent()
         {
             var profile = new PlayerProfile();
