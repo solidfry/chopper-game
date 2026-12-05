@@ -52,11 +52,12 @@ Ethnocentric fonts. Its code (`_LegacyNGO~/Networking/LobbyManager.cs`) is a stu
      The `tdm` queue today allows 2 teams of 1-4 (`Matchmaker/Tdm.mmq`): it needs a minimum of 4 per team, or backfill
      into the lobby, before this works.
    - **Custom (friends, Relay):** starts when the **creator** presses Start. No wait limit; empty slots stay empty
-     (bots optional, creator's choice — not decided).
+     The creator adds bots by clicking an empty slot (click a bot slot again to remove it); other players see the
+     bot card. Owner, 5 Dec.
    - **Public wait time (owner, 5 Dec): 120 s** from the first player. At the end the match starts with the players
      there; bots fill the empty slots. The timer shows in the lobby. Data (mode rules).
    - **Custom (owner, 5 Dec):** no wait limit. The creator presses Start, then a short countdown (10 s) shows to all,
      then the match starts.
-   - Not decided: FFA lobby size.
+   - **FFA (owner, 5 Dec):** a public FFA lobby waits for **8 players** (same 120 s limit, then bots fill).
 3. **Decided (owner, 5 Dec): yes**, players can change their loadout in the lobby (hangar loadouts, the same server
    gate as now). The loadout locks 3 s before the match starts; the last one sent is used.
