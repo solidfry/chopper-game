@@ -31,6 +31,17 @@ EYES = {"turnstile": ((0, .21, .87), "scout"), "thirdrail": ((0, .15, 1.05), "mi
 BODIES = tuple(STATIONS)
 
 
+def fleet_kit(body):
+    """The Switchyard module (Mk I, Mk II or Mk III) that builds this body, or None. Use its tables and its
+    fleet_markings: the Mk I tables alone left the Mk II and Mk III without fleet markings (found 2 Dec 2026)."""
+    import sys
+    from . import switchyard_mk2, switchyard_mk3
+    for kit in (sys.modules[__name__], switchyard_mk2, switchyard_mk3):
+        if body in kit.BODIES:
+            return kit
+    return None
+
+
 def _shell(b, body):
     tail_y, tail_z, radius = TAILS[body]
     stations = STATIONS[body] + [(tail_z + radius * .79, .21, tail_y - radius * .47, tail_y + radius * .22)]

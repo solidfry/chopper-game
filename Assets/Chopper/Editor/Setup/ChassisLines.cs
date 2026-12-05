@@ -118,7 +118,7 @@ namespace Chopper.Editor.Setup
                 "Switchyard Flight Works builds the Turnstile from rail-grade steel and spares nothing on weight. It turns " +
                 "slower than a stock scout and shrugs off what kills one. Single tail wheel, armoured visor, no excuses."),
             ["Thirdrail"] = ("Touch it and find out.",
-                "The Mk III Thirdrail is Switchyard's answer to a war that never pays on time: a gunship you can weld back " +
+                "The Thirdrail is Switchyard's answer to a war that never pays on time: a gunship you can weld back " +
                 "together in a freight depot. More hull, more payload, and a long boost that gets you home on fumes."),
             ["Lockgate"] = ("Nothing gets through the Lockgate.",
                 "Switchyard's armoured assault frame. Riveted plate over a reinforced spine, a flak turret, and the " +

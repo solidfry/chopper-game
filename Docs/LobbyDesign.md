@@ -1,0 +1,49 @@
+# Match lobby (design, 5 Dec 2026 — not built)
+
+Owner TODO (5 Dec): a lobby screen where the match fills and players can chat while they wait. It must work with the
+Matchmaker. Add Relay for friend matches.
+
+Picture: `Docs/References/lobby-figma.png` (owner's Figma frame, 1920 x 1080).
+
+## How it works (recommended)
+
+- **Warm-up on the game server.** The Matchmaker sends players to the Edgegap server as now. The server holds a new
+  `Lobby` match phase before the round starts. Players see the lobby screen, chat, and wait. Backfill (plan section 6,
+  Phase 3) adds players while the lobby is open.
+- The round starts when the lobby is full, or when a countdown ends with at least the minimum players.
+- Chat is an RPC to the server; the server sends it to all clients (server is authoritative; rate limit and length
+  limit on the server).
+- **Relay later:** friend matches without Edgegap (host on a player's PC). Uses the same lobby screen.
+
+## Layout from the Figma frame
+
+| Part | Value |
+|---|---|
+| Frame | 1920 x 1080, black, faint photo grid at 6 % opacity, green-to-cyan gradient (`#00FF94` → `#00F0FF`) at 7 % |
+| Top bar | Tabs HOME, LOADOUTS, MATCHMAKING, SETTINGS (thin wide font, `#00FF94`); active tab has a 6 px green underline; 1 px green line under the bar; yellow pill (`#FFDF6C`) top left |
+| Title | "LOBBY", thin wide font, `#00FF94` with a green glow, at (80, 146) |
+| Team A | Label "TEAM A", bold wide font, cyan `#00F0FF` with glow, left column x 80-676 |
+| Team B | Label "TEAM B", yellow `#FFDF6B`, right column x 1244-1840, mirrored (text right-aligned, avatar on the right) |
+| Player card | 594 x 91, fill `#1C2829` (A) / `#292721` (B), 2 px border in the team colour, soft outer glow; small white corner brackets top-left and bottom-right; 6 cards per team, 112 px apart |
+| Card content | Round avatar 60 px (2 px ring, team colour at 22 %); name in the bold wide font (team colour); class ("Assault") in body font below; "Lvl. 100" on the far side |
+| Centre | Large green "VS" glyph with a green glow (`#00FF94`, 60 %), at the screen centre |
+| Corners | Small green deco numbers bottom left and bottom right (same as our HUD deco) |
+
+The 2023 lobby (commits `efe219bc`, `f7d87c11`) had the same layout: left and right profile prefabs, VS image,
+Ethnocentric fonts. Its code (`_LegacyNGO~/Networking/LobbyManager.cs`) is a stub; nothing to reuse but the layout.
+
+## To fit our game
+
+- Build in UI Toolkit (no UGUI), with our theme fonts and deco classes.
+- Add a **chat panel**; the Figma frame has none. Proposed: under the VS, centre column (x 700-1220), with a text box.
+- Add a **countdown / "waiting for players 7/12"** line under the title.
+- Empty slots: dim card with "Searching…".
+- FFA: one list (or two columns with no team names); TDM: Team A / Team B as drawn.
+- Your own card: green border (HUD rule: you are green).
+- Avatar: the pilot portrait (Pilots catalog); class: the chassis name; level: profile level.
+
+## Open questions for the owner
+
+1. Team colours: Figma uses cyan / yellow; the HUD uses blue for your team and red for enemies. Which one?
+2. Lobby time limit before the round starts with bots or fewer players?
+3. Can players change loadout while in the lobby?
