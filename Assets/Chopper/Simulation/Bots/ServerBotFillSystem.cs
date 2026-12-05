@@ -42,6 +42,8 @@ namespace Chopper.Simulation.Bots
             var wanted = _forced >= 0
                 ? (humans > 0 ? _forced : 0)
                 : BotFill.Wanted(humans, rules.TargetPlayers, rules.MaxBots);
+            // Lobby: no bots yet; they fill the empty slots when the match starts.
+            if (SystemAPI.TryGetSingleton<MatchState>(out var match) && match.Phase == MatchPhase.Lobby) wanted = 0;
 
             var bots = new NativeList<BotStanding>(8, Allocator.Temp);
             var entities = new NativeList<Entity>(8, Allocator.Temp);

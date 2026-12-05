@@ -17,6 +17,8 @@ namespace Chopper.Simulation.Match
         private RespawnRule freeForAllRespawn = RespawnRule.FreeForAll;
         [SerializeField, Tooltip("Team modes respawn: base + per death, capped; wave 0 = no waves.")]
         private RespawnRule teamRespawn = RespawnRule.Team;
+        [SerializeField, Tooltip("Pre-match lobby of a public server (wait time, players, countdown).")]
+        private LobbyRules lobby = LobbyRules.Default;
 
         private sealed class Baker : Baker<MatchRulesAuthoring>
         {
@@ -33,6 +35,7 @@ namespace Chopper.Simulation.Match
                     KillCreditSeconds = authoring.killCreditSeconds,
                     FreeForAllRespawn = authoring.freeForAllRespawn,
                     TeamRespawn = authoring.teamRespawn,
+                    Lobby = authoring.lobby,
                 });
             }
         }

@@ -8,6 +8,8 @@ namespace Chopper.Simulation.Match
     {
         InProgress = 0,
         PostGame = 1,
+        /// <summary>Before the first match of a public server: players wait and chat (<see cref="LobbyRules"/>).</summary>
+        Lobby = 2,
     }
 
     /// <summary>Match rules (both modes). Singleton from <see cref="MatchRulesAuthoring"/>, or <see cref="Default"/>.</summary>
@@ -28,6 +30,8 @@ namespace Chopper.Simulation.Match
         public RespawnRule FreeForAllRespawn;
         /// <summary>Respawn delay in team modes.</summary>
         public RespawnRule TeamRespawn;
+        /// <summary>The pre-match lobby (dedicated servers only).</summary>
+        public LobbyRules Lobby;
 
         /// <summary>The respawn rule of <paramref name="mode"/>.</summary>
         public readonly RespawnRule Respawn(MatchMode mode) => mode == MatchMode.FreeForAll ? FreeForAllRespawn : TeamRespawn;
@@ -42,6 +46,7 @@ namespace Chopper.Simulation.Match
             KillCreditSeconds = 5f,
             FreeForAllRespawn = RespawnRule.FreeForAll,
             TeamRespawn = RespawnRule.Team,
+            Lobby = LobbyRules.Default,
         };
     }
 

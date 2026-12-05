@@ -28,13 +28,17 @@ namespace Chopper.Simulation.Match
         {
             var rules = MatchRules.Default;
             var mode = MatchModeSource.Read();
+            // The lobby is for public (dedicated) servers only; training and editor servers start at once.
+            // `-lobby 0` on the command line turns it off.
+            var lobby = UnityEngine.Application.isBatchMode && ServerArgs.Float("-lobby", 1f) > 0f;
             state.EntityManager.CreateSingleton(new MatchState
             {
-                Phase = MatchPhase.InProgress,
-                TimeRemaining = rules.TimeLimit,
+                Phase = lobby ? MatchPhase.Lobby : MatchPhase.InProgress,
+                TimeRemaining = lobby ? rules.Lobby.WaitSeconds : rules.TimeLimit,
                 Mode = mode,
             });
             if (mode != MatchMode.FreeForAll) UnityEngine.Debug.Log($"[Match] Mode: {mode}.");
+            if (lobby) UnityEngine.Debug.Log("[Match] Lobby open: the match starts when it is full or its wait time ends.");
         }
 
         [BurstCompile]
@@ -106,30 +110,27 @@ namespace Chopper.Simulation.Match
                 if (NukeRounds.Winner(match.TeamScores) != TeamRules.None) EndMatch(ref match, rules, 0, team);
             }
 
-            match.TimeRemaining -= SystemAPI.Time.DeltaTime;
-            if (match.TimeRemaining <= 0f)
+            if (match.Phase == MatchPhase.Lobby)
             {
-                if (match.Phase == MatchPhase.InProgress)
+                // Lobby: wait for a full lobby (then the short countdown) or the end of the wait time.
+                var humans = SystemAPI.QueryBuilder().WithAll<PlayerId, NetworkId>().Build().CalculateEntityCount();
+                var size = LobbyClock.Size(match.Mode, teamCount, rules.Lobby);
+                match.TimeRemaining = rules.Lobby.Enabled
+                    ? LobbyClock.Step(match.TimeRemaining, humans, size, rules.Lobby, SystemAPI.Time.DeltaTime)
+                    : 0f;
+                if (match.TimeRemaining <= 0f) StartMatch(ref state, ref match, rules, teamCount, ecb);
+            }
+            else
+            {
+                match.TimeRemaining -= SystemAPI.Time.DeltaTime;
+                if (match.TimeRemaining <= 0f)
                 {
-                    if (TeamRules.IsTeamMode(match.Mode)) EndMatch(ref match, rules, 0, TeamRules.Leader(match.TeamScores));
-                    else EndMatch(ref match, rules, TopScorer(ref state), TeamRules.None);
-                }
-                else
-                {
-                    match = new MatchState
+                    if (match.Phase == MatchPhase.InProgress)
                     {
-                        Phase = MatchPhase.InProgress,
-                        TimeRemaining = rules.TimeLimit,
-                        Mode = match.Mode,
-                        TeamScores = TeamRules.Zeros(teamCount),
-                    };
-                    for (var team = 1; team <= teamCount; team++)
-                        Broadcast(ecb, new TeamScoreRpc { Team = (byte)team, Score = 0 });
-                    foreach (var (score, networkId, player) in SystemAPI.Query<RefRW<PlayerScore>, RefRO<PlayerId>>().WithEntityAccess())
-                    {
-                        score.ValueRW = default;
-                        Broadcast(ecb, new ScoreRpc { NetworkId = networkId.ValueRO.Value, Team = TeamOf(ref state, player) });
+                        if (TeamRules.IsTeamMode(match.Mode)) EndMatch(ref match, rules, 0, TeamRules.Leader(match.TeamScores));
+                        else EndMatch(ref match, rules, TopScorer(ref state), TeamRules.None);
                     }
+                    else StartMatch(ref state, ref match, rules, teamCount, ecb);
                 }
             }
 
@@ -235,6 +236,25 @@ namespace Chopper.Simulation.Match
         }
 
         /// <summary>Keeps the mode and the team scores (the results show them); the next match clears them.</summary>
+        /// <summary>A new match: scores to zero (sent to everyone), the full time limit.</summary>
+        private void StartMatch(ref SystemState state, ref MatchState match, in MatchRules rules, int teamCount, EntityCommandBuffer ecb)
+        {
+            match = new MatchState
+            {
+                Phase = MatchPhase.InProgress,
+                TimeRemaining = rules.TimeLimit,
+                Mode = match.Mode,
+                TeamScores = TeamRules.Zeros(teamCount),
+            };
+            for (var team = 1; team <= teamCount; team++)
+                Broadcast(ecb, new TeamScoreRpc { Team = (byte)team, Score = 0 });
+            foreach (var (score, networkId, player) in SystemAPI.Query<RefRW<PlayerScore>, RefRO<PlayerId>>().WithEntityAccess())
+            {
+                score.ValueRW = default;
+                Broadcast(ecb, new ScoreRpc { NetworkId = networkId.ValueRO.Value, Team = TeamOf(ref state, player) });
+            }
+        }
+
         private static void EndMatch(ref MatchState match, in MatchRules rules, int winner, byte winnerTeam)
         {
             match.Phase = MatchPhase.PostGame;

@@ -57,6 +57,13 @@ namespace Chopper.Simulation.Session
             }
             var respawnRule = rules.Respawn(mode);
 
+            // Lobby: nobody flies yet. Join timers wait, so every player spawns together when the match starts.
+            if (SystemAPI.TryGetSingleton<Match.MatchState>(out var phase) && phase.Phase == Match.MatchPhase.Lobby)
+            {
+                ecb.Dispose();
+                return;
+            }
+
             // Capture the Nuke, new round: every chopper leaves and its player spawns again on the team's base grid,
             // all at the same moment (Match.NukeBaseSpawn.RoundStartDelay).
             if (!SystemAPI.QueryBuilder().WithAll<Match.NukeRoundStart>().Build().IsEmpty)

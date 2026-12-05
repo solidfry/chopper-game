@@ -61,3 +61,22 @@ Ethnocentric fonts. Its code (`_LegacyNGO~/Networking/LobbyManager.cs`) is a stu
    - **FFA (owner, 5 Dec):** a public FFA lobby waits for **8 players** (same 120 s limit, then bots fill).
 3. **Decided (owner, 5 Dec): yes**, players can change their loadout in the lobby (hangar loadouts, the same server
    gate as now). The loadout locks 3 s before the match starts; the last one sent is used.
+
+## Server browser (owner TODO, 5 Dec — not designed)
+
+A list of open servers and custom lobbies to join by hand, next to matchmaking. Needs a list source (Unity Lobby
+service queries for custom lobbies; Edgegap deployments are not listed publicly), so it comes with the Relay /
+custom-lobby step.
+
+## Build steps
+
+1. **Server lobby phase (built 5 Dec):** `MatchPhase.Lobby`, `LobbyRules` in `MatchRules` (120 s, 10 s when full,
+   FFA 8, 4 per team, loadout lock 3 s), `LobbyClock`; `MatchScoreSystem` starts dedicated servers in the lobby
+   (`-lobby 0` turns it off; editor and training never have one); no spawns (`ChopperRespawnSystem`) and no bots
+   (`ServerBotFillSystem`) until the start, then all spawn together and bots fill. Chat: `LobbyChatSendRpc` →
+   `LobbyChatSystem` (120 chars, 1 line/s) → `LobbyChatRpc` to all. Match log phase `lobby`. Tests `LobbyTests`.
+2. Client: lobby model (phase, time, roster from `ScoreRpc`, chat) and the UI Toolkit screen.
+3. Roster details: names, level, chassis on the cards (a server roster RPC).
+4. Loadout change in the lobby (re-send the loadout until the lock).
+5. Matchmaker: `tdm` queue min 4 per team / backfill into the lobby.
+6. Custom lobbies (Relay, creator Start, click slots to add bots) and the server browser.

@@ -195,9 +195,9 @@ namespace Chopper.Simulation.Session
             if (!SystemAPI.TryGetSingleton<MatchState>(out var match) || match.Phase == _phase) return;
             _phase = match.Phase;
             Begin(now, "match");
-            Field("phase", match.Phase == MatchPhase.InProgress ? "start" : "end");
+            Field("phase", match.Phase == MatchPhase.InProgress ? "start" : match.Phase == MatchPhase.Lobby ? "lobby" : "end");
             Field("timeLeft", match.TimeRemaining);
-            if (match.Phase != MatchPhase.InProgress)
+            if (match.Phase == MatchPhase.PostGame)
             {
                 Field("winner", match.WinnerNetworkId);
                 // Team modes: the winning team (0 = draw) and each team's kills ([i] = team i + 1).
