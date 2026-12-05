@@ -154,6 +154,9 @@ namespace Chopper.Simulation.Bots
 
         /// <summary>Aim error on a ground target (a turret) as a share of the error on a chopper.</summary>
         public const float GroundAimErrorScale = 0.5f;
+        /// <summary>Inside this part of the gun range, with the gun ready, a bot uses the gun, not a seeker.</summary>
+        public const float GunFirstFraction = 0.6f;
+
         /// <summary>Fire cone floor, degrees: a chopper (it moves; a miss gives it away) and a turret (it sits still).</summary>
         public const float AirFireConeDegrees = 1.5f;
         public const float GroundFireConeDegrees = 2.5f;
@@ -422,11 +425,17 @@ namespace Chopper.Simulation.Bots
             order.Speed = h.EngageSpeed;
             order.ArriveRadius = 10f;
 
-            // Weapon: seeker when it can lock, rockets for slow targets or close in, else the gun.
+            // Weapon by situation (owner, 5 Dec: bots used their pylons over the gun). The gun is the main weapon: a
+            // chopper close in and the gun ready gets the gun. Seeker out past the gun's close range, or while the gun
+            // cools. Rockets for a turret, a hovering target out past the gun's close range, or while the gun cools. With no pylon wanted, the nose
+            // follows the gun lead and a seeker or rocket pylon left selected does not fire.
             var targetSpeed = math.length(TargetVelocity);
+            var gunReady = s.HasGun && distance < s.GunRange && !GunCooling;
+            var gunClose = gunReady && distance < s.GunRange * GunFirstFraction;
             var wanted = -1;
-            if (s.SeekerPylon >= 0 && distance < s.SeekerLockRange && distance > h.MinRange * 1.5f) wanted = s.SeekerPylon;
-            else if (s.RocketPylon >= 0 && (targetSpeed < 10f || distance < 250f) && InRocketRange(s, distance)) wanted = s.RocketPylon;
+            if (s.SeekerPylon >= 0 && distance < s.SeekerLockRange && distance > h.MinRange * 1.5f && !gunClose) wanted = s.SeekerPylon;
+            else if (s.RocketPylon >= 0 && InRocketRange(s, distance) && (contact.Ground || (targetSpeed < 10f && !gunClose) || !gunReady))
+                wanted = s.RocketPylon;
             if (wanted >= 0 && wanted != s.SelectedPylon && now >= NextCycle)
             {
                 intent.Actions.CyclePylon = true;

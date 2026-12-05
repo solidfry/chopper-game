@@ -192,5 +192,25 @@ namespace Chopper.Tests
             Assert.IsTrue(order.FireSecondary, "did not fire on lock");
             contacts.Dispose();
         }
+
+        [Test]
+        public void ChopperCloseIn_GunReady_UsesGunNotPylons()
+        {
+            var brain = BotBrain.Create(9);
+            var s = Self();
+            s.SelectedPylon = 2;
+            s.RocketPylon = 0;
+            s.RocketSpeed = 120f;
+            s.SeekerPylon = 1;
+            s.SeekerLockRange = 600f;
+            var contacts = Contacts(Ahead(150f));
+
+            var intent = Think(ref brain, s, contacts, out var order, frames: 3);
+
+            Assert.IsFalse(intent.Actions.CyclePylon, "cycled to a pylon with the gun ready close in");
+            Assert.IsFalse(order.FireSecondary);
+            Assert.IsTrue(order.Fire, "did not fire the gun");
+            contacts.Dispose();
+        }
     }
 }
