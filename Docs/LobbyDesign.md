@@ -46,7 +46,7 @@ Ethnocentric fonts. Its code (`_LegacyNGO~/Networking/LobbyManager.cs`) is a stu
 
 1. ~~Team colours~~ **Decided (owner, 5 Dec):** the game's colours, not the Figma ones: your team blue, enemies red
    (as the HUD and kill feed); your own card green. Use the theme's existing team colour variables.
-2. **Decided (owner took the recommendation, 5 Dec):** the lobby waits at most **60 s** from the first player. When it
+2. **Recommended (5 Dec, owner to confirm):** the lobby waits at most **60 s** from the first player. When it
    is full, a short **10 s** countdown starts at once. At 60 s the match starts with the players there; bots fill the
    empty slots. Backfill can still add players into the match after it starts (they replace bots). Both times are data
    (mode rules), not code constants.
