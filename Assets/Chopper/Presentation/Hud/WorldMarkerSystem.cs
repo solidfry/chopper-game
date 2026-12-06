@@ -114,6 +114,9 @@ namespace Chopper.Presentation.Hud
                 var air = (targetable.ValueRO.Class & TargetClass.Air) != 0;
                 var team = SystemAPI.HasComponent<Simulation.Match.Team>(entity) ? SystemAPI.GetComponent<Simulation.Match.Team>(entity).Value : (byte)0;
                 var ally = Simulation.Match.TeamRules.AreAllies(selfTeam, team);
+                // Enemy in deep fog (server-decided): not on the HUD or radar at all, not even when pinged (owner, 6 Dec 2026).
+                if (!ally && SystemAPI.HasComponent<Simulation.Visuals.FogCover>(entity) &&
+                    SystemAPI.GetComponent<Simulation.Visuals.FogCover>(entity).Hidden) continue;
                 var pinged = ping && air && !ally;
                 if (!pinged && distanceSq > MarkerRange * MarkerRange) continue;
 
@@ -338,6 +341,8 @@ namespace Chopper.Presentation.Hud
                          .WithEntityAccess())
             {
                 if (entity == self || health.ValueRO.IsDead) continue;
+                if (SystemAPI.HasComponent<Simulation.Visuals.FogCover>(entity) &&
+                    SystemAPI.GetComponent<Simulation.Visuals.FogCover>(entity).Hidden) continue;
                 if (!Seeker.InCone(muzzle, forward, pose.ValueRO.Position, bestAlignment, range, out _, out var alignment)) continue;
                 bestAlignment = alignment;
                 best = entity;

@@ -102,6 +102,8 @@ namespace Chopper.Presentation.Hud
 
         /// <summary>The part of the panel, on each side, that the screen corners cut off. Zero for plain UI.</summary>
         public Vector2 PanelInset => HudSphere.Inset(SphereRadians, Aspect);
+        /// <summary><see cref="HudSphere.FrameInset"/> for the UI's centred 16:9 frame.</summary>
+        public Vector2 FramedPanelInset => HudSphere.FrameInset(SphereRadians, Aspect, 16f / 9f);
 
         private float Aspect => _texture != null ? (float)_texture.width / _texture.height : 1f;
 

@@ -27,6 +27,19 @@ MonoBehaviour:
   m_Name: ShapesRenderFeature
   m_EditorClassIdentifier: 
   m_Active: 1
+--- !u!114 &-5693196748628138325
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95efe95ba4d94224a814355ac83dd21e, type: 3}
+  m_Name: UniStorm Clouds
+  m_EditorClassIdentifier: UniStorm::UniStorm.Utility.UniStormCloudsRendererFeature
+  m_Active: 1
 --- !u!114 &-5500863817967491825
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -42,6 +55,19 @@ MonoBehaviour:
   m_Active: 1
   settings:
     renderPassEvent: 450
+--- !u!114 &-4809978575850689516
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95efe95ba4d94224a814355ac83dd21e, type: 3}
+  m_Name: UniStorm Clouds
+  m_EditorClassIdentifier: UniStorm::UniStorm.Utility.UniStormCloudsRendererFeature
+  m_Active: 1
 --- !u!114 &-2786297583507323440
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -88,6 +114,19 @@ MonoBehaviour:
     BlurQuality: 0
     Falloff: 100
     SampleCount: -1
+--- !u!114 &-195273474434800512
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc477b67ad5e27b448194cab5d62a3ef, type: 3}
+  m_Name: Chopper Cloud Dome
+  m_EditorClassIdentifier: Chopper.Presentation.UniStorm::Chopper.Presentation.Sky.CloudDomeFeature
+  m_Active: 1
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -117,7 +156,9 @@ MonoBehaviour:
   - {fileID: -7903661611874616205}
   - {fileID: -2786297583507323440}
   - {fileID: -5500863817967491825}
-  m_RendererFeatureMap: a29245a1643ce1ea737c52afa38d5092d04584381c1555d90fa53f9c8001a9b3l
+  - {fileID: -5693196748628138325}
+  - {fileID: -195273474434800512}
+  m_RendererFeatureMap: a29245a1643ce1ea737c52afa38d5092d04584381c1555d90fa53f9c8001a9b3ab669c91b8b3fdb080e44142cf3f4afdl
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3

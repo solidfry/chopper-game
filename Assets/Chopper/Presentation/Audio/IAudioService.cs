@@ -96,6 +96,14 @@ namespace Chopper.Presentation.Audio
         void StopMusic(float fadeSeconds = 1.5f);
 
         /// <summary>
+        /// A looping weather sound from a third-party system (UniStorm rain, wind). It joins the Ambient channel (the
+        /// options slider), takes the cockpit muffle like outside sounds, and is quieter and duller under cover (between
+        /// towers). <paramref name="gain"/> multiplies its own volume. The owner of the source may still fade it: each new
+        /// volume it writes is taken as the new base. Adding the same source again only changes the gain.
+        /// </summary>
+        void AddAmbience(AudioSource source, float gain);
+
+        /// <summary>
         /// Music level (0..1) on top of the player's music volume, reached over <paramref name="seconds"/>. Matches turn
         /// it down (<see cref="MusicLibrary"/> levels) so the world comes through.
         /// </summary>

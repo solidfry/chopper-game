@@ -31,6 +31,12 @@ namespace Chopper.Editor.Setup
         private const string SsaoType = "UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion, Unity.RenderPipelines.Universal.Runtime";
         // Volumetric fog (OccaSoftware Buto package), optional: found by name, so the editor builds without it.
         private const string ButoFeatureType = "OccaSoftware.Buto.Runtime.ButoRenderFeature, OccaSoftware.Buto.Runtime";
+        // UniStorm draws its clouds only through this URP feature; without it the sky has no clouds in any weather
+        // (owner, 6 Dec 2026: "no clouds when it is raining"). Found by name, like Buto.
+        private const string CloudsFeatureType = "UniStorm.Utility.UniStormCloudsRendererFeature, UniStorm";
+        // Draws UniStorm's cloud dome before the fog passes, so the clouds are fogged (Presentation/UniStorm/CloudDomeFeature).
+        // Must come after the clouds feature in the list (same pass event: the dome reads the clouds UniStorm just drew).
+        private const string DomeFeatureType = "Chopper.Presentation.Sky.CloudDomeFeature, Chopper.Presentation.UniStorm";
 
         public static void Apply()
         {
@@ -39,8 +45,12 @@ namespace Chopper.Editor.Setup
                 Debug.LogWarning("Setup: no URP renderer found (Project Settings > Graphics / Quality). No city fog pass or SSAO.");
             var fog = EnsureFogMaterial();
             var buto = Type.GetType(ButoFeatureType);
+            var clouds = Type.GetType(CloudsFeatureType);
             foreach (var data in renderers)
             {
+                if (clouds != null) EnsureFeature(data, clouds, "UniStorm Clouds");
+                var dome = Type.GetType(DomeFeatureType);
+                if (clouds != null && dome != null) EnsureFeature(data, dome, "Chopper Cloud Dome");
                 if (fog != null) EnsureFog(data, fog, buto != null);
                 if (buto != null) EnsureButo(data, buto);
                 EnsureSsao(data);
@@ -48,7 +58,23 @@ namespace Chopper.Editor.Setup
             var profile = EnsureProfile();
             EnsureVolume(profile);
             EnsureOpaqueTexture();
+            if (buto != null) ButoFogMapPatch.Apply();
+            EnsureFogFieldSettings();
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Deep fog banks and lava smoke (Simulation FogFieldSettings): made once, then left alone for tuning.
+        /// Each city scene's traffic object bakes it (it loads this path when it has no link).</summary>
+        public static Chopper.Simulation.Visuals.FogFieldSettings EnsureFogFieldSettings()
+        {
+            var path = Chopper.Simulation.Visuals.FogFieldSettings.AssetPath;
+            var settings = AssetDatabase.LoadAssetAtPath<Chopper.Simulation.Visuals.FogFieldSettings>(path);
+            if (settings != null) return settings;
+            settings = ScriptableObject.CreateInstance<Chopper.Simulation.Visuals.FogFieldSettings>();
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            AssetDatabase.CreateAsset(settings, path);
+            Debug.Log($"Setup: made {path}. Reimport the city SubScenes so they bake it.");
+            return settings;
         }
 
         /// <summary>The heat shimmer over the lava (Art/Shaders/HeatHaze.shader) reads the screen behind it: turn on the
@@ -81,11 +107,27 @@ namespace Chopper.Editor.Setup
                 if (!data.rendererFeatures.OfType<FullScreenPassRendererFeature>().Any(f => f != null && f.passMaterial != null &&
                                                                                        f.passMaterial.shader.name == FogShader))
                     yield return ($"Renderer {data.name}: no city height fog pass. Press '9. City look'.", data);
+            var cloudsType = Type.GetType(CloudsFeatureType);
+            if (cloudsType != null)
+                foreach (var data in RendererDatas())
+                    if (!data.rendererFeatures.Any(f => f != null && f.GetType() == cloudsType))
+                        yield return ($"Renderer {data.name}: no UniStorm clouds feature, so the sky has no clouds. Press '9. City look'.", data);
             if (AssetDatabase.LoadAssetAtPath<VolumeProfile>(ProfilePath) == null)
                 yield return ("No city post profile. Press '9. City look'.", null);
             foreach (var asset in PipelineAssets())
                 if (!asset.supportsCameraOpaqueTexture)
                     yield return ($"URP asset {asset.name}: opaque texture off, so the lava has no heat shimmer. Press '9. City look'.", asset);
+            if (!ButoFogMapPatch.IsPatched(out var butoPresent) && butoPresent)
+                yield return ("Buto's fog shader has no fog map patch: no deep fog banks or lava smoke in the volumetric fog. Press '9. City look'.", null);
+            var fogField = AssetDatabase.LoadAssetAtPath<Chopper.Simulation.Visuals.FogFieldSettings>(Chopper.Simulation.Visuals.FogFieldSettings.AssetPath);
+            if (fogField == null)
+                yield return ("No fog field settings (deep fog banks, lava heat). Press '9. City look'.", null);
+            else
+            {
+                var fieldProblems = new List<string>();
+                fogField.CollectProblems(fieldProblems);
+                foreach (var problem in fieldProblems) yield return ($"Fog field settings: {problem}", fogField);
+            }
         }
 
         /// <summary>The renderer data of every URP asset in use (default and per quality level).</summary>
@@ -157,6 +199,14 @@ namespace Chopper.Editor.Setup
             if (data.rendererFeatures.Any(f => f != null && f.GetType() == type)) return;
             var feature = (ScriptableRendererFeature)ScriptableObject.CreateInstance(type);
             feature.name = "Buto Volumetric Fog";
+            AddFeature(data, feature);
+        }
+
+        private static void EnsureFeature(ScriptableRendererData data, Type type, string name)
+        {
+            if (data.rendererFeatures.Any(f => f != null && f.GetType() == type)) return;
+            var feature = (ScriptableRendererFeature)ScriptableObject.CreateInstance(type);
+            feature.name = name;
             AddFeature(data, feature);
         }
 

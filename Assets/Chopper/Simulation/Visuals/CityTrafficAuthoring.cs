@@ -187,6 +187,8 @@ namespace Chopper.Simulation.Visuals
         [SerializeField] private float[] floods = Array.Empty<float>();
         [SerializeField, Tooltip("HeatHaze material for the shimmer over the lava.")] private Material haze;
         [SerializeField, HideInInspector] private List<LavaData> lava = new();
+        [SerializeField, Tooltip("Deep fog banks and lava smoke (gameplay: hiding, heat). Empty: " + FogFieldSettings.AssetPath + ".")]
+        private FogFieldSettings fogField;
 
         /// <summary>The lava lines (centre points and width): Setup keeps Capture the Nuke sites off them.</summary>
         public IReadOnlyList<LavaData> Lava => lava;
@@ -219,9 +221,10 @@ namespace Chopper.Simulation.Visuals
         {
             public override void Bake(CityTrafficAuthoring authoring)
             {
+                var entity = GetEntity(TransformUsageFlags.None);
+                BakeFogField(authoring, entity);
                 if (authoring.material == null || authoring.paths == null || authoring.paths.Count == 0) return;
                 if (authoring.settings != null) DependsOn(authoring.settings);
-                var entity = GetEntity(TransformUsageFlags.None);
                 var blob = Build(authoring.paths, authoring.searchlights, authoring.jib != null ? authoring.cranes : null, authoring.floods,
                     authoring.haze != null ? authoring.lava : null);
                 AddBlobAsset(ref blob, out _);
@@ -239,6 +242,22 @@ namespace Chopper.Simulation.Visuals
                     Haze = authoring.haze,
                     Look = authoring.settings != null ? authoring.settings.ToLook() : TrafficSettings.DefaultLook(),
                 });
+            }
+
+            /// <summary>The map's fog field (<see cref="MapFog"/>): on the server too, as hiding and heat are gameplay.</summary>
+            private void BakeFogField(CityTrafficAuthoring authoring, Entity entity)
+            {
+                var settings = authoring.fogField;
+#if UNITY_EDITOR
+                if (settings == null) settings = UnityEditor.AssetDatabase.LoadAssetAtPath<FogFieldSettings>(FogFieldSettings.AssetPath);
+#endif
+                if (settings != null) DependsOn(settings);
+                // Seed from the scene name, so each map has its own banks (the same on the server and the clients).
+                var hash = (uint)authoring.gameObject.scene.name.GetHashCode();
+                var seed = new float2(hash & 0xffff, hash >> 16) * 0.37f;
+                var field = FogFieldSettings.Build(settings, authoring.lava, seed);
+                AddBlobAsset(ref field, out _);
+                AddComponent(entity, new MapFog { Field = field });
             }
 
             private static BlobAssetReference<TrafficBlob> Build(List<PathData> source, List<SearchlightData> lights,

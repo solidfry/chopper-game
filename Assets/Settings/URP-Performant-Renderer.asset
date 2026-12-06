@@ -54,6 +54,19 @@ MonoBehaviour:
     BlurQuality: 0
     Falloff: 100
     SampleCount: -1
+--- !u!114 &-4266848665985864980
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc477b67ad5e27b448194cab5d62a3ef, type: 3}
+  m_Name: Chopper Cloud Dome
+  m_EditorClassIdentifier: Chopper.Presentation.UniStorm::Chopper.Presentation.Sky.CloudDomeFeature
+  m_Active: 1
 --- !u!114 &-1162364502878163156
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -97,7 +110,9 @@ MonoBehaviour:
   - {fileID: 3441816733993944650}
   - {fileID: -4812260499863818605}
   - {fileID: -5540139568743493179}
-  m_RendererFeatureMap: 2c6f6ca2a473deef4a46b48315cac32f932ef962926a37bdc551f5466a781db3l
+  - {fileID: 6133049143461667569}
+  - {fileID: -4266848665985864980}
+  m_RendererFeatureMap: 2c6f6ca2a473deef4a46b48315cac32f932ef962926a37bdc551f5466a781db3f1e20ba2b3f71c55ec2a90b9be1bc9c4l
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3
@@ -146,3 +161,29 @@ MonoBehaviour:
   passIndex: 0
   bindDepthStencilAttachment: 0
   m_Version: 1
+--- !u!114 &6133049143461667569
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95efe95ba4d94224a814355ac83dd21e, type: 3}
+  m_Name: UniStorm Clouds
+  m_EditorClassIdentifier: UniStorm::UniStorm.Utility.UniStormCloudsRendererFeature
+  m_Active: 1
+--- !u!114 &8999087560261994285
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95efe95ba4d94224a814355ac83dd21e, type: 3}
+  m_Name: UniStorm Clouds
+  m_EditorClassIdentifier: UniStorm::UniStorm.Utility.UniStormCloudsRendererFeature
+  m_Active: 1

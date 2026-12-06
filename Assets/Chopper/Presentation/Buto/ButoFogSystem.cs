@@ -35,7 +35,6 @@ namespace Chopper.Presentation.Visuals
         private readonly System.Collections.Generic.List<(float Distance, ButoLight Light)> _sorted = new();
         private float _nextLightPick;
         private bool _lightsFound;
-        private bool _masksBuilt;
         private int _plumeSearches;
         private float _nextPlumeSearch;
         private float _nextLightSearch;
@@ -57,8 +56,6 @@ namespace Chopper.Presentation.Visuals
             Apply(look, atmosphere);
             Shader.SetGlobalFloat(FogStartId, look.Range);
             PickLights(look.MaxLights);
-            if (!_masksBuilt && look.LavaFogDensity != 1f && SystemAPI.TryGetSingleton<CityTraffic>(out var traffic) && traffic.Paths.IsCreated)
-                BuildLavaMasks(look, ref traffic.Paths.Value.Lava);
             if (_plumeSearches < 10 && look.PlumeFogDensity != 1f && UnityEngine.Time.time >= _nextPlumeSearch)
                 BuildPlumeMasks(look);
         }
@@ -97,41 +94,6 @@ namespace Chopper.Presentation.Visuals
             if (count == 0) return;
             _plumeSearches = int.MaxValue;
             Debug.Log($"[Fog] {count} steam and vent fog masks.");
-        }
-
-        /// <summary>
-        /// Thicker fog over lava (owner todo, 18 Nov 2026): a sphere <see cref="FogDensityMask"/> every
-        /// <see cref="EnvironmentSettings.VolumetricFogLook.LavaFogSpacing"/> m along each lava line (Buto uses the 8
-        /// nearest the camera). Children of the fog volume object, so <see cref="Off"/> removes them.
-        /// </summary>
-        private void BuildLavaMasks(EnvironmentSettings.VolumetricFogLook look, ref Unity.Entities.BlobArray<LavaPath> lava)
-        {
-            _masksBuilt = true;
-            var line = new System.Collections.Generic.List<Unity.Mathematics.float3>();
-            var points = new System.Collections.Generic.List<Unity.Mathematics.float3>();
-            var count = 0;
-            for (var p = 0; p < lava.Length; p++)
-            {
-                ref var path = ref lava[p];
-                line.Clear();
-                points.Clear();
-                for (var i = 0; i < path.Points.Length; i++) line.Add(path.Points[i]);
-                LavaFogPlacement.Points(line, look.LavaFogSpacing, points);
-                var width = Mathf.Max(5f, path.Width * look.LavaFogWidthScale);
-                foreach (var point in points)
-                {
-                    var go = new GameObject("Lava Fog Mask");
-                    go.transform.SetParent(_volumeObject.transform, false);
-                    go.transform.position = (Vector3)point + Vector3.up * (look.LavaFogHeight * 0.3f);
-                    go.transform.localScale = new Vector3(width, look.LavaFogHeight, width);
-                    var mask = go.AddComponent<FogDensityMask>();
-                    mask.DensityMultiplier = look.LavaFogDensity;
-                    // Blend distance has no setter: set the serialized field.
-                    JsonUtility.FromJsonOverwrite($"{{\"blendDistance\":{look.LavaFogBlend.ToString(System.Globalization.CultureInfo.InvariantCulture)}}}", mask);
-                    count++;
-                }
-            }
-            Debug.Log($"[Fog] {count} lava fog masks on {lava.Length} lava lines.");
         }
 
         protected override void OnDestroy()
@@ -198,6 +160,9 @@ namespace Chopper.Presentation.Visuals
             _fog.litColor.Override(baseColour);
             _fog.shadowedColor.Override(baseColour * look.ShadowShade);
             _fog.emitColor.Override(glowColour * (look.GlowEmission * glowAmount));
+            // Without this (Buto's default 0) the three colours above are ignored and the fog is lit only by the sky
+            // probe and the sun: plain white by day, not the city's colour.
+            _fog.colorInfluence.Override(look.ColourInfluence);
         }
 
         /// <summary>Gives every city point light a ButoLight once, then keeps only the nearest <paramref name="most"/> on.</summary>
@@ -247,7 +212,6 @@ namespace Chopper.Presentation.Visuals
             _lights.Clear();
             _lightsFound = false;
             _nextLightSearch = 0f;
-            _masksBuilt = false;
             _plumeSearches = 0;
             _nextPlumeSearch = 0f;
             if (_volumeObject != null) Object.Destroy(_volumeObject);

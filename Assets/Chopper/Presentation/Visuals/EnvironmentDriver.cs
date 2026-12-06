@@ -40,5 +40,8 @@ namespace Chopper.Presentation.Visuals
 
         /// <summary>The view camera changed (spawn, camera rig swap). Sky effects follow it.</summary>
         public virtual void Follow(Camera camera) { }
+
+        /// <summary>The game's audio, for weather sounds the driver's system plays itself (see IAudioService.AddAmbience).</summary>
+        public virtual void UseAudio(Chopper.Presentation.Audio.IAudioService audio) { }
     }
 }

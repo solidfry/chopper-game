@@ -788,7 +788,9 @@ namespace Chopper.UI.Hud
             _panelInset = inset;
 
             var sideways = inset.x > 0f ? Length.Percent((inset.x + CornerMargin.x) * 100f) : new StyleLength(StyleKeyword.Null);
-            var down = inset.y > 0f ? Length.Percent((inset.y + CornerMargin.y) * 100f) : new StyleLength(StyleKeyword.Null);
+            // Top and bottom content sits in the 16:9 safe frame: the cut at the frame's corners, not the screen's.
+            var framed = look.FramedPanelInset;
+            var down = framed.y > 0f ? Length.Percent((framed.y + CornerMargin.y) * 100f) : new StyleLength(StyleKeyword.Null);
             _matchScores.style.left = sideways;
             _matchScores.style.top = down;
             _killFeed.style.right = sideways;

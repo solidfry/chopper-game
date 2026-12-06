@@ -41,6 +41,8 @@ namespace Chopper.Simulation.Bots
         public byte Team;
         /// <summary>Chassis role: a scout roams instead of guarding when no enemy is near (<see cref="BotObjective.ScoutRoams"/>).</summary>
         public Loadout.ChassisClass Class;
+        /// <summary>Hidden in deep fog (<see cref="Visuals.FogCover"/>): not a contact.</summary>
+        public bool Hidden;
     }
 
     /// <summary>A guided missile in flight.</summary>
@@ -295,6 +297,7 @@ namespace Chopper.Simulation.Bots
             {
                 if (other.Entity == self || other.OwnerId == ownerId) continue;
                 if (Match.TeamRules.AreAllies(selfTeam, other.Team)) continue;
+                if (other.Hidden) continue;
                 var distance = math.distance(position, other.Position);
                 contacts.Add(new BotContact
                 {

@@ -32,5 +32,17 @@ namespace Chopper.Presentation.Hud
             var corner = ToHud(Vector2.one, radians, aspect);
             return new Vector2(1f - corner.x, 1f - corner.y);
         }
+
+        /// <summary>
+        /// As <see cref="Inset"/>, but at the corners of a centred frame no wider than <paramref name="frameAspect"/>
+        /// (the UI's 16:9 safe frame). On a very wide screen the screen corners are far out and cut deep; content in the
+        /// frame needs only the cut at the frame's own corners (owner, 6 Dec 2026: the dock rose over the cockpit).
+        /// </summary>
+        public static Vector2 FrameInset(float radians, float aspect, float frameAspect)
+        {
+            var share = aspect > frameAspect && aspect > 0f ? frameAspect / aspect : 1f;
+            var corner = ToHud(new Vector2(0.5f + 0.5f * share, 1f), radians, aspect);
+            return new Vector2(1f - corner.x, 1f - corner.y);
+        }
     }
 }

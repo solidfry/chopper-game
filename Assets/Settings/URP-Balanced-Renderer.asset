@@ -15,6 +15,19 @@ MonoBehaviour:
   m_Active: 1
   settings:
     renderPassEvent: 450
+--- !u!114 &-7792661271122336593
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc477b67ad5e27b448194cab5d62a3ef, type: 3}
+  m_Name: Chopper Cloud Dome
+  m_EditorClassIdentifier: Chopper.Presentation.UniStorm::Chopper.Presentation.Sky.CloudDomeFeature
+  m_Active: 1
 --- !u!114 &-7621923626895505694
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27,6 +40,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 729a2e952309e2547a3747b2cdd9a36f, type: 3}
   m_Name: ShapesRenderFeature
   m_EditorClassIdentifier: 
+  m_Active: 1
+--- !u!114 &-7524246418933613895
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95efe95ba4d94224a814355ac83dd21e, type: 3}
+  m_Name: UniStorm Clouds
+  m_EditorClassIdentifier: UniStorm::UniStorm.Utility.UniStormCloudsRendererFeature
   m_Active: 1
 --- !u!114 &-1878332245247344467
 MonoBehaviour:
@@ -83,7 +109,9 @@ MonoBehaviour:
   - {fileID: 182549485377595532}
   - {fileID: 3636119974633985752}
   - {fileID: -9098358109456855562}
-  m_RendererFeatureMap: adc0de57c6d2eee58ca8dc2dca8b8802d8d6c218da177632f68d872e8123bc81l
+  - {fileID: 1055121488367208326}
+  - {fileID: -7792661271122336593}
+  m_RendererFeatureMap: adc0de57c6d2eee58ca8dc2dca8b8802d8d6c218da177632f68d872e8123bc8186470245678ba40eaf24cf77dce7da93l
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3
@@ -126,6 +154,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Chopper.Presentation::Chopper.Presentation.Hud.HudLookRendererFeature
   m_Active: 1
   shader: {fileID: 4800000, guid: 275e9513d68c0064c8730315f677400d, type: 3}
+--- !u!114 &1055121488367208326
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95efe95ba4d94224a814355ac83dd21e, type: 3}
+  m_Name: UniStorm Clouds
+  m_EditorClassIdentifier: UniStorm::UniStorm.Utility.UniStormCloudsRendererFeature
+  m_Active: 1
 --- !u!114 &3636119974633985752
 MonoBehaviour:
   m_ObjectHideFlags: 1

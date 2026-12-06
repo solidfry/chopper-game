@@ -118,6 +118,7 @@ namespace Chopper.Simulation.Bots
                     Class = SystemAPI.HasComponent<Loadout.AppliedLoadout>(entity)
                         ? SystemAPI.GetComponent<Loadout.AppliedLoadout>(entity).Class
                         : Loadout.ChassisClass.None,
+                    Hidden = SystemAPI.HasComponent<Visuals.FogCover>(entity) && SystemAPI.GetComponent<Visuals.FogCover>(entity).Hidden,
                 });
                 owned[owner.ValueRO.Value] = entity;
             }

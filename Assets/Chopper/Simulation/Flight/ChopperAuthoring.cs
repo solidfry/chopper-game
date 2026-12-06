@@ -111,6 +111,7 @@ namespace Chopper.Simulation.Flight
                 AddComponent<PylonSelection>(entity);
                 AddComponent<TargetLock>(entity);
                 AddComponent<ThreatState>(entity);
+                AddComponent<Visuals.FogCover>(entity);
                 AddComponent(entity, built.Target);
 
                 AddComponent(entity, ChopperLoadout.From(built.Code));

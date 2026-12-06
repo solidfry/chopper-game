@@ -59,6 +59,7 @@ namespace Chopper.Presentation.Visuals
             {
                 _scene = scene;
                 _driver = Object.FindAnyObjectByType<EnvironmentDriver>();
+                if (_driver != null) _driver.UseAudio(context.Audio);
                 _applied = false;
                 _camera = null;
             }
@@ -94,11 +95,26 @@ namespace Chopper.Presentation.Visuals
             var tint = timeLook != null ? timeLook.FogTint.linear : Color.white;
             var density = weatherLook != null ? weatherLook.FogDensityScale : 1f;
             var colour = weatherLook != null ? weatherLook.FogColour : new Color(0f, 0f, 0f, 0f);
-            var linear = colour.linear;
+            // The weather colour is what the fog is made of (its albedo), not how bright it is: the light that reaches
+            // it is the time of day's. Before 6 Dec 2026 Fog weather pulled the fog to a fixed light grey at any hour, so
+            // at night it glowed white over the dark city (owner). The time's ambient sky sets the light: day about 1.
+            var linear = colour.linear * FogLight(timeLook);
             Shader.SetGlobalVector(FogTintId, new Vector4(tint.r, tint.g, tint.b, density));
             Shader.SetGlobalVector(FogColourId, new Vector4(linear.r, linear.g, linear.b, Mathf.Clamp01(colour.a)));
             Shader.SetGlobalVector(FogGlowId, new Vector4(timeLook != null ? timeLook.FogGlow : 1f, 1f, 0f, 0f));
         }
+
+        /// <summary>Light reaching the fog at this time of day, from its ambient sky (linear): day about 1, night about 0.1.</summary>
+        public static float FogLight(EnvironmentSettings.TimeOfDayLook timeLook)
+        {
+            if (timeLook == null) return 1f;
+            var sky = timeLook.AmbientSky;
+            var luminance = 0.2126f * sky.r + 0.7152f * sky.g + 0.0722f * sky.b;
+            return Mathf.Clamp(luminance / DaySkyLuminance, 0.03f, 1.5f);
+        }
+
+        /// <summary>Ambient sky luminance of a plain day (EnvironmentSettings' Day look, about 0.55): light 1.</summary>
+        private const float DaySkyLuminance = 0.55f;
 
         /// <summary>No sky asset: the scene's sun and ambient light from the look (as Setup step 10 bakes them).</summary>
         private static void ApplyPlainLook(in EnvironmentRequest request)

@@ -36,6 +36,8 @@ namespace Chopper.Presentation.Camera
         {
             if (!TryGetContext(out var context) || context.CameraRig == null) return;
             var rig = context.CameraRig;
+            // A disabled rig means something else drives the camera (the fog viewer, F8; weapon review).
+            if (!rig.enabled) return;
             var catalog = context.Config != null ? context.Config.LoadoutCatalog : null;
 
             // LocalToWorld here is the rendered pose: after transform update and physics graphical interpolation.

@@ -52,6 +52,39 @@ namespace Chopper.Presentation.Sky
         private bool _hasPending;
         private Camera _camera;
 
+        [Header("Weather particles at speed (rain, snow, ash)")]
+        [SerializeField, Range(0f, 1f), Tooltip("UniStorm spawns rain in a small box round the camera, in world space: fast " +
+            "flight left it behind (owner, 6 Dec 2026). The box moves ahead along the flight path by this part of a drop's " +
+            "life, so you fly into the drops. 0 (owner, 6 Dec 2026): the rain showed spawning ahead; the wider area " +
+            "(Particle Area Scale) and the extra drops per metre flown keep it round you instead.")]
+        private float particleLead = 0f;
+        [SerializeField, Min(0f), Tooltip("Speed (m/s) above which the lead stops growing.")]
+        private float particleLeadMaxSpeed = 120f;
+        [SerializeField, Min(0f), Tooltip("Extra drops per metre flown, x the rate per second / this box depth (m). " +
+            "Keeps the rain as dense at speed as in a hover.")]
+        private float particleBoxDepth = 30f;
+        [SerializeField, Range(1f, 5f), Tooltip("UniStorm's particle box is about 30 m wide and moves with the camera, so the " +
+            "rain looked fixed to you (owner, 6 Dec 2026). This widens it (the rate goes up by its square, so the rain is as " +
+            "dense): you fly through rain that stays in the world.")]
+        private float particleAreaScale = 3f;
+        [SerializeField, Min(0f), Tooltip("Streaks at speed: drop length per m/s of camera speed (stretched particles only). " +
+            "0 (owner, 6 Dec 2026): streaks along the camera's motion made the rain look carried with you.")]
+        private float particleSpeedStreak = 0f;
+        private readonly Dictionary<ParticleSystem, float> _particleRates = new();
+
+        [Header("Weather sounds")]
+        [SerializeField, Range(0f, 1f), Tooltip("x UniStorm's weather sound volume (rain was too loud, owner 6 Dec 2026). The " +
+            "sounds also take the Ambient slider, the cockpit muffle, and go quieter and duller between buildings.")]
+        private float weatherSoundGain = 0.5f;
+        private Chopper.Presentation.Audio.IAudioService _audio;
+        private Renderer _clouds;
+        private bool _cloudsSearched;
+        private bool _domeFeatureChecked;
+        private bool _domeFeature;
+        private Vector3 _lastCameraPosition;
+        private Vector3 _cameraVelocity;
+        private bool _hasCameraPosition;
+
         /// <summary>UniStorm weather type asset names used for each match weather by <see cref="FillDefaults"/>.</summary>
         private static readonly (Weather Weather, string Asset)[] DefaultTypes =
         {
@@ -131,6 +164,8 @@ namespace Chopper.Presentation.Sky
             }
         }
 
+        public override void UseAudio(Chopper.Presentation.Audio.IAudioService audio) => _audio = audio;
+
         public override void Follow(Camera camera)
         {
             if (camera == null || camera == _camera && _system != null) return;
@@ -142,6 +177,118 @@ namespace Chopper.Presentation.Sky
             }
             if (_system.UniStormInitialized && UniStormManager.Instance != null && _system.PlayerCamera != camera)
                 UniStormManager.Instance.ChangeCameraSource(camera.transform, camera);
+        }
+
+        /// <summary>
+        /// Keeps the weather particles round a fast camera: moves UniStorm's effects root (a child of the camera) ahead
+        /// along the flight path, and emits extra particles per metre flown. The drops stay in world space, so they
+        /// streak past at speed. Runs after UniStorm's Update, which puts the root back on the camera.
+        /// </summary>
+        private void LateUpdate()
+        {
+            if (_system == null || _camera == null || _system.m_EffectsTransform == null) return;
+            var deltaTime = Time.deltaTime;
+            var position = _camera.transform.position;
+            if (_hasCameraPosition && deltaTime > 1e-4f)
+            {
+                var velocity = (position - _lastCameraPosition) / deltaTime;
+                // A jump (respawn, viewer teleport) is not flight.
+                if (velocity.sqrMagnitude > 400f * 400f) velocity = Vector3.zero;
+                _cameraVelocity = Vector3.Lerp(_cameraVelocity, velocity, 1f - Mathf.Exp(-8f * deltaTime));
+            }
+            _lastCameraPosition = position;
+            _hasCameraPosition = true;
+
+            KeepCloudsUnderFog();
+            if (_audio != null)
+                foreach (var sound in _system.WeatherSoundsList)
+                    if (sound != null) _audio.AddAmbience(sound, weatherSoundGain);
+
+            var flat = Vector3.ClampMagnitude(_cameraVelocity, particleLeadMaxSpeed);
+            var speed = _cameraVelocity.magnitude;
+            Lead(_system.CurrentParticleSystem, flat, speed);
+            Lead(_system.AdditionalCurrentParticleSystem, flat, speed);
+        }
+
+        private void KeepCloudsUnderFog()
+        {
+            // UniStorm makes the dome while it starts up: look until it is there.
+            if (_clouds == null && (!_cloudsSearched || Time.frameCount % 60 == 0))
+            {
+                _cloudsSearched = true;
+                var clouds = _system.GetComponentInChildren<UniStorm.Utility.UniStormClouds>(true);
+                if (clouds == null) clouds = FindAnyObjectByType<UniStorm.Utility.UniStormClouds>();
+                _clouds = clouds != null ? clouds.GetComponent<Renderer>() : null;
+            }
+            // CloudDomeFeature draws the dome before the fog passes; its own (transparent, after the fog) draw is off.
+            // Without the feature in the renderer (Setup step 9 not run), the dome keeps drawing itself.
+            if (!_domeFeatureChecked)
+            {
+                _domeFeatureChecked = true;
+                _domeFeature = HasDomeFeature();
+                if (!_domeFeature) Debug.LogWarning("UniStorm: no Cloud Dome feature in the renderer, so the clouds are not fogged. Run Setup step 9.");
+            }
+            if (_clouds != null) _clouds.forceRenderingOff = _domeFeature;
+        }
+
+        private static bool HasDomeFeature()
+        {
+            if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is not UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset asset)
+                return false;
+            // The renderer list is not public: the default renderer's features, through the asset's scriptable renderer.
+            var renderer = asset.scriptableRenderer;
+            if (renderer == null) return false;
+            var property = typeof(UnityEngine.Rendering.Universal.ScriptableRenderer).GetProperty("rendererFeatures",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            if (property?.GetValue(renderer) is not System.Collections.IEnumerable features) return false;
+            foreach (var feature in features)
+                if (feature is CloudDomeFeature { isActive: true }) return true;
+            return false;
+        }
+
+        private void Lead(ParticleSystem particles, Vector3 velocity, float speed)
+        {
+            if (particles == null) return;
+            var area = particleAreaScale * particleAreaScale;
+            var emission = particles.emission;
+            if (!_particleRates.TryGetValue(particles, out var written))
+            {
+                // Once per system: a wider box, room for the extra particles, and speed streaks.
+                var shape = particles.shape;
+                var scale = shape.scale;
+                // The two largest sides are the ground plane (the third is the box's thin depth).
+                if (scale.z <= scale.x && scale.z <= scale.y) scale = new Vector3(scale.x * particleAreaScale, scale.y * particleAreaScale, scale.z);
+                else if (scale.y <= scale.x) scale = new Vector3(scale.x * particleAreaScale, scale.y, scale.z * particleAreaScale);
+                else scale = new Vector3(scale.x, scale.y * particleAreaScale, scale.z * particleAreaScale);
+                shape.scale = scale;
+                shape.radius *= particleAreaScale;
+                var main = particles.main;
+                main.maxParticles = Mathf.Min(main.maxParticles * Mathf.CeilToInt(area), 40000);
+                var renderer = particles.GetComponent<ParticleSystemRenderer>();
+                if (renderer != null && renderer.renderMode == ParticleSystemRenderMode.Stretch)
+                    renderer.cameraVelocityScale = particleSpeedStreak;
+                // Some UniStorm effects (blowing mist, snow) inherit the emitter's velocity: the emitter rides on the
+                // camera, so their particles flew along with the player (owner, 6 Dec 2026). Weather stays in the world.
+                var inherit = particles.inheritVelocity;
+                inherit.enabled = false;
+                written = -1f;
+            }
+            // UniStorm fades the rate per second itself: scale its value by the area, once each time it writes a new one.
+            var rate = emission.rateOverTimeMultiplier;
+            if (!Mathf.Approximately(rate, written))
+            {
+                written = rate * area;
+                emission.rateOverTimeMultiplier = written;
+            }
+            _particleRates[particles] = written;
+
+            var lifetime = particles.main.startLifetime.constantMax;
+            var root = _system.m_EffectsTransform.transform;
+            // The root has the camera as parent and a world rotation of identity: offset in the camera's frame.
+            root.localPosition = _camera.transform.InverseTransformVector(velocity * (lifetime * particleLead));
+            emission.rateOverDistanceMultiplier = particleBoxDepth > 0f && speed > 1f
+                ? written / (particleBoxDepth * particleAreaScale)
+                : 0f;
         }
 
         private void Update()

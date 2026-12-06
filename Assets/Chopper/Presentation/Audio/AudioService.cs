@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 using Object = UnityEngine.Object;
 
 namespace Chopper.Presentation.Audio
@@ -47,6 +48,22 @@ namespace Chopper.Presentation.Audio
         private float _enclosureTarget;
         private float _wallDistance = 50f;
         private float _appliedEnclosure = -1f;
+
+        private sealed class Ambience
+        {
+            public AudioSource Source;
+            public AudioLowPassFilter Filter;
+            public float Gain;
+            public float Base;
+            public float Written = -1f;
+        }
+
+        private readonly List<Ambience> _ambience = new();
+        private AudioMixerGroup _ambientGroup;
+        private bool _ambientGroupSearched;
+        /// <summary>Weather sound under full cover (0..1 of its open-air volume), and its low-pass there (Hz).</summary>
+        private const float CoveredAmbienceGain = 0.35f;
+        private const float CoveredAmbienceCutoff = 1800f;
         /// <summary>How fast occlusion and street echo change (1/s).</summary>
         private const float PlaceSpeed = 4f;
 
@@ -250,12 +267,67 @@ namespace Chopper.Presentation.Audio
                 voice.Source.volume = voice.BaseVolume * AudioDistance.OcclusionGain(voice.Occlusion);
                 Shape(voice.Source, ref voice.Filter, voice.Cue.Muffle, listener, voice.Occlusion);
             }
+            TickAmbience();
             foreach (var loop in _activeLoops)
             {
                 if (loop.Source == null) continue;
                 loop.Occlusion = Mathf.Lerp(loop.Occlusion, loop.Occluded ? 1f : 0f, step);
                 loop.Source.volume = loop.BaseVolume * loop.VolumeScale * AudioDistance.OcclusionGain(loop.Occlusion);
                 Shape(loop.Source, ref loop.Filter, loop.Muffle, listener, loop.Occlusion);
+            }
+        }
+
+        public void AddAmbience(AudioSource source, float gain)
+        {
+            if (source == null) return;
+            foreach (var item in _ambience)
+                if (item.Source == source)
+                {
+                    item.Gain = gain;
+                    return;
+                }
+            _ambience.Add(new Ambience { Source = source, Gain = gain, Base = source.volume });
+        }
+
+        private void TickAmbience()
+        {
+            if (!_ambientGroupSearched && _library != null && _library.Mixer != null)
+            {
+                _ambientGroupSearched = true;
+                var groups = _library.Mixer.FindMatchingGroups("Ambient");
+                _ambientGroup = groups != null && groups.Length > 0 ? groups[0] : null;
+                if (_ambientGroup == null) Debug.LogWarning("Audio: no 'Ambient' mixer group; weather sounds skip the Ambient slider.");
+            }
+            var cover = Mathf.Clamp01(_enclosure);
+            var cutoff = Mathf.Min(_outsideCutoff, Mathf.Lerp(OpenCutoff, CoveredAmbienceCutoff, cover));
+            for (var i = _ambience.Count - 1; i >= 0; i--)
+            {
+                var item = _ambience[i];
+                if (item.Source == null)
+                {
+                    _ambience.RemoveAt(i);
+                    continue;
+                }
+                var source = item.Source;
+                if (_ambientGroup != null && source.outputAudioMixerGroup != _ambientGroup) source.outputAudioMixerGroup = _ambientGroup;
+                // Its owner wrote a new volume (a fade): that is the new base.
+                if (!Mathf.Approximately(source.volume, item.Written)) item.Base = source.volume;
+                item.Written = item.Base * item.Gain * Mathf.Lerp(1f, CoveredAmbienceGain, cover);
+                source.volume = item.Written;
+                source.reverbZoneMix = 0f;
+                if (cutoff >= OpenCutoff - 1f)
+                {
+                    if (item.Filter != null) item.Filter.enabled = false;
+                    continue;
+                }
+                if (item.Filter == null)
+                {
+                    item.Filter = source.GetComponent<AudioLowPassFilter>();
+                    if (item.Filter == null) item.Filter = source.gameObject.AddComponent<AudioLowPassFilter>();
+                    item.Filter.lowpassResonanceQ = 1f;
+                }
+                item.Filter.cutoffFrequency = cutoff;
+                item.Filter.enabled = true;
             }
         }
 

@@ -15,7 +15,8 @@ namespace Chopper.Simulation.Combat
     /// cone (hot, centred, close) with a clear line of sight. Keeping the same target fills the lock over the weapon's
     /// lock time; a target with flares out cannot be locked. A target being locked is kept while it stays in the cone,
     /// even if another scores higher. When it leaves the cone or line of sight the lock holds for the weapon's grace time
-    /// (progress frozen) and breaks after that. Flares, death or range break it at once.
+    /// (progress frozen) and breaks after that. Flares, death or range break it at once, and so do deep fog and lava heat
+    /// (<see cref="Visuals.FogCover"/>); a seeker in deep fog cannot lock at all.
     /// Also fills each target's <see cref="ThreatState"/>.
     /// </summary>
     [BurstCompile]
@@ -45,6 +46,7 @@ namespace Chopper.Simulation.Combat
         private ComponentLookup<ThreatState> _threats;
         private ComponentLookup<AbilityState> _abilities;
         private ComponentLookup<Visuals.PhysicsSurface> _surfaces;
+        private ComponentLookup<Visuals.FogCover> _cover;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -53,6 +55,7 @@ namespace Chopper.Simulation.Combat
             _threats = state.GetComponentLookup<ThreatState>();
             _abilities = state.GetComponentLookup<AbilityState>(isReadOnly: true);
             _surfaces = state.GetComponentLookup<Visuals.PhysicsSurface>(isReadOnly: true);
+            _cover = state.GetComponentLookup<Visuals.FogCover>(isReadOnly: true);
         }
 
         [BurstCompile]
@@ -63,6 +66,7 @@ namespace Chopper.Simulation.Combat
             _threats.Update(ref state);
             _abilities.Update(ref state);
             _surfaces.Update(ref state);
+            _cover.Update(ref state);
 
             var candidates = CollectCandidates(ref state, world);
 
@@ -77,6 +81,8 @@ namespace Chopper.Simulation.Combat
                 var selected = selection.ValueRO.Selected;
                 // Hit by a Blackout (pilot HEX): no lock until it wears off.
                 var jammed = _abilities.TryGetComponent(self, out var ability) && ability.Jammed;
+                // In deep fog the seeker sees nothing: no lock on anything (owner, 6 Dec 2026).
+                if (_cover.TryGetComponent(self, out var selfCover) && selfCover.Hidden) jammed = true;
                 if (jammed || selected >= weapons.Length || weapons[selected].Seeker == SeekerType.None)
                 {
                     lockState = default;
@@ -194,6 +200,9 @@ namespace Chopper.Simulation.Combat
                 // Destroyed: not a target (owner, 26 Nov: a downed turret could still be locked).
                 if (SystemAPI.HasComponent<Health>(entity) && SystemAPI.GetComponent<Health>(entity).IsDead) continue;
                 if (SystemAPI.HasComponent<TurretState>(entity) && SystemAPI.GetComponent<TurretState>(entity).Down) continue;
+                // Hidden in deep fog, or in the lava heat: not a target, and a current lock on it breaks at once
+                // (no grace: it is not in the list). Owner, 6 Dec 2026.
+                if (_cover.TryGetComponent(entity, out var cover) && (cover.Hidden || cover.InHeat)) continue;
                 var team = TeamOf(ref state, entity);
                 var tooLow = (targetable.ValueRO.Class & TargetClass.Air) != 0 &&
                              LockFloor.TooLow(world, _surfaces, entity, pose.ValueRO.Position);

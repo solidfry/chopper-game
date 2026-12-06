@@ -69,21 +69,50 @@ namespace Chopper.Presentation.Visuals
             [Tooltip("Self glow of the fog from the map's glow colour (city neon from below), x the time of day's Fog Glow.")]
             [Min(0f)] public float GlowEmission = 0.35f;
             [Tooltip("Fog in shadow, x the lit fog colour.")] [Range(0f, 1f)] public float ShadowShade = 0.35f;
+            [Tooltip("How much the fog takes the map's fog colour (lit, shadowed, glow) and not only Buto's sky light. " +
+                     "0 = plain sky light (white by day: owner, 6 Dec 2026, too white); 1 = only the map's colours.")]
+            [Range(0f, 1f)] public float ColourInfluence = 0.75f;
             [Tooltip("City point lights that light the fog: the nearest this many to the camera (Buto takes 16 at most).")]
             [Range(0, 16)] public int MaxLights = 12;
-            [Tooltip("x fog density over lava (Buto density masks; Buto uses the 8 nearest). 1 = no change, 0 = off.")]
-            [Min(0f)] public float LavaFogDensity = 3f;
-            [Tooltip("Metres between lava fog masks along a lava line.")] [Min(5f)] public float LavaFogSpacing = 40f;
-            [Tooltip("Lava fog mask height (m) and width as a multiple of the lava width.")]
-            public float LavaFogHeight = 35f;
-            [Min(1f)] public float LavaFogWidthScale = 3f;
-            [Tooltip("Metres over which a lava fog mask fades into the normal fog.")] [Min(0f)] public float LavaFogBlend = 15f;
             [Tooltip("x fog density round steam outlets and roof vents. 1 = no change.")] [Min(0f)] public float PlumeFogDensity = 2f;
             [Tooltip("Diameter (m) of the thicker fog round a steam outlet or roof vent.")] [Min(5f)] public float PlumeFogSize = 30f;
         }
 
+        /// <summary>
+        /// How the map's fog field looks (deep fog banks and lava smoke; where they are: the Simulation
+        /// <c>FogFieldSettings</c>, which the server also uses for hiding and heat). FogMapSystem bakes it to a texture round
+        /// the camera; the volumetric fog (Buto, patched by Setup step 9) and the far height fog read that texture.
+        /// </summary>
+        [Serializable]
+        public sealed class FogMapLook
+        {
+            [Tooltip("Fog density in the core of a deep fog bank (1/m). Look only: hiding uses the bank shape, not this. " +
+                     "0.01: about 300 m of sight in a bank's core, more at its thin edges. (Until 6 Dec 2026 the Buto patch " +
+                     "made this 100 times stronger, so every value looked opaque.)")]
+            [Min(0f)] public float DeepFogDensity = 0.01f;
+            [Tooltip("Visible lava smoke in the core of a smoke column (1/m). 0 (owner, 6 Dec 2026): no fog round the lava; " +
+                     "the heat still breaks locks and the heat shimmer still shows.")]
+            [Min(0f)] public float LavaSmokeDensity = 0f;
+            [Tooltip("Cloud density in the core of the low cloud deck (1/m). Look only: hiding uses the deck shape " +
+                     "(FogFieldSettings). 0.02: about 150 m of sight in a thick cloud.")]
+            [Min(0f)] public float CloudDeckDensity = 0.02f;
+            [Tooltip("Width of the fog map round the camera (m). Past it only the plain fog shows.")] [Min(256f)] public float Size = 2400f;
+            [Tooltip("Texels along each side of the fog map (cost: this squared, each update).")] [Range(64, 512)] public int Resolution = 256;
+            [Tooltip("Seconds between fog map updates (the banks drift slowly).")] [Range(0.02f, 1f)] public float UpdateSeconds = 0.1f;
+
+            [Header("Wisps (look only: hiding uses the smooth bank)")]
+            [Tooltip("Size of a wisp (m). Smaller = finer strands.")] [Min(5f)] public float WispSize = 45f;
+            [Tooltip("How much the wisps thin the fog (0 = smooth fog, 1 = strands with gaps). Less in a bank's core.")]
+            [Range(0f, 1f)] public float WispStrength = 0.7f;
+            [Tooltip("Wisps lift and cut the fog top by up to this much (m): a ragged top.")] [Min(0f)] public float RaggedTop = 12f;
+            [Tooltip("Wisp drift along the banks' wind (m/s), faster than the banks.")] [Min(0f)] public float WispSpeed = 6f;
+            [Tooltip("Slow upward churn of the wisps (m/s).")] [Min(0f)] public float WispRise = 0.4f;
+        }
+
         [SerializeField] private VolumetricFogLook volumetric = new();
         public VolumetricFogLook Volumetric => volumetric;
+        [SerializeField] private FogMapLook fogMap = new();
+        public FogMapLook FogMap => fogMap;
 
         [Header("Editor preview (ignored in builds)")]
         [SerializeField, Tooltip("Editor only: show these conditions in play mode, whatever the server picked (cosmetic).")]

@@ -13,6 +13,9 @@
 //   _CityFogStart     metres from the camera where this fog starts (0 = at the camera). Volumetric fog (Buto)
 //                     covers the near part and sets it to its range; this pass runs before Buto, so the near fog lies
 //                     over the far fog.
+//   _ChopperFogMap, _ChopperFogMapRect, _ChopperFogMapParams: the map's fog field (deep fog banks, lava smoke) round
+//                   the camera, from Presentation FogMapSystem. Sampled in steps along the same part of the ray, so the
+//                   banks show past the volumetric fog's range too (6 Dec 2026).
 //   _CityFogGlow    rgb linear fog colour low down (city light from below), w height above the base (m) where the
 //                   colour has turned to _CityFogColour. Bright (HDR) emission partly shines through the fog, so bloom
 //                   gives neon halos in it (owner's references, 18 Nov 2026).
@@ -44,19 +47,77 @@ Shader "Hidden/Chopper/CityHeightFog"
             float4 _CityFogEnvColour;
             float4 _CityFogEnvGlow;
             float _CityFogStart;
+            TEXTURE2D(_ChopperFogMap);
+            float4 _ChopperFogMapRect;
+            float4 _ChopperFogMapParams;
+            float _ChopperFogMapTop; // highest fog, smoke or cloud deck top on the map now (world y)
+            // Low cloud deck (6 Dec 2026): amount per texel, and x density, y base (world y), z thickness, w sag.
+            TEXTURE2D(_ChopperCloudMap);
+            float4 _ChopperCloudDeck;
+
+            // Deck thickness (0..1) at p, the same shape as FogField.DeckThickness.
+            float CloudDeck(float3 p, float2 uv, float blend)
+            {
+                float amount = SAMPLE_TEXTURE2D_LOD(_ChopperCloudMap, sampler_LinearClamp, uv, 0).r;
+                float bottom = _ChopperCloudDeck.y - _ChopperCloudDeck.w * amount;
+                float top = _ChopperCloudDeck.y + _ChopperCloudDeck.z * (0.35 + 0.65 * amount);
+                return amount * saturate((p.y - bottom) / blend) * saturate((top - p.y) / blend);
+            }
+
+            // Optical depth of the fog field along from..to: the part of the ray over the fog map, in 12 steps.
+            float FogMapDepth(float3 from, float3 to)
+            {
+                if (_ChopperFogMapParams.z < 0.5)
+                    return 0.0;
+                // Clip the ray to the map square (x,z slab test).
+                float2 lo = _ChopperFogMapRect.xy;
+                float2 hi = lo + 1.0 / max(_ChopperFogMapRect.zw, 1e-6);
+                float2 d = to.xz - from.xz;
+                float2 inv = 1.0 / ((step(0.0, d) * 2.0 - 1.0) * max(abs(d), 1e-4));
+                float2 t0 = (lo - from.xz) * inv;
+                float2 t1 = (hi - from.xz) * inv;
+                float enter = max(max(min(t0.x, t1.x), min(t0.y, t1.y)), 0.0);
+                float leave = min(min(max(t0.x, t1.x), max(t0.y, t1.y)), 1.0);
+                if (leave <= enter)
+                    return 0.0;
+                float3 a = from + (to - from) * enter;
+                float3 b = from + (to - from) * leave;
+                // Only the part below the highest fog top can cross fog: clip to it, or skip the ray.
+                float top = _ChopperFogMapTop;
+                if (a.y > top && b.y > top)
+                    return 0.0;
+                if (a.y > top)
+                    a = lerp(a, b, (a.y - top) / max(a.y - b.y, 1e-4));
+                else if (b.y > top)
+                    b = lerp(b, a, (b.y - top) / max(b.y - a.y, 1e-4));
+                float3 stepRay = (b - a) / 12.0;
+                float stepLength = length(stepRay);
+                float blend = max(_ChopperFogMapParams.w, 1.0);
+                float sum = 0.0;
+                [loop]
+                for (int i = 0; i < 12; i++)
+                {
+                    float3 p = a + stepRay * (i + 0.5);
+                    float2 uv = (p.xz - _ChopperFogMapRect.xy) * _ChopperFogMapRect.zw;
+                    float4 m = SAMPLE_TEXTURE2D_LOD(_ChopperFogMap, sampler_LinearClamp, uv, 0);
+                    sum += (m.r * saturate((m.g - p.y) / blend) * _ChopperFogMapParams.x +
+                            m.b * saturate((m.a - p.y) / blend) * _ChopperFogMapParams.y +
+                            (_ChopperCloudDeck.x > 0.0 ? CloudDeck(p, uv, blend) * _ChopperCloudDeck.x : 0.0)) * stepLength;
+                }
+                return sum;
+            }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 float2 uv = input.texcoord;
                 half4 colour = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv);
-                float density = _CityFogParams.x;
-                if (density <= 0.0)
-                    return colour;
+                float density = max(_CityFogParams.x, 0.0);
                 bool env = _CityFogEnvGlow.y > 0.5;
                 if (env)
                     density *= _CityFogEnvTint.w;
-                if (density <= 0.0)
+                bool mapOn = _ChopperFogMapParams.z > 0.5;
+                if (density <= 0.0 && !mapOn)
                     return colour;
 
                 float depth = SampleSceneDepth(uv);
@@ -84,7 +145,11 @@ Shader "Hidden/Chopper/CityHeightFog"
                 float atCamera = exp(-clamp((camera.y - _CityFogParams.y) / falloff, -80.0, 80.0));
                 float along = abs(k) > 1e-4 ? (1.0 - exp(-k)) / k : 1.0;
                 float amount = density * distance * atCamera * along;
-                float fog = min(1.0 - exp(-amount), _CityFogParams.w);
+                float fog = density > 0.0 ? min(1.0 - exp(-amount), _CityFogParams.w) : 0.0;
+                // The fog field (banks, lava smoke) on top: no opacity cap, a deep bank hides what is behind it.
+                fog = 1.0 - (1.0 - fog) * exp(-FogMapDepth(camera, world));
+                if (fog <= 0.0)
+                    return colour;
                 // Fog colour by the height of the fog the ray crosses (its lowest point weighs most: the fog is
                 // densest there): the glow colour low down, the fog colour higher up.
                 float low = min(camera.y, world.y) - _CityFogParams.y;
