@@ -1,4 +1,4 @@
-# Chopper game — handoff (updated 6 Dec 2026; old logs in `Docs/HandoffHistory.md`)
+# Chopper game — handoff (updated 9 Dec 2026; old logs in `Docs/HandoffHistory.md`)
 
 Read this first, then `Docs/MultiplayerOverhaulPlan.md` (full plan + progress log) and `CLAUDE.md` (rules for AI sessions).
 
@@ -33,6 +33,8 @@ Written without the editor; it compiles, but each needs a play check.
   - FFA match: score limit, timer, post-game, next match.
 - **Loadout data:** 4 chassis with flight tuning, module definitions and 21 weapon definitions (count 19 Nov). `LoadoutRules` validate and compute stats. The prefab bakes a default Gunship loadout.
 - **Services:** sign-in (Steam ticket or anonymous), Unity Matchmaker queues (`Default`, `tdm`), a Cloud Code allocator and Edgegap hosting (played online 18-19 Nov, development environment), a VContainer root scope. Steam code compiles only when Steamworks.NET is installed.
+- **Social and parties (9 Dec):** Home social panel, Steam invites and joins, party queue on one matchmaker ticket (`PartyService`, `HangarStage.Party.cs`). Panel seen in play with live Steam; invite, party join and the party queue need two PCs with Steam and a client build. TDM: check the matchmaker keeps a party on one team.
+- **Maker marks (9 Dec):** scoreboard and Home card checked in play; the results card line is not seen yet (training has no results screen).
 - **Look:** the setup copies the old chopper's materials, rotor spin, spot light and smoke onto the ghost. This is a placeholder until the modular sockets exist.
 
 ## 4. Architecture in one page (plan section 1c)
