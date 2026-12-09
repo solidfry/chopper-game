@@ -838,6 +838,7 @@
 }
 
 .hangar-pilot__top {
+  flex-grow: 1;
   flex-direction: row;
   align-items: center;
   padding: 6px 8px 6px 6px;
@@ -875,6 +876,8 @@
 .hangar-pilot__role {
   padding: 0;
   margin: 0;
+  /* The card is a Button, whose text centres: name and role read left, as on the chassis cards. */
+  -unity-text-align: middle-left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1279,6 +1282,11 @@
 
 .hangar__header-group--pilot {
   width: 240px;
+}
+
+/* As tall as a chassis column (card and brand row), so the bottoms line up (owner: the button looked broken). */
+.hangar__header-group--pilot > .hangar-pilot {
+  height: 104px;
 }
 
 .hangar__header-group--builds {
