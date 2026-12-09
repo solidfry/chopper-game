@@ -100,5 +100,16 @@ Packages/com.occasoftware.buto/
 /[Aa]ssets/ThirdParty/NatureManufacture/
 /[Aa]ssets/ThirdParty/NatureManufacture.meta
 
+# DLNK "Neon props - Ads" (Asset Store, 1.7 GB): get it separately.
+# Files are ignored, folders are not, so single items can be brought in later.
+# To bring in an item, add a "!" line for the file AND its .meta (and each parent folder .meta), e.g.
+#   !/[Aa]ssets/ThirdParty/_DLNK/Neon props - Ads/Prefabs/SomeSign.prefab
+#   !/[Aa]ssets/ThirdParty/_DLNK/Neon props - Ads/Prefabs/SomeSign.prefab.meta
+/[Aa]ssets/ThirdParty/_DLNK/**
+!/[Aa]ssets/ThirdParty/_DLNK/**/
+/[Aa]ssets/ThirdParty/_DLNK.meta
+
 # Screenshots taken by Claude / MCP (review copies, not game assets)
 /Screenshots/
+/[Aa]ssets/Screenshots/
+/[Aa]ssets/Screenshots.meta
