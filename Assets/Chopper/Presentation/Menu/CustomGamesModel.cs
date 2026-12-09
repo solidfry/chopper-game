@@ -60,6 +60,8 @@ namespace Chopper.Presentation.Menu
         public IReadOnlyList<CustomGameChoice> Modes => _modes;
         /// <summary>Custom games need the service and a sign-in (Unity services).</summary>
         public bool Available => _context.CustomGames != null;
+        /// <summary>Signed in to Unity services, so the list can be read (the Home panel asks only then: no error toast offline).</summary>
+        public bool SignedIn => Available && !string.IsNullOrEmpty(_context.CustomGames.PlayerId);
         public bool Busy { get; private set; }
         /// <summary>One line for the page ("" = nothing to say).</summary>
         public string Status { get; private set; } = "";
@@ -98,6 +100,31 @@ namespace Chopper.Presentation.Menu
             if (!Available || Busy || index < 0 || index >= _games.Count) return;
             var game = _games[index];
             RunAsync(token => JoinAsync(game, token)).Forget();
+        }
+
+        /// <summary>
+        /// Joins a game by its id (a friend's game from the social panel or Steam's "Join game"): finds it in the open
+        /// list for its map and mode, then joins as from the list.
+        /// </summary>
+        public void JoinById(string id)
+        {
+            if (!Available || Busy || string.IsNullOrEmpty(id)) return;
+            RunAsync(token => JoinByIdAsync(id, token)).Forget();
+        }
+
+        private async UniTask JoinByIdAsync(string id, CancellationToken token)
+        {
+            SetStatus("FINDING YOUR FRIEND'S GAME");
+            var games = await _context.CustomGames.ListAsync(token);
+            _games.Clear();
+            _games.AddRange(games);
+            foreach (var game in games)
+                if (game.Id == id)
+                {
+                    await JoinAsync(game, token);
+                    return;
+                }
+            SetStatus("THAT GAME IS FULL OR CLOSED");
         }
 
         /// <summary>The page closed: stop a list request (hosting and joining go on into the match).</summary>

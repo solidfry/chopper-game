@@ -30,12 +30,30 @@ namespace Chopper.Services.Matchmaking
         /// <summary>The pilot (0 = none). In the ticket so rules can later balance teams by pilot.</summary>
         public ushort PilotId { get; }
 
-        public MatchRequest(string queue, ushort chassisId, IReadOnlyList<ushort> modules, ushort pilotId = 0)
+        /// <summary>The other party members (owner, 9 Dec: queue together); empty when alone. One ticket holds them all.</summary>
+        public IReadOnlyList<PartyTicketPlayer> Party { get; }
+
+        public MatchRequest(string queue, ushort chassisId, IReadOnlyList<ushort> modules, ushort pilotId = 0,
+            IReadOnlyList<PartyTicketPlayer> party = null)
         {
+            Party = party ?? Array.Empty<PartyTicketPlayer>();
             PilotId = pilotId;
             Queue = queue;
             ChassisId = chassisId;
             Modules = modules ?? Array.Empty<ushort>();
+        }
+    }
+
+    /// <summary>Another party member on the leader's ticket: Unity player id and public IP ("" = not known).</summary>
+    public readonly struct PartyTicketPlayer
+    {
+        public string PlayerId { get; }
+        public string Ip { get; }
+
+        public PartyTicketPlayer(string playerId, string ip)
+        {
+            PlayerId = playerId ?? "";
+            Ip = ip ?? "";
         }
     }
 
@@ -60,8 +78,18 @@ namespace Chopper.Services.Matchmaking
 
     public interface IMatchmakingService
     {
-        /// <summary>Finds or starts a match. Cancel to leave the queue.</summary>
+        /// <summary>
+        /// Finds or starts a match. Cancel to leave the queue. <paramref name="ticketCreated"/> gets the ticket id once
+        /// it is in the queue (a party leader passes it to the members).
+        /// </summary>
         UniTask<MatchAssignment> FindMatchAsync(MatchRequest request, IProgress<MatchmakingStatus> progress,
+            CancellationToken cancellationToken, Action<string> ticketCreated = null);
+
+        /// <summary>
+        /// A party member: waits on the leader's ticket (this player is on it) for the same server. Cancel stops waiting;
+        /// the ticket stays (the leader owns it).
+        /// </summary>
+        UniTask<MatchAssignment> FollowTicketAsync(string ticketId, IProgress<MatchmakingStatus> progress,
             CancellationToken cancellationToken);
     }
 
@@ -72,8 +100,11 @@ namespace Chopper.Services.Matchmaking
     {
         public const ushort DefaultPort = 7979;
 
+        public UniTask<MatchAssignment> FollowTicketAsync(string ticketId, IProgress<MatchmakingStatus> progress,
+            CancellationToken cancellationToken) => FindMatchAsync(default, progress, cancellationToken);
+
         public UniTask<MatchAssignment> FindMatchAsync(MatchRequest request, IProgress<MatchmakingStatus> progress,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken, Action<string> ticketCreated = null)
         {
             cancellationToken.ThrowIfCancellationRequested();
             progress?.Report(MatchmakingStatus.Connecting);

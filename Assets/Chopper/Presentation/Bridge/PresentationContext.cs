@@ -78,6 +78,10 @@ namespace Chopper.Presentation.Bridge
             Lobby = new Lobby.LobbyModel(Match, LobbyCardLook);
             LobbyLoadout = new Lobby.LobbyLoadout(config != null ? config.LoadoutCatalog : null, LoadoutChoices, HangarUnlocks);
             _owned.Add(new Lobby.AvatarRefresh(Avatars, Lobby));
+            Social = new Chopper.Presentation.Social.SocialSession(
+                new Chopper.Presentation.Social.RecentPlayers(new PlayerPrefsHangarPrefs()), Lobby, () => CustomGames, () => Party,
+                _scene.name, Chopper.Presentation.Menu.HomeModel.SceneName, HangarStage.SceneName);
+            _owned.Add(Social);
             _owned.Add(_player);
             if (cameraRig != null && config != null) cameraRig.UseSettings(config.Camera);
 
@@ -163,6 +167,12 @@ namespace Chopper.Presentation.Bridge
 
         /// <summary>The root scope's store platform (Steam, or offline). Called when the scene loads.</summary>
         public void UsePlatform(Services.Platform.IPlatformIdentity platform) => _player.Use(platform);
+
+        /// <summary>Friends: status for them, recent players, invites (Home social panel). Offline until the root scope's.</summary>
+        public Chopper.Presentation.Social.SocialSession Social { get; }
+
+        /// <summary>The root scope's friends side (Steam, or offline). Called when the scene loads, after the custom games.</summary>
+        public void UseSocial(Services.Platform.IPlatformSocial social) => Social.Use(social);
         /// <summary>Screen markers on other choppers and ground targets, and the rocket lead indicator.</summary>
         public WorldMarkerModel Markers { get; } = new();
         /// <summary>Retro HUD look: the HUD view attaches its document; gameplay drives glitches.</summary>
@@ -384,6 +394,12 @@ namespace Chopper.Presentation.Bridge
 
         /// <summary>The root scope's custom game service (it outlives this scene). Called when the scene loads.</summary>
         public void UseCustomGames(Services.Sessions.ICustomGameService service) => CustomGames = service;
+
+        /// <summary>The party (friends who queue together); from the root scope. Null without services.</summary>
+        public Services.Sessions.IPartyService Party { get; private set; }
+
+        /// <summary>The root scope's party service (it outlives this scene). Called when the scene loads.</summary>
+        public void UseParty(Services.Sessions.IPartyService party) => Party = party;
 
         /// <summary>Stops the netcode worlds and leaves a custom game (the host's leave closes it for everyone).</summary>
         public void StopSession()

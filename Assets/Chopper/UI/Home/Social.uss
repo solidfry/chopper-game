@@ -1,0 +1,372 @@
+/* Home social panel (SocialPanel): under the profile card, same width and glass, down to the footer.
+   Party block on top, tabs (FRIENDS / RECENT), the list, and the custom games strip.
+   Colours: in this game green, online blue (ally), away dim; actions yellow like the other menu actions. */
+
+.home-social {
+  position: absolute;
+  right: 64px;
+  top: 208px;
+  bottom: 48px;
+  width: 470px;
+  flex-direction: column;
+  padding: 10px 12px 0 12px;
+  background-color: rgba(8, 10, 14, 0.78);
+  border-width: 1px;
+  border-left-width: 3px;
+  border-color: rgba(255, 255, 255, 0.08);
+  border-left-color: var(--chopper-green-40);
+  opacity: 0;
+  translate: 40px 0;
+  transition-property: opacity, translate;
+  transition-duration: 0.45s, 0.45s;
+  transition-delay: 0.08s, 0.08s;
+}
+
+.home--ready .home-social {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.home-social__head {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  margin-bottom: 8px;
+}
+
+.home-social__head > .home__section {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 5px;
+}
+
+.home-social__count {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--chopper-green-dim);
+  margin: 0;
+  padding: 0;
+}
+
+/* ---- Party ---- */
+
+.home-social__party {
+  flex-shrink: 0;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  background-color: rgba(0, 0, 0, 0.35);
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.06);
+  border-left-width: 2px;
+  border-left-color: var(--chopper-ally);
+}
+
+.home-social__party--empty {
+  border-left-color: rgba(255, 255, 255, 0.12);
+}
+
+.home-social__party-head {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.home-social__party-title {
+  margin: 0;
+  padding: 0;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--chopper-ally);
+}
+
+.home-social__party--empty .home-social__party-title {
+  color: var(--chopper-green-dim);
+}
+
+.home-social__members {
+  flex-direction: row;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.home-social__party--empty .home-social__members {
+  display: none;
+}
+
+/* A member: picture over a name, four fit in a row. */
+.home-social__member {
+  width: 25%;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 2px;
+}
+
+.home-social__member > .home-social__avatar {
+  width: 44px;
+  height: 44px;
+  margin: 0 0 4px 0;
+}
+
+.home-social__member-name {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  font-size: 11px;
+  color: var(--chopper-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -unity-text-align: middle-center;
+}
+
+.home-social__member-tag {
+  margin: 0;
+  padding: 0;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--chopper-yellow);
+  -unity-text-align: middle-center;
+}
+
+/* An open seat. */
+.home-social__member--open > .home-social__avatar {
+  background-color: rgba(0, 0, 0, 0);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.home-social__member--open .home-social__member-name {
+  color: var(--chopper-green-dim);
+}
+
+.home-social__status-line {
+  margin: 6px 0 0 0;
+  padding: 0;
+  font-size: 11px;
+  color: var(--chopper-green-dim);
+  white-space: normal;
+  -unity-text-align: middle-left;
+}
+
+/* ---- Tabs ---- */
+
+.home-social__tabs {
+  flex-direction: row;
+  flex-shrink: 0;
+  border-bottom-width: 1px;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.home-social__tab {
+  flex-grow: 1;
+  margin: 0;
+  padding: 6px 0 5px 0;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--chopper-green-dim);
+  background-color: rgba(0, 0, 0, 0);
+  border-width: 0;
+  border-bottom-width: 2px;
+  border-color: rgba(0, 0, 0, 0);
+  border-radius: 0;
+  -unity-text-align: middle-center;
+}
+
+.home-social__tab:hover,
+.home-social__tab:focus {
+  color: var(--chopper-text);
+  background-color: var(--chopper-green-08);
+}
+
+.home-social__tab--on {
+  color: var(--chopper-green);
+  border-bottom-color: var(--chopper-green);
+}
+
+/* ---- List ---- */
+
+.home-social__list {
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-height: 0;
+  margin-top: 4px;
+}
+
+.home-social__note {
+  margin: 10px 2px;
+  padding: 0;
+  font-size: 11px;
+  color: var(--chopper-green-dim);
+  white-space: normal;
+  -unity-text-align: middle-left;
+}
+
+.home-social__group {
+  margin: 8px 0 2px 0;
+  padding: 0;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--chopper-green-dim);
+  -unity-text-align: middle-left;
+}
+
+/* One person: picture, name over status, actions. Fixed height so the list never shifts. */
+.home-social__row {
+  flex-direction: row;
+  align-items: center;
+  height: 44px;
+  padding: 4px 4px;
+  border-bottom-width: 1px;
+  border-color: rgba(255, 255, 255, 0.04);
+}
+
+.home-social__row:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.home-social__avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  margin-right: 10px;
+  background-color: rgba(0, 0, 0, 0.55);
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.12);
+  -unity-background-scale-mode: scale-and-crop;
+  justify-content: center;
+}
+
+.home-social__mono {
+  font-size: 14px;
+  margin: 0;
+  padding: 0;
+  -unity-text-align: middle-center;
+  color: var(--chopper-green-dim);
+}
+
+/* State bar on the picture's left edge. */
+.home-social__avatar--game { border-left-width: 3px; border-left-color: var(--chopper-green); }
+.home-social__avatar--online { border-left-width: 3px; border-left-color: var(--chopper-ally); }
+.home-social__avatar--away { border-left-width: 3px; border-left-color: rgba(255, 255, 255, 0.2); opacity: 0.7; }
+
+.home-social__text {
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.home-social__name,
+.home-social__status {
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -unity-text-align: middle-left;
+}
+
+.home-social__name {
+  font-size: 14px;
+  color: var(--chopper-text);
+}
+
+.home-social__status {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--chopper-green-dim);
+}
+
+.home-social__status--game { color: var(--chopper-green); }
+.home-social__status--online { color: var(--chopper-ally); }
+
+.home-social__action {
+  flex-shrink: 0;
+  margin: 0 0 0 6px;
+  padding: 3px 9px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--chopper-yellow);
+  background-color: rgba(0, 0, 0, 0.35);
+  border-width: 1px;
+  border-radius: 0;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.home-social__action:hover,
+.home-social__action:focus {
+  color: var(--chopper-text);
+  border-color: var(--chopper-green);
+  background-color: var(--chopper-green-08);
+}
+
+.home-social__action:disabled {
+  opacity: 0.35;
+}
+
+/* JOIN: the main action on a row. */
+.home-social__action--strong {
+  color: var(--chopper-green);
+  border-color: var(--chopper-green-40);
+}
+
+.home-social__action--quiet {
+  color: var(--chopper-green-dim);
+}
+
+/* A state tag in place of an action (IN PARTY). */
+.home-social__tag {
+  flex-shrink: 0;
+  margin: 0 0 0 6px;
+  padding: 0;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--chopper-ally);
+}
+
+/* ---- Custom games strip ---- */
+
+.home-social__games {
+  flex-shrink: 0;
+  margin: 0 -12px;
+  padding: 8px 12px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  -unity-text-align: middle-right;
+  color: var(--chopper-yellow);
+  background-color: rgba(0, 0, 0, 0.35);
+  border-width: 0;
+  border-top-width: 1px;
+  border-radius: 0;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.home-social__games:hover,
+.home-social__games:focus {
+  color: var(--chopper-text);
+  background-color: var(--chopper-green-08);
+}
+
+/* A thin quiet scroll bar (the list can also be dragged by its content). */
+.home-social__list .unity-scroller--vertical {
+  width: 4px;
+  border-width: 0;
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.home-social__list .unity-scroller--vertical .unity-scroller__low-button,
+.home-social__list .unity-scroller--vertical .unity-scroller__high-button {
+  display: none;
+}
+
+.home-social__list .unity-scroller--vertical .unity-base-slider__tracker {
+  border-width: 0;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.home-social__list .unity-scroller--vertical .unity-base-slider__dragger {
+  width: 4px;
+  left: 0;
+  border-width: 0;
+  background-color: var(--chopper-green-40);
+}

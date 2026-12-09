@@ -29,12 +29,13 @@ namespace Chopper.App
         {
 #if UNITY_SERVER
             // Dedicated server: no store platform (Steam is the players' side).
-            builder.Register<OfflinePlatform>(Lifetime.Singleton).As<IPlatformIdentity>();
+            builder.Register<OfflinePlatform>(Lifetime.Singleton).As<IPlatformIdentity, IPlatformSocial>();
 #elif CHOPPER_STEAM
-            // Entry point: VContainer runs Steam callbacks every frame and shuts Steam down on exit.
+            // Entry point: VContainer runs Steam callbacks every frame and shuts Steam down on exit. Registered as every
+            // interface it has: IPlatformIdentity and IPlatformSocial.
             builder.RegisterEntryPoint<SteamPlatform>();
 #else
-            builder.Register<OfflinePlatform>(Lifetime.Singleton).As<IPlatformIdentity>();
+            builder.Register<OfflinePlatform>(Lifetime.Singleton).As<IPlatformIdentity, IPlatformSocial>();
 #endif
             builder.Register<UnityAuthService>(Lifetime.Singleton).As<IAuthService>();
             // The player's progression record on the server (written by match servers; the client only reads it).
@@ -45,6 +46,7 @@ namespace Chopper.App
             builder.Register<UnityMatchmakingService>(Lifetime.Singleton).As<IMatchmakingService>();
             // Custom games: a player hosts through Relay, others join from the server browser (lobby step 6).
             builder.Register<Services.Sessions.UnityCustomGameService>(Lifetime.Singleton).As<Services.Sessions.ICustomGameService>();
+            builder.Register<Services.Sessions.UnityPartyService>(Lifetime.Singleton).As<Services.Sessions.IPartyService>();
 
 #if !UNITY_SERVER
             // A dedicated server does not sign in as a player (later: a service account for Cloud Code, Phase 3).

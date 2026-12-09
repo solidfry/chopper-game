@@ -4,6 +4,7 @@ using Chopper.Presentation.Bridge;
 using Chopper.Presentation.Flow;
 using Chopper.Presentation.Hangar;
 using Chopper.Presentation.Menu;
+using Chopper.Presentation.Social;
 using Chopper.UI.Cockpit;
 using Chopper.UI.Hangar;
 using Chopper.UI.Options;
@@ -61,6 +62,8 @@ namespace Chopper.UI.Home
         private TerminalColourBinding _terminal;
         /// <summary>Keeps the content in a centred 16:9 frame on wide screens.</summary>
         private SafeFrameBinding _safeFrame;
+        /// <summary>Every list on the screen can be grabbed and dragged (owner, 9 Dec).</summary>
+        private DragScrollBinding _dragScroll;
         private ScreenGridBinding _screenGrid;
 
         private VisualElement _pageMain;
@@ -91,6 +94,8 @@ namespace Chopper.UI.Home
         private ControlsPage _controlsPage;
         private VisualElement _pageCustom;
         private CustomGamesPage _customPage;
+        private SocialPanelModel _socialModel;
+        private SocialPanel _socialPanel;
         private VisualElement _profilePortrait;
         private PilotPortrait _profileDrawn;
         private CodecScan _profileScan;
@@ -185,6 +190,7 @@ namespace Chopper.UI.Home
             _prompts = new InputPromptLabels(_root, _context.Prompts);
             _terminal = new TerminalColourBinding(_root, _context.TerminalColour);
             _safeFrame = new SafeFrameBinding(_root);
+            _dragScroll = new DragScrollBinding(_root);
             _screenGrid = new ScreenGridBinding(_root.Q(className: "home__grid"), _context.ScreenGrid);
 
             _pageMain = _root.Q("page-main");
@@ -196,7 +202,16 @@ namespace Chopper.UI.Home
             _controlsPage = _pageControls != null ? new ControlsPage(_pageControls) : null;
             if (_controlsPage?.Back != null) _controlsPage.Back.clicked += Back;
             _pageCustom = _root.Q("page-custom");
-            _customPage = _pageCustom != null ? new CustomGamesPage(_pageCustom, new CustomGamesModel(_context)) : null;
+            // One custom games model for the browser page and the social panel (its JOIN and open-game count).
+            var customGames = new CustomGamesModel(_context);
+            _customPage = _pageCustom != null ? new CustomGamesPage(_pageCustom, customGames) : null;
+            _socialModel = new SocialPanelModel(_context.Social, customGames, _context.Identity);
+            _socialModel.Joining += OpenCustomGames;
+            // A party member: the leader's search started; the hangar follows the leader's ticket.
+            _socialModel.LeaderSearching += OpenHangar;
+            var social = _root.Q("social");
+            _socialPanel = social != null ? new SocialPanel(social, _socialModel, _context.Avatars, OpenCustomGames) : null;
+            _socialModel.Open();
             if (_customPage?.Back != null) _customPage.Back.clicked += Back;
             _unlocksPage = _pageUnlocks != null ? new UnlocksPage(_pageUnlocks) : null;
             if (_unlocksPage?.Back != null) _unlocksPage.Back.clicked += Back;
@@ -301,6 +316,8 @@ namespace Chopper.UI.Home
             _terminal?.Dispose();
             _terminal = null;
             _safeFrame?.Dispose();
+            _dragScroll?.Dispose();
+            _dragScroll = null;
             _safeFrame = null;
             _screenGrid?.Dispose();
             _screenGrid = null;
@@ -310,6 +327,15 @@ namespace Chopper.UI.Home
             if (_profile != null) _profile.clicked -= OpenProfile;
             if (_profilePage?.Back != null) _profilePage.Back.clicked -= Back;
             _profilePage = null;
+            _socialPanel?.Dispose();
+            _socialPanel = null;
+            if (_socialModel != null)
+            {
+                _socialModel.Joining -= OpenCustomGames;
+                _socialModel.LeaderSearching -= OpenHangar;
+                _socialModel.Dispose();
+                _socialModel = null;
+            }
             if (_customPage != null)
             {
                 if (_customPage.Back != null) _customPage.Back.clicked -= Back;
@@ -347,6 +373,7 @@ namespace Chopper.UI.Home
             if (_root == null) return;
             var time = Time.unscaledTime;
             TickBoot(Time.unscaledDeltaTime);
+            _socialModel?.Tick(Time.unscaledDeltaTime);
             TickGlitch(time);
             TickClock();
             PlaceGlass();
@@ -550,6 +577,8 @@ namespace Chopper.UI.Home
             _pageCustom?.EnableInClassList(HiddenClass, !custom);
             if (_customPage != null && custom && _refreshedPage != HomePage.Custom) _customPage.Show();
             if (_customPage != null && !custom && _refreshedPage == HomePage.Custom) _customPage.Hide();
+            // Back on the main page: friends and the open-game count read again.
+            if (_model.Page == HomePage.Main && _refreshedPage != HomePage.Main) _socialModel?.Open();
             _refreshedPage = _model.Page;
             ShowProfile();
             if (profile) ShowProfilePage();
@@ -818,6 +847,9 @@ namespace Chopper.UI.Home
         }
 
         private void OpenProfile() => _model.ShowPage(HomePage.Profile);
+
+        /// <summary>The custom games browser (the social panel's strip, or a friend's game being joined: its status shows there).</summary>
+        private void OpenCustomGames() => _model.ShowPage(HomePage.Custom);
 
         /// <summary>The profile page; without an account avatar, the selected pilot's live portrait stands in.</summary>
         private void ShowProfilePage()

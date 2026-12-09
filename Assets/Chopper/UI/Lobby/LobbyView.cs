@@ -52,6 +52,8 @@ namespace Chopper.UI.Lobby
         private TerminalColourBinding _terminal;
         /// <summary>Keeps the content in a centred 16:9 frame on wide screens.</summary>
         private SafeFrameBinding _safeFrame;
+        /// <summary>Every list on the screen can be grabbed and dragged (owner, 9 Dec).</summary>
+        private DragScrollBinding _dragScroll;
         private ScreenGridBinding _screenGrid;
         private readonly List<LobbySlot> _slots = new();
         private bool _ownsMenu;
@@ -114,6 +116,7 @@ namespace Chopper.UI.Lobby
             // The player's terminal colour and screen grid (Options), as Home and the hangar.
             _terminal = new TerminalColourBinding(_root, _context.TerminalColour);
             _safeFrame = new SafeFrameBinding(_root);
+            _dragScroll = new DragScrollBinding(_root);
             _screenGrid = new ScreenGridBinding(_root.Q(className: "lobby__grid"), _context.ScreenGrid);
             if (_chatSend != null) _chatSend.clicked += SendChat;
             _loadout = _root.Q("loadout");
@@ -140,6 +143,8 @@ namespace Chopper.UI.Lobby
             _terminal?.Dispose();
             _terminal = null;
             _safeFrame?.Dispose();
+            _dragScroll?.Dispose();
+            _dragScroll = null;
             _safeFrame = null;
             _screenGrid?.Dispose();
             _screenGrid = null;

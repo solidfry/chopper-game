@@ -54,6 +54,8 @@ namespace Chopper.UI.Options
         private TerminalColourBinding _terminal;
         /// <summary>Keeps the content in a centred 16:9 frame on wide screens.</summary>
         private SafeFrameBinding _safeFrame;
+        /// <summary>Every list on the screen can be grabbed and dragged (owner, 9 Dec).</summary>
+        private DragScrollBinding _dragScroll;
         private readonly List<(Slider Slider, AudioChannel Channel)> _volumes = new();
         private HudGroupSettings _hudGroups;
         private readonly List<(Button Tab, VisualElement Group, System.Action Show)> _tabs = new();
@@ -170,6 +172,7 @@ namespace Chopper.UI.Options
             _prompts = new InputPromptLabels(_root, _context.Prompts);
             _terminal = new TerminalColourBinding(_root, _context.TerminalColour);
             _safeFrame = new SafeFrameBinding(_root);
+            _dragScroll = new DragScrollBinding(_root);
             _picker = new TerminalColourPicker(_root.Q("terminal-custom"), _context.TerminalColour);
             // Each number slider shows its value at its right (the colour picker has its own).
             _gridPreview = new ScreenGridBinding(_root.Q(className: "options__grid-preview-dots"), _context.ScreenGrid);
@@ -199,6 +202,8 @@ namespace Chopper.UI.Options
             _terminal?.Dispose();
             _terminal = null;
             _safeFrame?.Dispose();
+            _dragScroll?.Dispose();
+            _dragScroll = null;
             _safeFrame = null;
             _picker?.Dispose();
             _readouts?.Dispose();

@@ -151,6 +151,8 @@ namespace Chopper.UI.Hangar
         private TerminalColourBinding _terminal;
         /// <summary>Keeps the content in a centred 16:9 frame on wide screens.</summary>
         private SafeFrameBinding _safeFrame;
+        /// <summary>Every list on the screen can be grabbed and dragged (owner, 9 Dec).</summary>
+        private DragScrollBinding _dragScroll;
 
         private void OnEnable()
         {
@@ -249,6 +251,7 @@ namespace Chopper.UI.Hangar
             _prompts = new InputPromptLabels(_root, bridge.Context.Prompts);
             _terminal = new TerminalColourBinding(_root, bridge.Context.TerminalColour);
             _safeFrame = new SafeFrameBinding(_root);
+            _dragScroll = new DragScrollBinding(_root);
             Refresh();
             _launch.Focus();
         }
@@ -275,6 +278,8 @@ namespace Chopper.UI.Hangar
             _terminal?.Dispose();
             _terminal = null;
             _safeFrame?.Dispose();
+            _dragScroll?.Dispose();
+            _dragScroll = null;
             _safeFrame = null;
             _prompts = null;
             _cards.Clear();

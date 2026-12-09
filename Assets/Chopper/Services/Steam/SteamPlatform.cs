@@ -15,7 +15,7 @@ namespace Chopper.Services.Steam
     /// Register as a singleton in the root scope; VContainer calls <see cref="Tick"/> (Steam callbacks) and
     /// <see cref="Dispose"/> (shutdown).
     /// </summary>
-    public sealed class SteamPlatform : IPlatformIdentity, ITickable, IDisposable
+    public sealed partial class SteamPlatform : IPlatformIdentity, IPlatformSocial, ITickable, IDisposable
     {
         /// <summary>Must match the identity set for the Steam provider in the Unity Dashboard.</summary>
         public const string UnityAuthIdentity = "unityauthenticationservice";
@@ -47,6 +47,7 @@ namespace Chopper.Services.Steam
             }
             _avatarLoaded = Callback<AvatarImageLoaded_t>.Create(OnAvatarLoaded);
             _personaChanged = Callback<PersonaStateChange_t>.Create(OnPersonaChanged);
+            StartSocial();
         }
 
         public ulong SteamId => _initialised ? SteamUser.GetSteamID().m_SteamID : 0;
@@ -79,6 +80,7 @@ namespace Chopper.Services.Steam
 
         private void OnPersonaChanged(PersonaStateChange_t change)
         {
+            _friendsVersion++;
             if ((change.m_nChangeFlags & EPersonaChange.k_EPersonaChangeAvatar) == 0 && !_asked.Contains(change.m_ulSteamID)) return;
             _avatars.Remove(change.m_ulSteamID);
             AvatarLoaded?.Invoke(change.m_ulSteamID);
@@ -145,6 +147,7 @@ namespace Chopper.Services.Steam
         {
             _avatarLoaded?.Dispose();
             _personaChanged?.Dispose();
+            StopSocial();
             foreach (var texture in _avatars.Values)
                 if (texture != null) UnityEngine.Object.Destroy(texture);
             _avatars.Clear();

@@ -37,6 +37,8 @@ namespace Chopper.UI.Results
         private VisualElement _root;
         /// <summary>Keeps the content in a centred 16:9 frame on wide screens.</summary>
         private SafeFrameBinding _safeFrame;
+        /// <summary>Every list on the screen can be grabbed and dragged (owner, 9 Dec).</summary>
+        private DragScrollBinding _dragScroll;
         private Label _banner;
         private Label _next;
         private Label _kills;
@@ -105,6 +107,7 @@ namespace Chopper.UI.Results
             _root = rootElement?.Q("results");
             if (_root == null) return;
             _safeFrame = new SafeFrameBinding(_root);
+            _dragScroll = new DragScrollBinding(_root);
             _banner = _root.Q<Label>("banner");
             _next = _root.Q<Label>("next");
             _kills = _root.Q<Label>("kills");
@@ -138,6 +141,8 @@ namespace Chopper.UI.Results
             _playAgain = null;
             _home = null;
             _safeFrame?.Dispose();
+            _dragScroll?.Dispose();
+            _dragScroll = null;
             _safeFrame = null;
             _root = null;
         }

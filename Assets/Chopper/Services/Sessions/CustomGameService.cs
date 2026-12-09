@@ -64,6 +64,8 @@ namespace Chopper.Services.Sessions
         /// <summary>Leaves the current game (the host's leave closes it). No-op without one.</summary>
         UniTask LeaveAsync();
         bool InGame { get; }
+        /// <summary>The current game's id (friends join it by this); "" without one.</summary>
+        string GameId { get; }
         /// <summary>The signed-in player's Unity id (server-side progress); "" when not signed in.</summary>
         string PlayerId { get; }
     }
@@ -82,6 +84,7 @@ namespace Chopper.Services.Sessions
         private ISession _session;
 
         public bool InGame => _session != null;
+        public string GameId => _session?.Id ?? "";
         public string PlayerId => AuthenticationService.Instance.IsSignedIn ? AuthenticationService.Instance.PlayerId : "";
 
         public async UniTask<IReadOnlyList<CustomGameListing>> ListAsync(CancellationToken cancellationToken)

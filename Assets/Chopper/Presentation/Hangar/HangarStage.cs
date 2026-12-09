@@ -26,7 +26,7 @@ namespace Chopper.Presentation.Hangar
     /// session (<see cref="LocalSession"/>) and loads the match scene. Set up by Chopper → Setup, step 7.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class HangarStage : MonoBehaviour
+    public sealed partial class HangarStage : MonoBehaviour
     {
         /// <summary>The hangar scene (Setup step 7 makes it and puts it in the build settings).</summary>
         public const string SceneName = "Hangar";
@@ -937,6 +937,7 @@ namespace Chopper.Presentation.Hangar
 
         private void Update()
         {
+            TickParty();
             var deltaTime = Time.unscaledDeltaTime;
             var blend = 1f - Mathf.Exp(-BlendRate / _settings.FocusBlendSeconds * deltaTime);
             var focus = FocusedSocket();
@@ -1164,11 +1165,21 @@ namespace Chopper.Presentation.Hangar
             _launching = _context.LoadMatch(scene, training, null, label, LocalSession.StartInSteps());
         }
 
-        private void OnMatchRequested() => FindMatchAsync().Forget();
+        private void OnMatchRequested()
+        {
+            // A party member: the leader searches for everyone (this hangar follows the leader's ticket).
+            if (IsPartyMember)
+            {
+                _model.SetMatchStatus("IN A PARTY: THE LEADER STARTS THE SEARCH", false);
+                return;
+            }
+            FindMatchAsync().Forget();
+        }
 
         private void OnSearchCancelled()
         {
             _search?.Cancel();
+            _follow?.Cancel();
         }
 
         /// <summary>Online: matchmaker ticket → Edgegap server → client-only worlds connect to it → the match scene.</summary>
@@ -1188,7 +1199,7 @@ namespace Chopper.Presentation.Hangar
             var mode = _context.Config.Modes != null ? _context.Config.Modes.Resolve(_context.LoadoutChoices.MatchMode) : null;
             var queue = GameModeCatalog.QueueOf(mode, _settings.MatchQueue);
             var modeSuffix = mode != null && !string.IsNullOrEmpty(mode.DisplayName) ? " // " + mode.DisplayName.ToUpperInvariant() : "";
-            var request = new MatchRequest(queue, _model.Chassis.Id, modules, _model.Pilots.SelectedId);
+            var request = new MatchRequest(queue, _model.Chassis.Id, modules, _model.Pilots.SelectedId, PartyTicketPlayers());
             var progress = new Progress<MatchmakingStatus>(status => _model.SetMatchStatus(status switch
             {
                 MatchmakingStatus.ServerStarting => "MATCH FOUND - SERVER STARTING",
@@ -1198,19 +1209,22 @@ namespace Chopper.Presentation.Hangar
 
             try
             {
-                var assignment = await _matchmaking.FindMatchAsync(request, progress, token);
+                var assignment = await _matchmaking.FindMatchAsync(request, progress, token, PublishPartyTicket);
+                ClearPartyTicketLater();
                 // The hangar stays usable while searching: spawn with the loadout as it is now (if still valid).
                 _model.SaveChoice();
                 await JoinAsync(assignment.Address, assignment.Port, token, assignment.PlayerId);
             }
             catch (OperationCanceledException)
             {
+                ClearPartyTicket();
                 if (_launching) LocalSession.Stop();       // cancelled while waiting for the map: leave the server
                 _launching = false;
                 if (this != null) _model.SetMatchStatus("", false);
             }
             catch (Exception e)
             {
+                ClearPartyTicket();
                 Debug.LogWarning($"Matchmaking failed: {e}");
                 _context.Notify("Matchmaking failed", e.Message, NoticeKind.Error, 7f);
                 if (this != null) _model.SetMatchStatus(e.Message.ToUpperInvariant(), false);

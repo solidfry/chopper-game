@@ -25,7 +25,7 @@ namespace Chopper.Services.Matchmaking
         private const float PollSeconds = 1.5f;
 
         public async UniTask<MatchAssignment> FindMatchAsync(MatchRequest request, IProgress<MatchmakingStatus> progress,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken, Action<string> ticketCreated = null)
         {
             if (!AuthenticationService.Instance.IsSignedIn)
                 throw new InvalidOperationException("Not signed in to Unity services: online play needs a sign-in.");
@@ -36,7 +36,32 @@ namespace Chopper.Services.Matchmaking
             if (!string.IsNullOrEmpty(ip)) customData[PlayerIpKey] = ip;
 
             var players = new List<Player> { new(AuthenticationService.Instance.PlayerId, customData) };
+            // Party: every member on this one ticket, so the matchmaker keeps them together (same match and team).
+            foreach (var member in request.Party)
+            {
+                if (string.IsNullOrEmpty(member.PlayerId)) continue;
+                var data = new Dictionary<string, object>();
+                if (!string.IsNullOrEmpty(member.Ip)) data[PlayerIpKey] = member.Ip;
+                players.Add(new Player(member.PlayerId, data));
+            }
             var ticket = await MatchmakerService.Instance.CreateTicketAsync(players, new CreateTicketOptions(request.Queue));
+            ticketCreated?.Invoke(ticket.Id);
+            return await PollAsync(ticket.Id, true, progress, cancellationToken);
+        }
+
+        public async UniTask<MatchAssignment> FollowTicketAsync(string ticketId, IProgress<MatchmakingStatus> progress,
+            CancellationToken cancellationToken)
+        {
+            if (!AuthenticationService.Instance.IsSignedIn)
+                throw new InvalidOperationException("Not signed in to Unity services: online play needs a sign-in.");
+            progress?.Report(MatchmakingStatus.Searching);
+            return await PollAsync(ticketId, false, progress, cancellationToken);
+        }
+
+        /// <summary>Polls a ticket until a server is assigned. <paramref name="owner"/>: delete it on cancel or error.</summary>
+        private static async UniTask<MatchAssignment> PollAsync(string ticketId, bool owner, IProgress<MatchmakingStatus> progress,
+            CancellationToken cancellationToken)
+        {
             var done = false;
             var lastStatus = "";
             try
@@ -44,10 +69,10 @@ namespace Chopper.Services.Matchmaking
                 while (true)
                 {
                     await UniTask.Delay(TimeSpan.FromSeconds(PollSeconds), cancellationToken: cancellationToken);
-                    var status = await MatchmakerService.Instance.GetTicketAsync(ticket.Id);
+                    var status = await MatchmakerService.Instance.GetTicketAsync(ticketId);
                     // Each change once in the log: shows where a search hangs (rules, allocator, hosting type).
                     var text = status == null ? "no status" : $"{status.Type?.Name}: {Describe(status.Value)}";
-                    if (text != lastStatus) Debug.Log($"Matchmaking ticket {ticket.Id}: {lastStatus = text}");
+                    if (text != lastStatus) Debug.Log($"Matchmaking ticket {ticketId}: {lastStatus = text}");
                     if (status?.Value is not IpPortAssignment assignment) continue;
 
                     switch (assignment.Status)
@@ -75,7 +100,7 @@ namespace Chopper.Services.Matchmaking
             finally
             {
                 // Leaving the queue (cancel or error): the ticket must not stay in it.
-                if (!done) DeleteTicket(ticket.Id);
+                if (!done && owner) DeleteTicket(ticketId);
             }
         }
 
@@ -94,7 +119,7 @@ namespace Chopper.Services.Matchmaking
         }
 
         /// <summary>The player's public IP, for server placement; null if it cannot be found (Edgegap then picks a default location).</summary>
-        private static async UniTask<string> PublicIpAsync(CancellationToken cancellationToken)
+        public static async UniTask<string> PublicIpAsync(CancellationToken cancellationToken)
         {
             using var web = UnityWebRequest.Get(PublicIpUrl);
             web.timeout = 5;

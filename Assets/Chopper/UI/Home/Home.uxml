@@ -5,6 +5,7 @@
   <Style src="Unlocks.uss" />
   <Style src="Controls.uss" />
   <Style src="Custom.uss" />
+  <Style src="Social.uss" />
   <!-- Home screen (HomeView): the main menu over the live city (HomeFlyover), the profile card, and the pilot codex.
        Lists are filled from code. The ready class (HomeView.ReadyClass, added after the boot log) brings the menu in. -->
   <ui:VisualElement name="home" class="home">
@@ -104,6 +105,30 @@
           <ui:Label text="VIEW PROFILE  ›" class="home-profile__open chopper-title" picking-mode="Ignore" />
         </ui:VisualElement>
       </ui:Button>
+
+      <!-- Social panel (owner, 5 and 9 Dec), under the profile card down to the footer: the party (friends who queue
+           together; the leader searches), then tabs. FRIENDS: INVITE into your party, JOIN a friend's party or custom
+           game. RECENT: people from past lobbies, ADD as a Steam friend. Rows are made by SocialPanel. -->
+      <ui:VisualElement name="social" class="home-social">
+        <ui:VisualElement class="home-social__head" picking-mode="Ignore">
+          <ui:Label text="// SQUAD LINK" class="home__section chopper-title" picking-mode="Ignore" />
+          <ui:Label name="social-count" class="home-social__count chopper-title" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="social-party" class="home-social__party">
+          <ui:VisualElement class="home-social__party-head" picking-mode="Ignore">
+            <ui:Label name="social-party-title" class="home-social__party-title chopper-title" picking-mode="Ignore" />
+            <ui:Button name="social-leave" text="LEAVE" class="home-social__action home-social__action--quiet chopper-title" />
+          </ui:VisualElement>
+          <ui:VisualElement name="social-members" class="home-social__members" picking-mode="Ignore" />
+          <ui:Label name="social-status" class="home-social__status-line chopper-body" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement class="home-social__tabs">
+          <ui:Button name="social-tab-friends" class="home-social__tab chopper-title" />
+          <ui:Button name="social-tab-recent" class="home-social__tab chopper-title" />
+        </ui:VisualElement>
+        <ui:ScrollView name="social-list" mode="Vertical" horizontal-scroller-visibility="Hidden" class="home-social__list" />
+        <ui:Button name="social-games" class="home-social__games chopper-title" />
+      </ui:VisualElement>
 
       <ui:VisualElement class="home__footer" picking-mode="Ignore">
         <ui:Label text="{Submit} = SELECT    {Back} = BACK" class="home__footer-text input-prompt" picking-mode="Ignore" />

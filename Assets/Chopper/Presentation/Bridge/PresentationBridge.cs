@@ -46,6 +46,9 @@ namespace Chopper.Presentation.Bridge
         public void UseSceneFlow(SceneFlow flow) => Context.UseSceneFlow(flow);
         public void UseCustomGames(Services.Sessions.ICustomGameService service) => Context.UseCustomGames(service);
         public void UsePlatform(Services.Platform.IPlatformIdentity platform) => Context.UsePlatform(platform);
+        public void UseParty(Services.Sessions.IPartyService party) => Context.UseParty(party);
+        /// <summary>Last of the root scope's services: sets this player's status for friends from the scene.</summary>
+        public void UseSocial(Services.Platform.IPlatformSocial social) => Context.UseSocial(social);
 
         private void Start() => Context.Start(music, musicOverride);
 

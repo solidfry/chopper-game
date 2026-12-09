@@ -39,7 +39,7 @@ namespace Chopper.Services.Platform
     }
 
     /// <summary>No store platform. Editor, dev builds and Multiplayer Play Mode clones use this.</summary>
-    public sealed class OfflinePlatform : IPlatformIdentity
+    public sealed class OfflinePlatform : IPlatformIdentity, IPlatformSocial
     {
         public bool IsAvailable => false;
         public string DisplayName => "Pilot";
@@ -49,5 +49,13 @@ namespace Chopper.Services.Platform
 
         public UniTask<PlatformTicket?> GetSignInTicketAsync(CancellationToken cancellationToken)
             => UniTask.FromResult<PlatformTicket?>(null);
+
+        public void GetFriends(System.Collections.Generic.List<PlatformFriend> into) => into?.Clear();
+        public int FriendsVersion => 0;
+        public void SetPresence(string status, PlatformJoin join) { }
+        public bool Invite(ulong steamId, PlatformJoin join) => false;
+        public void OpenAddFriend(ulong steamId) { }
+        public void PlayedWith(ulong steamId) { }
+        public PlatformJoin TakeJoinRequest() => PlatformJoin.None;
     }
 }
