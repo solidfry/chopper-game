@@ -491,6 +491,32 @@
   color: var(--chopper-green);
 }
 
+.results-player__chassis {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--chopper-text);
+  padding: 0;
+  margin: 1px 0 1px 0;
+  min-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -unity-text-align: middle-left;
+}
+
+.results-player__chassis--mark {
+  padding-left: 22px;
+}
+
+.results-player__mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  -unity-background-scale-mode: scale-to-fit;
+}
+
 .results-player__kd {
   font-size: 13px;
   color: var(--chopper-green-dim);

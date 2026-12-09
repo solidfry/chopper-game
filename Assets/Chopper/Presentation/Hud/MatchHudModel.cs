@@ -73,9 +73,13 @@ namespace Chopper.Presentation.Hud
         public readonly bool IsLocal;
         /// <summary>Team modes: the player's team (0 in Free For All).</summary>
         public readonly byte Team;
+        /// <summary>The chassis maker's square mark (Logos/Mark_*); null when unknown.</summary>
+        public readonly UnityEngine.Texture2D Mark;
 
-        public ScoreboardRow(int networkId, int place, string name, string chassis, int kills, int deaths, bool isLocal, byte team = 0)
+        public ScoreboardRow(int networkId, int place, string name, string chassis, int kills, int deaths, bool isLocal, byte team = 0,
+            UnityEngine.Texture2D mark = null)
         {
+            Mark = mark;
             NetworkId = networkId;
             Place = place;
             Name = name;
@@ -109,6 +113,7 @@ namespace Chopper.Presentation.Hud
         /// <summary>Full names that replace "CALLSIGN id" (server bots).</summary>
         private readonly Dictionary<int, string> _names = new();
         private readonly Dictionary<int, string> _chassis = new();
+        private readonly Dictionary<int, UnityEngine.Texture2D> _marks = new();
         private readonly List<ScoreboardRow> _rows = new();
         private bool _scoreboardHeld;
         private bool _scoreboardVisible;
@@ -189,12 +194,14 @@ namespace Chopper.Presentation.Hud
             RefreshScoreboardVisible();
         }
 
-        /// <summary>A player's chassis name for the scoreboard (<see cref="PilotNamesSystem"/>).</summary>
-        public void SetChassis(int networkId, string chassis)
+        /// <summary>A player's chassis name and maker mark for the scoreboard and results (<see cref="PilotNamesSystem"/>).</summary>
+        public void SetChassis(int networkId, string chassis, UnityEngine.Texture2D mark = null)
         {
             chassis ??= "";
-            if (_chassis.TryGetValue(networkId, out var known) && known == chassis) return;
+            _marks.TryGetValue(networkId, out var knownMark);
+            if (_chassis.TryGetValue(networkId, out var known) && known == chassis && knownMark == mark) return;
             _chassis[networkId] = chassis;
+            _marks[networkId] = mark;
             RefreshScores();
         }
 
@@ -773,8 +780,9 @@ namespace Chopper.Presentation.Hud
             {
                 _chassis.TryGetValue(networkId, out var chassis);
                 _teams.TryGetValue(networkId, out var team);
+                _marks.TryGetValue(networkId, out var mark);
                 _rows.Add(new ScoreboardRow(networkId, 0, PlayerName(networkId), chassis ?? "", score.Kills, score.Deaths,
-                    networkId == _localNetworkId, team));
+                    networkId == _localNetworkId, team, mark));
             }
             // Team modes: grouped by team (team 1 first), then by kills.
             _rows.Sort(static (a, b) =>
@@ -791,7 +799,7 @@ namespace Chopper.Presentation.Hud
                 if (newTeam) place = 0;
                 var tied = !newTeam && _rows[i - 1].Kills == row.Kills && _rows[i - 1].Deaths == row.Deaths;
                 if (!tied) place = newTeam ? 1 : i + 1 - FirstOfTeam(i);
-                _rows[i] = new ScoreboardRow(row.NetworkId, place, row.Name, row.Chassis, row.Kills, row.Deaths, row.IsLocal, row.Team);
+                _rows[i] = new ScoreboardRow(row.NetworkId, place, row.Name, row.Chassis, row.Kills, row.Deaths, row.IsLocal, row.Team, row.Mark);
             }
 
             var mode = _mode == MatchMode.CaptureTheNuke ? "CAPTURE THE NUKE" : IsTeamMode ? "TEAM DEATHMATCH" : "FREE FOR ALL";

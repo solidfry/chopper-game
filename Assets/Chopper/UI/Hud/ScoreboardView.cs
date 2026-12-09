@@ -39,6 +39,8 @@ namespace Chopper.UI.Hud
             public Label Place;
             public Label Name;
             public Label Chassis;
+            /// <summary>The maker's mark, inside the chassis cell on its left.</summary>
+            public VisualElement Mark;
             public Label Kills;
             public Label Deaths;
         }
@@ -128,6 +130,7 @@ namespace Chopper.UI.Hud
                 row.Place.text = player.Place.ToString();
                 row.Name.text = player.Name;
                 row.Chassis.text = player.Chassis;
+                SetMark(row, player.Mark);
                 row.Kills.text = TabularText.Wrap(player.Kills.ToString());
                 row.Deaths.text = TabularText.Wrap(player.Deaths.ToString());
                 row.Element.EnableInClassList(OddClass, (current.Used - 1) % 2 == 1);
@@ -209,10 +212,20 @@ namespace Chopper.UI.Hud
                 Kills = Cell(element, "hud-scoreboard__number"),
                 Deaths = Cell(element, "hud-scoreboard__number"),
             };
+            row.Mark = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.Mark.AddToClassList("hud-scoreboard__mark");
+            row.Chassis.Add(row.Mark);
             column.Rows.Add(element);
             column.RowPool.Add(row);
             column.Used++;
             return row;
+        }
+
+        private static void SetMark(Row row, UnityEngine.Texture2D mark)
+        {
+            row.Mark.style.backgroundImage = mark != null ? new StyleBackground(mark) : new StyleBackground(StyleKeyword.None);
+            row.Mark.style.display = mark != null ? DisplayStyle.Flex : DisplayStyle.None;
+            row.Chassis.EnableInClassList("hud-scoreboard__chassis--mark", mark != null);
         }
 
         private static Label Cell(VisualElement row, string className)

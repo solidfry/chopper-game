@@ -670,6 +670,21 @@
   font-size: 16px;
 }
 
+/* The chassis maker's mark on the left of the chassis name (same cell, so the columns stay put). */
+.hud-scoreboard__row > .hud-scoreboard__chassis--mark {
+  padding-left: 24px;
+}
+
+.hud-scoreboard__mark {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  translate: 0 -50%;
+  -unity-background-scale-mode: scale-to-fit;
+}
+
 .hud-scoreboard__number {
   width: 56px;
 }

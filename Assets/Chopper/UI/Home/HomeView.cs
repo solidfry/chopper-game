@@ -103,6 +103,9 @@ namespace Chopper.UI.Home
         private Label _profileSign;
         private Label _profileRole;
         private Label _profileLevel;
+        /// <summary>The hangar chassis on the profile card: maker mark and name (owner, 2 Dec: logos outside the hangar).</summary>
+        private VisualElement _profileMark;
+        private Label _profileChassis;
         private SegmentBar _profileXp;
 
         private ScrollView _codexList;
@@ -257,6 +260,8 @@ namespace Chopper.UI.Home
             _profileSign = _root.Q<Label>("profile-sign");
             _profileRole = _root.Q<Label>("profile-role");
             _profileLevel = _root.Q<Label>("profile-level");
+            _profileMark = _root.Q("profile-chassis-mark");
+            _profileChassis = _root.Q<Label>("profile-chassis");
             _profileXp = _root.Q<SegmentBar>("profile-xp");
             if (_profile != null) _profile.clicked += OpenProfile;
 
@@ -589,6 +594,18 @@ namespace Chopper.UI.Home
             }
         }
 
+        private void ShowChassis()
+        {
+            var mark = _model.SelectedChassisMark;
+            if (_profileMark != null)
+            {
+                _profileMark.style.backgroundImage = mark != null ? new StyleBackground(mark) : new StyleBackground(StyleKeyword.None);
+                _profileMark.style.display = mark != null ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            if (_profileChassis != null)
+                _profileChassis.text = _model.SelectedChassisName;
+        }
+
         private void ShowProfile()
         {
             var pilot = _model.SelectedPilot;
@@ -601,6 +618,7 @@ namespace Chopper.UI.Home
             }
             if (_profileLevel != null) _profileLevel.text = TabularText.Wrap($"LVL {_model.Level:00}");
             if (_profileXp != null) _profileXp.value = _model.LevelProgress;
+            ShowChassis();
             if (pilot == null)
             {
                 if (_profileSign != null) _profileSign.text = "NO PILOT";

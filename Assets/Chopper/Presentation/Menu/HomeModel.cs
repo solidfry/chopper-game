@@ -40,6 +40,7 @@ namespace Chopper.Presentation.Menu
         public const string SceneName = "Home";
 
         private readonly LoadoutChoiceStore _store;
+        private readonly LoadoutCatalog _catalog;
         private readonly ProfileService _profile;
         private readonly IPlayerIdentity _identity;
         private readonly List<PilotCard> _pilots = new();
@@ -55,6 +56,7 @@ namespace Chopper.Presentation.Menu
                 foreach (var mode in modes.Modes)
                     if (mode != null) _modes.Add(mode);
             _store = store;
+            _catalog = catalog;
             _profile = profile;
             Unlocks = new UnlocksModel(catalog, profile != null ? new ProfileUnlocks(profile) : null, profile);
             _identity = identity;
@@ -105,6 +107,16 @@ namespace Chopper.Presentation.Menu
         public IReadOnlyList<PilotCard> Pilots => _pilots;
         public int ShownPilot { get; private set; }
         public PilotCard? Shown => ShownPilot >= 0 && ShownPilot < _pilots.Count ? _pilots[ShownPilot] : null;
+
+        /// <summary>The chassis saved in the hangar (for its name and maker mark on the profile card); null if none.</summary>
+        public ChassisDefinition SelectedChassis =>
+            _catalog != null && _store != null && _store.TryLoad(out var selection, out _) ? _catalog.FindChassis(selection.ChassisId) : null;
+
+        /// <summary>For the UI assembly (no simulation reference): the hangar chassis name, upper case, or "".</summary>
+        public string SelectedChassisName => SelectedChassis is { } chassis ? (chassis.DisplayName ?? "").ToUpperInvariant() : "";
+
+        /// <summary>The hangar chassis maker's mark, or null.</summary>
+        public Texture2D SelectedChassisMark => SelectedChassis is { } chassis ? chassis.MakerMark : null;
 
         public ushort SelectedPilotId => _store != null ? _store.Pilot : (ushort)0;
         /// <summary>Your pilot (the one saved for the next spawn); the first one when none is saved yet.</summary>

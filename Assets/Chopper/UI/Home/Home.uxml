@@ -102,7 +102,11 @@
             <ui:Label name="profile-level" class="home-profile__level chopper-title" picking-mode="Ignore" />
             <cockpit:SegmentBar name="profile-xp" segments="24" gap="2" class="home-profile__xp" picking-mode="Ignore" />
           </ui:VisualElement>
-          <ui:Label text="VIEW PROFILE  ›" class="home-profile__open chopper-title" picking-mode="Ignore" />
+          <ui:VisualElement class="home-profile__foot" picking-mode="Ignore">
+            <ui:VisualElement name="profile-chassis-mark" class="home-profile__mark" picking-mode="Ignore" />
+            <ui:Label name="profile-chassis" class="home-profile__chassis chopper-title" picking-mode="Ignore" />
+            <ui:Label text="VIEW PROFILE  ›" class="home-profile__open chopper-title" picking-mode="Ignore" />
+          </ui:VisualElement>
         </ui:VisualElement>
       </ui:Button>
 

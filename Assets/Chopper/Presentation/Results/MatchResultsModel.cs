@@ -15,6 +15,8 @@ namespace Chopper.Presentation.Results
         public int Place;
         public string Name;
         public string Chassis;
+        /// <summary>The chassis maker's mark; null when unknown.</summary>
+        public UnityEngine.Texture2D Mark;
         public bool IsLocal;
         public PlayerMatchStats Stats;
         public readonly List<Award> Awards = new();
@@ -170,7 +172,9 @@ namespace Chopper.Presentation.Results
             foreach (var row in _match.Scoreboard)
             {
                 if (!_stats.TryGetValue(row.NetworkId, out var stats)) continue;
-                _players.Add(NewPlayer(row.NetworkId, row.Name, row.Chassis, row.IsLocal, stats));
+                var player = NewPlayer(row.NetworkId, row.Name, row.Chassis, row.IsLocal, stats);
+                player.Mark = row.Mark;
+                _players.Add(player);
             }
             // Stats for a player the scoreboard does not know (left in the last moment): still shown, last.
             foreach (var (networkId, stats) in _stats)

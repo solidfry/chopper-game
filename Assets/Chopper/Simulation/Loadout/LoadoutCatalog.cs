@@ -30,6 +30,15 @@ namespace Chopper.Simulation.Loadout
             return null;
         }
 
+        /// <summary>The chassis asset with this id (its maker mark, logo, names), or null.</summary>
+        public ChassisDefinition FindChassis(ushort id)
+        {
+            if (id == 0 || chassis == null) return null;
+            foreach (var definition in chassis)
+                if (definition != null && definition.Id == id) return definition;
+            return null;
+        }
+
         /// <summary>Editor only: used by the setup tool.</summary>
         public void SetPilots(PilotDefinition[] pilotList) => pilots = pilotList;
 

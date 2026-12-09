@@ -52,7 +52,8 @@ namespace Chopper.Presentation.Hud
                 var pilot = catalog.FindPilot(now.PilotId);
                 _model.SetCallSign(networkId, pilot != null ? pilot.CallSign : "");
                 var chassis = catalog.TryGetChassis(now.ChassisId, out var spec) ? spec.Name ?? "" : "";
-                _model.SetChassis(networkId, chassis.ToUpperInvariant());
+                var definition = catalog.FindChassis(now.ChassisId);
+                _model.SetChassis(networkId, chassis.ToUpperInvariant(), definition != null ? definition.MakerMark : null);
             }
         }
     }

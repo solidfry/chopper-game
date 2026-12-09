@@ -202,6 +202,27 @@ namespace Chopper.Tests
         }
 
         [Test]
+        public void Scoreboard_RowsCarryTheMakerMark_AndAMarkChangeRefreshes()
+        {
+            var model = new MatchHudModel();
+            model.ApplyScore(1, kills: 1, deaths: 0);
+            var mark = new UnityEngine.Texture2D(2, 2);
+            try
+            {
+                model.SetChassis(1, "LOCKGATE");
+                Assert.That(model.Scoreboard[0].Mark, Is.Null);
+                model.SetChassis(1, "LOCKGATE", mark);
+                Assert.That(model.Scoreboard[0].Mark, Is.SameAs(mark), "same name, new mark: still applied");
+                model.ApplyScore(1, kills: 2, deaths: 0);
+                Assert.That(model.Scoreboard[0].Mark, Is.SameAs(mark), "kept through a re-sort");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(mark);
+            }
+        }
+
+        [Test]
         public void Scoreboard_SortsByKillsThenDeaths_AndSharesTiedPlaces()
         {
             var model = new MatchHudModel();

@@ -231,6 +231,20 @@ namespace Chopper.UI.Results
             who.AddToClassList("results-player__who");
             who.Add(NewLabel(Ordinal(player.Place), "results-player__place", "chopper-title"));
             who.Add(NewLabel(player.IsLocal ? $"{player.Name} (YOU)" : player.Name, "results-player__name", "chopper-title"));
+            if (!string.IsNullOrEmpty(player.Chassis))
+            {
+                // The chopper flown, with its maker's mark (owner, 2 Dec: logos outside the hangar too).
+                var chassis = NewLabel(player.Chassis, "results-player__chassis", "chopper-title");
+                if (player.Mark != null)
+                {
+                    var mark = new VisualElement { pickingMode = PickingMode.Ignore };
+                    mark.AddToClassList("results-player__mark");
+                    mark.style.backgroundImage = new StyleBackground(player.Mark);
+                    chassis.Add(mark);
+                    chassis.AddToClassList("results-player__chassis--mark");
+                }
+                who.Add(chassis);
+            }
             who.Add(NewLabel($"{player.Kills} K  /  {player.Deaths} D", "results-player__kd", "chopper-body"));
             card.Add(who);
 
