@@ -46,15 +46,23 @@ namespace Chopper.Simulation.Bots
     public partial struct BotPilotSystem : ISystem
     {
         private BotFlight _flight;
+        private BotPathPlanner _planner;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             _flight = new BotFlight(ref state);
+            _planner = BotPathPlanner.Create();
             state.RequireForUpdate<NetworkStreamInGame>();
             state.RequireForUpdate<ScriptedPilotOverride>();
             state.RequireForUpdate<BotHandling>();
             state.RequireForUpdate<PhysicsWorldSingleton>();
+        }
+
+        [BurstCompile]
+        public void OnDestroy(ref SystemState state)
+        {
+            _planner.Dispose();
         }
 
         [BurstCompile]
@@ -80,7 +88,7 @@ namespace Chopper.Simulation.Bots
                 Now = SystemAPI.Time.ElapsedTime,
                 DeltaTime = SystemAPI.Time.DeltaTime,
                 Grid = grid,
-                PlansLeft = int.MaxValue,
+                Planner = _planner,
             };
 
             // The local chopper (one per client).
@@ -90,6 +98,7 @@ namespace Chopper.Simulation.Bots
             _flight.Update(ref state);
             if (chopper == Entity.Null || !_flight.CanFly(chopper)) return;
 
+            frame.Planner.Begin();
             var choppers = new NativeList<BotChopperInfo>(8, Allocator.Temp);
             foreach (var (pose, health, owner, entity) in
                      SystemAPI.Query<RefRO<LocalTransform>, RefRO<Health>, RefRO<GhostOwner>>().WithAll<ChopperFlightConfig>().WithEntityAccess())
@@ -119,6 +128,9 @@ namespace Chopper.Simulation.Bots
                     ref pilot.ValueRW, ref order.ValueRW, ref wander.ValueRW, ref brain.ValueRW, ref navigator.ValueRW, waypoints);
                 SystemAPI.SetComponent(chopper, input);
             }
+            frame.Planner.End();
+            _planner = frame.Planner;
+            if (SystemAPI.HasSingleton<NavGridReader>()) SystemAPI.SetSingleton(new NavGridReader { Job = _planner.Running });
             choppers.Dispose();
             missiles.Dispose();
         }

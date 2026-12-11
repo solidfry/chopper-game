@@ -64,7 +64,15 @@ namespace Chopper.Simulation.Bots
         public void OnDestroy(ref SystemState state)
         {
             DisposeBake();
+            WaitForReader(ref state);
             if (_blob.IsCreated) _blob.Dispose();
+        }
+
+        /// <summary>A bot's path search may still read the grid (<see cref="BotPathPlanner"/>).</summary>
+        private void WaitForReader(ref SystemState state)
+        {
+            if (state.EntityManager.Exists(_gridEntity) && state.EntityManager.HasComponent<NavGridReader>(_gridEntity))
+                state.EntityManager.GetComponentData<NavGridReader>(_gridEntity).Job.Complete();
         }
 
         [BurstCompile]
@@ -77,6 +85,7 @@ namespace Chopper.Simulation.Bots
             {
                 if (hasBounds) return;
                 // Map unloaded.
+                WaitForReader(ref state);
                 if (state.EntityManager.Exists(_gridEntity)) state.EntityManager.DestroyEntity(_gridEntity);
                 _blob.Dispose();
                 _blob = default;
@@ -168,6 +177,7 @@ namespace Chopper.Simulation.Bots
 
             _gridEntity = state.EntityManager.CreateEntity();
             state.EntityManager.AddComponentData(_gridEntity, new NavGrid { Blob = _blob });
+            state.EntityManager.AddComponentData(_gridEntity, new NavGridReader());
 
             var seconds = (float)(now - _bakeStart);
             var percent = 100f * free / math.max(_cells.Length, 1);

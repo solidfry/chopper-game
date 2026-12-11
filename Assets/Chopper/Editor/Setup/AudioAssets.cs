@@ -279,7 +279,34 @@ namespace Chopper.Editor.Setup
             if (created) AssetDatabase.CreateAsset(library, LibraryPath);
             EditorUtility.SetDirty(library);
             AssetDatabase.SaveAssets();
+            Preload(LibraryPath);
             return library;
+        }
+
+        /// <summary>Longer effects stay compressed in memory (s).</summary>
+        private const float LongClipSeconds = 10f;
+
+        /// <summary>
+        /// Every effect clip of the library loads with it, on a loading thread. Without this a clip loaded when it was first
+        /// played: 5-27 ms of the main thread in the first fight (profiled 11 Dec 2026). Streamed clips are left alone.
+        /// </summary>
+        internal static int Preload(string libraryPath)
+        {
+            var changed = 0;
+            foreach (var path in AssetDatabase.GetDependencies(libraryPath, true))
+            {
+                if (AssetImporter.GetAtPath(path) is not AudioImporter importer) continue;
+                var settings = importer.defaultSampleSettings;
+                if (settings.loadType == AudioClipLoadType.Streaming || (settings.preloadAudioData && importer.loadInBackground)) continue;
+                settings.preloadAudioData = true;
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                if (clip != null && clip.length > LongClipSeconds) settings.loadType = AudioClipLoadType.CompressedInMemory;
+                importer.defaultSampleSettings = settings;
+                importer.loadInBackground = true;
+                importer.SaveAndReimport();
+                changed++;
+            }
+            return changed;
         }
 
         private static AudioSpace Space(string name, int room, int roomHF, float decay, float decayHF, int reflections, float reflectionsDelay,

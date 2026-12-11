@@ -19,8 +19,8 @@ namespace Chopper.Simulation.Bots
         public float DeltaTime;
         /// <summary>The map's grid (<see cref="NavGrid.Blob"/> not created = no paths yet).</summary>
         public NavGrid Grid;
-        /// <summary>Path searches still allowed in this update (a search is the one costly step; the server gives 1).</summary>
-        public int PlansLeft;
+        /// <summary>The path searches (one at a time, on a worker thread). The system keeps it between updates.</summary>
+        public BotPathPlanner Planner;
         /// <summary>Match over: hover, no weapons, no gadgets.</summary>
         public bool Hold;
         /// <summary>Capture the Nuke: the nuke and the bases (not active in other modes).</summary>
@@ -261,8 +261,8 @@ namespace Chopper.Simulation.Bots
                 }
                 if (hasGrid && (intent.Wander || intent.UsePath))
                 {
-                    BotNavigation.Follow(ref frame.Grid.Blob.Value, ref navigator, waypoints, sense.Position, goal,
-                        frame.Now, handling, NavDomain.Air, ref order, ref frame.PlansLeft);
+                    BotNavigation.Follow(chopper, frame.Grid.Blob, ref navigator, waypoints, sense.Position, goal,
+                        frame.Now, handling, NavDomain.Air, ref order, ref frame.Planner);
                 }
                 else if (!intent.Wander)
                 {

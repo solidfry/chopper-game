@@ -47,12 +47,25 @@ namespace Chopper.Simulation.Bots
 
         /// <summary>
         /// Sets <see cref="PilotOrder.Destination"/> and <see cref="PilotOrder.RemainingDistance"/> on the way to <paramref name="goal"/>.
-        /// <paramref name="plansLeft"/>: path searches the caller still allows in this update (one is used per search).
+        /// A new path is searched on a worker thread (<see cref="BotPathPlanner"/>): until it is there the bot follows the old one.
         /// </summary>
-        public static void Follow(ref NavGridBlob grid, ref BotNavigator navigator, DynamicBuffer<BotWaypoint> waypoints,
+        public static void Follow(Entity bot, BlobAssetReference<NavGridBlob> gridReference, ref BotNavigator navigator, DynamicBuffer<BotWaypoint> waypoints,
             float3 position, float3 goal, double now, in BotHandling handling, NavDomain domain, ref PilotOrder order,
-            ref int plansLeft)
+            ref BotPathPlanner planner)
         {
+            ref var grid = ref gridReference.Value;
+            if (planner.TryTake(bot, out var status, out var plannedGoal, out var path))
+            {
+                navigator.Status = status;
+                waypoints.Clear();
+                foreach (var point in path) waypoints.Add(new BotWaypoint { Position = point });
+                navigator.Goal = plannedGoal;
+                navigator.Next = 0;
+                navigator.Planned = true;
+                navigator.ReplanAt = now + handling.ReplanSeconds;
+                navigator.EarliestReplan = now + MinReplanSeconds;
+            }
+
             var query = Query(handling, grid.CellSize, domain);
             var replan = !navigator.Planned || now >= navigator.ReplanAt ||
                          math.distance(goal, navigator.Goal) > grid.CellSize * 2f;
@@ -60,22 +73,10 @@ namespace Chopper.Simulation.Bots
                 !NavPathfinder.LineClear(ref grid, position, waypoints[navigator.Next].Position, domain, query.MinClearance))
                 replan = true;
 
-            // No budget left in this update: follow the old path one more time (a first plan is never held back
-            // for long: the budget is per update).
-            if (replan && now >= navigator.EarliestReplan && plansLeft > 0)
-            {
-                plansLeft--;
-                var path = new NativeList<float3>(16, Allocator.Temp);
-                navigator.Status = NavPathfinder.FindPath(ref grid, position, goal, query, ref path);
-                waypoints.Clear();
-                foreach (var point in path) waypoints.Add(new BotWaypoint { Position = point });
-                path.Dispose();
-                navigator.Goal = goal;
-                navigator.Next = 0;
-                navigator.Planned = true;
-                navigator.ReplanAt = now + handling.ReplanSeconds;
+            // Busy with another bot's search: ask again next update. The wait after a request keeps this bot from asking
+            // again at once, so the others get their turn.
+            if (replan && now >= navigator.EarliestReplan && planner.Request(bot, gridReference, position, goal, query))
                 navigator.EarliestReplan = now + MinReplanSeconds;
-            }
 
             if (navigator.Status == NavPathStatus.None || waypoints.Length == 0)
             {

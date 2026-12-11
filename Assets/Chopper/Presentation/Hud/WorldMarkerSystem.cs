@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using Chopper.Presentation.Bridge;
 using Chopper.Presentation.Effects;
 using Chopper.Simulation.Combat;
+using Unity.Collections;
 using Unity.Entities;
+using Unity.Jobs;
 using Unity.Mathematics;
 using Unity.NetCode;
 using Unity.Physics;
@@ -39,6 +41,8 @@ namespace Chopper.Presentation.Hud
         private const int ArcPieces = 32;
 
         private readonly List<(float DistanceSq, WorldMarker Marker)> _candidates = new();
+        /// <summary>The enemy choppers with a clear line of sight this frame (one Burst batch, not a ray per marker).</summary>
+        private readonly HashSet<Entity> _inSight = new();
 
         /// <summary>The HUD marks an enemy chopper only inside this cone round the screen centre (full angle).</summary>
         public const float ViewConeDegrees = 145f;
@@ -103,7 +107,7 @@ namespace Chopper.Presentation.Hud
             var now = SystemAPI.Time.ElapsedTime;
             float3 eye = camera.transform.position;
             float3 look = camera.transform.forward;
-            var hasPhysics = SystemAPI.TryGetSingleton<PhysicsWorldSingleton>(out var physics);
+            FindInSight(self, position, eye, look, selfTeam);
             foreach (var (targetable, health, pose, entity) in SystemAPI
                          .Query<RefRO<Targetable>, RefRO<Health>, RefRO<LocalToWorld>>()
                          .WithNone<GhostOwnerIsLocal>()
@@ -126,9 +130,7 @@ namespace Chopper.Presentation.Hud
                 if (air && !ally && !pinged)
                 {
                     var fired = Fired(entity, now);
-                    var inSight = entity == lockTarget ||
-                                  InViewCone(eye, look, pose.ValueRO.Position) &&
-                                  (!hasPhysics || InLineOfSight(physics.CollisionWorld, self, eye, pose.ValueRO.Position, entity));
+                    var inSight = entity == lockTarget || _inSight.Contains(entity);
                     hudHidden = !inSight;
                     radarHidden = !inSight && !fired;
                     if (hudHidden && radarHidden) continue;
@@ -167,9 +169,40 @@ namespace Chopper.Presentation.Hud
             return length < 1e-3f || math.dot(toTarget / length, look) >= ViewConeCos;
         }
 
-        /// <summary>Nothing solid (terrain, a building, another chopper) between the camera and the target.</summary>
-        private static bool InLineOfSight(in CollisionWorld world, Entity self, float3 eye, float3 target, Entity targetEntity) =>
-            !Explosions.TryRaycast(world, self, eye, target, out var hit) || hit.Entity == targetEntity;
+        /// <summary>
+        /// Fills <see cref="_inSight"/>: enemy choppers in range and in the view cone with nothing solid (terrain, a building,
+        /// another chopper) between the camera and them.
+        /// </summary>
+        private void FindInSight(Entity self, float3 position, float3 eye, float3 look, byte selfTeam)
+        {
+            _inSight.Clear();
+            var entities = new NativeList<Entity>(16, Allocator.Temp);
+            var rays = new NativeList<RaycastInput>(16, Allocator.TempJob);
+            foreach (var (targetable, health, pose, entity) in SystemAPI
+                         .Query<RefRO<Targetable>, RefRO<Health>, RefRO<LocalToWorld>>()
+                         .WithNone<GhostOwnerIsLocal>()
+                         .WithEntityAccess())
+            {
+                if (health.ValueRO.IsDead || (targetable.ValueRO.Class & TargetClass.Air) == 0) continue;
+                var target = pose.ValueRO.Position;
+                if (math.distancesq(position, target) > MarkerRange * MarkerRange || !InViewCone(eye, look, target)) continue;
+                var team = SystemAPI.HasComponent<Simulation.Match.Team>(entity) ? SystemAPI.GetComponent<Simulation.Match.Team>(entity).Value : (byte)0;
+                if (Simulation.Match.TeamRules.AreAllies(selfTeam, team)) continue;
+                entities.Add(entity);
+                rays.Add(new RaycastInput { Start = eye, End = target, Filter = CollisionFilter.Default });
+            }
+            if (rays.Length > 0)
+            {
+                var hits = new NativeArray<RaycastHit>(rays.Length, Allocator.TempJob);
+                var hasPhysics = SystemAPI.TryGetSingleton<PhysicsWorldSingleton>(out var physics);
+                if (hasPhysics) new RayBatchJob { World = physics.CollisionWorld, Rays = rays.AsArray(), Ignore = self, Hits = hits }.Run();
+                for (var i = 0; i < hits.Length; i++)
+                    if (hits[i].Entity == Entity.Null || hits[i].Entity == entities[i]) _inSight.Add(entities[i]);
+                hits.Dispose();
+            }
+            rays.Dispose();
+            entities.Dispose();
+        }
 
         /// <summary>
         /// True while the enemy fired in the last <see cref="FiredRadarSeconds"/>: its gun's shot count or its pylons'
@@ -284,17 +317,24 @@ namespace Chopper.Presentation.Hud
             // Straight: one ray. With gravity (bombs, heavy rockets): the arc in short pieces, so it shows the impact point.
             var pieces = weapon.Gravity > 0f ? ArcPieces : 1;
             var from = muzzle;
+            var rays = new NativeArray<RaycastInput>(pieces, Allocator.TempJob);
+            var hits = new NativeArray<RaycastHit>(pieces, Allocator.TempJob);
             for (var i = 1; i <= pieces; i++)
             {
                 var time = weapon.Lifetime * i / pieces;
                 var to = muzzle + launch * time - new float3(0f, 0.5f * weapon.Gravity * time * time, 0f);
-                if (Explosions.TryRaycast(physics.CollisionWorld, self, from, to, out var hit))
-                {
-                    model.SetLead(camera.WorldToViewportPoint(hit.Position), onTarget: false);
-                    return;
-                }
+                rays[i - 1] = new RaycastInput { Start = from, End = to, Filter = CollisionFilter.Default };
                 from = to;
             }
+            new RayBatchJob { World = physics.CollisionWorld, Rays = rays, Ignore = self, StopAtFirstHit = true, Hits = hits }.Run();
+            foreach (var hit in hits)
+            {
+                if (hit.Entity == Entity.Null) continue;
+                model.SetLead(camera.WorldToViewportPoint(hit.Position), onTarget: false);
+                break;
+            }
+            rays.Dispose();
+            hits.Dispose();
         }
 
         /// <summary>

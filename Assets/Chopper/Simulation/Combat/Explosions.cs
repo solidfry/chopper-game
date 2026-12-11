@@ -67,21 +67,10 @@ namespace Chopper.Simulation.Combat
         public static bool TryRaycast(in CollisionWorld world, Entity ignore, float3 start, float3 end, out RaycastHit closest)
         {
             var ray = new RaycastInput { Start = start, End = end, Filter = CollisionFilter.Default };
-            var hits = new NativeList<RaycastHit>(8, Allocator.Temp);
-            closest = default;
-            var found = false;
-
-            if (world.CastRay(ray, ref hits))
-            {
-                foreach (var hit in hits)
-                {
-                    if (hit.Entity == ignore || (found && hit.Fraction >= closest.Fraction)) continue;
-                    closest = hit;
-                    found = true;
-                }
-            }
-            hits.Dispose();
-            return found;
+            var collector = new ClosestHitExcept(ignore);
+            world.CastRay(ray, ref collector);
+            closest = collector.Closest;
+            return collector.NumHits > 0;
         }
     }
 }

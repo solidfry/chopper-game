@@ -167,5 +167,40 @@ namespace Chopper.Tests
             path.Dispose();
             blob.Dispose();
         }
+
+        [Test]
+        public void Planner_GivesTheSamePathOnce_AndServesOneBotAtATime()
+        {
+            var blob = Grid(wallHeight: 8, gap: true);
+            var planner = BotPathPlanner.Create();
+            var expected = new NativeList<float3>(Allocator.Temp);
+            try
+            {
+                var bot = new Unity.Entities.Entity { Index = 1, Version = 1 };
+                var other = new Unity.Entities.Entity { Index = 2, Version = 1 };
+                var start = new float3(50, 25, 50);
+                var goal = new float3(250, 25, 50);
+                var wanted = NavPathfinder.FindPath(ref blob.Value, start, goal, Query(NavDomain.Air), ref expected);
+
+                Assert.IsTrue(planner.Request(bot, blob, start, goal, Query(NavDomain.Air)));
+                Assert.IsFalse(planner.Request(other, blob, start, goal, Query(NavDomain.Air)), "one search at a time");
+                planner.Running.Complete();
+                planner.Begin();
+                Assert.IsFalse(planner.TryTake(other, out _, out _, out _), "not its path");
+                Assert.IsTrue(planner.TryTake(bot, out var status, out var plannedGoal, out var path));
+                Assert.AreEqual(wanted, status);
+                Assert.AreEqual(goal, plannedGoal);
+                CollectionAssert.AreEqual(expected.AsArray().ToArray(), path.ToArray());
+                Assert.IsFalse(planner.TryTake(bot, out _, out _, out _), "taken once");
+                planner.End();
+                Assert.IsTrue(planner.Request(other, blob, start, goal, Query(NavDomain.Air)), "free again");
+            }
+            finally
+            {
+                planner.Dispose();
+                expected.Dispose();
+                blob.Dispose();
+            }
+        }
     }
 }

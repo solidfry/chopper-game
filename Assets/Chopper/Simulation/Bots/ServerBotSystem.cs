@@ -18,7 +18,7 @@ namespace Chopper.Simulation.Bots
     /// <para>Order: each tick netcode first copies the received commands into <see cref="ChopperInput"/>; a bot's
     /// chopper has no commands, so that step clears its input. This system runs right after it and before the fixed
     /// step (flight and weapons read the input there). An <c>InputEvent</c> that is set counts as pressed in this tick.</para>
-    /// <para>Cost: one path search per tick for all bots (<see cref="BotFrame.PlansLeft"/>). After the match ends the
+    /// <para>Cost: path searches run one at a time on a worker thread (<see cref="BotPathPlanner"/>). After the match ends the
     /// bots hover (<see cref="BotFrame.Hold"/>); at the next match they start fresh.</para>
     /// </summary>
     [BurstCompile]
@@ -27,18 +27,23 @@ namespace Chopper.Simulation.Bots
     [UpdateAfter(typeof(CopyCommandBufferToInputSystemGroup))]
     public partial struct ServerBotSystem : ISystem
     {
-        /// <summary>Path searches per tick, all bots together.</summary>
-        private const int PlansPerTick = 1;
-
         private BotFlight _flight;
+        private BotPathPlanner _planner;
         private bool _held;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             _flight = new BotFlight(ref state);
+            _planner = BotPathPlanner.Create();
             state.RequireForUpdate<ServerBot>();
             state.RequireForUpdate<PhysicsWorldSingleton>();
+        }
+
+        [BurstCompile]
+        public void OnDestroy(ref SystemState state)
+        {
+            _planner.Dispose();
         }
 
         [BurstCompile]
@@ -61,7 +66,7 @@ namespace Chopper.Simulation.Bots
                 Now = SystemAPI.Time.ElapsedTime,
                 DeltaTime = SystemAPI.Time.DeltaTime,
                 Grid = grid,
-                PlansLeft = PlansPerTick,
+                Planner = _planner,
                 Hold = hold,
             };
             // Live turrets: ground targets for the bots.
@@ -127,6 +132,7 @@ namespace Chopper.Simulation.Bots
                 missiles.Add(new BotMissileInfo { Target = missile.ValueRO.Decoyed ? Entity.Null : missile.ValueRO.Target, Position = pose.ValueRO.Position, Velocity = missile.ValueRO.Velocity });
 
             _flight.Update(ref state);
+            frame.Planner.Begin();
             // SystemAPI.Query takes 7 types at most: the navigator and the path come by entity.
             foreach (var (bot, playerId, skill, pilot, order, wander, brain, entity) in
                      SystemAPI.Query<RefRO<ServerBot>, RefRO<PlayerId>, RefRO<BotSkill>, RefRW<BotPilotState>, RefRW<PilotOrder>,
@@ -150,6 +156,9 @@ namespace Chopper.Simulation.Bots
                     ref navigator.ValueRW, waypoints);
                 SystemAPI.SetComponent(chopper, input);
             }
+            frame.Planner.End();
+            _planner = frame.Planner;
+            if (SystemAPI.HasSingleton<NavGridReader>()) SystemAPI.SetSingleton(new NavGridReader { Job = _planner.Running });
             choppers.Dispose();
             owned.Dispose();
             missiles.Dispose();
