@@ -119,6 +119,8 @@ namespace Chopper.Simulation.Flight
         /// <summary>Spooled collective, -1..1 (follows the W/S input at <see cref="ChopperFlightConfig.CollectiveResponse"/>).</summary>
         [GhostField(Quantization = 1000)] public float Collective;
         [GhostField(Quantization = 10)] public float Altitude;
+        /// <summary>On its gear on the ground or a roof, rotor idle (<see cref="Flight.Landed"/>).</summary>
+        [GhostField] public bool Landed;
 
         public float BoostEnergy => 1f - BoostUsed;
     }

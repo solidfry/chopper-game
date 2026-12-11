@@ -19,6 +19,7 @@ namespace Chopper.Simulation.Flight
     /// <item>Yaw without roll input banks the chopper into the turn (coordinated turn), blended in smoothly.</item>
     /// <item>Input sets a turn rate; rotation reaches it fast and stops when input stops.</item>
     /// <item>Drag is higher sideways and vertically than forward; the nose weathervanes into travel at speed.</item>
+    /// <item>On its gear with the collective idle it is landed (<see cref="Landed"/>): it stays where it was put.</item>
     /// <item>The rotor spools to the collective input (weight), and boost (held) pushes along the nose from a tank.</item>
     /// </list>
     /// </summary>
@@ -76,6 +77,7 @@ namespace Chopper.Simulation.Flight
                 in ChopperFlightConfig config,
                 in LocalTransform transform,
                 in PhysicsMass mass,
+                in PhysicsCollider collider,
                 ref PhysicsVelocity velocity,
                 ref ChopperFlightState state)
             {
@@ -93,6 +95,13 @@ namespace Chopper.Simulation.Flight
                 var yaw = math.clamp(input.Yaw, -1f, 1f);
                 var roll = math.clamp(input.Roll, -1f, 1f);
 
+                // Landed: the rotor idles, the gear carries weight, and nothing but the pilot moves it.
+                if (collider.IsValid)
+                {
+                    var gear = state.Altitude + collider.Value.Value.CalculateAabb().Min.y;
+                    state.Landed = Landed.Step(state.Landed, gear, math.dot(up, worldUp), math.length(velocity.Linear), thrust, input.Boost);
+                }
+
                 // Extra weight on top of physics gravity.
                 var weight = Gravity * config.GravityScale;
                 velocity.Linear -= worldUp * (Gravity * (config.GravityScale - 1f) * DeltaTime);
@@ -106,6 +115,7 @@ namespace Chopper.Simulation.Flight
                     hoverLift *= math.lerp(1f, compensation, config.TiltCompensation);
                 }
                 if (input.Dive) hoverLift *= 1f - math.saturate(config.DiveLiftCut);
+                if (state.Landed) hoverLift *= Landed.RotorLift;
                 var lift = up * hoverLift;
                 var verticalLift = worldUp * math.dot(lift, worldUp);
                 // Horizontal part of the lift = the push from tilt (TiltThrust): nose down accelerates, flaring brakes,
@@ -115,6 +125,7 @@ namespace Chopper.Simulation.Flight
                 var flatNose = math.normalizesafe(new float3(noseAxis.x, 0f, noseAxis.z), math.forward());
                 var alongNose = flatNose * math.dot(tiltPush, flatNose);
                 tiltPush = (tiltPush - alongNose + alongNose * config.PitchThrust) * config.TiltThrust;
+                if (state.Landed) tiltPush = float3.zero;
                 velocity.Linear += (verticalLift + tiltPush) * DeltaTime;
 
                 // Collective (W/S), Battlefield: extra lift along the rotor axis. Level = rise; nose down = rise and go
@@ -149,6 +160,7 @@ namespace Chopper.Simulation.Flight
                 // Never let drag reverse the direction of travel within one step.
                 dragDelta = math.select(dragDelta, -localVelocity, math.abs(dragDelta) > math.abs(localVelocity));
                 velocity.Linear += math.mul(heading, dragDelta);
+                if (state.Landed) velocity.Linear = Landed.Slow(velocity.Linear, DeltaTime);
 
                 // Requested turn rate in local space (x = pitch, y = yaw, z = roll).
                 var desiredRate = config.MaxTurnRate * new float3(pitch, yaw, -roll);
@@ -238,18 +250,9 @@ namespace Chopper.Simulation.Flight
                     Filter = CollisionFilter.Default,
                 };
 
-                var hits = new NativeList<RaycastHit>(8, Allocator.Temp);
-                var altitude = MaxAltitudeProbe;
-                if (CollisionWorld.CastRay(ray, ref hits))
-                {
-                    foreach (var hit in hits)
-                    {
-                        if (hit.Entity == self) continue;
-                        altitude = math.min(altitude, hit.Fraction * MaxAltitudeProbe);
-                    }
-                }
-                hits.Dispose();
-                return altitude;
+                var closest = new Combat.ClosestHitExcept(self);
+                CollisionWorld.CastRay(ray, ref closest);
+                return closest.MaxFraction * MaxAltitudeProbe;
             }
         }
     }
