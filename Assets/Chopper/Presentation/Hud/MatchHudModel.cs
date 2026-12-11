@@ -18,6 +18,22 @@ namespace Chopper.Presentation.Hud
         Enemy,
     }
 
+    /// <summary>How a kill was made, as a picture in the kill feed row.</summary>
+    public enum KillFeedIcon : byte
+    {
+        None,
+        /// <summary>Bullets: a gun or a turret.</summary>
+        Gun,
+        /// <summary>A missile, a rocket, a bomb or any other blast.</summary>
+        Blast,
+        /// <summary>Damage over time: fire or corrosion.</summary>
+        Burn,
+        /// <summary>Hit the ground, a wall or another chopper.</summary>
+        Crash,
+        /// <summary>Left the arena.</summary>
+        Bounds,
+    }
+
     /// <summary>
     /// One kill feed row: killer, how, victim. A crash or bounds death with nobody to credit has no killer. Rows are
     /// made once per kill; <see cref="Remaining"/> counts down (the view fades a row out near the end).
@@ -33,12 +49,13 @@ namespace Chopper.Presentation.Hud
         public readonly string How;
         /// <summary>True when <see cref="How"/> is a weapon name, false for a crash or bounds.</summary>
         public readonly bool HowIsWeapon;
+        public readonly KillFeedIcon Icon;
         public readonly string Victim;
         public readonly KillFeedSide VictimSide;
         public readonly float Remaining;
 
         public KillFeedEntry(int id, string killer, KillFeedSide killerSide, string how, bool howIsWeapon, string victim,
-            KillFeedSide victimSide, float remaining)
+            KillFeedSide victimSide, float remaining, KillFeedIcon icon = KillFeedIcon.None)
         {
             Id = id;
             Killer = killer ?? "";
@@ -48,6 +65,7 @@ namespace Chopper.Presentation.Hud
             Victim = victim ?? "";
             VictimSide = victimSide;
             Remaining = remaining;
+            Icon = icon;
         }
 
         public bool HasKiller => Killer.Length > 0;
@@ -55,7 +73,7 @@ namespace Chopper.Presentation.Hud
         public bool InvolvesYou => KillerSide == KillFeedSide.You || VictimSide == KillFeedSide.You;
 
         public KillFeedEntry WithRemaining(float remaining) =>
-            new(Id, Killer, KillerSide, How, HowIsWeapon, Victim, VictimSide, remaining);
+            new(Id, Killer, KillerSide, How, HowIsWeapon, Victim, VictimSide, remaining, Icon);
     }
 
     /// <summary>One player on the scoreboard. <see cref="MatchHudModel.Scoreboard"/> holds them best first.</summary>
@@ -598,11 +616,21 @@ namespace Chopper.Presentation.Hud
             var killerSide = byNonPlayer ? NonPlayerSide(nonPlayerTeam) : crashed ? KillFeedSide.Other : SideOf(killerNetworkId);
             var own = victimSide == KillFeedSide.You || killerSide == KillFeedSide.You;
             _killFeed.Add(new KillFeedEntry(_killFeedNextId++, killer, killerSide, how, howIsWeapon,
-                victim, victimSide, own ? KillFeedOwnEntrySeconds : KillFeedEntrySeconds));
+                victim, victimSide, own ? KillFeedOwnEntrySeconds : KillFeedEntrySeconds, IconOf(crashed, kind)));
             if (_killFeed.Count > MaxKillFeedEntries)
                 _killFeed.RemoveAt(0);
             RefreshKillFeed();
         }
+
+        private static KillFeedIcon IconOf(bool crashed, DamageKind kind) => kind switch
+        {
+            DamageKind.Bullet => KillFeedIcon.Gun,
+            DamageKind.Explosion => KillFeedIcon.Blast,
+            DamageKind.Burn or DamageKind.Corrosion => KillFeedIcon.Burn,
+            DamageKind.Bounds => KillFeedIcon.Bounds,
+            DamageKind.Impact or DamageKind.Landing or DamageKind.Toppled => KillFeedIcon.Crash,
+            _ => crashed ? KillFeedIcon.Crash : KillFeedIcon.Gun,
+        };
 
         /// <summary>The middle of a kill feed row: the way down for a crash or bounds, else the weapon.</summary>
         private static string HowText(bool crashed, string weapon, DamageKind kind, out bool isWeapon)

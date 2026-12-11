@@ -62,9 +62,12 @@ namespace Chopper.Tests
             Assert.That(feed[0].Killer, Is.EqualTo("PILOT 2"));
             Assert.That(feed[0].How, Is.EqualTo("HOMING MISSILES"));
             Assert.That(feed[0].HowIsWeapon, Is.True);
+            Assert.That(feed[0].Icon, Is.EqualTo(KillFeedIcon.Blast));
             Assert.That(feed[1].HasKiller, Is.False);
             Assert.That(feed[1].How, Is.EqualTo("OUT OF BOUNDS"));
+            Assert.That(feed[1].Icon, Is.EqualTo(KillFeedIcon.Bounds));
             Assert.That(feed[2].How, Is.EqualTo("CRASH"));
+            Assert.That(feed[2].Icon, Is.EqualTo(KillFeedIcon.Crash));
             Assert.That(feed[2].HowIsWeapon, Is.False);
             Assert.That(feed[2].VictimSide, Is.EqualTo(KillFeedSide.You));
             Assert.That(feed[2].InvolvesYou, Is.True);

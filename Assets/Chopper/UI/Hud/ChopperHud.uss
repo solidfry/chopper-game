@@ -246,10 +246,11 @@
   text-shadow: 0 0 6px var(--chopper-green-dim);
 }
 
-/* Kill feed, top right (KillFeedView): one row per kill on a dark plate, killer, how, victim; newest at the bottom.
-   Kode Mono Medium (owner 3 Dec: legibility) reads better than Karnivore at this size over a busy city. Names are
-   coloured by side (owner 3 Dec): you green, enemies red (every other player in Free For All), team mates blue. The
-   plate's left bar marks your own kills (green) and deaths (red); those rows also stay longer. */
+/* Kill feed, top right (KillFeedView): one row per kill on a dark plate: killer, a picture of how with the weapon's
+   name, victim; newest at the bottom. Kode Mono Medium (owner 3 Dec: legibility) reads better than Karnivore at this
+   size over a busy city. Names are coloured by side (owner 3 Dec): you green, enemies red (every other player in Free
+   For All), team mates blue. The names are the loudest part; the weapon is quiet, neutral text. Your own kills and
+   deaths get a wide bar, a lit frame and bigger text; those rows also stay longer. */
 .hud-feed {
   position: absolute;
   right: 32px;
@@ -262,11 +263,13 @@
 .hud-feed__row {
   flex-direction: row;
   align-items: center;
-  margin-bottom: 4px;
-  padding: 3px 12px 4px 10px;
-  background-color: var(--chopper-deep-78);
-  border-left-width: 3px;
-  border-color: var(--chopper-green-25);
+  height: 32px;
+  margin-bottom: 3px;
+  padding: 0 12px 0 12px;
+  background-color: var(--chopper-deep-88);
+  border-right-width: 3px;
+  border-color: var(--chopper-green-35);
+  transform-origin: right center;
   transition-property: opacity, translate;
   transition-duration: 0.18s, 0.18s;
   transition-timing-function: ease-out-cubic, ease-out-cubic;
@@ -287,28 +290,43 @@
   transition-duration: 0.6s, 0.6s;
 }
 
+.hud-feed__row--you-scored,
+.hud-feed__row--you-down {
+  height: 38px;
+  border-top-width: 1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-right-width: 6px;
+}
+
 .hud-feed__row--you-scored {
-  border-left-width: 5px;
   border-color: var(--chopper-you);
-  background-color: var(--chopper-fill-85);
+  background-color: var(--chopper-deep-94);
 }
 
 .hud-feed__row--you-down {
-  border-left-width: 5px;
   border-color: var(--chopper-red);
   background-color: var(--chopper-red-dark);
 }
 
 .hud-feed__name {
-  font-size: 17px;
+  font-size: 18px;
   padding: 0;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--chopper-text);
   -unity-text-align: middle-left;
 }
 
+.hud-feed__row--you-scored .hud-feed__name,
+.hud-feed__row--you-down .hud-feed__name {
+  font-size: 21px;
+}
+
 .hud-feed__name--you {
   color: var(--chopper-you);
-  text-shadow: 0 0 6px var(--chopper-you-45);
 }
 
 .hud-feed__name--ally {
@@ -319,22 +337,31 @@
   color: var(--chopper-red);
 }
 
-/* How: the weapon, as a small tag between the names. A crash or bounds death is a yellow tag. */
+/* How: the picture, then the weapon's name. A crash or bounds death is yellow. */
 .hud-feed__how {
-  font-size: 12px;
-  margin: 0 8px;
-  padding: 1px 6px 2px 6px;
-  color: var(--chopper-green-90);
-  border-width: 1px;
-  border-color: var(--chopper-green-25);
-  background-color: var(--chopper-green-08);
-  -unity-text-align: middle-center;
+  flex-direction: row;
+  align-items: center;
+  margin: 0 14px;
 }
 
-.hud-feed__how--crash {
+.hud-feed__icon {
+  width: 30px;
+  height: 20px;
+  color: var(--chopper-text);
+}
+
+.hud-feed__how-text {
+  font-size: 16px;
+  margin: 0 0 0 9px;
+  padding: 0;
+  color: var(--chopper-text);
+  white-space: nowrap;
+  -unity-text-align: middle-left;
+}
+
+.hud-feed__how--crash .hud-feed__icon,
+.hud-feed__how--crash .hud-feed__how-text {
   color: var(--chopper-yellow);
-  border-color: var(--chopper-yellow);
-  background-color: var(--chopper-yellow-dark);
 }
 
 /* A row with no killer (a crash) starts with the tag. */

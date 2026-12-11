@@ -248,7 +248,9 @@ namespace Chopper.Presentation.Hud
         private void Kill(int killer, int victim)
         {
             if (killer == victim) victim = killer == Pilots.Length - 1 ? 2 : killer + 1;
-            bridge.Context.Match.AddKill(killer, victim, RandomWeapon(), DamageKind.Bullet);
+            var weapon = RandomWeapon();
+            var blast = weapon.Contains("Missile") || weapon.Contains("Rocket");
+            bridge.Context.Match.AddKill(killer, victim, weapon, blast ? DamageKind.Explosion : DamageKind.Bullet);
         }
 
         [ContextMenu("Kill feed: you scored")]

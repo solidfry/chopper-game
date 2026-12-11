@@ -5,8 +5,8 @@ using UnityEngine.UIElements;
 namespace Chopper.UI.Hud
 {
     /// <summary>
-    /// Draws the kill feed (<see cref="MatchHudModel.KillFeed"/>) as rows in the <c>kill-feed</c> element: killer, a tag
-    /// with the weapon or the way down, victim. A fixed pool of rows (no allocation per kill). A new row slides in, a row
+    /// Draws the kill feed (<see cref="MatchHudModel.KillFeed"/>) as rows in the <c>kill-feed</c> element: killer, a
+    /// picture of how (<see cref="KillIcon"/>) with the weapon's name or the way down, victim. A fixed pool of rows (no allocation per kill). A new row slides in, a row
     /// near the end of its time fades out. Look and colours are in <c>ChopperHud.uss</c> (<c>.hud-feed</c>).
     /// </summary>
     public sealed class KillFeedView
@@ -19,6 +19,8 @@ namespace Chopper.UI.Hud
         private const string RowDownClass = "hud-feed__row--you-down";
         private const string NameClass = "hud-feed__name";
         private const string HowClass = "hud-feed__how";
+        private const string IconClass = "hud-feed__icon";
+        private const string HowTextClass = "hud-feed__how-text";
         private const string HowCrashClass = "hud-feed__how--crash";
         private const string HiddenClass = "hud-feed__part--hidden";
         private static readonly string[] SideClasses =
@@ -38,7 +40,9 @@ namespace Chopper.UI.Hud
         {
             public VisualElement Root;
             public Label Killer;
-            public Label How;
+            public VisualElement How;
+            public KillIcon Icon;
+            public Label HowText;
             public Label Victim;
         }
 
@@ -52,7 +56,13 @@ namespace Chopper.UI.Hud
                 row.Root.AddToClassList(RowClass);
                 row.Root.AddToClassList(RowHiddenClass);
                 row.Killer = Part(row.Root, NameClass);
-                row.How = Part(row.Root, HowClass);
+                row.How = new VisualElement { pickingMode = PickingMode.Ignore };
+                row.How.AddToClassList(HowClass);
+                row.Root.Add(row.How);
+                row.Icon = new KillIcon();
+                row.Icon.AddToClassList(IconClass);
+                row.How.Add(row.Icon);
+                row.HowText = Part(row.How, HowTextClass);
                 row.Victim = Part(row.Root, NameClass);
                 container.Add(row.Root);
                 _rows.Add(row);
@@ -87,9 +97,10 @@ namespace Chopper.UI.Hud
                 row.Killer.text = entry.Killer;
                 row.Killer.EnableInClassList(HiddenClass, !entry.HasKiller);
                 SetSide(row.Killer, entry.KillerSide);
-                row.How.text = entry.How;
-                row.How.EnableInClassList(HiddenClass, entry.How.Length == 0);
-                row.How.EnableInClassList(HowCrashClass, !entry.HowIsWeapon);
+                row.Icon.Icon = entry.Icon;
+                row.HowText.text = entry.How;
+                row.HowText.EnableInClassList(HiddenClass, entry.How.Length == 0);
+                row.How.EnableInClassList(HowCrashClass, entry.Icon is KillFeedIcon.Crash or KillFeedIcon.Bounds);
                 row.Victim.text = entry.Victim;
                 SetSide(row.Victim, entry.VictimSide);
                 row.Root.EnableInClassList(RowScoredClass, entry.HasKiller && entry.KillerSide == KillFeedSide.You);
