@@ -78,6 +78,7 @@ namespace Chopper.Presentation.Sky
         private float weatherSoundGain = 0.5f;
         private Chopper.Presentation.Audio.IAudioService _audio;
         private Renderer _clouds;
+        private readonly List<Material> _cloudMaterials = new();
         private bool _cloudsSearched;
         private bool _domeFeatureChecked;
         private bool _domeFeature;
@@ -349,11 +350,57 @@ namespace Chopper.Presentation.Sky
                 if (!_system.AllWeatherTypes.Contains(type)) _system.AllWeatherTypes.Add(type);
             }
             ApplySkyStyle();
+            CopyCloudMaterials(instance);
             instance.SetActive(true);
             instance.transform.SetParent(transform, false);
             Destroy(holder);
             // Applied again once it says it is ready (Update), in case its start-up overwrote anything.
             _hasPending = true;
+        }
+
+        /// <summary>
+        /// Before UniStorm starts: gives the clouds their own material copies. UniStorm writes the weather into these
+        /// materials each frame; on the shared assets, the editor kept the last play run's values (a git change each run).
+        /// </summary>
+        private void CopyCloudMaterials(GameObject instance)
+        {
+            var copies = new Dictionary<Material, Material>();
+            Material Copy(Material source)
+            {
+                if (source == null) return null;
+                if (copies.TryGetValue(source, out var copy)) return copy;
+                copy = new Material(source) { name = source.name + " (runtime)" };
+                copies.Add(source, copy);
+                _cloudMaterials.Add(copy);
+                return copy;
+            }
+
+            foreach (var clouds in instance.GetComponentsInChildren<UniStorm.Utility.UniStormClouds>(true))
+            {
+                clouds.skyMaterial = Copy(clouds.skyMaterial);
+                clouds.cloudsMaterial = Copy(clouds.cloudsMaterial);
+                clouds.shadowsMaterial = Copy(clouds.shadowsMaterial);
+            }
+
+            // The dome draws with the same materials: point it at the copies.
+            foreach (var target in instance.GetComponentsInChildren<Renderer>(true))
+            {
+                var materials = target.sharedMaterials;
+                var changed = false;
+                for (var i = 0; i < materials.Length; i++)
+                {
+                    if (materials[i] == null || !copies.TryGetValue(materials[i], out var copy)) continue;
+                    materials[i] = copy;
+                    changed = true;
+                }
+                if (changed) target.sharedMaterials = materials;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var material in _cloudMaterials) Destroy(material);
+            _cloudMaterials.Clear();
         }
 
         /// <summary>Before UniStorm starts: our moon disc, tint and size, and the star tint.</summary>

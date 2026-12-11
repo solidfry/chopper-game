@@ -21,6 +21,7 @@ after, check each item. Updated 27 Nov 2026 after the UniStorm update (base pack
 | `Scripts/Editor/UniStorm.Editor.asmdef`, `Scripts/Effects/Editor/UniStorm.Editor.asmref` | Editor assembly `UniStorm.Editor` | Needed once `UniStorm.asmdef` exists. |
 | `Scripts/Effects/RendererFeaturesCheck.cs` | `Check()` returns at once (marked `Chopper edit`; `#pragma warning disable CS0162` on line 1) | New in the 27 Nov version: logs an error every match when the renderer has no `UniStormCloudsRendererFeature`. Our renderer has no UniStorm features on purpose (Buto fog). |
 | `Scripts/System/UniStormPool.cs` | `PoolMember.myPool` is `[System.NonSerialized]` | Kept by the 27 Nov version; check after an update. |
+| `Scripts/System/UniStormSystem.cs` | `InitializeUniStorm`: the skybox is `new Material(...)` of `UniStorm Skybox` (marked `Chopper edit`) | UniStorm writes the sky colours each frame; on the shared asset each play run left a git change (11 Dec 2026). |
 
 ## Fixed upstream in the 27 Nov version (no edit needed now)
 
@@ -41,7 +42,8 @@ after, check each item. Updated 27 Nov 2026 after the UniStorm update (base pack
 
 ## Not ours
 
-- `Materials/Clouds/UniStorm Volumetric Clouds.mat` changes in the working tree on every play: never commit that churn.
+- The cloud materials no longer change in play: `UniStormEnvironmentDriver.CopyCloudMaterials` gives UniStorm runtime copies (11 Dec 2026).
+- After an update run the texture budget (Setup): the update resets our size caps in the `.meta` files.
 - `Chopper.Presentation.UniStorm` (`Assets/Chopper/Presentation/UniStorm`) is our adapter, outside the UniStorm folder.
 - The folder must stay at `Assets/UniStorm Weather System` (its scripts hard-code the path).
 - `Docs/UniStormOverrides.patch` is the diff from the first import to the pre-update version (history only).

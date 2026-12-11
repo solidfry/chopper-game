@@ -768,7 +768,7 @@ namespace UniStorm
                 m_CloudDomeMaterial.SetFloat("_uCloudsCoverage", Random.Range(0.4f, 0.55f));
             }
 
-            m_SkyBoxMaterial = (Material)Resources.Load("UniStorm Skybox") as Material;
+            m_SkyBoxMaterial = new Material((Material)Resources.Load("UniStorm Skybox")); // Chopper edit: a copy, so play does not change the asset
             RenderSettings.skybox = m_SkyBoxMaterial;
             m_SkyBoxMaterial.SetFloat("_AtmosphereThickness", AtmosphereThickness.Evaluate((float)Hour));
             m_SkyBoxMaterial.SetColor("_NightSkyTint", SkyTintColor.Evaluate((float)Hour));

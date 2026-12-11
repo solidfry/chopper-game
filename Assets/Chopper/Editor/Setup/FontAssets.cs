@@ -27,6 +27,8 @@ namespace Chopper.Editor.Setup
 
         public static string PathOf(string file) => TargetFolder + file + " Centred.asset";
 
+        public static bool IsCentredFont(string path) => path.StartsWith(TargetFolder) && path.EndsWith(" Centred.asset");
+
         public static void EnsureAll()
         {
             foreach (var (file, capPerEm) in Fonts) Ensure(file, capPerEm);
