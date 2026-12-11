@@ -330,13 +330,13 @@ namespace Chopper.Editor.Setup
 
         internal static Vector3 ToVector(float[] value) => Vector(value);
 
-        private static T Load<T>(string path, out string folder) where T : class
+        internal static T Load<T>(string path, out string folder) where T : class
         {
             folder = Path.GetDirectoryName(path)?.Replace('\\', '/');
             return File.Exists(path) ? JsonUtility.FromJson<T>(File.ReadAllText(path)) : null;
         }
 
-        private static string BuildingMaterialPath(string folder, string kit) => $"{folder}/Materials/{kit}_Buildings.mat";
+        internal static string BuildingMaterialPath(string folder, string kit) => $"{folder}/Materials/{kit}_Buildings.mat";
         private static string TerrainMaterialPath(string folder, string kit) => $"{folder}/Materials/{kit}_Terrain.mat";
         private static string PrefabPath(string kit, string building) => $"{PrefabFolder}/{kit}/{building}.prefab";
 
@@ -443,7 +443,7 @@ namespace Chopper.Editor.Setup
         // -- light pools ----------------------------------------------------------------------------------------------
 
         /// <summary>Lamp kinds that light the ground below them, and the pool radius as a share of the light range.</summary>
-        private static readonly string[] PoolKinds = { "street", "flood", "shanty", "pad" };
+        private static readonly string[] PoolKinds = { "street", "flood", "shanty", "pad", NukeBaseAssets.MastLight };
         private const float PoolRadius = 0.75f;
         /// <summary>CityForge intensity x this = pool light on the ground (albedo x pool = emission). Tuned by eye.</summary>
         private const float PoolBrightness = 0.9f;
@@ -455,7 +455,7 @@ namespace Chopper.Editor.Setup
         /// <c>&lt;kit&gt;_LightPools.exr</c>: every lamp's pool on the ground, map-wide (Art/Shaders/CityLightPools.hlsl).
         /// rgb = summed light (linear), a = height of the strongest lamp. Half float, no compression (alpha is height).
         /// </summary>
-        private static Texture2D EnsureLightPools(string folder, string kit, TerrainData terrain)
+        internal static Texture2D EnsureLightPools(string folder, string kit, TerrainData terrain)
         {
             if (terrain.lights == null || terrain.size <= 0f) return null;
             var n = PoolResolution;
@@ -463,7 +463,7 @@ namespace Chopper.Editor.Setup
             var light = new Color[n * n];
             var strongest = new float[n * n];
             var used = 0;
-            foreach (var info in terrain.lights)
+            foreach (var info in terrain.lights.Concat(NukeBaseAssets.WorldLights(kit)))
             {
                 if (info?.position is not { Length: 3 } || Array.IndexOf(PoolKinds, info.kind) < 0) continue;
                 var p = Vector(info.position);
@@ -655,7 +655,7 @@ namespace Chopper.Editor.Setup
 
         /// <summary>Static props: no animation, cameras, lights or importer colliders (colliders come from the manifest);
         /// FBX materials remapped to ours. Vertex colours (the wear and biome masks) are kept by default.</summary>
-        private static void Remap(string path, Material material, string source, Material second, string secondSource, bool readable = false)
+        internal static void Remap(string path, Material material, string source, Material second, string secondSource, bool readable = false)
         {
             if (AssetImporter.GetAtPath(path) is not ModelImporter importer)
             {
@@ -868,12 +868,12 @@ namespace Chopper.Editor.Setup
             new() { Kind = "pad", Most = 12, Merge = 14f },
             new() { Kind = "flood", Most = 40, Merge = 40f, Brightness = 2f },
             new() { Kind = "shanty", Most = 24, Merge = 30f },
-            new() { Kind = "street", Most = 128, Merge = 22f, Range = 1.4f, Brightness = 3f },
+            new() { Kind = "street", Most = 120, Merge = 22f, Range = 1.4f, Brightness = 3f },
         };
 
         /// <summary>CityForge intensities x this = URP point light intensity (URP lights fall off with 1/d²; tuned by eye
         /// at night, 5 Nov 2026).</summary>
-        private const float LightIntensityScale = 40f;
+        internal const float LightIntensityScale = 40f;
 
         /// <summary>"Lights": point lights from the CityForge list. Per kind (<see cref="LightLooks"/>): close lights
         /// merged, then thinned evenly to the kind's cap, so every part of the map keeps some. No shadows (cost);
@@ -1386,7 +1386,7 @@ namespace Chopper.Editor.Setup
             return settings;
         }
 
-        private static void SetStatic(GameObject root)
+        internal static void SetStatic(GameObject root)
         {
             foreach (var child in root.GetComponentsInChildren<Transform>(true)) child.gameObject.isStatic = true;
         }

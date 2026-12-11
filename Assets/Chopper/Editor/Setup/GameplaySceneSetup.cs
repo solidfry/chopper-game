@@ -213,7 +213,7 @@ namespace Chopper.Editor.Setup
             EnsureNuke(scene, pad.transform.position);
             var keepSmall = !ResiteSmallBases(scene, pad.transform.position);
             EnsureBases(scene, basePositions);
-            EnsureBaseLooks(scene, pad.transform.position, keepSmall);
+            EnsureBaseLooks(scene, keepSmall);
 
             // Turrets already placed: move them onto the ring (owner 20 Nov: too tight).
             var placed = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<TurretAuthoring>(true)).ToArray();
@@ -267,66 +267,20 @@ namespace Chopper.Editor.Setup
         private const float NukeFacilityRadius = 120f;
 
         /// <summary>
-        /// The team base model (PartForge Prop_Base_Team1 / Team2: the facility with the centre dock and the landing
-        /// bays) under each base, with mesh colliders so the buildings are solid. Kept if present. The base object
-        /// itself is turned to face the pad, so its dock offset and the model share one frame.
-        /// <paramref name="keepSmall"/>: the re-site found no room, so old small bases are not grown over their
-        /// neighbours (they keep their radius and look).
+        /// The team base model under each base (<see cref="NukeBaseAssets"/>: built by CityForge for its own site). A base
+        /// with a site of its own moves there: the dock at the end of a city street, the gate to the city.
+        /// <paramref name="keepSmall"/>: the re-site found no room, so old small bases without a site are not grown over
+        /// their neighbours (they keep their radius and look).
         /// </summary>
-        private static void EnsureBaseLooks(Scene scene, Vector3 padPosition, bool keepSmall)
+        private static void EnsureBaseLooks(Scene scene, bool keepSmall)
         {
             foreach (var zone in scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<NukeBaseAuthoring>(true)))
             {
-                var toPad = padPosition - zone.transform.position;
-                toPad.y = 0f;
-                var facing = toPad.sqrMagnitude > 1f ? Quaternion.LookRotation(toPad.normalized) : Quaternion.identity;
-                if (Quaternion.Angle(zone.transform.rotation, facing) > 0.1f)
-                {
-                    var oldLook = zone.transform.Find("Look");
-                    Undo.RecordObject(zone.transform, "Face nuke base to pad");
-                    zone.transform.rotation = facing;
-                    if (oldLook != null)
-                    {
-                        Undo.RecordObject(oldLook, "Face nuke base to pad");
-                        oldLook.rotation = facing;
-                    }
-                    EditorSceneManager.MarkSceneDirty(scene);
-                }
+                var site = NukeBaseAssets.SiteFor(scene.name, zone.Team);
+                if (site == null) continue;
                 // No room found for the facility: leave the old small base as it is.
-                if (keepSmall && zone.Radius < NukeFacilityRadius) continue;
-                // Upgrade (25 Nov): the 45 m apron became a 120 m facility with landing bays round a centre dock.
-                if (zone.Radius < NukeFacilityRadius)
-                {
-                    Undo.RecordObject(zone, "Grow nuke base");
-                    zone.Radius = NukeFacilityRadius;
-                    EditorUtility.SetDirty(zone);
-                    var old = zone.transform.Find("Look");
-                    if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
-                    EditorSceneManager.MarkSceneDirty(scene);
-                }
-                if (zone.transform.Find("Look") != null) continue;
-                var modelPath = $"{KitAssets.KitsFolder}/Kit02/Models/Prop_Base_Team{zone.Team}.fbx";
-                // Mesh colliders bake from the mesh data: the model must stay readable.
-                if (AssetImporter.GetAtPath(modelPath) is ModelImporter importer && !importer.isReadable)
-                {
-                    importer.isReadable = true;
-                    importer.SaveAndReimport();
-                }
-                var model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
-                if (model == null)
-                {
-                    Debug.LogWarning($"Setup: Prop_Base_Team{zone.Team} model missing. Export the kit from PartForge.");
-                    continue;
-                }
-                var look = (GameObject)PrefabUtility.InstantiatePrefab(model, scene);
-                look.name = "Look";
-                look.transform.SetParent(zone.transform, false);
-                look.transform.localRotation = Quaternion.identity;
-                look.transform.localPosition = Vector3.zero;
-                foreach (var filter in look.GetComponentsInChildren<MeshFilter>(true))
-                    filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
-                Undo.RegisterCreatedObjectUndo(look, "Add base look");
-                EditorSceneManager.MarkSceneDirty(scene);
+                if (!site.placed && keepSmall && zone.Radius < NukeFacilityRadius) continue;
+                NukeBaseAssets.Place(scene, zone, site, NukeFacilityRadius);
             }
         }
 

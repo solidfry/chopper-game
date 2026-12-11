@@ -216,18 +216,19 @@ namespace Chopper.Tests
         {
             var home = new Unity.Mathematics.float3(-350, 0, 150);
             var towardsPad = new Unity.Mathematics.float3(350, 0, -530);
-            NukeBaseSpawn.Slot(home, towardsPad, 0, out var a, out var rotation);
-            NukeBaseSpawn.Slot(home, towardsPad, 1, out var b, out _);
+            var gate = new Unity.Mathematics.float3(0, 0, 1);       // the base faces its gate, not the pad
+            NukeBaseSpawn.Slot(home, gate, towardsPad, 0, out var a, out var rotation);
+            NukeBaseSpawn.Slot(home, gate, towardsPad, 1, out var b, out _);
             Assert.That(a.y, Is.EqualTo(NukeBaseSpawn.Height));
             var forward = Unity.Mathematics.math.mul(rotation, new Unity.Mathematics.float3(0, 0, 1));
             Assert.That(Unity.Mathematics.math.dot(forward, Unity.Mathematics.math.normalize(towardsPad)), Is.GreaterThan(0.99f), "Faces the pad.");
             for (var i = 0; i < NukeBaseSpawn.MaxSlots; i++)
             {
-                NukeBaseSpawn.Slot(home, towardsPad, i, out var p, out _);
+                NukeBaseSpawn.Slot(home, gate, towardsPad, i, out var p, out _);
                 Assert.That(Unity.Mathematics.math.distance(p.xz, home.xz), Is.GreaterThan(40f), "Not on the dock.");
                 for (var k = 0; k < i; k++)
                 {
-                    NukeBaseSpawn.Slot(home, towardsPad, k, out var q, out _);
+                    NukeBaseSpawn.Slot(home, gate, towardsPad, k, out var q, out _);
                     Assert.That(Unity.Mathematics.math.distance(p, q), Is.GreaterThanOrEqualTo(NukeBaseSpawn.Spacing - 0.01f));
                 }
             }
@@ -235,8 +236,19 @@ namespace Chopper.Tests
             var occupied = new NativeArray<Unity.Mathematics.float3>(2, Allocator.Temp);
             occupied[0] = a;
             occupied[1] = b;
-            Assert.That(NukeBaseSpawn.FreeSlot(home, towardsPad, occupied), Is.EqualTo(2));
+            Assert.That(NukeBaseSpawn.FreeSlot(home, gate, occupied), Is.EqualTo(2));
             occupied.Dispose();
+        }
+
+        /// <summary>The bays are drawn by CityForge and used by the spawns: the numbers are in two places.</summary>
+        [Test]
+        public void BaseSpawn_MatchesTheBaysCityForgeDraws()
+        {
+            var script = System.IO.File.ReadAllText("Tools/CityForge/cityforge/bases.py");
+            string Ring(float radius, float start) => System.FormattableString.Invariant(
+                $"({radius:0.0}, ({start:0.0}, {start + NukeBaseSpawn.BayStep:0.0}, {start + 2 * NukeBaseSpawn.BayStep:0.0}))");
+            Assert.That(script, Does.Contain(Ring(NukeBaseSpawn.InnerRadius, NukeBaseSpawn.InnerStart)));
+            Assert.That(script, Does.Contain(Ring(NukeBaseSpawn.OuterRadius, NukeBaseSpawn.OuterStart)));
         }
 
         [Test]

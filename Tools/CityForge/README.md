@@ -330,3 +330,14 @@ density 0.00033) and camera far clip 20000 m; size the arena bounds to `flightBo
 - Wear and grime: the PartForge bake and runtime skin path (texture sets per building).
 - A district / map layout generator (streets, plots, spawn and objective placement from the markers). The terrain
   already places the district (`layout` in the terrain manifest); bridges over the channel are still missing.
+
+## Capture the Nuke bases
+
+`make_bases.py` builds the team bases on the finished maps (`cityforge/bases.py`, one entry per site in `SITES`). It does
+not rebuild the city:
+
+    blender -b --factory-startup --python-exit-code 1 --python Tools/CityForge/make_bases.py -- [--kit City04]
+
+Output: `Models/Base_*.fbx` (LOD0-2 and a `_Solid` collision mesh) and `<kit>.bases.json` (place, lights). Then run Setup
+step 4 with the map open. `BAY_RINGS` must match `NukeBaseSpawn` in C# (a test checks it). New solid parts need
+`b.collider(...)`: only those boxes and the ground are solid.

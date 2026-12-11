@@ -279,9 +279,9 @@ namespace Chopper.Simulation.Session
                     var home = Bases[b].Position;
                     var occupied = new NativeArray<float3>(Threats.Length, Allocator.Temp);
                     for (var i = 0; i < Threats.Length; i++) occupied[i] = Threats[i].Position;
-                    var slot = Match.NukeBaseSpawn.FreeSlot(home, PadPosition - home, occupied);
+                    var slot = Match.NukeBaseSpawn.FreeSlot(home, Bases[b].Forward, occupied);
                     occupied.Dispose();
-                    Match.NukeBaseSpawn.Slot(home, PadPosition - home, slot, out position, out rotation);
+                    Match.NukeBaseSpawn.Slot(home, Bases[b].Forward, PadPosition - home, slot, out position, out rotation);
                     Threats.Add(new SpawnThreat { Position = position, Enemy = true, Team = team });
                     return true;
                 }

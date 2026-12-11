@@ -65,6 +65,8 @@ namespace Chopper.Simulation.Match
         public float3 Position;
         /// <summary>Where the nuke dock stands (ground point): set down here to arm or plant.</summary>
         public float3 Dock;
+        /// <summary>The way the base faces (its gate, towards the city): the landing bays and the dock arms stand in this frame.</summary>
+        public float3 Forward;
     }
 
     /// <summary>
@@ -114,8 +116,9 @@ namespace Chopper.Simulation.Match
     /// <summary>
     /// Capture the Nuke spawns (owner, 20 Nov: "located at their base and all grouped together ... all take off
     /// together"; 25 Nov: "spawn in the base, but not right on the nuke ... a facility with landing bays"): landing bays
-    /// in two wings left and right of the dock (the base centre), <see cref="WingOffset"/> out, each wing
-    /// <see cref="WingColumns"/> wide; everyone faces the nuke pad.
+    /// in two curved wings left and right of the dock (the base centre): an inner and an outer ring of three bays a wing.
+    /// The bays follow the base's own direction (its gate), so each base can fit its site (owner, 11 Dec: "designed into
+    /// the map"); everyone faces the nuke pad. The same numbers draw the bays: BAY_RINGS in Tools/CityForge/cityforge/bases.py.
     /// </summary>
     public static class NukeBaseSpawn
     {
@@ -126,38 +129,43 @@ namespace Chopper.Simulation.Match
         /// the plant").
         /// </summary>
         public const float PlantedAwayDistance = 350f;
-        public const int WingColumns = 2;
-        /// <summary>Metres between bays in a wing: rotors (up to about 14 m across on the Lifter) stay well apart.</summary>
+        /// <summary>Bays a ring has in one wing.</summary>
+        public const int RingBays = 3;
+        /// <summary>Least metres between two bays: rotors (up to about 14 m across on the Lifter) stay well apart.</summary>
         public const float Spacing = 24f;
-        /// <summary>Metres from the dock to the inner bays of each wing (clear of the dock and its arms).</summary>
-        public const float WingOffset = 48f;
+        /// <summary>Metres from the dock to the inner and the outer ring (clear of the dock and its arms).</summary>
+        public const float InnerRadius = 50f, OuterRadius = 76f;
+        /// <summary>Degrees from the gate direction to a ring's first bay, and from bay to bay.</summary>
+        public const float InnerStart = 62f, OuterStart = 76f, BayStep = 28f;
         /// <summary>Spawn this far above the bay (on the gear, a short settle).</summary>
         public const float Height = 3f;
         /// <summary>Seconds from a new round to the take-off (everyone spawns at once).</summary>
         public const float RoundStartDelay = 3f;
 
-        /// <summary>Bay <paramref name="index"/>: even = left wing, odd = right wing; rows go from the pad side back.</summary>
-        public static void Slot(float3 basePosition, float3 towardsPad, int index, out float3 position, out quaternion rotation)
+        /// <summary>Bay <paramref name="index"/>: even = left wing, odd = right wing; the inner ring fills first, each ring from
+        /// the gate side back. <paramref name="baseForward"/> = <see cref="NukeBase.Forward"/>.</summary>
+        public static void Slot(float3 basePosition, float3 baseForward, float3 towardsPad, int index, out float3 position, out quaternion rotation)
         {
-            var forward = math.normalizesafe(new float3(towardsPad.x, 0f, towardsPad.z), new float3(0f, 0f, 1f));
+            var forward = math.normalizesafe(new float3(baseForward.x, 0f, baseForward.z), new float3(0f, 0f, 1f));
             var right = math.cross(math.up(), forward);
             var side = index % 2 == 0 ? -1f : 1f;
             var k = index / 2;
-            var column = k % WingColumns;
-            var row = k / WingColumns;
-            var rows = (MaxSlots / 2 + WingColumns - 1) / WingColumns;
-            position = basePosition + right * (side * (WingOffset + column * Spacing)) +
-                       forward * (((rows - 1) * 0.5f - row) * Spacing) + new float3(0f, Height, 0f);
-            rotation = quaternion.LookRotationSafe(forward, math.up());
+            var outer = k >= RingBays;
+            var radius = outer ? OuterRadius : InnerRadius;
+            var angle = math.radians((outer ? OuterStart : InnerStart) + k % RingBays * BayStep);
+            position = basePosition + right * (side * math.sin(angle) * radius) + forward * (math.cos(angle) * radius) +
+                       new float3(0f, Height, 0f);
+            rotation = quaternion.LookRotationSafe(
+                math.normalizesafe(new float3(towardsPad.x, 0f, towardsPad.z), forward), math.up());
         }
 
         /// <summary>The first slot with no chopper within half a spacing (or the last slot when all are taken).</summary>
-        public static int FreeSlot(float3 basePosition, float3 towardsPad, NativeArray<float3> occupied)
+        public static int FreeSlot(float3 basePosition, float3 baseForward, NativeArray<float3> occupied)
         {
             const float clear = 8f;
             for (var i = 0; i < MaxSlots; i++)
             {
-                Slot(basePosition, towardsPad, i, out var position, out _);
+                Slot(basePosition, baseForward, baseForward, i, out var position, out _);
                 var free = true;
                 for (var k = 0; k < occupied.Length && free; k++)
                     free = math.distancesq(occupied[k].xz, position.xz) >= clear * clear || math.abs(occupied[k].y - position.y) > Spacing;
