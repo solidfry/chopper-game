@@ -64,23 +64,29 @@ namespace Chopper.Editor.Setup
             EditorUserBuildSettings.standaloneBuildSubtarget = StandaloneBuildSubtarget.Server;
             EditorUserBuildSettings.SwitchActiveBuildTarget(NamedBuildTarget.Server, BuildTarget.StandaloneLinux64);
             // If the switch needs no reload, carry on here; else Resume runs after the reload.
-            EditorApplication.delayCall += ContinueWhenReady;
+            WaitToContinue();
         }
 
         [InitializeOnLoadMethod]
         private static void Resume()
         {
-            if (SessionState.GetBool(PendingKey, false)) EditorApplication.delayCall += ContinueWhenReady;
+            if (SessionState.GetBool(PendingKey, false)) WaitToContinue();
+        }
+
+        /// <summary>On the update loop, not delayCall: with the editor in the background the delayCall after the switch
+        /// did not run, and the build stayed pending on Linux (12 Dec, two times).</summary>
+        private static void WaitToContinue()
+        {
+            EditorApplication.update -= ContinueWhenReady;
+            EditorApplication.update += ContinueWhenReady;
         }
 
         private static void ContinueWhenReady()
         {
-            if (!SessionState.GetBool(PendingKey, false)) return;
-            if (EditorApplication.isCompiling || EditorApplication.isUpdating || !IsOnLinuxServer())
-            {
-                EditorApplication.delayCall += ContinueWhenReady;
-                return;
-            }
+            var pending = SessionState.GetBool(PendingKey, false);
+            if (pending && (EditorApplication.isCompiling || EditorApplication.isUpdating || !IsOnLinuxServer())) return;
+            EditorApplication.update -= ContinueWhenReady;
+            if (!pending) return;
 
             SessionState.EraseBool(PendingKey);
             try
