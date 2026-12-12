@@ -124,8 +124,8 @@ namespace Chopper.Editor.Setup
                 Id = "ctn", DisplayName = "Capture the Nuke", Tagline = "Winch it. Arm it. Drop it.",
                 Description = CtnDescription,
                 Rules = CtnRules, Players = "2 teams of 1-4", Accent = ModeAccent.Pink,
-                // OFFLINE until the ctn queue and the allocator are deployed (owner step) and the city maps have a pad.
-                Available = false, Queue = CtnQueue,
+                // Open to players since 13 Dec 2026 (owner), after a full live match.
+                Available = true, Queue = CtnQueue,
             });
             // Repair (20 Nov 2026, CTN built): the queue and the rules as built.
             var ctn = catalog.Find("ctn");
