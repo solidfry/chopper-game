@@ -5,7 +5,8 @@
 ## Before
 
 - [ ] Client built from current code (Setup window → "Build Windows client (test)"), zipped, sent.
-- [ ] Server built from the same commit and pushed as a new Edgegap version; allocator `Version` set to it.
+- [ ] Server built from the same commit and released: `Tools/Edgegap/release.ps1 -Version <new> -InPlace 0.1.3` (the account is at its version limit).
+- [ ] No old Edgegap deployment running (the plan allows one): `Tools/Edgegap/fetch-logs.ps1` says "no running deployment".
 - [ ] Allocator up (development or production) and the client points at it.
 - [ ] Each tester: `AirwingNitro.exe -loadLog -logFile playtest.log`. Collect the logs after.
 - [ ] Note the commit, map and number of players.
@@ -26,6 +27,7 @@
 **Hitches and network**
 - Rubber-banding, snaps, stalls (write the time).
 - Joining, the load screen, leaving, a lost connection.
+- Late join: one tester searches 30 s after the others, while the lobby waits; they must land in the same lobby (worked 12 Dec with test clients).
 - Server load: `[Load]` lines (`Tools/Edgegap/fetch-logs.ps1`): ticks/s, sim % of the tick budget, worst frame, hitches. The server has 0.5 vCPU.
 
 **Map flow**
@@ -39,5 +41,6 @@
 ## After
 
 - [ ] Top 3 problems, top 3 good things.
-- [ ] Decide: bots next, or Capture the Nuke (owner).
+- [ ] Server log has `[Progress] Match end: N player record(s) sent to Cloud Save`.
+- [ ] Decide: open Capture the Nuke to players, or not yet (owner).
 - [ ] Check the Edgegap dashboard: no deployment left running (stop it by hand if one is).
