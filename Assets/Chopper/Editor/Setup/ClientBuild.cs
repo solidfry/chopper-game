@@ -12,7 +12,8 @@ namespace Chopper.Editor.Setup
     /// content only for the active platform). The result is in the console and in <see cref="ResultFile"/>.
     /// Test windows on one PC (each needs its own <c>-profile</c>, so each is a different player):
     /// <c>AirwingNitro.exe -profile p2 -bot -autoMatch -loadLog -logFile p2.log -screen-width 960 -screen-height 540 -screen-fullscreen 0</c>.
-    /// <c>-join IP:PORT</c> instead of <c>-autoMatch</c> goes straight to one server.
+    /// <c>-join IP:PORT</c> instead of <c>-autoMatch</c> goes straight to one server. With <c>-autoMatch</c>,
+    /// <c>-mode ctn</c> (a mode id of the GameModeCatalog) picks the queue; the saved choice does not change.
     /// </summary>
     internal static class ClientBuild
     {

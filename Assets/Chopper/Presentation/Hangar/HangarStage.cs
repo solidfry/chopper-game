@@ -1183,6 +1183,13 @@ namespace Chopper.Presentation.Hangar
         }
 
         /// <summary>Online: matchmaker ticket → Edgegap server → client-only worlds connect to it → the match scene.</summary>
+        /// <summary>Test windows: <c>-autoMatch -mode ctn</c> picks the mode (its id) without changing the saved choice.</summary>
+        private static string TestMode()
+        {
+            var mode = ServerArgs.Flag("-autoMatch") ? ServerArgs.String("-mode") : null;
+            return string.IsNullOrEmpty(mode) ? null : mode;
+        }
+
         private async UniTaskVoid FindMatchAsync()
         {
             if (_matchmaking == null)
@@ -1196,7 +1203,7 @@ namespace Chopper.Presentation.Hangar
             var modules = new List<ushort>();
             foreach (var module in _model.Fitted) modules.Add(module != null ? module.Id : (ushort)0);
             // The mode picked on the home screen's PLAY page picks the queue; without one, the hangar's default queue.
-            var mode = _context.Config.Modes != null ? _context.Config.Modes.Resolve(_context.LoadoutChoices.MatchMode) : null;
+            var mode = _context.Config.Modes != null ? _context.Config.Modes.Resolve(TestMode() ?? _context.LoadoutChoices.MatchMode) : null;
             var queue = GameModeCatalog.QueueOf(mode, _settings.MatchQueue);
             var modeSuffix = mode != null && !string.IsNullOrEmpty(mode.DisplayName) ? " // " + mode.DisplayName.ToUpperInvariant() : "";
             var request = new MatchRequest(queue, _model.Chassis.Id, modules, _model.Pilots.SelectedId, PartyTicketPlayers());
