@@ -73,15 +73,18 @@ namespace Chopper.Simulation.Session
 
     /// <summary>
     /// A dedicated server bakes the bots' navigation grid just after the map loads, which stops it once for 2-4 s. A player
-    /// who is in the game at that moment gets a clock jump ("Large serverTick prediction error"), so joins wait for the grid.
+    /// who joins then, or while the server catches up just after it, gets a clock jump ("Large serverTick prediction
+    /// error"), so joins wait for the grid and then for <see cref="SettleSeconds"/> of normal running.
     /// </summary>
     public static class JoinHold
     {
         /// <summary>Longest wait, s (server time): a map without a grid must still let players in.</summary>
         public const double MaxSeconds = 10.0;
+        /// <summary>Normal running after the grid is ready, s (server time).</summary>
+        public const double SettleSeconds = 2.0;
 
-        public static bool Waits(bool dedicated, bool botsAllowed, bool gridReady, double waited) =>
-            dedicated && botsAllowed && !gridReady && waited < MaxSeconds;
+        public static bool Waits(bool dedicated, bool botsAllowed, bool gridReady, double sinceGrid, double waited) =>
+            dedicated && botsAllowed && (!gridReady || sinceGrid < SettleSeconds) && waited < MaxSeconds;
     }
 
     /// <summary>
@@ -94,23 +97,30 @@ namespace Chopper.Simulation.Session
     {
         private bool _dedicated;
         private double _firstRequest;
+        private double _gridSince;
 
         // Not Burst: it reads Application.
         public void OnCreate(ref SystemState state)
         {
             _dedicated = UnityEngine.Application.isBatchMode;
             _firstRequest = -1.0;
+            _gridSince = -1.0;
             state.RequireForUpdate<ChopperSpawner>();
-            state.RequireForUpdate(SystemAPI.QueryBuilder().WithAll<GoInGameRequest, ReceiveRpcCommandRequest>().Build());
         }
 
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
             var now = SystemAPI.Time.ElapsedTime;
+            // Seen every tick, also before anyone asks: the settle time starts when the grid is ready.
+            var gridReady = SystemAPI.HasSingleton<Bots.NavGrid>();
+            if (!gridReady) _gridSince = -1.0;
+            else if (_gridSince < 0.0) _gridSince = now;
+            if (SystemAPI.QueryBuilder().WithAll<GoInGameRequest, ReceiveRpcCommandRequest>().Build().IsEmpty) return;
+
             if (_firstRequest < 0.0) _firstRequest = now;
             var botsAllowed = SystemAPI.TryGetSingleton<Bots.BotFillRules>(out var fill) && fill.MaxBots > 0;
-            if (JoinHold.Waits(_dedicated, botsAllowed, SystemAPI.HasSingleton<Bots.NavGrid>(), now - _firstRequest))
+            if (JoinHold.Waits(_dedicated, botsAllowed, gridReady, now - _gridSince, now - _firstRequest))
             {
                 // Kept for a later tick: no "RPC not handled" warning.
                 foreach (var waiting in SystemAPI.Query<RefRW<ReceiveRpcCommandRequest>>().WithAll<GoInGameRequest>())
