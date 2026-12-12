@@ -4,8 +4,8 @@
 #   ./Tools/MpTest/local-match.ps1                                  # 2 clients + 8 bots, Capture the Nuke, City04, 5 min
 #   ./Tools/MpTest/local-match.ps1 -Server 0.1.10 -Minutes 11       # a released image, a full match
 # The tick error at the join ("Large serverTick prediction error"): the clients must wait for the server to start.
-#   ./Tools/MpTest/local-match.ps1 -ClientsFirst -Minutes 1 -Server 0.1.10   # before the fix: errors expected
-#   ./Tools/MpTest/local-match.ps1 -ClientsFirst -Minutes 1                  # Builds/LinuxServer
+#   ./Tools/MpTest/local-match.ps1 -ClientsFirst -Hidden -DelayMs 25 -Minutes 0.5 -Server 0.1.10   # before the fix
+#   ./Tools/MpTest/local-match.ps1 -ClientsFirst -Hidden -DelayMs 25 -Minutes 0.5                  # Builds/LinuxServer
 # Logs: Logs/mptest/<time>/. The server's log is read with Tools/MatchLogs/summarize.py.
 param(
     [ValidateRange(1, 8)][int]$Clients = 2,
@@ -19,8 +19,14 @@ param(
     # Start the clients first and the server after ClientLead seconds.
     [switch]$ClientsFirst,
     [int]$ClientLead = 40,
-    # Memory one client commits (measured 3-4 GB) and what must stay free for the rest of the PC.
-    [double]$ClientGB = 4,
+    # Clients without a window (-batchmode): nothing opens on the desktop.
+    [switch]$Hidden,
+    # Wait in the lobby first, as online (2 min); else the match starts at once.
+    [switch]$Lobby,
+    # Extra round trip, ms (udp-delay.py): 25 makes it about as far as Edgegap (40 ms).
+    [int]$DelayMs = 0,
+    # Memory one client commits (measured 3-4 GB; hidden 1.6 GB) and what must stay free for the rest of the PC.
+    [double]$ClientGB = $(if ($Hidden) { 2.5 } else { 4 }),
     [double]$SpareGB = 4,
     # Only check that everything is there; start nothing.
     [switch]$Check,
@@ -33,6 +39,8 @@ $exe = Join-Path $root 'Builds\Windows\AirwingNitro.exe'
 $linux = Join-Path $root 'Builds\LinuxServer'
 $name = 'airwing-mptest'
 $port = 7979
+$joinPort = if ($DelayMs -gt 0) { 7980 } else { $port }
+$relay = $null
 
 # 1. Checks.
 $problems = @()
@@ -62,7 +70,7 @@ function Start-Server {
     }
     # The worker count is also in the image since 0.1.9; given twice it does no harm.
     docker run -d --name $name --cpus $Cpus -p "${port}:7979/udp" @mount "${Registry}:$tag" -mode $Mode -map $Map -bots $Bots `
-        -lobby 0 -idleStart 300 -idleEmpty 60 -job-worker-count 1 | Out-Null
+        -lobby $(if ($Lobby) { 1 } else { 0 }) -idleStart 300 -idleEmpty 60 -job-worker-count 1 | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'the server did not start' }
     Write-Host "$(Get-Date -Format T) server started ($Server)"
 }
@@ -71,8 +79,9 @@ function Start-Clients {
     # Through a scheduled task: started from a background session the game has no desktop and hangs at the first frame.
     $bat = Join-Path $logs 'clients.bat'
     $lines = @('@echo off')
+    $window = if ($Hidden) { '-batchmode' } else { '-screen-fullscreen 0 -screen-width 960 -screen-height 540' }
     foreach ($i in 1..$Clients) {
-        $lines += "start `"`" `"$exe`" -join 127.0.0.1:$port -bot -loadLog -profile p$i -screen-fullscreen 0 -screen-width 960 -screen-height 540 -logFile `"$logs\c$i.log`""
+        $lines += "start /b `"`" `"$exe`" -join 127.0.0.1:$joinPort -bot -loadLog -profile p$i $window -logFile `"$logs\c$i.log`""
         $lines += 'timeout /t 3 /nobreak >nul'
     }
     [IO.File]::WriteAllLines($bat, $lines)
@@ -90,6 +99,11 @@ function Get-MyClients { Get-CimInstance Win32_Process -Filter "Name='AirwingNit
 
 # 2. Run.
 try {
+    if ($DelayMs -gt 0) {
+        $relay = Start-Process python -ArgumentList "`"$PSScriptRoot\udp-delay.py`" $joinPort $port $DelayMs" -PassThru -WindowStyle Hidden
+        Start-Sleep 1
+        if ($relay.HasExited) { throw 'the delay relay did not start (python, port 7980?)' }
+    }
     if ($ClientsFirst) { Start-Clients; Start-Sleep $ClientLead; Start-Server }
     else { Start-Server; Start-Sleep 25; Start-Clients }
     $end = (Get-Date).AddMinutes($Minutes)
@@ -112,6 +126,7 @@ finally {
         docker rm -f $name | Out-Null
     }
     Get-MyClients | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+    if ($relay -and -not $relay.HasExited) { Stop-Process -Id $relay.Id -Force }
 }
 
 # 3. Result.
@@ -123,6 +138,7 @@ if (Test-Path $serverLog) {
 foreach ($i in 1..$Clients) {
     $log = Join-Path $logs "c$i.log"
     if (-not (Test-Path $log)) { Write-Warning "client $i wrote no log"; continue }
-    Write-Host "client ${i}: tick errors $(@(Select-String $log -Pattern 'Large serverTick').Count), exceptions $(@(Select-String $log -Pattern $exception).Count)"
+    $rtt = (Select-String $log -Pattern 'RTT (\d+) ms' | Select-Object -Last 1).Matches.Groups[1].Value
+    Write-Host "client ${i}: RTT $rtt ms, tick errors $(@(Select-String $log -Pattern 'Large serverTick').Count), exceptions $(@(Select-String $log -Pattern $exception).Count)"
 }
 Write-Host "logs: $logs"
