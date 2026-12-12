@@ -133,6 +133,12 @@
   margin: 0 0 8px 0;
 }
 
+/* Short labels: the box needs the width for "CAPTURE THE NUKE". */
+.custom-host__field > .unity-base-field__label {
+  width: 80px;
+  min-width: 80px;
+}
+
 .custom-host__hint {
   flex-grow: 1;
   margin: 8px 0 12px 0;

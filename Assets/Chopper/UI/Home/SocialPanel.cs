@@ -142,7 +142,7 @@ namespace Chopper.UI.Home
             var seat = new VisualElement { pickingMode = PickingMode.Ignore };
             seat.AddToClassList("home-social__member");
             seat.Add(Picture(member.SteamId, member.Name, "online"));
-            seat.Add(Text(member.IsLocal ? "YOU" : Name(member.Name), "home-social__member-name", "chopper-title"));
+            seat.Add(Text(member.IsLocal ? "YOU" : Name(member.Name), "home-social__member-name", "chopper-body"));
             seat.Add(Text(member.IsLeader ? "LEADER" : " ", "home-social__member-tag", "chopper-title"));
             return seat;
         }
@@ -153,7 +153,7 @@ namespace Chopper.UI.Home
             seat.AddToClassList("home-social__member");
             seat.AddToClassList("home-social__member--open");
             seat.Add(Picture(0, "+", null));
-            seat.Add(Text("OPEN", "home-social__member-name", "chopper-title"));
+            seat.Add(Text("OPEN", "home-social__member-name", "chopper-body"));
             seat.Add(Text(" ", "home-social__member-tag", "chopper-title"));
             return seat;
         }
@@ -237,8 +237,8 @@ namespace Chopper.UI.Home
             row.Add(Picture(steamId, name, kind));
             var text = new VisualElement { pickingMode = PickingMode.Ignore };
             text.AddToClassList("home-social__text");
-            text.Add(Text(Name(name), "home-social__name", "chopper-title"));
-            var statusLabel = Text(status, StatusClass, "chopper-title");
+            text.Add(Text(Name(name), "home-social__name", "chopper-body"));
+            var statusLabel = Text(status, StatusClass, "chopper-body");
             if (kind != null) statusLabel.AddToClassList(StatusClass + "--" + kind);
             text.Add(statusLabel);
             row.Add(text);

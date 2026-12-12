@@ -1,17 +1,18 @@
 /* Player profile page (Home.uxml, page-profile; ProfilePage.cs). Palette roles from ChopperTheme.uss: kills green,
    deaths red, score and ratio yellow; awards glory green, funny pink, shame red; locked items dim. */
 
-/* Bottom line of the card: the hangar chassis (maker mark, name) on the left, VIEW PROFILE on the right. */
+/* Bottom line of the card: the hangar chassis (maker mark, name), as large as the pilot name (owner, 13 Dec).
+   VIEW PROFILE sits in the top right corner, so a long chassis name has the full width. */
 .home-profile__foot {
   flex-direction: row;
   align-items: center;
-  padding-top: 8px;
+  padding-top: 6px;
 }
 
 .home-profile__mark {
-  width: 16px;
-  height: 16px;
-  margin-right: 6px;
+  width: 38px;
+  height: 38px;
+  margin-right: 10px;
   flex-shrink: 0;
   -unity-background-scale-mode: scale-to-fit;
 }
@@ -22,8 +23,8 @@
   min-width: 0;
   margin: 0;
   padding: 0;
-  font-size: 10px;
-  letter-spacing: 3px;
+  font-size: 20px;
+  letter-spacing: 2px;
   color: var(--chopper-text);
   white-space: nowrap;
   overflow: hidden;
@@ -31,7 +32,12 @@
   -unity-text-align: middle-left;
 }
 
-.home-profile__open {
+.home-profile__text > .home-profile__open {
+  position: absolute;
+  right: 0;
+  top: 7px;
+  overflow: visible;
+  text-overflow: clip;
   font-size: 10px;
   letter-spacing: 4px;
   color: rgba(255, 255, 255, 0.3);
@@ -40,8 +46,8 @@
   flex-shrink: 0;
 }
 
-.home-profile:hover .home-profile__open,
-.home-profile:focus .home-profile__open {
+.home-profile:hover > .home-profile__text > .home-profile__open,
+.home-profile:focus > .home-profile__text > .home-profile__open {
   color: var(--chopper-green);
 }
 
