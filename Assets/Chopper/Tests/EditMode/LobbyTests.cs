@@ -1,6 +1,7 @@
 using Chopper.Simulation.Match;
 using NUnit.Framework;
 using Unity.Collections;
+using Unity.Entities;
 
 namespace Chopper.Tests
 {
@@ -122,6 +123,27 @@ namespace Chopper.Tests
             var started = LobbyClock.StepCustom(held, true, rules, 1f);
             Assert.AreEqual(rules.FullCountdownSeconds - 1f, started, 1e-4f, "START cuts to the short countdown");
             Assert.Less(LobbyClock.StepCustom(0.5f, true, rules, 1f), 0f, "then the match starts");
+        }
+
+        [Test]
+        public void CustomLobby_StaysCustomAfterStart_SoTheBotFillLeavesTheBotsAlone()
+        {
+            using var world = new World("custom lobby test");
+            var entities = world.EntityManager;
+            entities.AddComponentData(entities.CreateEntity(), new CustomLobby { Mode = MatchMode.CaptureTheNuke, Started = true, CreatorNetworkId = 1 });
+            var system = world.CreateSystem<MatchScoreSystem>();
+            using var query = entities.CreateEntityQuery(ComponentType.ReadOnly<MatchState>());
+            for (var second = 1; second <= 30; second++)
+            {
+                world.SetTime(new Unity.Core.TimeData(second, 1f));
+                system.Update(world.Unmanaged);
+                if (second == 1) Assert.AreEqual(MatchPhase.Lobby, query.GetSingleton<MatchState>().Phase);
+            }
+            var match = query.GetSingleton<MatchState>();
+            Assert.AreEqual(MatchPhase.InProgress, match.Phase);
+            Assert.AreEqual(MatchMode.CaptureTheNuke, match.Mode);
+            Assert.IsTrue(match.Custom);
+            Assert.AreEqual(1, match.CreatorNetworkId);
         }
     }
 }

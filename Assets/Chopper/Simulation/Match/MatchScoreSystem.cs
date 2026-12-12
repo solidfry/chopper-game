@@ -257,6 +257,9 @@ namespace Chopper.Simulation.Match
                 TimeRemaining = rules.TimeLimit,
                 Mode = match.Mode,
                 TeamScores = TeamRules.Zeros(teamCount),
+                // Stays a custom game after START: else the automatic bot fill changes the bots the creator chose.
+                Custom = match.Custom,
+                CreatorNetworkId = match.CreatorNetworkId,
             };
             for (var team = 1; team <= teamCount; team++)
                 Broadcast(ecb, new TeamScoreRpc { Team = (byte)team, Score = 0 });
