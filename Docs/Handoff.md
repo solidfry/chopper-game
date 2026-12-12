@@ -168,8 +168,8 @@ Solved and removed from this table: CTN bots never finishing a round (28 Nov run
 ## 6. Next steps (recommended order)
 
 **Now (13 Dec):**
-1. Owner: open Capture the Nuke to players (`Available` in `GameModeCatalog`; then a new client build). The full live match passed (row of 13 Dec).
-2. Owner: custom game with a second PC; playtest with people.
+1. Capture the Nuke is open to players (owner, 13 Dec; `bc92c2ee`). Client built (0 errors) and checked against server `0.1.11` on one PC. Not checked: choosing the mode by hand on the Home screen and in Custom Games.
+2. Owner: custom game with a second PC; playtest with people (send the new zip; older clients show the mode as OFFLINE).
 3. Join tick errors: watch the next live matches with normal game windows (client log, "Large serverTick"). `0.1.11` had none in one match with hidden clients; that is not proof.
 
 **Owner decision, 19 Nov night.** The first real playtest is not high priority now. Do these four:
@@ -238,7 +238,7 @@ Solved and removed from this table: CTN bots never finishing a round (28 Nov run
 8. **Progression (Phase 5):** steps 1-4 built and compiled; steps 1-3 played 17 Nov (gate, results bars, XP saved once). Step 4 (Cloud Save write) needs the Edgegap server account (see section 5). Still open: Cloud Code grants, Cloud Save, unlocks, leaderboards, Steam achievements and Steam names in feed and scoreboard (`MatchHudModel.PlayerName` is the hook).
 9. **Any time:** port old menus to UI Toolkit and delete `Assets/Scripts`; export `.blend` models to `.fbx`; delete or rebuild old scenes; city maps (CityForge, plan 7a2, see history).
 
-**Later (not high priority): first real playtest.** 2-4 people on client builds, on a city map, through Edgegap. Client zip `Builds/AirwingNitro_Windows_a2631782.zip` (12 Dec; every file in it reads without errors; not started from the zip yet). Server: image `0.1.11` on Edgegap version `0.1.3` (`release.ps1 -Version <new> -InPlace 0.1.3`; rebuild and repoint after each protocol change). Server log: `LoadLogSystem` `[Load]` lines; read with `Tools/Edgegap/fetch-logs.ps1 -Watch 60`. Checklist: `Docs/PlaytestChecklist.md`. Old full block: history file.
+**Later (not high priority): first real playtest.** 2-4 people on client builds, on a city map, through Edgegap. Client zip `Builds/AirwingNitro_Windows_bc92c2ee.zip` (13 Dec; every file in it reads without errors; not started from the zip yet). Server: image `0.1.11` on Edgegap version `0.1.3` (`release.ps1 -Version <new> -InPlace 0.1.3`; rebuild and repoint after each protocol change). Server log: `LoadLogSystem` `[Load]` lines; read with `Tools/Edgegap/fetch-logs.ps1 -Watch 60`. Checklist: `Docs/PlaytestChecklist.md`. Old full block: history file.
 
 Older note (29 Oct): owner TODOs for the damage model and death break-up are in plan section 7d. Feel tuning, match-end, lobby and server list screens from Figma are the backlog there.
 
