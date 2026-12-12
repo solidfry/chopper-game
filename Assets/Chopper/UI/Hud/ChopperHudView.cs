@@ -73,6 +73,8 @@ namespace Chopper.UI.Hud
         /// <summary>Lock bracket size in pixels: wide when the lock starts, tight when locked.</summary>
         private const float LockStartSize = 140f;
         private const float LockEndSize = 56f;
+        /// <summary>The square on a target too low to lock: smaller than the locked one, it is only a note.</summary>
+        private const float LockLowSize = 28f;
         /// <summary>
         /// How fast the drawn lock size follows the lock progress (per second). The progress comes from the server in
         /// network steps; easing hides them (owner, 3 Dec: the lock box size change was jittery).
@@ -604,6 +606,12 @@ namespace Chopper.UI.Hud
             if (!_model.LockVisible)
             {
                 _lockShown = -1f;
+                return;
+            }
+            if (_model.LockTooLow)
+            {
+                _lockShown = -1f; // a lock that starts from here starts wide
+                _lockBox.size = LockLowSize;
                 return;
             }
             var target = _model.LockProgress;

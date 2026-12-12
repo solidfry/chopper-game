@@ -57,7 +57,7 @@ namespace Chopper.Presentation.Hud
         [SerializeField] private bool enemyLocking;
         [SerializeField] private bool missileInbound;
         [SerializeField, Tooltip("Your seeker locks a target in front (brackets close in, then LOCK).")] private bool seekerLock = true;
-        [SerializeField, Tooltip("The target is under the lock floor: a red cross, TOO LOW, no lock.")] private bool lockTooLow;
+        [SerializeField, Tooltip("The target is under the lock floor: a small grey cross, TOO LOW, no lock.")] private bool lockTooLow;
         [SerializeField, Range(0, 8)] private int radarContacts = 4;
 
         [Header("Match")]

@@ -1177,15 +1177,18 @@
   opacity: 1;
 }
 
-/* Target under the lock floor (Combat.LockFloor): a cross, no lock. */
+/* Target under the lock floor (Combat.LockFloor): a small grey cross, no lock. Quieter and smaller than the locked
+   square (owner, 12 Dec); its size is LockLowSize in ChopperHudView. */
 .hud-lock--low {
-  --lock-colour: var(--chopper-red);
+  --lock-colour: var(--chopper-grey);
+  --lock-width: 1.5;
   --lock-cross: 1;
-  opacity: 0.85;
+  opacity: 0.8;
 }
 
 .hud-lock--low .hud-lock__label {
-  color: var(--chopper-red);
+  color: var(--chopper-grey);
+  font-size: 10px;
   opacity: 1;
 }
 

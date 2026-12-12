@@ -42,6 +42,10 @@ namespace Chopper.UI.Hud
         /// <summary>Space between the square and the children (the LOCK label), which ride just under it.</summary>
         [UxmlAttribute] public float childGap { get; set; } = 6f;
 
+        /// <summary>Children stay at least this far under the centre: clear of the contact marker's range number, which a
+        /// small square (too low) does not cover.</summary>
+        [UxmlAttribute] public float childMinOffset { get; set; } = 34f;
+
         public LockBox()
         {
             pickingMode = PickingMode.Ignore;
@@ -53,7 +57,7 @@ namespace Chopper.UI.Hud
         /// <summary>Children sit at the centre in USS (<c>top: 50%</c>); this moves them under the square, without layout.</summary>
         private void PlaceChildren()
         {
-            var below = _size * 0.5f + childGap;
+            var below = Mathf.Max(_size * 0.5f + childGap, childMinOffset);
             foreach (var child in Children()) child.style.translate = new Translate(0f, below);
         }
 
