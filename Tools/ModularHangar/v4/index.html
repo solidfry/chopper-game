@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rotorlab · Modular Hangar IV</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 54 36" aria-hidden="true"><path d="M1 3h51L33 33H22l14-21H7zm0 13h28l-6 9H7z"/></svg>ROTOR<span>LAB</span></div>
+  <nav><button class="active" id="assembly" data-icon="parts">Assembly</button><button id="library" data-icon="folder">My builds <small id="count"></small></button></nav>
+  <div class="actions"><button id="random" data-icon="shuffle">Randomize</button><button id="save" class="primary" data-icon="save">Save build</button></div>
+</header>
+<main>
+  <aside class="rack">
+    <h2>Components <small>8 / 8</small></h2>
+    <div id="slots"></div>
+  </aside>
+  <section id="stage" aria-label="Interactive helicopter. Drag to orbit; use the view buttons for fixed angles.">
+    <div id="viewport"></div>
+    <div class="heading">
+      <div><div class="eyebrow" id="maker"></div><h1 id="title"></h1></div>
+      <div class="stage-actions"><button id="livery-open" type="button" aria-expanded="false" aria-controls="livery-panel">Livery</button><button id="explode" data-icon="explode" aria-pressed="false">Exploded view</button></div>
+    </div>
+    <div id="paint"><span class="eyebrow">Accent</span></div>
+    <div class="toolbar">
+      <div id="views">
+        <button data-view="Orbit" data-icon="cube" class="current">Orbit</button>
+        <button data-view="Side">Side</button>
+        <button data-view="Front">Front</button>
+        <button data-view="Top">Top</button>
+      </div>
+      <div class="tools">
+        <button id="minus" data-icon="minus" title="Zoom out" aria-label="Zoom out"></button>
+        <button id="plus" data-icon="plus" title="Zoom in" aria-label="Zoom in"></button>
+        <button id="reset" data-icon="reset" title="Reset view" aria-label="Reset view"></button>
+      </div>
+    </div>
+  </section>
+  <aside class="inspector">
+    <section id="livery-panel" class="livery-panel" aria-labelledby="livery-title" hidden></section>
+    <section class="details">
+      <h2 id="category"></h2>
+      <div id="choices"></div>
+      <div id="ability"></div>
+      <p id="desc"></p>
+    </section>
+    <section class="performance" title="Hover over a component option to preview how it changes these stats.">
+      <h2>Build stats <small> / 100</small></h2>
+      <div id="stats"></div>
+    </section>
+  </aside>
+</main>
+<dialog id="modal"><button id="close" data-icon="close" aria-label="Close"></button><div id="content"></div></dialog>
+<div id="notice" role="status"></div>
+<script src="hangar.js"></script>
+</body></html>

@@ -1,0 +1,500 @@
+{
+  "interface": "M2",
+  "schemaVersion": 5,
+  "classId": "gunship",
+  "stats": [
+    "Speed",
+    "Agility",
+    "Armor",
+    "Lift"
+  ],
+  "slots": [
+    {
+      "id": "core",
+      "name": "Chassis",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "lance",
+          "brand": "Arcus",
+          "name": "Lance",
+          "stats": [
+            34,
+            40,
+            15,
+            25
+          ],
+          "ability": "Slipstream",
+          "description": "A light frame with a tight turn radius. Boost recharges 20% faster."
+        },
+        {
+          "id": "thirdrail",
+          "brand": "Switchyard",
+          "name": "Third Rail",
+          "stats": [
+            20,
+            16,
+            42,
+            38
+          ],
+          "ability": "Fortify",
+          "description": "Heavy plating trades agility for protection. Take 15% less damage while hovering."
+        }
+      ]
+    },
+    {
+      "id": "cab",
+      "name": "Cockpit",
+      "mount": [
+        -0.54,
+        0,
+        0
+      ],
+      "explode": [
+        -1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "tandem",
+          "brand": "Arcus",
+          "name": "Tandem",
+          "stats": [
+            7,
+            7,
+            2,
+            3
+          ],
+          "description": "A tapered canopy with a wide field of view and low drag."
+        },
+        {
+          "id": "visor",
+          "brand": "Switchyard",
+          "name": "Mk III Visor",
+          "stats": [
+            2,
+            2,
+            12,
+            2
+          ],
+          "description": "Reinforced cab with a split visor and extra chin armor."
+        }
+      ]
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor block",
+      "mount": [
+        0,
+        0,
+        1.045
+      ],
+      "explode": [
+        0,
+        0,
+        1.26
+      ],
+      "parts": [
+        {
+          "id": "coaxial",
+          "brand": "Arcus",
+          "name": "Duplex",
+          "stats": [
+            8,
+            9,
+            1,
+            9
+          ],
+          "description": "Two coaxial four-blade rotors with a sculpted centre fairing."
+        },
+        {
+          "id": "bearing",
+          "brand": "Switchyard",
+          "name": "Gantry",
+          "stats": [
+            3,
+            2,
+            4,
+            17
+          ],
+          "description": "A four-blade rotor with a heavy hub increases lift."
+        },
+        {
+          "id": "trio",
+          "brand": "Arcus",
+          "name": "Trio",
+          "stats": [
+            11,
+            11,
+            0,
+            5
+          ],
+          "description": "A low three-blade rotor trades lifting capacity for fast turns."
+        },
+        {
+          "id": "mill",
+          "brand": "Switchyard",
+          "name": "Mill",
+          "stats": [
+            1,
+            1,
+            5,
+            19
+          ],
+          "description": "Six broad blades and a tall capped hub maximise lift."
+        }
+      ]
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "mount": [
+        2.64,
+        0,
+        0
+      ],
+      "explode": [
+        1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "pusher",
+          "brand": "Arcus",
+          "name": "Slipfin",
+          "stats": [
+            5,
+            10,
+            3,
+            4
+          ],
+          "description": "A long, two-tone boom with a swept dorsal fin and ducted pusher."
+        },
+        {
+          "id": "duct",
+          "brand": "Switchyard",
+          "name": "Fenestron",
+          "stats": [
+            8,
+            3,
+            6,
+            6
+          ],
+          "description": "A faceted circular housing protects the six-blade tail fan."
+        }
+      ]
+    },
+    {
+      "id": "wings",
+      "name": "Side wings",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.85,
+        -0.45
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "foil",
+          "brand": "Arcus",
+          "name": "Glider",
+          "stats": [
+            8,
+            6,
+            2,
+            4
+          ],
+          "description": "Slim swept wings keep the profile narrow at speed."
+        },
+        {
+          "id": "armour",
+          "brand": "Switchyard",
+          "name": "Shoulders",
+          "stats": [
+            2,
+            2,
+            8,
+            10
+          ],
+          "description": "Long, armoured shoulder sponsons with service shutters and flush lower rails."
+        },
+        {
+          "id": "kite",
+          "brand": "Arcus",
+          "name": "Kite",
+          "stats": [
+            10,
+            4,
+            1,
+            7
+          ],
+          "description": "Long swept wings with upturned tips favour speed and lift."
+        },
+        {
+          "id": "cleat",
+          "brand": "Switchyard",
+          "name": "Cleat",
+          "stats": [
+            3,
+            7,
+            6,
+            3
+          ],
+          "description": "Short, plated wings keep the span compact for tight turns."
+        }
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "Boosters",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "cowling",
+          "brand": "Arcus",
+          "name": "Cowl",
+          "stats": [
+            13,
+            5,
+            1,
+            4
+          ],
+          "description": "Streamlined twin turbines deliver high forward thrust."
+        },
+        {
+          "id": "intake",
+          "brand": "Switchyard",
+          "name": "Ram Air",
+          "stats": [
+            7,
+            2,
+            7,
+            11
+          ],
+          "description": "Heavy-duty enclosed fans for lifting larger loads."
+        },
+        {
+          "id": "ribbon",
+          "brand": "Arcus",
+          "name": "Ribbon",
+          "stats": [
+            15,
+            3,
+            0,
+            2
+          ],
+          "description": "Low oval intakes and tapered fairings favour straight-line speed."
+        },
+        {
+          "id": "twin",
+          "brand": "Switchyard",
+          "name": "Twin Stack",
+          "stats": [
+            4,
+            1,
+            5,
+            13
+          ],
+          "description": "Paired turbine drums feed each outlet for more lift at low speed."
+        }
+      ]
+    },
+    {
+      "id": "vent",
+      "name": "Exhausts",
+      "mount": [
+        2.21,
+        0,
+        0.602
+      ],
+      "explode": [
+        0.96,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "flute",
+          "brand": "Arcus",
+          "name": "Flute",
+          "stats": [
+            8,
+            3,
+            1,
+            4
+          ],
+          "description": "Light circular nozzles improve top speed."
+        },
+        {
+          "id": "louvre",
+          "brand": "Switchyard",
+          "name": "Louvre",
+          "stats": [
+            3,
+            8,
+            4,
+            3
+          ],
+          "description": "Boxed vectoring outlets improve low-speed control."
+        }
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "Landing gear",
+      "mount": [
+        0,
+        0,
+        -0.4
+      ],
+      "explode": [
+        0,
+        0,
+        -1.05
+      ],
+      "parts": [
+        {
+          "id": "lightgear",
+          "brand": "Arcus",
+          "name": "Spindle",
+          "stats": [
+            4,
+            6,
+            1,
+            5
+          ],
+          "description": "Narrow paired mains and a slender trailing wheel keep the stance light."
+        },
+        {
+          "id": "fieldgear",
+          "brand": "Switchyard",
+          "name": "Outrigger",
+          "stats": [
+            2,
+            1,
+            9,
+            3
+          ],
+          "description": "Widely spaced main wheels and a faired tail fork for a planted stance."
+        },
+        {
+          "id": "reeds",
+          "brand": "Arcus",
+          "name": "Reed skids",
+          "stats": [
+            5,
+            8,
+            0,
+            2
+          ],
+          "description": "Slim swept struts and curved runners favour quick turns over protection.",
+          "parents": [
+            "cab",
+            "core"
+          ]
+        },
+        {
+          "id": "trestle",
+          "brand": "Switchyard",
+          "name": "Trestle skids",
+          "stats": [
+            0,
+            2,
+            11,
+            6
+          ],
+          "description": "A wide stance and reinforced shoes add protection at the cost of speed.",
+          "parents": [
+            "cab",
+            "core"
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lance",
+      "build": {
+        "core": "lance",
+        "cab": "tandem",
+        "rotor": "coaxial",
+        "tail": "pusher",
+        "wings": "foil",
+        "boost": "cowling",
+        "vent": "flute",
+        "gear": "lightgear"
+      },
+      "group": "Factory"
+    },
+    {
+      "name": "Third Rail",
+      "build": {
+        "core": "thirdrail",
+        "cab": "visor",
+        "rotor": "bearing",
+        "tail": "duct",
+        "wings": "armour",
+        "boost": "intake",
+        "vent": "louvre",
+        "gear": "fieldgear"
+      },
+      "group": "Factory"
+    },
+    {
+      "name": "Swift",
+      "build": {
+        "core": "lance",
+        "cab": "tandem",
+        "rotor": "trio",
+        "tail": "pusher",
+        "wings": "kite",
+        "boost": "ribbon",
+        "vent": "flute",
+        "gear": "reeds"
+      },
+      "group": "Skid builds"
+    },
+    {
+      "name": "Hauler",
+      "build": {
+        "core": "thirdrail",
+        "cab": "visor",
+        "rotor": "mill",
+        "tail": "duct",
+        "wings": "cleat",
+        "boost": "twin",
+        "vent": "louvre",
+        "gear": "trestle"
+      },
+      "group": "Skid builds"
+    }
+  ]
+}

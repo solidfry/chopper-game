@@ -1,0 +1,145 @@
+import * as T from "three";
+import {GLTFLoader} from "three/examples/jsm/loaders/GLTFLoader.js";
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const catalog=JSON.parse(readFileSync(new URL("./catalog.json",import.meta.url)));
+const manifest=JSON.parse(readFileSync(new URL("./manifest.json",import.meta.url)));
+const {slots,stats,parts}=manifest;
+const ids=new Set();
+const loader=new GLTFLoader();
+for(const s of slots){
+  assert(!ids.has(s.id));ids.add(s.id);
+  const [x,y,z]=s.mount;
+  assert(s.mount.every(Number.isFinite));
+  assert.deepEqual(s.mountUnity.map(v=>v||0),[y,z,-x].map(v=>v||0));
+  assert.deepEqual(s.mountGltf.map(v=>v||0),[x,z,-y].map(v=>v||0));
+  const source=catalog.slots.find(a=>a.id===s.id);
+  for(const k of Object.keys(source))assert.deepEqual(s[k],source[k]);
+  for(const part of s.parts){
+    assert(/^[a-z0-9]+$/.test(part.id)&&!ids.has(part.id));
+    ids.add(part.id);
+    assert.equal(part.stats.length,stats.length);
+    const record=parts.find(p=>p.id===part.id);
+    assert.equal(record.slot,s.id);
+    const data=readFileSync(new URL(record.asset,import.meta.url));
+    const {scene}=await loader.parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),"");
+    let triangles=0;
+    scene.traverse(o=>{
+      if(!o.isMesh)return;
+      const g=o.geometry;
+      for(const k of ["position","normal","uv","color"])assert(g.attributes[k].array.every(Number.isFinite));
+      assert(g.index.array.every(i=>i<g.attributes.position.count));
+      triangles+=g.index.count/3;
+    });
+    assert.equal(triangles*s.instances,record.triangles);
+    const pair=new T.Group();
+    pair.add(scene);
+    if(s.paired){
+      const mirror=scene.clone();
+      mirror.scale.z=-1;
+      pair.add(mirror);
+      const bounds=new T.Box3().setFromObject(pair);
+      assert(Math.abs(bounds.min.z+bounds.max.z)<1e-5);
+    }
+    assert.equal(pair.children.length,s.instances);
+    pair.position.fromArray(s.mountGltf);
+    const {min,max}=new T.Box3().setFromObject(pair,true);
+    for(const [edge,v] of [["min",[-max.z,min.y,-max.x]],["max",[-min.z,max.y,-min.x]]])
+      assert(record.boundsUnity[edge].every((t,i)=>Math.abs(t-v[i])<.00001));
+  }
+}
+let count=0;
+function combinations(i,totals){
+  if(i===slots.length){
+    assert(totals.every(n=>n>=0&&n<=100));
+    count++;
+    return;
+  }
+  for(const p of slots[i].parts)combinations(i+1,totals.map((x,k)=>x+p.stats[k]));
+}
+combinations(0,stats.map(()=>0));
+console.log(parts.length,"meshes and",count,"stat combinations checked");
+
+const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||"msedge",headless:true,
+  args:["--enable-unsafe-swiftshader","--use-angle=swiftshader"]});
+try {
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  const errors=[];
+  page.on("pageerror",e=>{console.error(e);errors.push(e.message)});
+  page.on("console",m=>{if(m.type()==="error")console.error(m.text())});
+  page.setDefaultTimeout(30000);
+  await page.goto(new URL("./index.html",import.meta.url).href);
+  const snap=async key=>{
+    await page.waitForTimeout(350);
+    await page.screenshot({path:join(tmpdir(),"gunship-v3-"+key+".jpg"),quality:88});
+  };
+  await page.waitForSelector("canvas");
+  await snap("orbit");
+  await page.locator(".rv-bar button").nth(1).click();
+  await snap("rail");
+  await page.locator(".rv-bar button").first().click();
+  const click=selector=>page.locator(selector).click();
+  const select=async (i,p)=>{
+    await page.locator(".slot").nth(i).click();
+    await page.locator(".option").nth(p).click();
+  };
+  const list=()=>page.locator(".slot strong").allTextContents();
+  for(let i=1;i<slots.length;i++)await select(i,1);
+  const before=await list();
+  await select(0,1);
+  assert.deepEqual((await list()).slice(1),before.slice(1));
+  assert.deepEqual(await list(),slots.map(s=>s.parts[1].name));
+  await click('[data-view="Side"]');
+  await snap("side");
+  await click("#reset");
+  await click("#livery-open");
+  await page.selectOption("[data-factory]","1");
+  await snap("factory");
+  await page.fill("[data-number]","309");
+  await page.selectOption("[data-decal]","none");
+  await page.fill("#override-tail","#f1cf50");
+  await click("[data-close]");
+  await select(1,0);
+  await select(3,0);
+  await click("#reset");
+  await click("#explode");
+  await page.waitForTimeout(1200);
+  await snap("mixed");
+  await click("#explode");
+  await click('[title="Glacier"]');
+  const mixed=await list();
+  await click("#save");
+  await page.fill("#modal input","Local test");
+  await click("form button");
+  await click("#random");
+  await page.reload();
+  await click("#library");
+  const [download]=await Promise.all([page.waitForEvent("download"),click("[data-export]")]);
+  const payload=JSON.parse(readFileSync(await download.path()));
+  assert.equal(payload.classId,catalog.classId);
+  assert.equal(payload.interface,catalog.interface);
+  assert.equal(payload.schemaVersion,catalog.schemaVersion);
+  assert.deepEqual(slots.map(s=>s.parts.find(p=>p.id===payload.build[s.id]).name),mixed);
+  assert.equal(payload.paint.overrides.tail,"#f1cf50");
+  await click(".row .primary");
+  assert.deepEqual(await list(),mixed);
+  assert.equal(await page.locator("#paint .selected").getAttribute("title"),"Glacier");
+  await click("#livery-open");
+  assert.equal(await page.inputValue("[data-number]"),"309");
+  assert.equal(await page.inputValue("[data-decal]"),"none");
+  assert.equal(await page.inputValue("#override-tail"),"#f1cf50");
+  await click("[data-close]");
+  for(const view of ["Front","Top","Orbit"])await click('[data-view="'+view+'"]');
+  await click("#plus");
+  await click("#minus");
+  await snap("custom");
+  await page.setViewportSize({width:390,height:844});
+  await snap("mobile");
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert.deepEqual(errors,[]);
+  console.log("Edge checks passed, previews in",tmpdir());
+} finally { await browser.close() }

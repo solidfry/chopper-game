@@ -1,0 +1,187 @@
+"""Write one glTF 2.0 GLB per mount. No Blender exporter preferences or external add-ons."""
+import json
+import math
+import struct
+from pathlib import Path
+from collections import defaultdict
+import bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT/'parts'
+OUT.mkdir(exist_ok=True)
+
+
+def gltf(v):
+    return [round(t,6) for t in (v[0],v[2],-v[1])]
+
+
+def unity(v):
+    return [round(t,6) for t in (v[1],v[2],-v[0])]
+
+
+def evaluated(origin):
+    """Collect split normals after bevel/normal modifiers. UV0 tiles every metre."""
+    graph=bpy.context.evaluated_depsgraph_get()
+    batches=defaultdict(list)
+    vertices, triangles, owners=[],[],[]
+    for child in origin.children:
+        obj=child.evaluated_get(graph)
+        mesh=obj.to_mesh()
+        mesh.calc_loop_triangles()
+        mat=origin.matrix_world.inverted() @ obj.matrix_world
+        normal_matrix=mat.to_3x3().inverted().transposed()
+        offset=len(vertices)
+        vertices.extend(mat @ v.co for v in mesh.vertices)
+        normals=[(normal_matrix @ n.vector).normalized() for n in mesh.corner_normals]
+        for tri in mesh.loop_triangles:
+            role=mesh.materials[tri.material_index].name
+            idx=tuple(offset+i for i in tri.vertices)
+            triangles.append(idx)
+            owners.append(child.name)
+            n=tri.normal
+            axis=max(range(3),key=lambda i:abs(n[i]))
+            for i,l in zip(idx,tri.loops):
+                v=vertices[i]
+                uv=(v[(axis+1)%3], v[(axis+2)%3])
+                batches[role].append((i,tuple(round(x,5) for x in normals[l]),uv))
+        obj.to_mesh_clear()
+    return batches,vertices,triangles,owners
+
+
+def bake_ao(tree,v,n):
+    # Local contact occlusion, deliberately independent of the equipped neighbours.
+    n=Vector(n)
+    u=n.orthogonal().normalized()
+    t=n.cross(u)
+    p=v+n*.002
+    shade=1.
+    for d in (n,n+u*1.3,n-u*1.3,n+t*1.3,n-t*1.3):
+        distance=tree.ray_cast(p,d.normalized(),.22)[3]
+        if distance is not None:
+            shade-=.125*(1-distance/.22)
+    return round(max(.32,shade),3)
+
+
+def export_part(origin,item,slot):
+    batches,vertices,triangles,owners=evaluated(origin)
+    local=BVHTree.FromPolygons(vertices,triangles,all_triangles=True,epsilon=.0001)
+    data=bytearray()
+    doc=dict(asset=dict(version='2.0',generator='ModularHangar v5'),scene=0,
+             scenes=[dict(nodes=[0])],nodes=[dict(name=item['id'],mesh=0,
+                extras=dict(partId=item['id'],slotId=slot['id']))],
+             meshes=[dict(primitives=[])],materials=[],accessors=[],bufferViews=[])
+    def stream(values,kind,integer=False):
+        dim=len(values[0])
+        fmt=struct.Struct('<'+str(dim)+('I' if integer else 'f'))
+        start=len(data)
+        for row in values:
+            data.extend(fmt.pack(*row))
+        doc['bufferViews'].append(dict(buffer=0,byteOffset=start,byteLength=len(data)-start,
+                                       target=34963 if integer else 34962))
+        accessor=dict(bufferView=len(doc['bufferViews'])-1,componentType=5125 if integer else 5126,
+                      count=len(values),type=kind)
+        if kind=='VEC3':
+            accessor.update(min=list(fmt.unpack(fmt.pack(*map(min,zip(*values))))),
+                            max=list(fmt.unpack(fmt.pack(*map(max,zip(*values))))))
+        doc['accessors'].append(accessor)
+        return len(doc['accessors'])-1
+
+    occlusion={}
+    for role,records in sorted(batches.items()):
+        mat=bpy.data.materials[role]
+        role=mat['role']
+        mat_id=len(doc['materials'])
+        material=dict(name=role,pbrMetallicRoughness=dict(baseColorFactor=list(mat.diffuse_color),
+                      metallicFactor=mat.metallic,roughnessFactor=mat.roughness))
+        if role in ('hot','green','red') or (role=='paint' and item['brand']=='Arcus'):
+            material['emissiveFactor']=list(mat.diffuse_color)[:3]
+        doc['materials'].append(material)
+        table={}
+        indices=[(table.setdefault(r,len(table)),) for r in records]
+        pos,norm,uv,color=[],[],[],[]
+        for i,n,coords in table:
+            p=vertices[i]
+            pos.append(gltf(p))
+            norm.append(gltf(n))
+            uv.append(coords)
+            if (i,n) not in occlusion:
+                occlusion[i,n]=bake_ao(local,p,n)
+            color.append((occlusion[i,n],)*3)
+        attrs=dict(POSITION=stream(pos,'VEC3'),NORMAL=stream(norm,'VEC3'),
+                   TEXCOORD_0=stream(uv,'VEC2'),COLOR_0=stream(color,'VEC3'))
+        doc['meshes'][0]['primitives'].append(dict(attributes=attrs,
+            indices=stream(indices,'SCALAR',True),material=mat_id))
+    doc['buffers']=[dict(byteLength=len(data))]
+    header=json.dumps(doc,separators=(',',':')).encode()
+    header+=b' '*(-len(header)%4)
+    binary=struct.pack('<4sIII4s',b'glTF',2,28+len(header)+len(data),len(header),b'JSON')
+    binary+=header+struct.pack('<I4s',len(data),b'BIN\x00')+data
+    path=OUT/(item['id']+'.glb')
+    path.write_bytes(binary)
+    world=[p+Vector(slot['mount']) for p in vertices]
+    if slot.get('paired'):
+        assert min(p.y for p in world)>0
+        count=len(world)
+        world.extend(Vector((v.x,-v.y,v.z)) for v in world[:count])
+        triangles.extend(tuple(i+count for i in reversed(t)) for t in triangles[:])
+    tree=BVHTree.FromPolygons(world,triangles,all_triangles=True,epsilon=.0001)
+    record=dict(id=item['id'],slot=slot['id'],asset=path.relative_to(ROOT).as_posix(),
+                triangles=len(triangles),materials=sorted(bpy.data.materials[r]['role'] for r in batches),
+                boundsUnity=dict(min=list(map(min,zip(*map(unity,world)))),max=list(map(max,zip(*map(unity,world))))))
+    return record,tree,world,triangles
+
+
+def audit(catalog,built):
+    import itertools
+    slots=catalog['slots']
+    counts={'contacts':0,'fairingContacts':0,'configurations':0}
+    for a,b in itertools.combinations(slots,2):
+        for left,right in itertools.product(a['parts'],b['parts']):
+            x,y=left['id'],right['id']
+            required=(a['id'] in built[y][0]['parents'] or b['id'] in built[x][0]['parents'])
+            overlap=built[x][1].overlap(built[y][1])
+            if required:
+                assert overlap, ('Detached',x,y)
+                counts['contacts']+=1
+            elif overlap:
+                # Switchyard shoulders wrap the cab sides and support both engine beds.
+                assert 'armour' in (x,y), ('Unexpected contact',x,y)
+                mate = y if x=='armour' else x
+                if mate in ('tandem','visor'):
+                    lo,hi=(-2.55,-.84,-.60),(-.50,.84,.68)
+                else:
+                    assert built[mate][0]['slot']=='boost', ('Unexpected contact',x,y)
+                    lo,hi=(-1.12,-1.4,-.05),(2.35,1.4,.6)
+                for i,_ in overlap:
+                    center=sum((built[x][2][v] for v in built[x][3][i]),Vector())/3
+                    assert all(a<=v<=b for a,v,b in zip(lo,center,hi)), (x,y,center)
+                counts['fairingContacts']+=1
+    for key,(record,tree,points,faces) in built.items():
+        if record['slot']!='gear' or 'core' not in record['parents']: continue
+        # Check that both feet meet the floor fore and aft, and both pairs of
+        # struts enter all compatible shells. Blender axes here are -Z, X, Y.
+        bottom=min(p.z for p in points)
+        for side in (-1,1):
+            patch=[v.x for v in points if v.z<=bottom+.002 and side*v.y>.7]
+            assert min(patch)<-1.4 and max(patch)>1.4,(key,side,'unstable footprint')
+            for host,(other,skin,_,_) in built.items():
+                if other['slot'] not in record['parents']: continue
+                assert any(all(side*points[i].y>0 for i in faces[t])
+                           for t,_ in tree.overlap(skin)),(key,side,host)
+        counts['skidFits']=counts.get('skidFits',0)+1
+    for ids in itertools.product(*[[p['id'] for p in s['parts']] for s in slots]):
+        parts={s['id']:built[key][0] for s,key in zip(slots,ids)}
+        floor=parts['gear']['boundsUnity']['min'][1]
+        assert all(v['boundsUnity']['min'][1]-floor>=.15 for k,v in parts.items() if k!='gear')
+        counts['configurations']+=1
+    for key,(rec,_,points,_) in built.items():
+        if rec['slot']=='rotor':
+            radius=max(math.hypot(v.x,v.y) for v in points)
+            low=min(v.z for v in points if math.hypot(v.x,v.y)>.93)
+            for other,(_,_,vs,_) in built.items():
+                if built[other][0]['slot']=='rotor': continue
+                assert all(v.z<low-.05 or math.hypot(v.x,v.y)>radius+.05 for v in vs),(other,key)
+    print('Validated',counts)
+    return counts

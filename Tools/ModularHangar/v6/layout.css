@@ -1,0 +1,93 @@
+/* Fit the game's wide display type and preserve the hierarchy in compact panels. */
+header{gap:clamp(12px,3vw,60px)}
+.logo{font-size:clamp(16px,1.55vw,24px);letter-spacing:1px;white-space:nowrap}
+.display{display:flex;align-items:center;gap:9px}
+.display:before{content:"";background:var(--accent);width:9px;height:9px}
+#terminal{font:12px "Kode Mono",monospace;background:var(--panel);color:var(--text);border:0;min-height:32px;cursor:pointer}
+#terminal:hover{color:var(--accent)}
+h2{font-size:clamp(14px,1.1vw,17px);gap:6px}
+h1{font-size:clamp(24px,2.5vw,48px);letter-spacing:2px}
+#stage .rv-bar{top:calc(4% + clamp(64px,5vw,92px))}
+#stage .rv-bar select{font-size:12px;padding:2px 6px}
+#maker{font-weight:400}
+#stage:after{opacity:.75}
+#stage .stage-actions button,.toolbar button{font-size:12px;letter-spacing:.5px}
+#livery-open,.livery-panel button,dialog button:not(.primary),input:not([type=range]){
+  border-radius:0;background:var(--panel);border-color:var(--line);color:var(--text)
+}
+#livery-open:hover,.livery-panel button:hover,dialog button:hover,#stage .stage-actions button:hover{background:var(--faint);border-color:var(--accent)}
+.livery-panel label,.livery-panel .override-row button:disabled{color:var(--muted)}
+.livery-panel select{padding:6px}
+#slots .slot.selected,#choices .option.selected,.livery-panel button.selected{background:var(--faint)}
+#slots .slot:not(.selected) svg{color:var(--muted)}
+#slots .slot strong{font-size:clamp(13px,1.05vw,16px)}
+#slots .slot{gap:8px}
+#slots .slot strong,.option strong{line-height:1.15}
+.rack h2,.details h2,.performance h2{font-weight:700}
+.stat{font:400 12px "Karnivore",monospace;text-transform:uppercase;letter-spacing:1px}
+.livery-section h3{font-weight:400}
+#choices .option strong{font-size:clamp(14px,1.15vw,18px)}
+#desc{font-size:13px}
+.inspector{scrollbar-color:var(--dim) var(--panel);scrollbar-width:thin}
+#notice{z-index:12}
+@media(max-width:1200px){
+  header{gap:14px}.actions{gap:7px}nav{gap:14px}
+  nav button,.actions button{font-size:12px;letter-spacing:.4px}
+  .actions button{padding:0 9px}
+  .logo{font-size:16px}
+  #slots .slot{gap:5px}
+  #slots .slot strong{font-size:13px}
+  .slot svg{display:none}
+  .option img{width:40%}
+  .stage-actions button,#stage .stage-actions button{padding:0 7px;font-size:11px}
+  .toolbar button{padding:0 6px;letter-spacing:0}
+  #stage h1{font-size:23px}
+  #maker{font-size:10px;letter-spacing:.9px}
+  .livery-head h2{font-size:13px}
+}
+@media(max-width:1000px){
+  nav button svg,header .actions svg{display:none}
+  .logo{font-size:14px}
+  #stage .rv-bar{top:calc(4% + 56px)}
+  #terminal{font-size:11px}
+  .heading{gap:5px}
+}
+@media(max-width:900px){
+  .actions{width:100%}
+  .actions button{flex:1}
+  #slots .slot{gap:8px}
+  header{gap:6px}
+}
+@media(max-width:620px){
+  #stage .stage-actions button{font-size:10px;padding:0 5px;letter-spacing:0}
+  #stage .rv-bar select{font-size:11px;padding:0 4px}
+  #stage h1{font-size:clamp(15px,4.25vw,22px);letter-spacing:.5px}
+  #stage .rv-bar{top:calc(4% + 48px)}
+  #maker{font-size:9px;letter-spacing:0}
+  .actions button,nav button{font-size:10px;padding:0 4px;letter-spacing:0}
+  nav{gap:5px}
+  .actions button.primary{font:700 10px "Kode Mono",monospace}
+  .logo{font-size:12px;letter-spacing:.35px}
+  #terminal{font-size:10px}
+  .display{gap:3px}
+  .display:before{width:6px;height:6px}
+  #slots .slot{gap:4px}
+  #slots .slot strong,#choices .option strong{font-size:12px}
+  .rack h2,.details h2,.performance h2,.livery-head h2{font-size:11px;letter-spacing:.4px}
+  small,.sub{font-size:9px;letter-spacing:0}
+  #views button{font-size:10px;padding:0 4px}
+  .tools button{padding:0 5px}
+  .stat{font-size:10px}
+  .livery-panel button{font-size:10px}
+}
+@media(max-width:370px){
+  #stage .stage-actions svg,.display:before{display:none}
+  #stage .stage-actions button{padding:0 4px}
+  .toolbar{left:2%;right:2%}
+  #slots .slot strong,#choices .option strong{font-size:11px}
+  .sub{font-size:8px}
+  .option img{width:32%}
+  #views button{font-size:9px}
+  .logo{font-size:11px}
+  #terminal{width:97px}
+}

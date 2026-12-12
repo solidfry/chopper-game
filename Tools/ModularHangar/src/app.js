@@ -1,0 +1,346 @@
+import * as T from "three";
+import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
+import catalog from "../catalog.json";
+import geometry from "../meshes.json";
+
+const $ = id => document.getElementById(id);
+const icons = {
+  parts:"M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5",
+  folder:"M3 5h7l2 3h9v12H3z",
+  shuffle:"M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3",
+  save:"M4 3h13l4 4v14H3V3zm3 0v7h9V3M7 21v-7h10v7",
+  cube:"M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10",
+  explode:"M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6M3 3l6 6m6 0 6-6M3 21l6-6m6 0 6 6",
+  plus:"M4 12h16M12 4v16",minus:"M4 12h16",reset:"M3 11a9 9 0 1 1 2 7M3 4v7h7",
+  close:"M5 5l14 14M5 19 19 5",next:"m9 6 6 6-6 6",check:"m5 12 5 5 9-10",
+  Speed:"M3 18a10 10 0 1 1 18 0H3Zm9-4 5-6",
+  Agility:"m13 2-10 12h8l-1 8 11-13h-9z",
+  Armor:"m12 2 9 4c0 10-4 13-9 16C7 19 3 16 3 6z",
+  Lift:"m4 11 8-7 8 7M4 18l8-7 8 7"
+};
+const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+document.querySelectorAll("[data-icon]").forEach(el=>el.insertAdjacentHTML("afterbegin",icon(el.dataset.icon)));
+
+const {slots, stats} = catalog;
+const colors = {Ember:"#ff5915", Gold:"#ffbb1f", Glacier:"#2edbfa", Cobalt:"#447aff", Orchid:"#b575ff", Mint:"#39e7a6"};
+const initial = Object.fromEntries(slots.map(s=>[s.id,s.parts[0].id]));
+let selected = slots[0], build = {...initial}, paint = "Ember", exploded = false;
+const equipped = s => s.parts.find(p=>p.id===build[s.id]);
+
+// One WebGL context renders both the catalog thumbnails and the interactive stage.
+const renderer = new T.WebGLRenderer({alpha:true, antialias:true, preserveDrawingBuffer:true});
+const scene = new T.Scene();
+const camera = new T.OrthographicCamera(-2,2,2,-2,.1,100);
+const V = T.Vector3;
+const point = ([x,y,z])=>new V(x,z,-y);
+const materials = {};
+for (const [name,hex] of Object.entries(geometry.colors)) {
+  const luminous = name==="hot" || name==="ice";
+  materials[name] = luminous ? new T.MeshBasicMaterial({color:"#"+hex}) :
+    new T.MeshStandardMaterial({color:"#"+hex,roughness:name==="glass"?.17:.62,metalness:name==="glass"?.42:.19,flatShading:true});
+}
+scene.add(new T.HemisphereLight(0xdceaff,0x8d99af,1.6));
+function keyLight(x,y,z,color,strength) {
+  const light = new T.DirectionalLight(color,strength);
+  light.position.set(x,y,z);
+  scene.add(light);
+}
+keyLight(-5,8,4,0xfff4e9,2.05);
+keyLight(2,4,-5,0xbaddff,3);
+keyLight(-4,1,-2,0x8bd3ff,1);
+const parts = {}, thumbs = {};
+function makePart(slot,part) {
+  const root = new T.Group(), half = new T.Group();
+  for(const [role,[coords,indices]] of Object.entries(geometry.models[part.id])){
+    const geo = new T.BufferGeometry();
+    geo.setAttribute("position",new T.Float32BufferAttribute(coords,3));
+    geo.setIndex(indices);
+    geo.rotateX(-Math.PI/2);
+    half.add(new T.Mesh(geo,materials[role]));
+  }
+  root.add(half);
+  if(slot.paired){
+    const twin = half.clone();
+    twin.scale.z = -1;
+    root.add(twin);
+  }
+  return root;
+}
+
+// Fit projected geometry, including the actual blade tips, to the available space.
+function fit(obj, direction, aspect, padding, usableHeight=1) {
+  camera.position.copy(direction).normalize().multiplyScalar(20);
+  camera.lookAt(0,0,0);
+  camera.updateMatrixWorld();
+  obj.updateMatrixWorld(true);
+  const box = new T.Box3(), v = new V(), m = new T.Matrix4();
+  obj.traverse(o=>{
+    if(!o.isMesh) return;
+    m.multiplyMatrices(camera.matrixWorldInverse,o.matrixWorld);
+    const a = o.geometry.attributes.position;
+    for(let i=0;i<a.count;i++)box.expandByPoint(v.fromBufferAttribute(a,i).applyMatrix4(m));
+  });
+  const size = box.getSize(new V());
+  const h = Math.max(size.y/usableHeight,size.x/aspect*padding,size.y*padding);
+  const center = box.getCenter(new V()).applyMatrix4(camera.matrixWorld);
+  camera.position.add(center);
+  Object.assign(camera,{left:-h*aspect/2,right:h*aspect/2,top:h/2,bottom:-h/2});
+  camera.updateProjectionMatrix();
+  return center;
+}
+renderer.setSize(320,212,false);
+for(const slot of slots) for(const part of slot.parts){
+  const obj = parts[part.id] = makePart(slot,part);
+  scene.add(obj);
+  // Separate paired items read best as a single unit at thumbnail size.
+  const twin = slot.paired && obj.children[1];
+  if(twin)obj.remove(twin);
+  fit(obj,new V(-.62,slot.id==="rotor"?.67:.39,slot.paired?-1:1),320/212,1.09);
+  renderer.render(scene,camera);
+  thumbs[part.id]=renderer.domElement.toDataURL();
+  scene.remove(obj);
+  if(twin)obj.add(twin);
+}
+const craft = new T.Group();
+scene.add(craft);
+const viewport = $("viewport");
+viewport.append(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.enablePan=false;
+controls.minZoom=.45;
+controls.maxZoom=4;
+controls.zoomSpeed=.72;
+const directions = {Orbit:new V(-.57,.322,1),Side:new V(0,0,1),Front:new V(-1,0,0),Top:new V(0,1,.0001)};
+let view = "Orbit", dirty=true;
+const redraw=()=>{dirty=true};
+controls.addEventListener("change",redraw);
+controls.addEventListener("start",()=>{
+  if(view!=="Orbit") setViewLabel("Orbit");
+});
+function setViewLabel(name){
+  view=name;
+  for(const b of $("views").children)b.classList.toggle("current",b.dataset.view===name);
+}
+function frame(direction=camera.position.clone().sub(controls.target)){
+  const {clientWidth:w,clientHeight:h}=viewport;
+  renderer.setSize(w,h,false);
+  const padding = Math.max(1.12,Math.min(1.32,1.1+Math.max(0,w/h-1)*.18));
+  const center=fit(craft,direction,w/h,padding,Math.max(.48,1-250/h));
+  // Reserve space above the model for its name and below for the toolbar.
+  const fullHeight=Math.max(camera.top*2,3.8);
+  const shift=Math.min(.04,20/h);
+  camera.top=fullHeight*(.5-shift);
+  camera.bottom=-fullHeight*(.5+shift);
+  camera.updateProjectionMatrix();
+  controls.target.copy(center);
+  controls.update();
+  redraw();
+}
+function preset(name){
+  setViewLabel(name);
+  camera.zoom=1;
+  frame(directions[name]);
+}
+function zoom(factor){
+  camera.zoom=T.MathUtils.clamp(camera.zoom*factor,controls.minZoom,controls.maxZoom);
+  camera.updateProjectionMatrix();
+  redraw();
+}
+$("plus").onclick=()=>zoom(1.18);
+$("minus").onclick=()=>zoom(1/1.18);
+$("reset").onclick=()=>preset("Orbit");
+for(const b of $("views").children)b.onclick=()=>preset(b.dataset.view);
+
+// Soft contact shadow and hangar grid.
+const ground = new T.Group();
+scene.add(ground);
+const grid = new T.GridHelper(34,44,0x97bbcf,0x97bbcf);
+grid.material.transparent = true;
+grid.material.opacity = .13;
+grid.material.depthWrite=false;
+ground.add(grid);
+const pad=document.createElement("canvas");
+pad.width=pad.height=256;
+const ctx=pad.getContext("2d");
+const shade=ctx.createRadialGradient(128,128,1,128,128,128);
+shade.addColorStop(0,"#04080ee6"); shade.addColorStop(.5,"#04080e88");shade.addColorStop(1,"#04080e00");
+ctx.fillStyle=shade;ctx.fillRect(0,0,256,256);
+const shadow=new T.Mesh(new T.PlaneGeometry(8,3.8),new T.MeshBasicMaterial({map:new T.CanvasTexture(pad),transparent:true,depthWrite:false}));
+shadow.rotation.x=-Math.PI/2;
+shadow.position.y=.012;
+ground.add(shadow);
+scene.fog=new T.Fog(0x222d39,29,40);
+
+function pose(t){
+  for(const s of slots){
+    const obj=parts[build[s.id]];
+    const [x,y,z]=s.explode;
+    obj.position.copy(point(s.mount)).addScaledVector(point([x,0,z]),t);
+    if(s.paired){
+      obj.children[0].position.z=-y*t;
+      obj.children[1].position.z=y*t;
+    }
+  }
+  ground.position.y=(build.gear==="glide"?-1.35:-1.53)-.82*t;
+}
+let spread=0;
+function assemble(){
+  craft.clear();
+  for(const slot of slots) craft.add(parts[build[slot.id]]);
+  materials.paint.color.set(colors[paint]);
+  pose(spread);
+  frame();
+}
+function tick(){
+  const target=Number(exploded);
+  if(spread!==target){
+    spread=T.MathUtils.lerp(spread,target,.2);
+    if(Math.abs(target-spread)<.002)spread=target;
+    pose(spread);
+    frame();
+  }
+  if(dirty){
+    ground.visible=camera.position.y>controls.target.y+.2;
+    grid.material.opacity=.14*Math.min(1,(camera.position.y-controls.target.y)/4);
+    renderer.render(scene,camera);
+    dirty=false;
+  }
+  requestAnimationFrame(tick);
+}
+$("explode").onclick=()=>{
+  exploded=!exploded;
+  $("explode").setAttribute("aria-pressed",exploded);
+};
+
+function showStats(preview=equipped(selected)){
+  $("stats").innerHTML=stats.map((label,i)=>{
+    const value=slots.reduce((total,s)=>total+equipped(s).stats[i],0);
+    const delta=preview.stats[i]-equipped(selected).stats[i];
+    return `<div class="stat">${icon(label)}${label}
+        <span class="delta ${delta<0?"negative":""}">${delta ? (delta>0?"+":"")+delta : ""}</span>
+        <span class="num">${value}</span></div><div class="track"><b style="width:${value}%"></b></div>`;
+  }).join("");
+}
+function showChoice(item){
+  $("ability").innerHTML=item.ability?icon("Agility")+item.ability:"";
+  $("desc").textContent=item.description;
+  showStats(item);
+}
+function ui(){
+  $("maker").textContent=equipped(slots[0]).brand+"  /  "+catalog.interface+" series";
+  document.querySelector(".rack small").textContent=slots.length+" / "+slots.length;
+  $("title").textContent=equipped(slots[0]).name;
+  $("category").innerHTML=selected.name+`<small>${selected.parts.length} options</small>`;
+  $("slots").replaceChildren();
+  for(const s of slots){
+    const item=equipped(s);
+    const button=document.createElement("button");
+    button.className="slot"+(s===selected?" selected":"");
+    button.setAttribute("aria-pressed",s===selected);
+    button.innerHTML=`<img alt="" src="${thumbs[item.id]}"><span><span class="sub">${s.name}</span><strong>${item.name}</strong></span>${icon("next")}`;
+    button.onclick=()=>{selected=s;ui()};
+    $("slots").append(button);
+  }
+  $("choices").replaceChildren();
+  for(const item of selected.parts){
+    const active=item===equipped(selected);
+    const b=document.createElement("button");
+    b.className="option"+(active?" selected":"");
+    b.setAttribute("aria-pressed",active);
+    b.innerHTML=`<img alt="" src="${thumbs[item.id]}"><span><span class="sub">${item.brand}</span><strong>${item.name}</strong></span><i>${active?icon("check"):""}</i>`;
+    b.onmouseenter=b.onfocus=()=>showChoice(item);
+    b.onmouseleave=b.onblur=()=>showChoice(equipped(selected));
+    b.onclick=()=>{
+      build[selected.id]=item.id;
+      assemble();
+      ui();
+    };
+    $("choices").append(b);
+  }
+  showChoice(equipped(selected));
+  document.querySelectorAll("#paint button").forEach(b=>{
+    b.classList.toggle("selected",b.title===paint);
+    b.setAttribute("aria-pressed",b.title===paint);
+  });
+}
+for(const [name,hex] of Object.entries(colors)){
+  const b=document.createElement("button");
+  b.style.setProperty("--swatch",hex);
+  b.title=name;
+  b.setAttribute("aria-label",name+" accent");
+  b.onclick=()=>{paint=name;materials.paint.color.set(hex);redraw();ui()};
+  $("paint").append(b);
+}
+$("random").onclick=()=>{
+  const pick=items=>items[Math.floor(Math.random()*items.length)];
+  for(const s of slots)build[s.id]=pick(s.parts).id;
+  paint=pick(Object.keys(colors));
+  assemble();
+  ui();
+};
+
+const storageKey="rotorlab:M1:1";
+let saves=[],timer;
+function notify(text){
+  clearTimeout(timer);
+  $("notice").textContent=text;
+  timer=setTimeout(()=>$("notice").textContent="",2700);
+}
+try{
+  saves=JSON.parse(localStorage.getItem(storageKey)||"[]").filter(entry=>
+    entry && entry.build && Object.hasOwn(colors,entry.paint) &&
+    slots.every(s=>s.parts.some(p=>entry.build[s.id]===p.id)));
+}catch{notify("Browser storage unavailable or unreadable.")}
+$("count").textContent=saves.length;
+function persist(next){
+  try{localStorage.setItem(storageKey,JSON.stringify(next))}
+  catch{notify("Could not save. Check browser storage.");return false}
+  saves=next;
+  $("count").textContent=saves.length;
+  return true;
+}
+const modal=$("modal"),content=$("content");
+$("close").onclick=()=>modal.close();
+$("assembly").onclick=()=>{selected=slots[0];ui();preset("Orbit")};
+$("save").onclick=()=>{
+  content.innerHTML='<h2>Save build</h2><form><label>Build name<input required maxlength="36" autocomplete="off"></label><button class="primary">Save build</button></form>';
+  const input=content.querySelector("input");
+  input.value=equipped(slots[0]).name+" "+String(saves.length+1).padStart(2,"0");
+  content.querySelector("form").onsubmit=e=>{
+    e.preventDefault();
+    const name=input.value.trim();
+    if(!name){input.focus();return}
+    if(persist([{name,build:{...build},paint},...saves])){
+      modal.close();notify("Saved to My builds");
+    }
+  };
+  modal.showModal();
+  input.select();
+};
+function library(){
+  content.innerHTML="<h2>My builds</h2>";
+  if(!saves.length)content.innerHTML+="<p>Save a build to keep its parts and accent color in this browser.</p>";
+  saves.forEach((entry,i)=>{
+    const row=document.createElement("div");
+    row.className="row";
+    row.innerHTML='<div><strong></strong><small></small></div><button class="primary">Load</button><button title="Delete" aria-label="Delete">'+icon("close")+'</button>';
+    row.querySelector("strong").textContent=entry.name;
+    row.querySelector("small").textContent=entry.build.core+" / "+entry.paint;
+    row.querySelector(".primary").onclick=()=>{
+      build={...entry.build};paint=entry.paint;
+      assemble();ui();modal.close();notify("Build loaded");
+    };
+    row.lastChild.onclick=()=>{
+      if(confirm("Delete "+entry.name+"?")&&persist(saves.filter((_,j)=>j!==i)))library();
+    };
+    content.append(row);
+  });
+  if(!modal.open)modal.showModal();
+}
+$("library").onclick=library;
+assemble();
+preset("Orbit");
+ui();
+new ResizeObserver(()=>frame()).observe(viewport);
+tick();

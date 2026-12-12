@@ -1,0 +1,879 @@
+{
+  "interface": "M1",
+  "schemaVersion": 2,
+  "classId": "gunship",
+  "stats": [
+    "Speed",
+    "Agility",
+    "Armor",
+    "Lift"
+  ],
+  "slots": [
+    {
+      "id": "core",
+      "name": "Chassis",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "kestrel",
+          "brand": "Arcus",
+          "name": "Kestrel",
+          "stats": [
+            34,
+            40,
+            15,
+            25
+          ],
+          "ability": "Slipstream",
+          "description": "A light frame with a tight turn radius. Boost recharges 20% faster."
+        },
+        {
+          "id": "bastion",
+          "brand": "Switchyard",
+          "name": "Bastion",
+          "stats": [
+            20,
+            16,
+            42,
+            38
+          ],
+          "ability": "Fortify",
+          "description": "Heavy plating trades agility for protection. Take 15% less damage while hovering."
+        }
+      ],
+      "parent": null,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "instances": 1,
+      "socket": "M1_core"
+    },
+    {
+      "id": "cab",
+      "name": "Cockpit",
+      "mount": [
+        -1.35,
+        0,
+        0
+      ],
+      "explode": [
+        -1.15,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "vista",
+          "brand": "Arcus",
+          "name": "Vista",
+          "stats": [
+            7,
+            7,
+            2,
+            3
+          ],
+          "description": "A tapered canopy with a wide field of view and low drag."
+        },
+        {
+          "id": "vault",
+          "brand": "Switchyard",
+          "name": "Vault",
+          "stats": [
+            2,
+            2,
+            12,
+            2
+          ],
+          "description": "Reinforced cab with a split visor and extra chin armor."
+        }
+      ],
+      "parent": "core",
+      "mountUnity": [
+        0,
+        0,
+        1.35
+      ],
+      "mountGltf": [
+        -1.35,
+        0,
+        0
+      ],
+      "instances": 1,
+      "socket": "M1_cab"
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor block",
+      "mount": [
+        0,
+        0,
+        0.86
+      ],
+      "explode": [
+        0,
+        0,
+        1.05
+      ],
+      "parts": [
+        {
+          "id": "swift",
+          "brand": "Arcus",
+          "name": "Swift",
+          "stats": [
+            8,
+            9,
+            1,
+            9
+          ],
+          "description": "Three swept blades prioritize quick changes of direction."
+        },
+        {
+          "id": "atlas",
+          "brand": "Switchyard",
+          "name": "Atlas",
+          "stats": [
+            3,
+            2,
+            4,
+            17
+          ],
+          "description": "A four-blade rotor with a heavy hub increases lift."
+        }
+      ],
+      "parent": "core",
+      "mountUnity": [
+        0,
+        0.86,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0.86,
+        0
+      ],
+      "instances": 1,
+      "socket": "M1_rotor"
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "mount": [
+        1.45,
+        0,
+        0.04
+      ],
+      "explode": [
+        1.3,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "halo",
+          "brand": "Arcus",
+          "name": "Halo",
+          "stats": [
+            5,
+            10,
+            3,
+            4
+          ],
+          "description": "A short boom with a ducted fan for agile turns."
+        },
+        {
+          "id": "fork",
+          "brand": "Switchyard",
+          "name": "Fork",
+          "stats": [
+            8,
+            3,
+            6,
+            6
+          ],
+          "description": "Twin stabilizers on a long boom favor straight-line speed."
+        }
+      ],
+      "parent": "core",
+      "mountUnity": [
+        0,
+        0.04,
+        -1.45
+      ],
+      "mountGltf": [
+        1.45,
+        0.04,
+        0
+      ],
+      "instances": 1,
+      "socket": "M1_tail"
+    },
+    {
+      "id": "wings",
+      "name": "Side wings",
+      "mount": [
+        -0.38,
+        0,
+        -0.17
+      ],
+      "explode": [
+        -0.2,
+        1.15,
+        -0.25
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "dart",
+          "brand": "Arcus",
+          "name": "Dart",
+          "stats": [
+            8,
+            6,
+            2,
+            4
+          ],
+          "description": "Slim swept wings keep the profile narrow at speed."
+        },
+        {
+          "id": "anvil",
+          "brand": "Switchyard",
+          "name": "Anvil",
+          "stats": [
+            2,
+            2,
+            8,
+            10
+          ],
+          "description": "Broad armored planes add lift and protection."
+        }
+      ],
+      "parent": "core",
+      "mountUnity": [
+        0,
+        -0.17,
+        0.38
+      ],
+      "mountGltf": [
+        -0.38,
+        -0.17,
+        0
+      ],
+      "instances": 2,
+      "socket": "M1_wings"
+    },
+    {
+      "id": "boost",
+      "name": "Boosters",
+      "mount": [
+        0.44,
+        0,
+        0.38
+      ],
+      "explode": [
+        0,
+        0.95,
+        0.55
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "surge",
+          "brand": "Arcus",
+          "name": "Surge",
+          "stats": [
+            13,
+            5,
+            1,
+            4
+          ],
+          "description": "Streamlined twin turbines deliver high forward thrust."
+        },
+        {
+          "id": "hammer",
+          "brand": "Switchyard",
+          "name": "Hammer",
+          "stats": [
+            7,
+            2,
+            7,
+            11
+          ],
+          "description": "Heavy-duty enclosed fans for lifting larger loads."
+        }
+      ],
+      "parent": "core",
+      "mountUnity": [
+        0,
+        0.38,
+        -0.44
+      ],
+      "mountGltf": [
+        0.44,
+        0.38,
+        0
+      ],
+      "instances": 2,
+      "socket": "M1_boost"
+    },
+    {
+      "id": "vent",
+      "name": "Exhausts",
+      "mount": [
+        1.33,
+        0,
+        0.38
+      ],
+      "explode": [
+        0.85,
+        0.95,
+        0.55
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "flare",
+          "brand": "Arcus",
+          "name": "Flare",
+          "stats": [
+            8,
+            3,
+            1,
+            4
+          ],
+          "description": "Light circular nozzles improve top speed."
+        },
+        {
+          "id": "vector",
+          "brand": "Switchyard",
+          "name": "Vector",
+          "stats": [
+            3,
+            8,
+            4,
+            3
+          ],
+          "description": "Boxed vectoring outlets improve low-speed control."
+        }
+      ],
+      "parent": "boost",
+      "mountUnity": [
+        0,
+        0.38,
+        -1.33
+      ],
+      "mountGltf": [
+        1.33,
+        0.38,
+        0
+      ],
+      "instances": 2,
+      "socket": "M1_vent"
+    },
+    {
+      "id": "gear",
+      "name": "Landing gear",
+      "mount": [
+        0,
+        0,
+        -0.72
+      ],
+      "explode": [
+        0,
+        0,
+        -0.82
+      ],
+      "parts": [
+        {
+          "id": "glide",
+          "brand": "Arcus",
+          "name": "Glide",
+          "stats": [
+            4,
+            6,
+            1,
+            5
+          ],
+          "description": "Low-mass skids keep the aircraft light on its feet."
+        },
+        {
+          "id": "rover",
+          "brand": "Switchyard",
+          "name": "Rover",
+          "stats": [
+            2,
+            1,
+            9,
+            3
+          ],
+          "description": "Four wheels and reinforced struts absorb hard landings."
+        }
+      ],
+      "parent": "core",
+      "mountUnity": [
+        0,
+        -0.72,
+        0
+      ],
+      "mountGltf": [
+        0,
+        -0.72,
+        0
+      ],
+      "instances": 1,
+      "socket": "M1_gear"
+    }
+  ],
+  "units": "metres",
+  "mountSpace": "absolute core-local",
+  "mirrorGltfAxis": "Z",
+  "meshToUnity": [
+    "-Z",
+    "Y",
+    "-X"
+  ],
+  "parts": [
+    {
+      "id": "kestrel",
+      "slot": "core",
+      "asset": "parts/kestrel.glb",
+      "triangles": 9440,
+      "materials": [
+        "black",
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.935,
+          -0.739,
+          -1.474
+        ],
+        "max": [
+          0.935,
+          0.877,
+          1.37
+        ]
+      }
+    },
+    {
+      "id": "bastion",
+      "slot": "core",
+      "asset": "parts/bastion.glb",
+      "triangles": 11280,
+      "materials": [
+        "black",
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.00875,
+          -0.739,
+          -1.474
+        ],
+        "max": [
+          1.00875,
+          0.877,
+          1.37
+        ]
+      }
+    },
+    {
+      "id": "vista",
+      "slot": "cab",
+      "asset": "parts/vista.glb",
+      "triangles": 6864,
+      "materials": [
+        "dark",
+        "glass",
+        "ice",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.818438,
+          -0.684,
+          1.328
+        ],
+        "max": [
+          0.818438,
+          0.79,
+          3.923
+        ]
+      }
+    },
+    {
+      "id": "vault",
+      "slot": "cab",
+      "asset": "parts/vault.glb",
+      "triangles": 7808,
+      "materials": [
+        "dark",
+        "glass",
+        "ice",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.94411,
+          -0.684,
+          1.328
+        ],
+        "max": [
+          0.94411,
+          0.8085,
+          3.263
+        ]
+      }
+    },
+    {
+      "id": "swift",
+      "slot": "rotor",
+      "asset": "parts/swift.glb",
+      "triangles": 8656,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -4.084278,
+          0.86,
+          -3.927302
+        ],
+        "max": [
+          2.752239,
+          1.63,
+          3.178627
+        ]
+      }
+    },
+    {
+      "id": "atlas",
+      "slot": "rotor",
+      "asset": "parts/atlas.glb",
+      "triangles": 10712,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -4.114454,
+          0.86,
+          -4.114454
+        ],
+        "max": [
+          4.114454,
+          1.63,
+          4.114454
+        ]
+      }
+    },
+    {
+      "id": "halo",
+      "slot": "tail",
+      "asset": "parts/halo.glb",
+      "triangles": 6428,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.434247,
+          -0.62,
+          -5.466
+        ],
+        "max": [
+          0.434247,
+          1.53,
+          -1.429
+        ]
+      }
+    },
+    {
+      "id": "fork",
+      "slot": "tail",
+      "asset": "parts/fork.glb",
+      "triangles": 4628,
+      "materials": [
+        "dark",
+        "ice",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.065,
+          -0.289001,
+          -5.555902
+        ],
+        "max": [
+          1.065,
+          1.27,
+          -1.429
+        ]
+      }
+    },
+    {
+      "id": "dart",
+      "slot": "wings",
+      "asset": "parts/dart.glb",
+      "triangles": 2112,
+      "materials": [
+        "dark",
+        "ice",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -2.0795,
+          -0.371786,
+          -0.497756
+        ],
+        "max": [
+          2.0795,
+          -0.03,
+          0.891467
+        ]
+      }
+    },
+    {
+      "id": "anvil",
+      "slot": "wings",
+      "asset": "parts/anvil.glb",
+      "triangles": 4160,
+      "materials": [
+        "dark",
+        "ice",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -2.56,
+          -0.494,
+          -0.53
+        ],
+        "max": [
+          2.56,
+          0.022393,
+          0.896764
+        ]
+      }
+    },
+    {
+      "id": "surge",
+      "slot": "boost",
+      "asset": "parts/surge.glb",
+      "triangles": 9360,
+      "materials": [
+        "black",
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.389,
+          0.017,
+          -1.339
+        ],
+        "max": [
+          1.389,
+          0.743,
+          0.542
+        ]
+      }
+    },
+    {
+      "id": "hammer",
+      "slot": "boost",
+      "asset": "parts/hammer.glb",
+      "triangles": 6480,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.4685,
+          0.05,
+          -1.339
+        ],
+        "max": [
+          1.4685,
+          0.816071,
+          0.592
+        ]
+      }
+    },
+    {
+      "id": "flare",
+      "slot": "vent",
+      "asset": "parts/flare.glb",
+      "triangles": 4576,
+      "materials": [
+        "black",
+        "hot",
+        "joint",
+        "metal",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.317605,
+          0.088395,
+          -1.798159
+        ],
+        "max": [
+          1.317605,
+          0.671605,
+          -1.27
+        ]
+      }
+    },
+    {
+      "id": "vector",
+      "slot": "vent",
+      "asset": "parts/vector.glb",
+      "triangles": 2128,
+      "materials": [
+        "black",
+        "dark",
+        "hot",
+        "joint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.3785,
+          0.120999,
+          -2.0475
+        ],
+        "max": [
+          1.3785,
+          0.639001,
+          -1.27
+        ]
+      }
+    },
+    {
+      "id": "glide",
+      "slot": "gear",
+      "asset": "parts/glide.glb",
+      "triangles": 8384,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.972729,
+          -1.352729,
+          -1.627221
+        ],
+        "max": [
+          0.972729,
+          -0.577173,
+          1.85796
+        ]
+      }
+    },
+    {
+      "id": "rover",
+      "slot": "gear",
+      "asset": "parts/rover.glb",
+      "triangles": 10368,
+      "materials": [
+        "black",
+        "dark",
+        "joint",
+        "metal",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.02,
+          -1.525195,
+          -1.298195
+        ],
+        "max": [
+          1.02,
+          -0.577173,
+          1.298195
+        ]
+      }
+    }
+  ]
+}

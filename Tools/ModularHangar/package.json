@@ -1,0 +1,15 @@
+{
+  "name": "modular-hangar",
+  "private": true,
+  "scripts": {
+    "dev": "python -m http.server 8765 --bind 127.0.0.1",
+    "build": "esbuild src/app.js --bundle --minify --legal-comments=inline --outfile=hangar.js"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "^1.56.1"
+  }
+}
