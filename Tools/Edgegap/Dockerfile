@@ -17,4 +17,6 @@ COPY . /app
 RUN chmod +x /app/AirwingServer.x86_64
 
 EXPOSE 7979/udp
-ENTRYPOINT ["/app/AirwingServer.x86_64", "-batchmode", "-nographics", "-logFile", "-"]
+# One job worker. Unity starts one per host core (8-24), but the deployment has half a core: the workers used it up
+# just waking and sleeping. Measured 12 Dec, 3 players + 8 bots, --cpus 0.5: 8 ticks/s without this, 60 with it (17 % CPU).
+ENTRYPOINT ["/app/AirwingServer.x86_64", "-batchmode", "-nographics", "-logFile", "-", "-job-worker-count", "1"]
