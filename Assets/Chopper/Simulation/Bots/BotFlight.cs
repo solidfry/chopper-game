@@ -180,6 +180,7 @@ namespace Chopper.Simulation.Bots
                 BoundsHalfExtents = frame.Bounds.HalfExtents,
             };
 
+            var settingDown = false;
             var actions = default(BotActions);
             if (frame.Hold)
             {
@@ -252,7 +253,8 @@ namespace Chopper.Simulation.Bots
                     var toDock = math.distance(objectiveGoal.xz, sense.Position.xz);
                     if (carrying && toDock < BotObjective.DockDescentRange)
                         order.FloorClearance = BotObjective.DockFloorClearance;
-                    if (carrying && toDock < BotObjective.DockFinalRange) intent.UsePath = false;
+                    settingDown = carrying && toDock < BotObjective.DockFinalRange;
+                    if (settingDown) intent.UsePath = false;
                 }
 
                 var goal = intent.Goal;
@@ -276,6 +278,9 @@ namespace Chopper.Simulation.Bots
             var maxAcceleration = frame.Gravity * flight.GravityScale * flight.TiltThrust * math.tan(handling.MaxTilt);
             var wanted = BotPilot.DesiredVelocity(order, sense, handling);
             sense.Obstacle = BotSensing.Probe(frame.World, chopper, sense.Position, velocity, wanted, maxAcceleration, handling);
+            // Over the dock the ground is where it wants to go, not an obstacle: the probe sees it from 41 m and held the
+            // carrier there (12 Dec). The floor clearance still keeps it off the ground.
+            if (settingDown && sense.Obstacle.IsFloor) sense.Obstacle = ObstacleSense.Clear;
 
             var input = BotPilot.Steer(order, sense, flight, handling, ref pilot.Hands, frame.DeltaTime);
             input.Repair = actions.Repair;

@@ -45,6 +45,8 @@ namespace Chopper.Simulation.Bots
         public float TimeToImpact;
 
         public bool Hit => Distance >= 0f;
+        /// <summary>The hit is flat ground or a roof (its surface faces up), not a wall.</summary>
+        public bool IsFloor => Hit && Normal.y > 0.7f;
         public static ObstacleSense Clear => new() { Distance = -1f, TimeToImpact = float.MaxValue };
     }
 

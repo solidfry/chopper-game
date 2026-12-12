@@ -142,6 +142,46 @@ namespace Chopper.Tests
             Assert.Less(math.distance(body.Position, order.Destination), 25f, $"ended at {body.Position}");
         }
 
+        /// <summary>The carrier over its dock (12 Dec): with the ground as an obstacle it hung at 41 m; set down needs 18 m.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CarrierOverItsDock_ReachesSetDownHeight_OnlyWhenTheGroundIsNotAnObstacle(bool settingDown)
+        {
+            var flight = Flight();
+            var handling = Handling();
+            var body = Hover(new float3(0f, 60f, 0f));
+            var hands = new PilotHands();
+            var order = new PilotOrder
+            {
+                Destination = new float3(0f, BotObjective.DockHoverHeight, 0f), Speed = handling.CruiseSpeed,
+                ArriveRadius = 4f, FloorClearance = BotObjective.DockFloorClearance,
+            };
+            var lowest = float.MaxValue;
+
+            for (var i = 0; i < 60 * 30; i++)
+            {
+                var sense = Sense(body);
+                var distance = body.Position.y - handling.ProbeRadius;
+                if (distance < handling.MinProbeDistance)
+                    sense.Obstacle = new ObstacleSense
+                    {
+                        Distance = math.max(distance, 0f), Normal = math.up(), ProbeLength = handling.MinProbeDistance,
+                        TimeToImpact = math.max(distance, 0f) / math.max(-body.Velocity.y, 1f),
+                    };
+                if (settingDown && sense.Obstacle.IsFloor) sense.Obstacle = ObstacleSense.Clear;
+                Integrate(ref body, BotPilot.Steer(order, sense, flight, handling, ref hands, Step), flight);
+                lowest = math.min(lowest, body.Position.y);
+            }
+
+            var setDown = Chopper.Simulation.Match.NukeZones.DockHeight + Chopper.Simulation.Match.NukeZones.HangBelow;
+            if (settingDown)
+            {
+                Assert.Less(body.Position.y, setDown, "too high to set the nuke down");
+                Assert.Greater(lowest, 3f, "hit the ground");
+            }
+            else Assert.Greater(body.Position.y, setDown, "the ground no longer holds it up: the special case can go");
+        }
+
         [Test]
         public void ObstacleAhead_BrakesAndClimbs()
         {
