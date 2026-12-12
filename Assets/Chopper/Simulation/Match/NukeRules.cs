@@ -135,6 +135,16 @@ namespace Chopper.Simulation.Match
         public static float HookSeconds(in NukeState s, float chopperSeconds, in NukeTuning tuning) =>
             s.Phase == NukePhase.Planted ? tuning.DefuseSeconds : chopperSeconds;
 
+        /// <summary>The team that made <paramref name="happened"/> (match log). 0 for a reset: the rules did it.</summary>
+        public static byte ActingTeam(NukeEvent happened, in NukeState before, in NukeInputs input) => happened switch
+        {
+            NukeEvent.PickedUp or NukeEvent.Stolen or NukeEvent.Docked or NukeEvent.Planted => input.CarrierTeam,
+            NukeEvent.Dropped => before.CarrierTeam,
+            NukeEvent.Armed or NukeEvent.Defused => before.DockTeam,
+            NukeEvent.Detonated => before.ArmedBy,
+            _ => TeamRules.None,
+        };
+
         /// <summary>Advances the nuke one tick. Returns the most important thing that happened (one per tick).</summary>
         public static NukeEvent Tick(ref NukeState s, in NukeInputs input, in NukeTuning tuning, float deltaTime)
         {

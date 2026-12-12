@@ -4,7 +4,7 @@
     python Tools/MatchLogs/summarize.py some_server.log      # a raw server log: lines with "[Event] " are used
 
 Prints per file: session, players and loadouts, weapons (shots, hits, accuracy, damage, kills, mean range),
-kills by kind, missiles (end and decoys), flares, server load. Standard library only.
+kills by kind, missiles (end and decoys), flares, nuke steps, server load. Standard library only.
 """
 import collections
 import json
@@ -40,6 +40,7 @@ def summarize(path):
     missiles = collections.Counter()
     decoys = 0
     flares = collections.Counter()
+    nuke = []
     last_t = 0.0
 
     for e in events(path):
@@ -82,6 +83,8 @@ def summarize(path):
             decoys += 1
         elif kind == "flare":
             flares[e["id"]] += 1
+        elif kind == "nuke":
+            nuke.append(e)
         elif kind == "load":
             loads.append(e)
 
@@ -109,6 +112,10 @@ def summarize(path):
         print(f"  life length: median {statistics.median(lives):.0f} s, mean {statistics.mean(lives):.0f} s")
     if missiles or decoys:
         print(f"  missiles {dict(missiles)}; decoyed by flares {decoys}")
+    if nuke:
+        print("  nuke:")
+        for e in nuke:
+            print(f"    {e['t']:7.1f} s  {e['what']:10} team {e['team']}  by {e['id']}  at {[round(v) for v in e['pos']]}")
     if loads:
         busy = [l for l in loads if l.get("players", 0) > 0] or loads
         print(f"  server load ({len(busy)} samples with players): CPU mean {statistics.mean(l['cpu'] for l in busy):.0f}% "

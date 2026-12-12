@@ -22,6 +22,9 @@ namespace Chopper.Simulation.Bots
         /// <summary>Base docks (ground points).</summary>
         public float3 Base1;
         public float3 Base2;
+        /// <summary>Where each team holds while turrets cover the nuke (<see cref="BotSiege"/>); zero = not searched.</summary>
+        public float3 Siege1;
+        public float3 Siege2;
     }
 
     /// <summary>A live gun turret, as the bots see it (a ground target).</summary>
@@ -54,6 +57,12 @@ namespace Chopper.Simulation.Bots
         public const float DockHoverHeight = Match.NukeZones.HangBelow + 4f;
         /// <summary>A carrier this near its dock (flat distance, m) may fly down to <see cref="DockFloorClearance"/>.</summary>
         public const float DockDescentRange = 60f;
+        /// <summary>
+        /// A carrier this near its dock (flat distance, m) leaves the path and goes straight to the hover point. A path ends
+        /// on a nav grid cell centre: played 12 Dec, a carrier that hooked the nuke over its own dock hung at the cell's
+        /// 20-22 m for two minutes, 2 m too high to set it down, until it was shot.
+        /// </summary>
+        public const float DockFinalRange = 20f;
         /// <summary>The carrier's floor over a dock, m: below <see cref="DockHoverHeight"/>, so the hover goal is reached.</summary>
         public const float DockFloorClearance = DockHoverHeight - 3f;
         /// <summary>An enemy further than this does not pull a bot off the objective, metres.</summary>
@@ -221,13 +230,13 @@ namespace Chopper.Simulation.Bots
         public static bool TurretsCover(in BotObjectiveInfo info, in NativeArray<BotTurretInfo> turrets, byte team)
         {
             for (var i = 0; i < turrets.Length; i++)
-            {
-                var turret = turrets[i];
-                if (!Combat.TurretRules.IsEnemy(turret.Team, team)) continue;
-                if (math.distance(turret.Position.xz, info.NukePosition.xz) < turret.Reach) return true;
-            }
+                if (Covers(info, turrets[i], team)) return true;
             return false;
         }
+
+        /// <summary>True when <paramref name="turret"/> is an enemy of <paramref name="team"/> and its gun reaches the nuke.</summary>
+        public static bool Covers(in BotObjectiveInfo info, in BotTurretInfo turret, byte team) =>
+            Combat.TurretRules.IsEnemy(turret.Team, team) && math.distance(turret.Position.xz, info.NukePosition.xz) < turret.Reach;
 
         /// <summary>
         /// Siege: true (and the siege point) while turrets cover the nuke. The bot holds there, out of their reach, and
@@ -235,10 +244,17 @@ namespace Chopper.Simulation.Bots
         /// </summary>
         public static bool Stage(in BotObjectiveInfo info, byte team, bool turretsCover, out float3 staging)
         {
+            var searched = team == 1 ? info.Siege1 : info.Siege2;
+            staging = math.any(searched != float3.zero) ? searched : DefaultSiege(info, team);
+            return turretsCover;
+        }
+
+        /// <summary>The siege point straight toward home, before the level is looked at (<see cref="BotSiege"/>).</summary>
+        public static float3 DefaultSiege(in BotObjectiveInfo info, byte team)
+        {
             var home = team == 1 ? info.Base1 : info.Base2;
             var toHome = math.normalizesafe(new float3(home.x - info.NukePosition.x, 0f, home.z - info.NukePosition.z));
-            staging = info.NukePosition + toHome * StagingDistance + new float3(0f, BaseHeight, 0f);
-            return turretsCover;
+            return info.NukePosition + toHome * StagingDistance + new float3(0f, BaseHeight, 0f);
         }
 
         public static Kind Choose(in BotObjectiveInfo info, Entity self, byte team, out float3 goal, out float arriveRadius)

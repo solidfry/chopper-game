@@ -49,6 +49,18 @@ namespace Chopper.Tests
         }
 
         [Test]
+        public void ActingTeam_NamesTheTeamBehindEachStep()
+        {
+            var planted = new NukeState { Phase = NukePhase.Planted, ArmedBy = 1, DockTeam = 2 };
+            var carried = new NukeState { Phase = NukePhase.Carried, CarrierTeam = 1 };
+            Assert.That(NukeRules.ActingTeam(NukeEvent.Detonated, planted, default), Is.EqualTo(1), "the team that armed it");
+            Assert.That(NukeRules.ActingTeam(NukeEvent.Defused, planted, default), Is.EqualTo(2), "the team whose dock it sits in");
+            Assert.That(NukeRules.ActingTeam(NukeEvent.Dropped, carried, default), Is.EqualTo(1), "the team that held it");
+            Assert.That(NukeRules.ActingTeam(NukeEvent.Stolen, Docked1(), new NukeInputs { CarrierTeam = 2 }), Is.EqualTo(2));
+            Assert.That(NukeRules.ActingTeam(NukeEvent.Reset, default, default), Is.EqualTo(TeamRules.None));
+        }
+
+        [Test]
         public void Dock_ArmsOnlyWhenSetDown_TwentySeconds_PausedWhenContested()
         {
             var s = NukeRules.AtSpawn;
@@ -313,6 +325,54 @@ namespace Chopper.Tests
             turrets[0] = new Chopper.Simulation.Bots.BotTurretInfo { Position = new Unity.Mathematics.float3(31, 2, -349), Team = 1, Reach = 260f };
             Assert.That(Chopper.Simulation.Bots.BotObjective.TurretsCover(info, turrets, 1), Is.False, "Own team's turret.");
             turrets.Dispose();
+        }
+
+        [Test]
+        public void Dock_TheCarriersHoverPoint_HangsTheNukeLowEnough()
+        {
+            const float hang = Chopper.Simulation.Bots.BotObjective.DockHoverHeight - NukeZones.HangBelow;
+            Assert.That(hang, Is.LessThan(NukeZones.DockHeight), "At the hover point the nuke sets down.");
+            Assert.That(Chopper.Simulation.Bots.BotObjective.DockFloorClearance, Is.LessThan(Chopper.Simulation.Bots.BotObjective.DockHoverHeight),
+                "The floor does not hold the carrier above it.");
+            Assert.That(Chopper.Simulation.Bots.BotObjective.DockFinalRange, Is.GreaterThan(NukeZones.DockRadius),
+                "The carrier is off the path before it is over the dock.");
+        }
+
+        [Test]
+        public void BotSiege_LeavesAPointInsideABuilding_ForOneThatSeesTheTurret()
+        {
+            var info = new Chopper.Simulation.Bots.BotObjectiveInfo
+            {
+                Active = true, Base1 = new Unity.Mathematics.float3(800, 0, 0), Base2 = new Unity.Mathematics.float3(-800, 0, 0),
+            };
+            var turrets = new NativeArray<Chopper.Simulation.Bots.BotTurretInfo>(1, Allocator.Temp);
+            turrets[0] = new Chopper.Simulation.Bots.BotTurretInfo { Position = new Unity.Mathematics.float3(30, 2, 0), Reach = 260f };
+
+            // A 400 m tower on team 1's straight-home point.
+            var tower = Unity.Physics.BoxCollider.Create(new Unity.Physics.BoxGeometry
+            {
+                Center = Unity.Mathematics.float3.zero, Size = new Unity.Mathematics.float3(60, 400, 60),
+                Orientation = Unity.Mathematics.quaternion.identity,
+            });
+            var world = new Unity.Physics.PhysicsWorld(1, 0, 0);
+            var bodies = world.StaticBodies;
+            bodies[0] = new Unity.Physics.RigidBody
+            {
+                WorldFromBody = new Unity.Mathematics.RigidTransform(Unity.Mathematics.quaternion.identity, new Unity.Mathematics.float3(330, 0, 0)),
+                Collider = tower, Scale = 1f,
+            };
+            world.CollisionWorld.BuildBroadphase(ref world, 1f / 60f, Unity.Mathematics.float3.zero);
+
+            var open = Chopper.Simulation.Bots.BotSiege.Find(info, 2, turrets, world.CollisionWorld);
+            Assert.That(open, Is.EqualTo(Chopper.Simulation.Bots.BotObjective.DefaultSiege(info, 2)), "Clear line: straight home.");
+
+            var point = Chopper.Simulation.Bots.BotSiege.Find(info, 1, turrets, world.CollisionWorld);
+            Assert.That(Unity.Mathematics.math.distance(point.xz, new Unity.Mathematics.float2(330, 0)), Is.GreaterThan(40f), "Out of the tower.");
+            Assert.That(point.x, Is.GreaterThan(0f), "Still on the home side.");
+            Assert.That(Chopper.Simulation.Bots.BotSensing.InSight(world.CollisionWorld, point, turrets[0].Position), Is.True, "Sees the turret.");
+            Assert.That(Unity.Mathematics.math.distance(point.xz, turrets[0].Position.xz), Is.GreaterThan(turrets[0].Reach), "Out of its reach.");
+            world.Dispose();
+            tower.Dispose();
         }
 
         [Test]

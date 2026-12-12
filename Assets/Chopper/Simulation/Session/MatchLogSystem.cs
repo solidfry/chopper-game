@@ -33,6 +33,8 @@ namespace Chopper.Simulation.Session
     /// count, damage, mean distance. Crashes, bounds and damage over time are hits with actor 0 or the attacker.</item>
     /// <item><c>flare</c>, <c>decoy</c> (a heat seeker lost its target), <c>missile</c> (end: impact, proximity, expired),
     /// <c>repair</c> (health mended by one field repair), <c>ability</c> (pilot ability started).</item>
+    /// <item><c>nuke</c>: each step of a Capture the Nuke round (PickedUp, Docked, Armed, Planted, Detonated, ...), with
+    /// the team that did it and the carrier or hooker.</item>
     /// <item><c>pos</c>: every second, each chopper as [id, x, y, z, speed, health].</item>
     /// <item><c>load</c>: from <see cref="LoadLogSystem"/>.</item>
     /// </list>
@@ -264,6 +266,7 @@ namespace Chopper.Simulation.Session
                          .WithAll<ChopperFlightConfig>())
             {
                 var id = owner.ValueRO.NetworkId;
+                if (id == 0) continue; // a wreck, not a player's chopper
                 _seen.Add(id);
                 if (_alive.ContainsKey(id)) continue;
                 _alive[id] = now;
@@ -330,6 +333,14 @@ namespace Chopper.Simulation.Session
                         break;
                     case MatchLogKind.Flare:
                         Begin(entry.Time, "flare");
+                        Field("id", entry.Actor);
+                        Position("pos", entry.ActorPosition);
+                        End();
+                        break;
+                    case MatchLogKind.Nuke:
+                        Begin(entry.Time, "nuke");
+                        Field("what", ((Match.NukeEvent)entry.Detail).ToString());
+                        Field("team", (int)entry.Amount);
                         Field("id", entry.Actor);
                         Position("pos", entry.ActorPosition);
                         End();

@@ -30,6 +30,7 @@ namespace Chopper.Simulation.Bots
         private BotFlight _flight;
         private BotPathPlanner _planner;
         private bool _held;
+        private BotSiege _siege;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -103,6 +104,7 @@ namespace Chopper.Simulation.Bots
                     if (zone.ValueRO.Team == 1) frame.Objective.Base1 = zone.ValueRO.Dock;
                     else if (zone.ValueRO.Team == 2) frame.Objective.Base2 = zone.ValueRO.Dock;
                 }
+                _siege.Fill(ref frame.Objective, frame.Turrets, frame.World);
             }
 
             // Live choppers: what the bots see, and which one each player entity owns.

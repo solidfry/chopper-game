@@ -249,8 +249,10 @@ namespace Chopper.Simulation.Bots
                     if (carrying) order.Speed = handling.CruiseSpeed * BotObjective.CarrierSpeedFactor;
                     // Over the dock: drop below the normal floor so the nuke hangs low enough to set down (owner, 28 Nov:
                     // the carrier hovered over the base and never planted; the 22 m floor kept the nuke 17 m up).
-                    if (carrying && math.distance(objectiveGoal.xz, sense.Position.xz) < BotObjective.DockDescentRange)
+                    var toDock = math.distance(objectiveGoal.xz, sense.Position.xz);
+                    if (carrying && toDock < BotObjective.DockDescentRange)
                         order.FloorClearance = BotObjective.DockFloorClearance;
+                    if (carrying && toDock < BotObjective.DockFinalRange) intent.UsePath = false;
                 }
 
                 var goal = intent.Goal;

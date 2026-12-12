@@ -50,6 +50,18 @@ namespace Chopper.Tests
         }
 
         [Test]
+        public void NukeCarrier_IsTheTarget_BeforeANearerEnemy()
+        {
+            var carrier = new Entity { Index = 9, Version = 1 };
+            var brain = BotBrain.Create(1);
+            var far = Ahead(350f);
+            far.Entity = carrier;
+            far.Objective = true;
+            Think(ref brain, Self(), Contacts(Ahead(150f), far), out _);
+            Assert.That(brain.Target, Is.EqualTo(carrier));
+        }
+
+        [Test]
         public void IncomingMissile_Evades_AndDropsFlares()
         {
             var brain = BotBrain.Create(1);

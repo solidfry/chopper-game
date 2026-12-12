@@ -309,7 +309,7 @@ namespace Chopper.Simulation.Bots
                 var c = contacts[i];
                 if (!c.InSight && c.Distance > h.HearingRange) continue;
                 var ahead = math.dot(s.Forward, math.normalizesafe(c.Position - s.Position));
-                var score = -c.Distance + (1f - c.Health01) * 150f + ahead * 120f + (c.Entity == Target ? 200f : 0f) + (c.InSight ? 100f : 0f) -
+                var score = -c.Distance + (1f - c.Health01) * 150f + ahead * 120f + (c.Entity == Target ? 200f : 0f) + (c.InSight ? 100f : 0f) +
                             (c.Objective ? BotObjective.ObjectiveTargetBonus : 0f) -
                             (c.Ground ? BotObjective.TurretScorePenalty : 0f) -
                             (turrets && !c.Ground && c.Distance > BotObjective.FocusRange ? BotObjective.FarChopperPenalty : 0f);

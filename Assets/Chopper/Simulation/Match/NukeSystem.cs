@@ -2,6 +2,7 @@ using Chopper.Simulation.Combat;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.NetCode;
 using Unity.Physics;
 using Unity.Transforms;
 
@@ -38,6 +39,7 @@ namespace Chopper.Simulation.Match
             var bases = new NativeList<NukeBase>(4, Allocator.Temp);
             foreach (var zone in SystemAPI.Query<RefRO<NukeBase>>()) bases.Add(zone.ValueRO);
 
+            var hasLog = SystemAPI.TryGetSingletonBuffer<Session.MatchLogEntry>(out var log);
             var ecb = new EntityCommandBuffer(Allocator.Temp);
             foreach (var (nukeState, carrier, transform, nuke) in
                      SystemAPI.Query<RefRW<NukeState>, RefRW<NukeCarrier>, RefRW<LocalTransform>>().WithEntityAccess())
@@ -53,6 +55,7 @@ namespace Chopper.Simulation.Match
                 }
 
                 var position = transform.ValueRO.Position;
+                var actor = carrier.ValueRO.Chopper != Entity.Null ? carrier.ValueRO.Chopper : carrier.ValueRO.Hooking;
 
                 // Carrier still alive? Else nobody holds it (dropped).
                 var holder = carrier.ValueRO.Chopper;
@@ -109,6 +112,7 @@ namespace Chopper.Simulation.Match
                     Disarmed = disarmed,
                 };
 
+                var before = s;
                 var happened = NukeRules.Tick(ref s, input, tuning, deltaTime);
                 switch (happened)
                 {
@@ -146,6 +150,18 @@ namespace Chopper.Simulation.Match
                         UnityEngine.Debug.Log($"[Nuke] {happened} (carrier team {carrierTeam}, dock {dockTeam}, armed by {s.ArmedBy}).");
                         break;
                 }
+
+                if (hasLog && happened != NukeEvent.None)
+                    log.Add(new Session.MatchLogEntry
+                    {
+                        Kind = Session.MatchLogKind.Nuke,
+                        Time = SystemAPI.Time.ElapsedTime,
+                        Actor = SystemAPI.HasComponent<GhostOwner>(actor) ? SystemAPI.GetComponent<GhostOwner>(actor).NetworkId : 0,
+                        Amount = NukeRules.ActingTeam(happened, before, input),
+                        Distance = -1f,
+                        ActorPosition = happened == NukeEvent.Detonated ? transform.ValueRO.Position : position,
+                        Detail = (byte)happened,
+                    });
 
                 transform.ValueRW.Position = position;
             }

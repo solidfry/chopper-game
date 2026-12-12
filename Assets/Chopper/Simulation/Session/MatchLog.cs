@@ -26,6 +26,9 @@ namespace Chopper.Simulation.Session
         RocketEvaded = 8,
         /// <summary>A hit destroyed a turret; <see cref="MatchLogEntry.Actor"/> is the shooter (Target 0: not a player).</summary>
         TurretDown = 9,
+        /// <summary>Capture the Nuke: <see cref="MatchLogEntry.Detail"/> is the <see cref="Match.NukeEvent"/>, Amount the team
+        /// that did it (0 = the rules did), Actor its carrier or hooker, ActorPosition the nuke.</summary>
+        Nuke = 10,
     }
 
     public enum MissileOutcome : byte
