@@ -147,6 +147,24 @@ namespace Chopper.Editor.Setup
             else Debug.LogWarning("Server build: cannot set the selected subtarget; if the build fails at once, select Linux Server in Build Profiles.");
         }
 
+        /// <summary>
+        /// Takes features whose script is not in the server (Chopper.Presentation.UniStorm: <c>UNISTORM_PRESENT</c> is a client
+        /// define) out of the loaded renderers. URP's shader stripping does not skip them: 12 Dec, the build stopped with a
+        /// NullReferenceException in RenderingLayerUtils and "Failed: 0 error(s)". Memory only: the assets are not marked
+        /// changed, and the switch back to the client target loads them again.
+        /// </summary>
+        private static void DropClientOnlyRendererFeatures()
+        {
+            foreach (var guid in AssetDatabase.FindAssets($"t:{nameof(UnityEngine.Rendering.Universal.ScriptableRendererData)}", new[] { "Assets" }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                var renderer = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.Universal.ScriptableRendererData>(path);
+                if (renderer == null) continue;
+                var dropped = renderer.rendererFeatures.RemoveAll(feature => feature == null);
+                if (dropped > 0) Debug.Log($"Server build: left {dropped} client-only renderer feature(s) out of {path}.");
+            }
+        }
+
         private static void BuildNow()
         {
             Directory.CreateDirectory(OutputFolder);
@@ -158,6 +176,7 @@ namespace Chopper.Editor.Setup
             try
             {
                 PlayerSettings.productName = productName.Replace(":", "");
+                DropClientOnlyRendererFeatures();
                 report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     scenes = ServerScenes(),
