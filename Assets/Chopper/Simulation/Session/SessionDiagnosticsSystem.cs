@@ -28,6 +28,7 @@ namespace Chopper.Simulation.Session
         private const double LoadGraceSeconds = 15.0;
 
         private bool _done;
+        private bool _delayLogged;
         private double _inGameSince = -1.0;
         private bool _batchWindowSet;
         private bool _warnAfterLoad;
@@ -50,6 +51,14 @@ namespace Chopper.Simulation.Session
                     _loadGraceOver = true;
                     netDebug.ValueRW.WarnBatchedTicks = _warnAfterLoad;
                 }
+            }
+
+            // The client clock starts with this delay: far above the real one, it jumps back later (ServerListenSystem).
+            if (!_delayLogged && World.IsClient() && !World.IsThinClient() &&
+                SystemAPI.TryGetSingleton<NetworkSnapshotAck>(out var ack) && ack.LastReceivedSnapshotByLocal.IsValid)
+            {
+                _delayLogged = true;
+                Debug.Log($"[Client] First snapshot: delay {ack.EstimatedRTT:0} ms.");
             }
 
             if (_done) return;

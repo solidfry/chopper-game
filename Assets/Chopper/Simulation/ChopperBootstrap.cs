@@ -25,7 +25,8 @@ namespace Chopper.Simulation
         {
 #if UNITY_SERVER
             // In a player the first scene is not loaded yet here, so the scene check below cannot work.
-            AutoConnectPort = Session.ServerArgs.Port(LocalPort);
+            // The port opens when the map is ready (Session.ServerListenSystem).
+            AutoConnectPort = 0;
             World.DefaultGameObjectInjectionWorld = CreateServerWorld("ServerWorld");
             return true;
 #else
