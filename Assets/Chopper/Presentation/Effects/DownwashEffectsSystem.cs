@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Chopper.Presentation.Bridge;
 using Chopper.Simulation.Flight;
+using Chopper.Simulation.Match;
 using Chopper.Simulation.Visuals;
 using Unity.Burst;
 using Unity.Collections;
@@ -102,6 +103,8 @@ namespace Chopper.Presentation.Effects
                 Hits = hits, Found = found,
             }.Run(choppers.Length);
 
+            var now = SystemAPI.TryGetSingleton<NetworkTime>(out var time) ? time.ServerTick : NetworkTick.Invalid;
+            var tickSeconds = StartClock.TickSeconds(SystemAPI.TryGetSingleton<ClientServerTickRate>(out var rate) ? rate : default);
             for (var c = 0; c < choppers.Length; c++)
             {
                 var entity = choppers[c];
@@ -120,6 +123,11 @@ namespace Chopper.Presentation.Effects
                     normal = hit.SurfaceNormal;
                     var near = math.saturate(1f - height / settings.DownwashHeight);
                     target = near * near * (0.7f + 0.3f * math.saturate(flight.ValueRO.Collective));
+                    if (SystemAPI.HasComponent<StartHold>(entity))
+                    {
+                        var hold = SystemAPI.GetComponent<StartHold>(entity);
+                        target *= hold.RotorSpeed(hold.SecondsLeft(now, tickSeconds));
+                    }
                 }
 
                 if (!_emitters.TryGetValue(entity, out var emitter))

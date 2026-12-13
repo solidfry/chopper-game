@@ -25,6 +25,7 @@ namespace Chopper.Simulation.Bots
     [WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation)]
     [UpdateInGroup(typeof(PredictedSimulationSystemGroup), OrderFirst = true)]
     [UpdateAfter(typeof(CopyCommandBufferToInputSystemGroup))]
+    [UpdateBefore(typeof(StartHoldSystem))]
     public partial struct ServerBotSystem : ISystem
     {
         private BotFlight _flight;

@@ -164,6 +164,10 @@ namespace Chopper.Presentation.Hud
         private string _deathAlertText = "";
         private bool _deathAlertVisible;
         private string _respawnText = "";
+        private const float TakeOffShowSeconds = 1.5f;
+        private string _startCaption = "";
+        private string _startCount = "";
+        private float _takeOffLeft;
         /// <summary>Seconds until the next chopper; below 0 = no countdown known.</summary>
         private float _respawnLeft = -1f;
         private Callout _objectiveStatus = Callout.Empty;
@@ -384,6 +388,38 @@ namespace Chopper.Presentation.Hud
         {
             get => _nukeTimerFinal;
             private set => Set(ref _nukeTimerFinal, value, nameof(NukeTimerFinal));
+        }
+
+        /// <summary>Match start: "TAKE OFF IN" over the number, then "TAKE OFF" for a moment. Empty = hidden.</summary>
+        [CreateProperty]
+        public string StartCaption
+        {
+            get => _startCaption;
+            private set => Set(ref _startCaption, value, nameof(StartCaption));
+        }
+
+        /// <summary>The seconds left (empty when it is time to go).</summary>
+        [CreateProperty]
+        public string StartCount
+        {
+            get => _startCount;
+            private set => Set(ref _startCount, value, nameof(StartCount));
+        }
+
+        /// <summary>Whole seconds to the take-off (<see cref="StartCountdownSystem"/>); 0 hides the countdown.</summary>
+        public void SetStartCountdown(int seconds)
+        {
+            _takeOffLeft = 0f;
+            StartCount = seconds > 0 ? seconds.ToString() : "";
+            StartCaption = seconds > 0 ? "TAKE OFF IN" : "";
+        }
+
+        /// <summary>The countdown is over: "TAKE OFF" for a moment.</summary>
+        public void StartTakeOff()
+        {
+            StartCount = "";
+            StartCaption = "TAKE OFF";
+            _takeOffLeft = TakeOffShowSeconds;
         }
 
         /// <summary>Every frame (an equal timer changes nothing).</summary>
@@ -680,6 +716,11 @@ namespace Chopper.Presentation.Hud
             _timeRemaining = MathF.Max(0f, _timeRemaining - deltaTime);
             RefreshTimer();
             TickXp(deltaTime);
+            if (_takeOffLeft > 0f)
+            {
+                _takeOffLeft -= deltaTime;
+                if (_takeOffLeft <= 0f) StartCaption = "";
+            }
             if (_flashLeft > 0f)
             {
                 _flashLeft = MathF.Max(0f, _flashLeft - deltaTime);

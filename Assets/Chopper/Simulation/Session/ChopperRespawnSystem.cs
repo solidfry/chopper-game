@@ -53,8 +53,9 @@ namespace Chopper.Simulation.Session
             if (SystemAPI.TryGetSingleton<Match.MatchState>(out var matchState))
             {
                 mode = matchState.Mode;
-                matchElapsed = rules.TimeLimit - matchState.TimeRemaining;
+                matchElapsed = matchState.Phase == Match.MatchPhase.InProgress ? rules.TimeLimit - matchState.TimeRemaining : 0f;
             }
+            var countdown = matchState.Phase == Match.MatchPhase.Countdown ? matchState.TimeRemaining : 0f;
             var respawnRule = rules.Respawn(mode);
 
             // Lobby: nobody flies yet. Join timers wait, so every player spawns together when the match starts.
@@ -64,11 +65,16 @@ namespace Chopper.Simulation.Session
                 return;
             }
 
-            // Capture the Nuke, new round: every chopper leaves and its player spawns again on the team's base grid,
-            // all at the same moment (Match.NukeBaseSpawn.RoundStartDelay).
-            if (!SystemAPI.QueryBuilder().WithAll<Match.NukeRoundStart>().Build().IsEmpty)
+            // New round (Capture the Nuke) or new match: every chopper leaves and its player spawns again, all at the same
+            // moment (Capture the Nuke: on the team's base grid).
+            if (!SystemAPI.QueryBuilder().WithAll<Match.RoundStart>().Build().IsEmpty)
             {
-                foreach (var (_, start) in SystemAPI.Query<RefRO<Match.NukeRoundStart>>().WithEntityAccess()) ecb.DestroyEntity(start);
+                var restartDelay = 0f;
+                foreach (var (round, start) in SystemAPI.Query<RefRO<Match.RoundStart>>().WithEntityAccess())
+                {
+                    restartDelay = math.max(restartDelay, round.ValueRO.Delay);
+                    ecb.DestroyEntity(start);
+                }
                 foreach (var (owner, chopper) in SystemAPI.Query<RefRO<ConnectionOwner>>().WithAll<Health>().WithEntityAccess())
                 {
                     var connection = owner.ValueRO.Value;
@@ -82,10 +88,10 @@ namespace Chopper.Simulation.Session
                 }
                 foreach (var (_, player) in SystemAPI.Query<RefRO<PlayerId>>().WithAll<Match.Team>().WithEntityAccess())
                 {
-                    var timer = new RespawnTimer { Remaining = Match.NukeBaseSpawn.RoundStartDelay };
+                    var timer = new RespawnTimer { Remaining = restartDelay };
                     if (SystemAPI.HasComponent<RespawnTimer>(player)) SystemAPI.SetComponent(player, timer);
                     else ecb.AddComponent(player, timer);
-                    if (SystemAPI.HasComponent<NetworkId>(player))
+                    if (restartDelay > 0f && SystemAPI.HasComponent<NetworkId>(player))
                     {
                         var rpc = ecb.CreateEntity();
                         ecb.AddComponent(rpc, new Match.RespawnTimeRpc { Seconds = timer.Remaining });
@@ -162,7 +168,8 @@ namespace Chopper.Simulation.Session
                 // A nuke planted in this team's base: the defenders come back far from it, not on their base pads
                 // (owner, 28 Nov: defenders respawning beside the planted nuke disarmed every one).
                 var plantedHere = mode == Match.MatchMode.CaptureTheNuke && placement.PlantedIn == team && team != Match.TeamRules.None;
-                var pick = mode == Match.MatchMode.CaptureTheNuke && !plantedHere && placement.AtBase(ref position, ref rotation, team)
+                var atBase = mode == Match.MatchMode.CaptureTheNuke && !plantedHere && placement.AtBase(ref position, ref rotation, team);
+                var pick = atBase
                     ? SpawnPick.Safe
                     : placement.Choose(ref position, ref rotation, team,
                         plantedHere ? placement.BaseOf(team) : float3.zero, plantedHere ? Match.NukeBaseSpawn.PlantedAwayDistance : 0f);
@@ -174,8 +181,20 @@ namespace Chopper.Simulation.Session
                 var requested = SystemAPI.HasComponent<RequestedLoadout>(connection)
                     ? SystemAPI.GetComponent<RequestedLoadout>(connection)
                     : default;
+                // Match start: on the ground, held until the countdown ends (Match.StartHold).
+                var hold = default(Match.StartHold);
+                if (countdown > 0f)
+                {
+                    var prefab = ChopperSpawning.PrefabFor(spawner, chassisPrefabs, requested.Code);
+                    var body = SystemAPI.HasComponent<PhysicsCollider>(prefab) ? SystemAPI.GetComponent<PhysicsCollider>(prefab) : default;
+                    var box = body.IsValid ? body.Value.Value.CalculateAabb() : new Aabb { Min = new float3(-2f), Max = new float3(2f) };
+                    hold.OnGround = placement.ToGround(ref position, ref rotation, box, pick != SpawnPick.None, atBase);
+                    var tickSeconds = Match.StartClock.TickSeconds(SystemAPI.TryGetSingleton<ClientServerTickRate>(out var rate) ? rate : default);
+                    hold.Until = Match.StartClock.After(SystemAPI.GetSingleton<NetworkTime>().ServerTick, countdown, tickSeconds);
+                    if (!hold.OnGround) UnityEngine.Debug.LogWarning($"[Spawn] Player {id}: no flat ground near the spawn point; it waits in the air.");
+                }
                 ChopperSpawning.Spawn(ecb, spawner, chassisPrefabs, connection, id, requested.Code, requested.SkinId, position, rotation,
-                    isConnection: SystemAPI.HasComponent<NetworkId>(connection), team: team);
+                    isConnection: SystemAPI.HasComponent<NetworkId>(connection), team: team, hold: hold);
                 ecb.RemoveComponent<RespawnTimer>(connection);
             }
 
@@ -207,6 +226,9 @@ namespace Chopper.Simulation.Session
                 Rules = rules,
                 HasWorld = hasWorld,
                 World = hasWorld ? physics.CollisionWorld : default,
+                HasBounds = hasBounds,
+                Bounds = bounds,
+                Lava = new NativeList<Match.LavaSegment>(64, Allocator.Temp),
                 Now = now,
                 Points = new NativeList<Entity>(16, Allocator.Temp),
                 Places = new NativeList<SpawnPoint>(16, Allocator.Temp),
@@ -220,6 +242,15 @@ namespace Chopper.Simulation.Session
                     : Match.TeamRules.None,
             };
             foreach (var zone in SystemAPI.Query<RefRO<Match.NukeBase>>()) placement.Bases.Add(zone.ValueRO);
+            foreach (var traffic in SystemAPI.Query<RefRO<Visuals.CityTraffic>>())
+            {
+                if (!traffic.ValueRO.Paths.IsCreated) continue;
+                ref var lava = ref traffic.ValueRO.Paths.Value.Lava;
+                for (var i = 0; i < lava.Length; i++)
+                    for (var k = 1; k < lava[i].Points.Length; k++)
+                        placement.Lava.Add(new Match.LavaSegment
+                            { A = lava[i].Points[k - 1].xz, B = lava[i].Points[k].xz, HalfWidth = lava[i].Width * 0.5f });
+            }
 
             foreach (var (point, use, entity) in SystemAPI.Query<RefRO<SpawnPoint>, RefRO<SpawnPointUse>>().WithEntityAccess())
             {
@@ -247,6 +278,10 @@ namespace Chopper.Simulation.Session
             public SpawnRules Rules;
             public bool HasWorld;
             public CollisionWorld World;
+            public bool HasBounds;
+            public ArenaBounds Bounds;
+            /// <summary>The map's lava, for the start places on the ground.</summary>
+            public NativeList<Match.LavaSegment> Lava;
             public double Now;
             public NativeList<Entity> Points;
             public NativeList<SpawnPoint> Places;
@@ -333,6 +368,33 @@ namespace Chopper.Simulation.Session
                 return pick;
             }
 
+            /// <summary>
+            /// Match start: moves the chosen place to the ground (<see cref="Match.StartGround"/>) and turns it level.
+            /// <paramref name="counted"/>: the place is already the last of <see cref="Threats"/>; it moves with it.
+            /// </summary>
+            public bool ToGround(ref float3 position, ref quaternion rotation, in Aabb body, bool counted, bool exact)
+            {
+                if (!HasWorld) return false;
+                var others = counted ? Threats.Length - 1 : Threats.Length;
+                var taken = new NativeArray<float3>(others, Allocator.Temp);
+                for (var i = 0; i < others; i++) taken[i] = Threats[i].Position;
+                var forward = math.mul(rotation, math.forward());
+                var level = quaternion.LookRotationSafe(math.normalizesafe(new float3(forward.x, 0f, forward.z), math.forward()), math.up());
+                var search = new Match.StartGround { World = World, HasBounds = HasBounds, Bounds = Bounds, Lava = Lava.AsArray(), Taken = taken };
+                var found = search.Find(ref position, level, body, exact);
+                taken.Dispose();
+                if (!found) return false;
+
+                rotation = level;
+                if (counted)
+                {
+                    var own = Threats[others];
+                    own.Position = position;
+                    Threats[others] = own;
+                }
+                return true;
+            }
+
             public void Dispose()
             {
                 Points.Dispose();
@@ -341,6 +403,7 @@ namespace Chopper.Simulation.Session
                 Used.Dispose();
                 Threats.Dispose();
                 Bases.Dispose();
+                Lava.Dispose();
             }
         }
     }

@@ -138,7 +138,18 @@ namespace Chopper.Simulation.Match
                         if (TeamRules.IsTeamMode(match.Mode)) EndMatch(ref match, rules, 0, TeamRules.Leader(match.TeamScores));
                         else EndMatch(ref match, rules, TopScorer(ref state), TeamRules.None);
                     }
-                    else StartMatch(ref state, ref match, rules, teamCount, ecb);
+                    else if (match.Phase == MatchPhase.Countdown)
+                    {
+                        // Take-off: the match clock starts now.
+                        match.Phase = MatchPhase.InProgress;
+                        match.TimeRemaining = rules.TimeLimit;
+                    }
+                    else
+                    {
+                        StartMatch(ref state, ref match, rules, teamCount, ecb);
+                        // The choppers of the last match go back to a start place.
+                        ecb.AddComponent(ecb.CreateEntity(), new RoundStart());
+                    }
                 }
             }
 
@@ -248,13 +259,13 @@ namespace Chopper.Simulation.Match
         }
 
         /// <summary>Keeps the mode and the team scores (the results show them); the next match clears them.</summary>
-        /// <summary>A new match: scores to zero (sent to everyone), the full time limit.</summary>
+        /// <summary>A new match: scores to zero (sent to everyone), then the start countdown (or play at once without one).</summary>
         private void StartMatch(ref SystemState state, ref MatchState match, in MatchRules rules, int teamCount, EntityCommandBuffer ecb)
         {
             match = new MatchState
             {
-                Phase = MatchPhase.InProgress,
-                TimeRemaining = rules.TimeLimit,
+                Phase = rules.StartCountdown > 0f ? MatchPhase.Countdown : MatchPhase.InProgress,
+                TimeRemaining = rules.StartCountdown > 0f ? rules.StartCountdown : rules.TimeLimit,
                 Mode = match.Mode,
                 TeamScores = TeamRules.Zeros(teamCount),
                 // Stays a custom game after START: else the automatic bot fill changes the bots the creator chose.

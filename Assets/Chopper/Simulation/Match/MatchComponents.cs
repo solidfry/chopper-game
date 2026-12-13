@@ -10,6 +10,11 @@ namespace Chopper.Simulation.Match
         PostGame = 1,
         /// <summary>Before the first match of a public server: players wait and chat (<see cref="LobbyRules"/>).</summary>
         Lobby = 2,
+        /// <summary>
+        /// Match start: everyone stands on the ground while the rotors spin up (<see cref="StartHold"/>); no damage, bots
+        /// wait, and the match clock has not started. <see cref="MatchState.TimeRemaining"/> = seconds to the take-off.
+        /// </summary>
+        Countdown = 3,
     }
 
     /// <summary>Match rules (both modes). Singleton from <see cref="MatchRulesAuthoring"/>, or <see cref="Default"/>.</summary>
@@ -24,6 +29,8 @@ namespace Chopper.Simulation.Match
         public int TeamCount;
         /// <summary>Seconds the results show before the next match starts.</summary>
         public float PostGameDuration;
+        /// <summary>Seconds of <see cref="MatchPhase.Countdown"/> before the take-off; 0 = none.</summary>
+        public float StartCountdown;
         /// <summary>A crash or bounds death this soon after a hit counts as the attacker's kill.</summary>
         public float KillCreditSeconds;
         /// <summary>Respawn delay in Free For All.</summary>
@@ -43,6 +50,7 @@ namespace Chopper.Simulation.Match
             TeamScoreLimit = 40,
             TeamCount = 2,
             PostGameDuration = 20f,
+            StartCountdown = 10f,
             KillCreditSeconds = 5f,
             FreeForAllRespawn = RespawnRule.FreeForAll,
             TeamRespawn = RespawnRule.Team,

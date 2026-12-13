@@ -206,15 +206,35 @@ namespace Chopper.Tests
         }
 
         [Test]
-        public void ChopperCloseIn_GunReady_UsesGunNotPylons()
+        public void ChopperCloseIn_GunReady_FiresGunAndLockedSeekerTogether()
+        {
+            var brain = BotBrain.Create(9);
+            var s = Self();
+            s.SelectedPylon = 1;
+            s.SeekerPylon = 1;
+            s.SeekerLockRange = 600f;
+            var contacts = Contacts(Ahead(150f));
+
+            Think(ref brain, s, contacts, out var order, frames: 3);
+            Assert.IsTrue(order.Fire, "did not fire the gun");
+            Assert.IsFalse(order.FireSecondary, "fired the seeker without a lock");
+
+            s.Locked = true;
+            s.LockTarget = Enemy;
+            Think(ref brain, s, contacts, out order, frames: 3);
+            Assert.IsTrue(order.Fire, "stopped the gun for the seeker");
+            Assert.IsTrue(order.FireSecondary, "held a locked seeker");
+            contacts.Dispose();
+        }
+
+        [Test]
+        public void ChopperCloseIn_GunReady_UsesGunNotRockets()
         {
             var brain = BotBrain.Create(9);
             var s = Self();
             s.SelectedPylon = 2;
             s.RocketPylon = 0;
             s.RocketSpeed = 120f;
-            s.SeekerPylon = 1;
-            s.SeekerLockRange = 600f;
             var contacts = Contacts(Ahead(150f));
 
             var intent = Think(ref brain, s, contacts, out var order, frames: 3);

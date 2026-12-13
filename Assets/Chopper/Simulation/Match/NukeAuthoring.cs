@@ -70,11 +70,14 @@ namespace Chopper.Simulation.Match
     }
 
     /// <summary>
-    /// Server only, one entity when a new Capture the Nuke round starts (made by <see cref="NukeSystem"/>):
-    /// <see cref="Session.ChopperRespawnSystem"/> sends every player back to the team's base grid, to take off together.
+    /// Server only, one entity when everyone starts again together: a new Capture the Nuke round (made by
+    /// <see cref="NukeSystem"/>) or a new match (<see cref="MatchScoreSystem"/>). <see cref="Session.ChopperRespawnSystem"/>
+    /// takes every chopper away and spawns every player again.
     /// </summary>
-    public struct NukeRoundStart : IComponentData
+    public struct RoundStart : IComponentData
     {
+        /// <summary>Seconds until the new choppers spawn.</summary>
+        public float Delay;
     }
 
     /// <summary>

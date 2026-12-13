@@ -12,6 +12,8 @@ namespace Chopper.Simulation.Match
         [SerializeField, Tooltip("Team Deathmatch: one team's kills.")] private int teamScoreLimit = 40;
         [SerializeField, Tooltip("Team modes: number of teams (2 to 8).")] private int teamCount = 2;
         [SerializeField, Tooltip("Seconds.")] private float postGameDuration = 20f;
+        [SerializeField, Tooltip("Seconds on the ground before the take-off, while the rotors spin up; 0 = none.")]
+        private float startCountdown = 10f;
         [SerializeField, Tooltip("Seconds.")] private float killCreditSeconds = 5f;
         [SerializeField, Tooltip("Free For All respawn: base + per death, capped; wave 0 = no waves.")]
         private RespawnRule freeForAllRespawn = RespawnRule.FreeForAll;
@@ -32,6 +34,7 @@ namespace Chopper.Simulation.Match
                     TeamScoreLimit = authoring.teamScoreLimit,
                     TeamCount = TeamRules.ClampTeamCount(authoring.teamCount),
                     PostGameDuration = authoring.postGameDuration,
+                    StartCountdown = authoring.startCountdown,
                     KillCreditSeconds = authoring.killCreditSeconds,
                     FreeForAllRespawn = authoring.freeForAllRespawn,
                     TeamRespawn = authoring.teamRespawn,

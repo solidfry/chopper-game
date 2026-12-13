@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Chopper.Presentation.Bridge;
 using Chopper.Simulation.Combat;
 using Chopper.Simulation.Flight;
+using Chopper.Simulation.Match;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.NetCode;
@@ -41,6 +42,8 @@ namespace Chopper.Presentation.Audio
         /// fall goes on, and winds down over <see cref="FailureWindDown"/> s to <see cref="FailureMinPitch"/>.</summary>
         private const float StutterRate = 6f;
         private const float FailureWindDown = 4f;
+        /// <summary>Match start: the rotor's pitch when it starts to turn.</summary>
+        private const float SpinUpPitch = 0.4f;
         private const float FailureMinPitch = 0.6f;
         /// <summary>The kill cam pulls back from the own wreck: its rotor is lifted by this so the fall stays heard.</summary>
         private const float OwnWreckBoost = 1.4f;
@@ -98,6 +101,8 @@ namespace Chopper.Presentation.Audio
             var deltaTime = SystemAPI.Time.DeltaTime;
 
             var localId = SystemAPI.TryGetSingleton<NetworkId>(out var networkId) ? networkId.Value : -1;
+            var now = SystemAPI.TryGetSingleton<NetworkTime>(out var time) ? time.ServerTick : NetworkTick.Invalid;
+            var tickSeconds = StartClock.TickSeconds(SystemAPI.TryGetSingleton<ClientServerTickRate>(out var rate) ? rate : default);
             _seen.Clear();
             foreach (var (pose, velocity, flight, entity) in SystemAPI
                          .Query<RefRO<LocalToWorld>, RefRO<PhysicsVelocity>, RefRO<ChopperFlightState>>()
@@ -122,6 +127,14 @@ namespace Chopper.Presentation.Audio
                 var strain = math.max(state.Collective, 0f) * CollectivePitch + voices.BoostLevel * BoostRotorPitch;
                 var rotorVolume = 1f + voices.BoostLevel * BoostRotorVolume;
                 var rotorPitch = math.lerp(MinRotorPitch, MaxRotorPitch, speed01) + strain;
+                // Match start: the rotor winds up from silence.
+                if (SystemAPI.HasComponent<StartHold>(entity))
+                {
+                    var hold = SystemAPI.GetComponent<StartHold>(entity);
+                    var spin = hold.RotorSpeed(hold.SecondsLeft(now, tickSeconds));
+                    rotorVolume *= math.saturate(spin * 1.5f);
+                    rotorPitch *= math.lerp(SpinUpPitch, 1f, spin);
+                }
                 var wreck = SystemAPI.HasComponent<Wreck>(entity) ? SystemAPI.GetComponent<Wreck>(entity) : default;
                 if (wreck.Active)
                     UpdateFailure(audio, library, voices, entity, wreck.Age, position, isLocal || wreck.OwnerNetworkId == localId, deltaTime, ref rotorVolume, ref rotorPitch);

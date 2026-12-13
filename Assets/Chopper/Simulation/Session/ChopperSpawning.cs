@@ -18,14 +18,9 @@ namespace Chopper.Simulation.Session
         /// </summary>
         public static void Spawn(EntityCommandBuffer ecb, in ChopperSpawner spawner, DynamicBuffer<ChassisPrefab> chassisPrefabs,
             Entity connection, int networkId, in LoadoutCode requested, ushort skinId, float3 position, quaternion rotation,
-            bool isConnection = true, byte team = Match.TeamRules.None)
+            bool isConnection = true, byte team = Match.TeamRules.None, Match.StartHold hold = default)
         {
-            var prefab = spawner.Prefab;
-            var chassisId = requested.IsEmpty ? spawner.DefaultChassisId : requested.ChassisId;
-            foreach (var entry in chassisPrefabs)
-                if (entry.ChassisId == chassisId) { prefab = entry.Prefab; break; }
-
-            var chopper = ecb.Instantiate(prefab);
+            var chopper = ecb.Instantiate(PrefabFor(spawner, chassisPrefabs, requested));
             ecb.SetComponent(chopper, LocalTransform.FromPositionRotation(position, rotation));
             ecb.SetComponent(chopper, new GhostOwner { NetworkId = networkId });
             ecb.AddComponent(chopper, new ConnectionOwner { Value = connection });
@@ -37,8 +32,19 @@ namespace Chopper.Simulation.Session
             ecb.SetComponent(chopper, new ChopperSkin { SkinId = skinId });
             // Add, not Set: sets the baked ghost field, and still works on a prefab baked before teams existed.
             ecb.AddComponent(chopper, new Match.Team { Value = team });
+            // Match start countdown (default: none). Add for the same reason as the team.
+            ecb.AddComponent(chopper, hold);
             // Despawn the chopper when the connection (or the bot) goes away.
             ecb.AppendToBuffer(connection, new LinkedEntityGroup { Value = chopper });
+        }
+
+        /// <summary>The chassis ghost for <paramref name="requested"/> (see <see cref="Spawn"/>).</summary>
+        public static Entity PrefabFor(in ChopperSpawner spawner, DynamicBuffer<ChassisPrefab> chassisPrefabs, in LoadoutCode requested)
+        {
+            var chassisId = requested.IsEmpty ? spawner.DefaultChassisId : requested.ChassisId;
+            foreach (var entry in chassisPrefabs)
+                if (entry.ChassisId == chassisId) return entry.Prefab;
+            return spawner.Prefab;
         }
 
         /// <summary>

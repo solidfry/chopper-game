@@ -78,6 +78,8 @@ namespace Chopper.Simulation.Flight
                 // Team Deathmatch side, set at spawn (ChopperSpawning); a ghost field, so clients colour markers.
                 AddComponent<Match.Team>(entity);
                 AddComponent<Match.NukeCarry>(entity);
+                // Match start countdown, set at spawn (ChopperSpawning).
+                AddComponent<Match.StartHold>(entity);
                 AddComponent(entity, built.Crash);
                 AddComponent<CrashSensor>(entity);
                 // Death: the killing blow picks how the wreck goes down (WreckSystem, Docs/ChopperDeathDesign.md).

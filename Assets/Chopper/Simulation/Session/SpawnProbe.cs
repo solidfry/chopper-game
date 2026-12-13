@@ -60,7 +60,7 @@ namespace Chopper.Simulation.Session
         }
 
         /// <summary>Distance to the nearest static collider, up to <paramref name="reach"/>; infinity when none is that near.</summary>
-        private static float WallDistance(in CollisionWorld world, float3 position, float reach)
+        internal static float WallDistance(in CollisionWorld world, float3 position, float reach)
         {
             var hits = new NativeList<DistanceHit>(8, Allocator.Temp);
             var nearest = float.PositiveInfinity;
@@ -75,7 +75,7 @@ namespace Chopper.Simulation.Session
         }
 
         /// <summary>Distance along the ray to the first static collider; infinity when the ray is free (choppers do not count).</summary>
-        private static float StaticHit(in CollisionWorld world, float3 from, float3 to)
+        internal static float StaticHit(in CollisionWorld world, float3 from, float3 to)
         {
             var hits = new NativeList<RaycastHit>(8, Allocator.Temp);
             var nearest = float.PositiveInfinity;

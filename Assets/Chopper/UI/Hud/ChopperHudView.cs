@@ -282,6 +282,8 @@ namespace Chopper.UI.Hud
             var deathText = match.Q<Label>("death-alert-text");
             _deathReveal = new TerminalReveal(deathText, deathText, "#FF4246");
             Bind(match.Q<Label>("death-alert-respawn"), "text", nameof(MatchHudModel.RespawnText));
+            Bind(match.Q<Label>("start-caption"), "text", nameof(MatchHudModel.StartCaption));
+            Bind(match.Q<Label>("start-count"), "text", nameof(MatchHudModel.StartCount));
             _objective = match.Q("objective");
             _objectiveText = match.Q<Label>("objective-text");
             _objectiveBar = match.Q("objective-bar");

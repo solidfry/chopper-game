@@ -132,7 +132,7 @@ namespace Chopper.Simulation.Match
                     case NukeEvent.Detonated:
                         var won = ecb.CreateEntity();
                         ecb.AddComponent(won, new NukeRoundWon { Team = s.DetonatedBy });
-                        ecb.AddComponent<NukeRoundStart>(ecb.CreateEntity());
+                        ecb.AddComponent(ecb.CreateEntity(), new RoundStart { Delay = NukeBaseSpawn.RoundStartDelay });
                         var blast = ecb.CreateEntity();
                         ecb.AddComponent(blast, new NukeDetonatedRpc { Position = position, Team = s.DetonatedBy });
                         ecb.AddComponent<Unity.NetCode.SendRpcCommandRequest>(blast);

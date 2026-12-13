@@ -133,12 +133,16 @@ namespace Chopper.Tests
             entities.AddComponentData(entities.CreateEntity(), new CustomLobby { Mode = MatchMode.CaptureTheNuke, Started = true, CreatorNetworkId = 1 });
             var system = world.CreateSystem<MatchScoreSystem>();
             using var query = entities.CreateEntityQuery(ComponentType.ReadOnly<MatchState>());
+            var countdownSeconds = 0;
             for (var second = 1; second <= 30; second++)
             {
                 world.SetTime(new Unity.Core.TimeData(second, 1f));
                 system.Update(world.Unmanaged);
                 if (second == 1) Assert.AreEqual(MatchPhase.Lobby, query.GetSingleton<MatchState>().Phase);
+                if (query.GetSingleton<MatchState>().Phase == MatchPhase.Countdown) countdownSeconds++;
             }
+            // Everyone waits on the ground first; the match clock starts after it.
+            Assert.AreEqual((int)MatchRules.Default.StartCountdown, countdownSeconds);
             var match = query.GetSingleton<MatchState>();
             Assert.AreEqual(MatchPhase.InProgress, match.Phase);
             Assert.AreEqual(MatchMode.CaptureTheNuke, match.Mode);

@@ -121,7 +121,7 @@ namespace Chopper.Presentation.Results
         public void SetMatch(MatchPhase phase, int winnerNetworkId)
         {
             var was = Visible;
-            if (phase == MatchPhase.InProgress && _phase != MatchPhase.InProgress)
+            if (phase is MatchPhase.InProgress or MatchPhase.Countdown && _phase is not (MatchPhase.InProgress or MatchPhase.Countdown))
             {
                 // A new match: the old results go.
                 _stats.Clear();
