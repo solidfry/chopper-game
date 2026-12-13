@@ -7,7 +7,7 @@ Mesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: SM_Veh_Heli_Attach_Minigun_Convex
-  serializedVersion: 10
+  serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
     firstByte: 0
@@ -32,10 +32,10 @@ Mesh:
     m_Data: 
   m_MeshCompression: 0
   m_IsReadable: 1
-  m_KeepVertices: 1
-  m_KeepIndices: 1
+  m_KeepVertices: 0
+  m_KeepIndices: 0
   m_IndexFormat: 0
-  m_IndexBuffer: 06000b000f00040001000600020005000800050002000900030005000900020001000a00050000000b00080005000b00060008000b00010004000c00070003000c00040007000c000a0001000c0003000a000c00010002000d00060001000d00020008000d00080006000d00090002000e00030009000e0002000a000e000a0003000e00000005000f00050003000f00040006000f00030007000f00070004000f000b0000000f00
+  m_IndexBuffer: 06000b000f00040001000600020005000800050002000900030005000900020001000a00050000000b00080005000b00060008000b00010004000c00070003000c00040007000c000a0001000c0003000a000c00010002000d00060001000d00020008000d00080006000d00090002000e00030009000e0002000a000e000a0003000e00000005000f00050003000f00040006000f00030007000f00070004000f000b0000000f00y
   m_VertexData:
     serializedVersion: 3
     m_VertexCount: 16
@@ -153,14 +153,29 @@ Mesh:
   m_LocalAABB:
     m_Center: {x: 0.0015601665, y: -0.21479349, z: -0.2884268}
     m_Extent: {x: 0.18657698, y: 0.21979387, z: 0.29664513}
-  m_MeshUsageFlags: 0
+  m_CookingOptions: 30
+  m_PreBakeConvexCollisionMesh: 1
+  m_PreBakeTriangleCollisionMesh: 0
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  m_MeshMetrics[0]: 1
-  m_MeshMetrics[1]: 1
+  'm_MeshMetrics[0]': 1
+  'm_MeshMetrics[1]': 1
   m_MeshOptimizationFlags: -1
   m_StreamData:
     serializedVersion: 2
     offset: 0
     size: 0
     path: 
+  m_MeshLodInfo:
+    serializedVersion: 2
+    m_LodSelectionCurve:
+      serializedVersion: 1
+      m_LodSlope: 0
+      m_LodBias: 0
+    m_NumLevels: 1
+    m_SubMeshes:
+    - serializedVersion: 2
+      m_Levels:
+      - serializedVersion: 1
+        m_IndexStart: 0
+        m_IndexCount: 0
