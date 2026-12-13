@@ -135,6 +135,54 @@ namespace Chopper.Presentation.Hangar
             _prefs.Save();
         }
 
+        /// <summary>
+        /// Rewrites saves from before the countermeasure slot (<see cref="CountermeasureSlot"/>). Call once at start, before
+        /// anything reads a build: the join request sends the saved text without a catalog.
+        /// </summary>
+        public void Upgrade(LoadoutCatalog catalog)
+        {
+            if (catalog == null) return;
+            var changed = false;
+            if (TryLoad(out var choice, out _) && TryUpgrade(catalog, choice.ChassisId, choice.Modules, out var modules))
+            {
+                _prefs.SetString(LoadoutKey, Encode(new LoadoutSelection(choice.ChassisId, modules)));
+                changed = true;
+            }
+            foreach (var chassis in catalog.Chassis)
+            {
+                if (chassis == null) continue;
+                if (TryLoadBuild(chassis.Id, out var build) && TryUpgrade(catalog, chassis.Id, build.Modules, out modules))
+                {
+                    _prefs.SetString(BuildKey + chassis.Id, Encode(new LoadoutSelection(chassis.Id, modules)));
+                    changed = true;
+                }
+                var presets = LoadPresets(chassis.Id);
+                var presetsChanged = false;
+                for (var i = 0; i < presets.Count; i++)
+                {
+                    if (!TryUpgrade(catalog, chassis.Id, presets[i].Modules, out modules)) continue;
+                    presets[i] = new LoadoutPreset(presets[i].Name, modules);
+                    presetsChanged = true;
+                }
+                if (!presetsChanged) continue;
+                _prefs.SetString(PresetsKey + chassis.Id, EncodePresets(presets));
+                changed = true;
+            }
+            if (changed) _prefs.Save();
+        }
+
+        private static bool TryUpgrade(LoadoutCatalog catalog, ushort chassisId, IReadOnlyList<ushort> saved, out ushort[] modules)
+        {
+            modules = null;
+            var chassis = catalog.FindChassis(chassisId);
+            if (chassis == null) return false;
+            var defaults = chassis.DefaultModules;
+            var standard = defaults.Count > 0 && defaults[defaults.Count - 1] != null ? defaults[defaults.Count - 1].Id : LoadoutSelection.EmptySlot;
+            modules = CountermeasureSlot.Upgrade(saved, chassis.ToSpec(),
+                id => catalog.TryGetModule(id, out var module) ? module : null, standard);
+            return modules != null;
+        }
+
         public static string Encode(in LoadoutSelection selection)
         {
             var text = new StringBuilder();

@@ -39,6 +39,7 @@ namespace Chopper.Tests
 
             Assert.AreEqual(0UL, code.Modules0);
             Assert.AreEqual(0UL, code.Modules1);
+            Assert.AreEqual(0UL, code.Modules2);
             Assert.AreEqual(0, code.GetModule(LoadoutCode.MaxSlots));
         }
 
@@ -58,6 +59,7 @@ namespace Chopper.Tests
             var code = new LoadoutCode { ChassisId = 2 };
             code.SetModule(0, 101);
             code.SetModule(6, 171);
+            code.SetModule(8, 131);
 
             Assert.IsTrue(ChopperLoadout.From(code).Code.Equals(code));
         }

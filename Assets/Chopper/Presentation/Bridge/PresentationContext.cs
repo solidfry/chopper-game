@@ -53,6 +53,7 @@ namespace Chopper.Presentation.Bridge
         public PresentationContext(GameConfig config, Transform root, ChopperCameraRig cameraRig)
         {
             Config = config;
+            LoadoutChoices.Upgrade(config != null ? config.LoadoutCatalog : null);
             _scene = root != null ? root.gameObject.scene : default;
             WarmBindings();
             CameraRig = cameraRig;

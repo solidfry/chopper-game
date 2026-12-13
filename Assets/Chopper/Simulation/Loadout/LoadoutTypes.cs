@@ -14,6 +14,8 @@ namespace Chopper.Simulation.Loadout
         Rotor = 5,
         Engine = 6,
         Armour = 7,
+        /// <summary>Flares and smoke. Always the last slot (<see cref="CountermeasureSlot"/>).</summary>
+        Countermeasure = 8,
     }
 
     /// <summary>What a module changes. Multipliers: 1 = no change.</summary>

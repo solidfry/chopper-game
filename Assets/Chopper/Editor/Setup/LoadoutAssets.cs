@@ -19,16 +19,22 @@ namespace Chopper.Editor.Setup
 
         /// <summary>The prefab's default loadout: Gunship with gun, two rocket pods, flares and standard parts.</summary>
         private const ushort DefaultChassis = 2;
-        private static readonly ushort[] DefaultModules = { 101, 111, 111, 131, 151, 161, 171 };
+        private const ushort FlaresId = 131;
+        private const ushort SmokeId = 132;
+        private static readonly ushort[] DefaultModules = { 101, 111, 111, 0, 151, 161, 171, 131 };
 
         private static readonly SlotType[] ScoutSlots =
-            { SlotType.Nose, SlotType.Pylon, SlotType.Utility, SlotType.Rotor, SlotType.Engine, SlotType.Armour };
+            { SlotType.Nose, SlotType.Pylon, SlotType.Utility, SlotType.Rotor, SlotType.Engine, SlotType.Armour,
+              SlotType.Countermeasure };
         private static readonly SlotType[] GunshipSlots =
-            { SlotType.Nose, SlotType.Pylon, SlotType.Pylon, SlotType.Utility, SlotType.Rotor, SlotType.Engine, SlotType.Armour };
+            { SlotType.Nose, SlotType.Pylon, SlotType.Pylon, SlotType.Utility, SlotType.Rotor, SlotType.Engine, SlotType.Armour,
+              SlotType.Countermeasure };
         private static readonly SlotType[] AssaultSlots =
-            { SlotType.Nose, SlotType.Pylon, SlotType.Pylon, SlotType.Turret, SlotType.Utility, SlotType.Rotor, SlotType.Engine, SlotType.Armour };
+            { SlotType.Nose, SlotType.Pylon, SlotType.Pylon, SlotType.Turret, SlotType.Utility, SlotType.Rotor, SlotType.Engine, SlotType.Armour,
+              SlotType.Countermeasure };
         private static readonly SlotType[] LifterSlots =
-            { SlotType.Nose, SlotType.Pylon, SlotType.Utility, SlotType.Utility, SlotType.Winch, SlotType.Rotor, SlotType.Engine, SlotType.Armour };
+            { SlotType.Nose, SlotType.Pylon, SlotType.Utility, SlotType.Utility, SlotType.Winch, SlotType.Rotor, SlotType.Engine, SlotType.Armour,
+              SlotType.Countermeasure };
 
         public static LoadoutCatalog Ensure()
         {
@@ -37,6 +43,7 @@ namespace Chopper.Editor.Setup
             {
                 EnsureClasses(existing);
                 EnsureWinchStats();
+                EnsureCountermeasureSlot(existing);
                 ChassisLines.Ensure(existing);
                 EnsurePresets(existing);
                 return existing;
@@ -77,8 +84,8 @@ namespace Chopper.Editor.Setup
                 // Turret (Assault only)
                 Module(121, "Flak Turret", "Auto-aims at the closest enemy.", SlotType.Turret, Stats(weight: 20f), 0, null, assault),
                 // Utility
-                Module(131, "Flares", "Breaks missile locks.", SlotType.Utility, Stats(weight: 4f), 0),
-                Module(132, "Smoke", "Blocks sight lines.", SlotType.Utility, Stats(weight: 4f), 2),
+                Module(131, "Flares", "Breaks missile locks.", SlotType.Countermeasure, Stats(weight: 4f), 0),
+                Module(132, "Smoke", "Blocks sight lines.", SlotType.Countermeasure, Stats(weight: 4f), 2),
                 Module(133, "Repair Drone", "Heals you or a team-mate.", SlotType.Utility, Stats(weight: 8f), 6),
                 Module(134, "EMP", "Stops nearby enemy weapons for a short time.", SlotType.Utility, Stats(weight: 10f), 9),
                 Module(135, "Shield", "Blocks damage from the front.", SlotType.Utility, Stats(weight: 12f), 14),
@@ -215,34 +222,83 @@ namespace Chopper.Editor.Setup
         /// </summary>
         private static readonly Dictionary<ChassisClass, (string Name, string[] Modules)[]> PresetTable = new()
         {
-            // Nose, Pylon, Utility, Rotor, Engine, Armour
+            // Nose, Pylon, Utility, Rotor, Engine, Armour, Countermeasure
             [ChassisClass.Scout] = new[]
             {
-                ("INTERCEPTOR", new[] { "Nose_MinigunMk2", "Pylon_HomingMissiles", "Utility_Flares", "Rotor_AgileRotor", "Engine_BoostEngine", "Armour_LightArmour" }),
-                ("RAIDER", new[] { "Nose_HeavyMG", "Pylon_LightRockets", "Utility_Smoke", "Rotor_AgileRotor", "Engine_StandardEngine", "Armour_LightArmour" }),
-                ("SPOTTER", new[] { "Nose_M134Minigun", "Pylon_RocketPod", "Utility_TargetingOptics", "Rotor_StandardRotor", "Engine_BoostEngine", "Armour_LightArmour" }),
+                ("INTERCEPTOR", new[] { "Nose_MinigunMk2", "Pylon_HomingMissiles", "", "Rotor_AgileRotor", "Engine_BoostEngine", "Armour_LightArmour", "Utility_Flares" }),
+                ("RAIDER", new[] { "Nose_HeavyMG", "Pylon_LightRockets", "", "Rotor_AgileRotor", "Engine_StandardEngine", "Armour_LightArmour", "Utility_Flares" }),
+                ("SPOTTER", new[] { "Nose_M134Minigun", "Pylon_RocketPod", "Utility_TargetingOptics", "Rotor_StandardRotor", "Engine_BoostEngine", "Armour_LightArmour", "Utility_Flares" }),
             },
-            // Nose, Pylon, Pylon, Utility, Rotor, Engine, Armour
+            // Nose, Pylon, Pylon, Utility, Rotor, Engine, Armour, Countermeasure
             [ChassisClass.Gunship] = new[]
             {
-                ("STRIKE", new[] { "Nose_RotaryCannon", "Pylon_HeavyRockets", "Pylon_HomingMissiles", "Utility_Flares", "Rotor_StandardRotor", "Engine_StandardEngine", "Armour_MediumArmour" }),
-                ("BRAWLER", new[] { "Nose_M134Minigun", "Pylon_SalvoPod", "Pylon_RocketPod", "Utility_Flares", "Rotor_AgileRotor", "Engine_StandardEngine", "Armour_LightArmour" }),
-                ("SIEGE", new[] { "Nose_20mmAutocannon", "Pylon_GroundSeeker", "Pylon_HeavyRockets", "Utility_TargetingOptics", "Rotor_StandardRotor", "Engine_StandardEngine", "Armour_MediumArmour" }),
+                ("STRIKE", new[] { "Nose_RotaryCannon", "Pylon_HeavyRockets", "Pylon_HomingMissiles", "", "Rotor_StandardRotor", "Engine_StandardEngine", "Armour_MediumArmour", "Utility_Flares" }),
+                ("BRAWLER", new[] { "Nose_M134Minigun", "Pylon_SalvoPod", "Pylon_RocketPod", "", "Rotor_AgileRotor", "Engine_StandardEngine", "Armour_LightArmour", "Utility_Flares" }),
+                ("SIEGE", new[] { "Nose_20mmAutocannon", "Pylon_GroundSeeker", "Pylon_HeavyRockets", "Utility_TargetingOptics", "Rotor_StandardRotor", "Engine_StandardEngine", "Armour_MediumArmour", "Utility_Flares" }),
             },
-            // Nose, Pylon, Pylon, Turret, Utility, Rotor, Engine, Armour
+            // Nose, Pylon, Pylon, Turret, Utility, Rotor, Engine, Armour, Countermeasure
             [ChassisClass.Assault] = new[]
             {
-                ("LINE", new[] { "Nose_M134Minigun", "Pylon_RocketPod", "Pylon_HomingMissiles", "Turret_FlakTurret", "Utility_Flares", "Rotor_StandardRotor", "Engine_StandardEngine", "Armour_LightArmour" }),
-                ("HEAVY", new[] { "Nose_RotaryCannon", "Pylon_HeavyRockets", "Pylon_ClusterMissiles", "Turret_FlakTurret", "Utility_Flares", "Rotor_Heavy-LiftRotor", "Engine_StandardEngine", "Armour_MediumArmour" }),
-                ("FORTRESS", new[] { "Nose_HeavyMG", "Pylon_RocketPodMk2", "Pylon_HomingMissiles", "Turret_FlakTurret", "Utility_RepairDrone", "Rotor_StandardRotor", "Engine_StandardEngine", "Armour_HeavyArmour" }),
+                ("LINE", new[] { "Nose_M134Minigun", "Pylon_RocketPod", "Pylon_HomingMissiles", "Turret_FlakTurret", "", "Rotor_StandardRotor", "Engine_StandardEngine", "Armour_LightArmour", "Utility_Flares" }),
+                ("HEAVY", new[] { "Nose_RotaryCannon", "Pylon_HeavyRockets", "Pylon_ClusterMissiles", "Turret_FlakTurret", "", "Rotor_Heavy-LiftRotor", "Engine_StandardEngine", "Armour_MediumArmour", "Utility_Flares" }),
+                ("FORTRESS", new[] { "Nose_HeavyMG", "Pylon_RocketPodMk2", "Pylon_HomingMissiles", "Turret_FlakTurret", "Utility_RepairDrone", "Rotor_StandardRotor", "Engine_StandardEngine", "Armour_HeavyArmour", "Utility_Flares" }),
             },
-            // Nose, Pylon, Utility, Utility, Winch, Rotor, Engine, Armour
+            // Nose, Pylon, Utility, Utility, Winch, Rotor, Engine, Armour, Countermeasure
             [ChassisClass.Lifter] = new[]
             {
-                ("HAULER", new[] { "Nose_M134Minigun", "Pylon_RocketPod", "Utility_Flares", "Utility_Smoke", "Winch_HeavyWinch", "Rotor_Heavy-LiftRotor", "Engine_StandardEngine", "Armour_MediumArmour" }),
-                ("RUNNER", new[] { "Nose_M134Minigun", "Pylon_HomingMissiles", "Utility_Flares", "", "Winch_HeavyWinch", "Rotor_StandardRotor", "Engine_BoostEngine", "Armour_LightArmour" }),
+                ("HAULER", new[] { "Nose_M134Minigun", "Pylon_RocketPod", "", "", "Winch_HeavyWinch", "Rotor_Heavy-LiftRotor", "Engine_StandardEngine", "Armour_MediumArmour", "Utility_Flares" }),
+                ("RUNNER", new[] { "Nose_M134Minigun", "Pylon_HomingMissiles", "", "", "Winch_HeavyWinch", "Rotor_StandardRotor", "Engine_BoostEngine", "Armour_LightArmour", "Utility_Flares" }),
             },
         };
+
+        /// <summary>
+        /// Moves flares and smoke to the countermeasure slot, and adds that slot (last) to each chassis without one. The
+        /// default loadouts and presets follow. Safe to run again.
+        /// </summary>
+        private static void EnsureCountermeasureSlot(LoadoutCatalog catalog)
+        {
+            var modules = new Dictionary<ushort, ModuleDefinition>();
+            foreach (var module in catalog.Modules)
+            {
+                if (module == null) continue;
+                modules[module.Id] = module;
+                if (module.Id != FlaresId && module.Id != SmokeId || module.Slot == SlotType.Countermeasure) continue;
+                var serialized = new SerializedObject(module);
+                serialized.FindProperty("slot").intValue = (int)SlotType.Countermeasure;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(module);
+            }
+
+            var changed = 0;
+            foreach (var chassis in catalog.Chassis)
+            {
+                if (chassis == null || chassis.Slots.Contains(SlotType.Countermeasure)) continue;
+                chassis.SetSlots(chassis.Slots.Append(SlotType.Countermeasure).ToArray());
+                chassis.SetDefaults(null, WithCountermeasure(chassis.DefaultModules, chassis, modules));
+                // Smoke has no effect yet, so built-in builds (bots fly them) always take flares.
+                chassis.SetPresets(chassis.Presets.Select(p => new ChassisPreset(p.Name, WithCountermeasure(
+                    p.Modules.Select(m => m != null && m.Id == SmokeId ? null : m).ToArray(), chassis, modules))).ToArray());
+                EditorUtility.SetDirty(chassis);
+                changed++;
+            }
+            if (changed == 0) return;
+            AssetDatabase.SaveAssets();
+            Debug.Log($"Setup: countermeasure slot added to {changed} chassis.");
+        }
+
+        /// <summary>A build from before the countermeasure slot, in the new layout. A new build comes back as it is.</summary>
+        public static ModuleDefinition[] WithCountermeasure(IReadOnlyList<ModuleDefinition> build, ChassisDefinition chassis,
+            LoadoutCatalog catalog) =>
+            WithCountermeasure(build, chassis, catalog.Modules.Where(m => m != null).ToDictionary(m => m.Id));
+
+        private static ModuleDefinition[] WithCountermeasure(IReadOnlyList<ModuleDefinition> build, ChassisDefinition chassis,
+            IReadOnlyDictionary<ushort, ModuleDefinition> modules)
+        {
+            ModuleDefinition Find(ushort id) => modules.TryGetValue(id, out var module) ? module : null;
+            var ids = build.Select(m => m != null ? m.Id : LoadoutSelection.EmptySlot).ToArray();
+            var upgraded = CountermeasureSlot.Upgrade(ids, chassis.ToSpec(), id => Find(id)?.ToSpec(), FlaresId);
+            return upgraded != null ? upgraded.Select(Find).ToArray() : build.ToArray();
+        }
 
         /// <summary>No unlock limits: built-in builds are checked for slots and weight only.</summary>
         private sealed class AllUnlocked : IPlayerUnlocks

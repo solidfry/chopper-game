@@ -13,6 +13,7 @@ namespace Chopper.Simulation.Match
         public ushort ChassisId;
         public ulong Modules0;
         public ulong Modules1;
+        public ulong Modules2;
         public ushort PilotId;
         public ushort SkinId;
 
@@ -21,6 +22,7 @@ namespace Chopper.Simulation.Match
             ChassisId = code.ChassisId,
             Modules0 = code.Modules0,
             Modules1 = code.Modules1,
+            Modules2 = code.Modules2,
             PilotId = code.PilotId,
             SkinId = skinId,
         };
@@ -30,6 +32,7 @@ namespace Chopper.Simulation.Match
             ChassisId = ChassisId,
             Modules0 = Modules0,
             Modules1 = Modules1,
+            Modules2 = Modules2,
             PilotId = PilotId,
         };
     }

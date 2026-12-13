@@ -410,6 +410,55 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.2041984, y: 2.1455503, z: 3.1675}
   m_Center: {x: 0, y: -0.3202334, z: 3.0662496}
+--- !u!1 &8302263187161117205
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 738869161131677184}
+  - component: {fileID: 1424739944851203033}
+  m_Layer: 0
+  m_Name: SOCKET_Countermeasure_0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &738869161131677184
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8302263187161117205}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.5, y: -0.0873, z: -1.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8381418640854043393}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1424739944851203033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8302263187161117205}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bf65cbe03a8b8f4697f3105c8944673, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Chopper.Simulation::Chopper.Simulation.Loadout.SocketAuthoring
+  slot: 8
+  index: 0
+  focusCameraOffset: {x: 0, y: 1.5, z: -4}
+  focusFieldOfView: 35
+  focusChopperYaw: 45
 --- !u!1001 &8171189930283480617
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -566,6 +615,18 @@ PrefabInstance:
       propertyPath: chassis
       value: 
       objectReference: {fileID: 11400000, guid: 23de79a7974daa44b8d3e1ba78f7d1aa, type: 2}
+    - target: {fileID: 5627718038506995616, guid: 5c5abfb5279dd504b913c78c9b8e2383, type: 3}
+      propertyPath: modules.Array.size
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 5627718038506995616, guid: 5c5abfb5279dd504b913c78c9b8e2383, type: 3}
+      propertyPath: 'modules.Array.data[3]'
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5627718038506995616, guid: 5c5abfb5279dd504b913c78c9b8e2383, type: 3}
+      propertyPath: 'modules.Array.data[7]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 7f74b3fd5bb633f4c9b232e0b4500493, type: 2}
     - target: {fileID: 8275080464791582090, guid: 5c5abfb5279dd504b913c78c9b8e2383, type: 3}
       propertyPath: m_Range
       value: 4
@@ -672,7 +733,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: b936e38182ec35841bae10f7fcac04fa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 738869161131677184}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: -5445511772206664645, guid: b936e38182ec35841bae10f7fcac04fa, type: 3}
       insertIndex: -1

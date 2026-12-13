@@ -9,11 +9,12 @@ namespace Chopper.Simulation.Loadout
     /// </summary>
     public struct LoadoutCode
     {
-        public const int MaxSlots = 8;
+        public const int MaxSlots = 12;
 
         public ushort ChassisId;
         public ulong Modules0;
         public ulong Modules1;
+        public ulong Modules2;
         public ushort PilotId;
 
         public bool IsEmpty => ChassisId == 0;
@@ -21,7 +22,7 @@ namespace Chopper.Simulation.Loadout
         public ushort GetModule(int slot)
         {
             if (slot < 0 || slot >= MaxSlots) return 0;
-            var word = slot < 4 ? Modules0 : Modules1;
+            var word = slot < 4 ? Modules0 : slot < 8 ? Modules1 : Modules2;
             return (ushort)(word >> ((slot % 4) * 16));
         }
 
@@ -31,11 +32,13 @@ namespace Chopper.Simulation.Loadout
             var shift = (slot % 4) * 16;
             var mask = ~(0xFFFFUL << shift);
             if (slot < 4) Modules0 = (Modules0 & mask) | ((ulong)moduleId << shift);
-            else Modules1 = (Modules1 & mask) | ((ulong)moduleId << shift);
+            else if (slot < 8) Modules1 = (Modules1 & mask) | ((ulong)moduleId << shift);
+            else Modules2 = (Modules2 & mask) | ((ulong)moduleId << shift);
         }
 
         public bool Equals(in LoadoutCode other) =>
-            ChassisId == other.ChassisId && Modules0 == other.Modules0 && Modules1 == other.Modules1 && PilotId == other.PilotId;
+            ChassisId == other.ChassisId && Modules0 == other.Modules0 && Modules1 == other.Modules1 &&
+            Modules2 == other.Modules2 && PilotId == other.PilotId;
 
         public static LoadoutCode From(in LoadoutSelection selection, ushort pilotId = 0)
         {
@@ -62,12 +65,13 @@ namespace Chopper.Simulation.Loadout
         [GhostField] public ushort ChassisId;
         [GhostField] public ulong Modules0;
         [GhostField] public ulong Modules1;
+        [GhostField] public ulong Modules2;
         [GhostField] public ushort PilotId;
 
-        public LoadoutCode Code => new() { ChassisId = ChassisId, Modules0 = Modules0, Modules1 = Modules1, PilotId = PilotId };
+        public LoadoutCode Code => new() { ChassisId = ChassisId, Modules0 = Modules0, Modules1 = Modules1, Modules2 = Modules2, PilotId = PilotId };
 
         public static ChopperLoadout From(in LoadoutCode code) =>
-            new() { ChassisId = code.ChassisId, Modules0 = code.Modules0, Modules1 = code.Modules1, PilotId = code.PilotId };
+            new() { ChassisId = code.ChassisId, Modules0 = code.Modules0, Modules1 = code.Modules1, Modules2 = code.Modules2, PilotId = code.PilotId };
     }
 
     /// <summary>Local, not sent: the loadout this world last applied. Differs from <see cref="ChopperLoadout"/> = apply again.</summary>

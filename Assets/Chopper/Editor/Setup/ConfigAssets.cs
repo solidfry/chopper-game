@@ -80,7 +80,9 @@ namespace Chopper.Editor.Setup
                     config.CockpitScreensPanel != null ? config.CockpitScreensPanel : CockpitScreenAssets.EnsurePanel(config.PanelSettings));
 
             if (config.Spawn == null) config.SetSpawn(SpawnAssets.EnsureSettings());
-            if (config.Bots == null) config.SetBots(BotAssets.EnsureSettings(config.LoadoutCatalog));
+            // Always: an existing roster may need an upgrade.
+            var bots = BotAssets.EnsureSettings(config.LoadoutCatalog);
+            if (config.Bots == null) config.SetBots(bots);
             if (config.Progression == null) config.SetProgression(ProgressionAssets.EnsureSettings());
 
             EditorUtility.SetDirty(config);

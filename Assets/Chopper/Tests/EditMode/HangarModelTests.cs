@@ -466,7 +466,7 @@ namespace Chopper.Tests
         [TestCase("0:1,2")]
         [TestCase("2")]
         [TestCase("2:1,x")]
-        [TestCase("2:1,2,3,4,5,6,7,8,9")]
+        [TestCase("2:1,2,3,4,5,6,7,8,9,10,11,12,13")]
         public void ChoiceText_RejectsBadText(string text)
         {
             Assert.That(LoadoutChoiceStore.TryDecode(text, out _), Is.False);

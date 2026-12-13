@@ -262,7 +262,7 @@ namespace Chopper.Presentation.Profile
 
         public int PilotLevel(ushort pilotId) => _player != null ? _player.PilotLevel(pilotId) : 1;
 
-        private static string SlotName(SlotType slot) => slot.ToString().ToUpperInvariant();
+        private static string SlotName(SlotType slot) => slot.Label();
         private static string Upper(string text) => string.IsNullOrEmpty(text) ? "?" : text.ToUpperInvariant();
     }
 }

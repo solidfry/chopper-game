@@ -334,10 +334,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d8d766ed0cba0064a9a22be19b665316, type: 2}
   - {fileID: 11400000, guid: 416a7169450263748ba5490618544086, type: 2}
   - {fileID: 11400000, guid: 58d5a341792308048b91356cfd0b0fbd, type: 2}
-  - {fileID: 11400000, guid: 7f74b3fd5bb633f4c9b232e0b4500493, type: 2}
+  - {fileID: 0}
   - {fileID: 11400000, guid: bea5bea4bf9021648915a6e5216ede5c, type: 2}
   - {fileID: 11400000, guid: 8f6d9fe428c20e74b82e1cd58672dbc0, type: 2}
   - {fileID: 11400000, guid: e5fe920bcc278ec42b840e5a86e928f1, type: 2}
+  - {fileID: 11400000, guid: 7f74b3fd5bb633f4c9b232e0b4500493, type: 2}
   smoothingMaxDistance: 10
   smoothingPosition: 0.25
   smoothingRotation: 0.35
@@ -379,7 +380,7 @@ MonoBehaviour:
   Importance: 1
   MaxSendRate: 0
   SingleWorldHostInterpolationSmoothing: 1
-  prefabId: 
+  prefabId: 5c5abfb5279dd504b913c78c9b8e2383
 --- !u!114 &1450102928009879997
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -397,6 +398,10 @@ MonoBehaviour:
     DegreesPerSecond: {x: 10000, y: 0, z: 0}
   - Part: {fileID: 4325695196823428166}
     DegreesPerSecond: {x: 0, y: 0, z: 10000}
+  gear: []
+  gearUpHeight: 8
+  gearDownHeight: 5
+  gearSeconds: 1.2
 --- !u!1 &3234123271392679982
 GameObject:
   m_ObjectHideFlags: 0
@@ -1225,6 +1230,10 @@ PrefabInstance:
       value: 0.6
       objectReference: {fileID: 0}
     - target: {fileID: 198337158971066412, guid: 88458a60107da3140a2e173fe916bbfb, type: 3}
+      propertyPath: ShapeModule.radiusThickness
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 198337158971066412, guid: 88458a60107da3140a2e173fe916bbfb, type: 3}
       propertyPath: InitialModule.maxNumParticles
       value: 220
       objectReference: {fileID: 0}
@@ -1601,6 +1610,10 @@ PrefabInstance:
     - target: {fileID: 198337158971066412, guid: 88458a60107da3140a2e173fe916bbfb, type: 3}
       propertyPath: RotationModule.curve.scalar
       value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 198337158971066412, guid: 88458a60107da3140a2e173fe916bbfb, type: 3}
+      propertyPath: ShapeModule.radiusThickness
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 198337158971066412, guid: 88458a60107da3140a2e173fe916bbfb, type: 3}
       propertyPath: InitialModule.maxNumParticles

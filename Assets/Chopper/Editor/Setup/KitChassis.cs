@@ -61,6 +61,7 @@ namespace Chopper.Editor.Setup
                 EditorUtility.SetDirty(chassis);
             }
 
+            FitGhostLoadout(ghost);
             LinkModules(catalog, manifest, folder);
             LinkCockpits(catalog, manifest, folder);
             AssetDatabase.SaveAssets();
@@ -127,17 +128,19 @@ namespace Chopper.Editor.Setup
             try
             {
                 if (created) Build(root, model, chassis);
-                var added = AddSockets(root, part);
+                var added = AddSockets(root, part) + AddCountermeasureSocket(root);
                 if (created) FitEffects(root);
                 var fitted = FitColliders(root);
                 var gear = LinkGear(root, part);
                 var lit = FitHullLights(root);
-                if (!created && added == 0 && !fitted && !gear && !lit) return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                var loadout = FitLoadout(root, chassis);
+                if (!created && added == 0 && !fitted && !gear && !lit && !loadout) return AssetDatabase.LoadAssetAtPath<GameObject>(path);
 
                 var saved = PrefabUtility.SaveAsPrefabAsset(root, path);
                 Debug.Log(created ? $"Setup: made {path} from kit model {model.name}."
                     : $"Setup: {path}: {added} socket(s) added{(fitted ? ", body colliders fitted" : "")}" +
-                      $"{(gear ? ", landing gear linked" : "")}{(lit ? ", hull lights fitted" : "")}.");
+                      $"{(gear ? ", landing gear linked" : "")}{(lit ? ", hull lights fitted" : "")}" +
+                      $"{(loadout ? ", default loadout updated" : "")}.");
                 return saved;
             }
             finally
@@ -340,6 +343,85 @@ namespace Chopper.Editor.Setup
                 added++;
             }
             return added;
+        }
+
+        /// <summary>The prefab's baked loadout follows the chassis's default modules (they change when slots are added).</summary>
+        private static bool FitLoadout(GameObject root, ChassisDefinition chassis)
+        {
+            if (!root.TryGetComponent<ChopperAuthoring>(out var authoring) ||
+                authoring.Chassis == chassis && authoring.Modules.SequenceEqual(chassis.DefaultModules)) return false;
+            authoring.SetLoadout(chassis, chassis.DefaultModules.ToArray());
+            return true;
+        }
+
+        private static void FitGhostLoadout(GameObject ghost)
+        {
+            if (!ghost.TryGetComponent<ChopperAuthoring>(out var authoring) || authoring.Chassis == null) return;
+            if (!FitLoadout(ghost, authoring.Chassis)) return;
+            EditorUtility.SetDirty(ghost);
+            PrefabUtility.SavePrefabAsset(ghost);
+        }
+
+        /// <summary>
+        /// The kit models have no marker for the countermeasure slot. It goes opposite the utility module, or under
+        /// the belly behind the winch when the chassis has a utility module on both sides. A marker in the model (SOCKET_Countermeasure_0) wins.
+        /// </summary>
+        private static int AddCountermeasureSocket(GameObject root)
+        {
+            var sockets = root.GetComponentsInChildren<SocketAuthoring>(true);
+            if (sockets.Any(s => s.Slot == SlotType.Countermeasure)) return 0;
+            var utility = sockets.FirstOrDefault(s => s.Slot == SlotType.Utility && s.Index == 0);
+            if (utility == null) return 0;
+
+            var bothSides = sockets.Any(s => s.Slot == SlotType.Utility && s.Index == 1);
+            var position = root.transform.InverseTransformPoint(utility.transform.position);
+            if (bothSides)
+            {
+                var winch = sockets.FirstOrDefault(s => s.Slot == SlotType.Winch);
+                position.x = 0f;
+                if (winch != null) position.z = root.transform.InverseTransformPoint(winch.transform.position).z;
+                position.z -= CountermeasureGap;
+                position.y = BellyHeight(root, position);
+            }
+            else position.x = -position.x;
+
+            var socket = new GameObject($"SOCKET_{SlotType.Countermeasure}_0").transform;
+            socket.SetParent(utility.transform.parent, false);
+            socket.localRotation = utility.transform.localRotation;
+            socket.localScale = utility.transform.localScale;
+            socket.position = root.transform.TransformPoint(position);
+            var yaw = SocketAssets.FocusYaw(SlotType.Utility, 1);
+            socket.gameObject.AddComponent<SocketAuthoring>().Initialise(SlotType.Countermeasure, 0, yaw);
+            return 1;
+        }
+
+        /// <summary>Space (m) between the winch and the countermeasure behind it.</summary>
+        private const float CountermeasureGap = 0.8f;
+
+        /// <summary>Lowest hull point above and below <paramref name="at"/> (root space); its own height when there is no hull.</summary>
+        private static float BellyHeight(GameObject root, Vector3 at)
+        {
+            var lowest = float.MaxValue;
+            var toRoot = root.transform.worldToLocalMatrix;
+            foreach (var filter in root.transform.Find(ModelName).GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = filter.sharedMesh;
+                if (mesh == null) continue;
+                var matrix = toRoot * filter.transform.localToWorldMatrix;
+                var points = mesh.vertices.Select(matrix.MultiplyPoint3x4).ToArray();
+                var triangles = mesh.triangles;
+                for (var i = 0; i < triangles.Length; i += 3)
+                {
+                    Vector3 a = points[triangles[i]], b = points[triangles[i + 1]], c = points[triangles[i + 2]];
+                    var area = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z);
+                    if (Mathf.Abs(area) < 1e-8f) continue;
+                    var v = ((at.x - a.x) * (c.z - a.z) - (c.x - a.x) * (at.z - a.z)) / area;
+                    var w = ((b.x - a.x) * (at.z - a.z) - (at.x - a.x) * (b.z - a.z)) / area;
+                    if (v < 0f || w < 0f || v + w > 1f) continue;
+                    lowest = Mathf.Min(lowest, a.y + v * (b.y - a.y) + w * (c.y - a.y));
+                }
+            }
+            return lowest < float.MaxValue ? lowest : at.y;
         }
 
         /// <summary>

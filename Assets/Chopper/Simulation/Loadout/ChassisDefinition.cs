@@ -25,7 +25,7 @@ namespace Chopper.Simulation.Loadout
         [SerializeField] private float weightBudget = 90f;
         [SerializeField] private int unlockLevel;
         [SerializeField, Tooltip("Slot order is the loadout order. Each slot needs a matching socket on the prefab.")]
-        private SlotType[] slots = { SlotType.Nose, SlotType.Pylon, SlotType.Utility, SlotType.Rotor, SlotType.Engine, SlotType.Armour };
+        private SlotType[] slots = { SlotType.Nose, SlotType.Pylon, SlotType.Utility, SlotType.Rotor, SlotType.Engine, SlotType.Armour, SlotType.Countermeasure };
         [SerializeField, Tooltip("Chopper ghost prefab for this chassis (sockets named after the slots).")]
         private GameObject prefab;
         [SerializeField, Tooltip("Base flight feel. Modules scale it (lift, turn rate, dash).")]
@@ -91,6 +91,9 @@ namespace Chopper.Simulation.Loadout
             tagline = slogan;
             adCopy = copy;
         }
+
+        /// <summary>Editor only: used by the setup tool. Give a matching default loadout and presets too.</summary>
+        public void SetSlots(SlotType[] slotLayout) => slots = slotLayout;
 
         /// <summary>Editor only: used by the setup tool.</summary>
         public void SetDefaults(GameObject chassisPrefab, ModuleDefinition[] modules)

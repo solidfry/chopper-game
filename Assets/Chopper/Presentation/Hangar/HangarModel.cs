@@ -760,7 +760,7 @@ namespace Chopper.Presentation.Hangar
                     count++;
                     if (other < slot) ordinal++;
                 }
-                var label = count > 1 ? $"{type.ToString().ToUpperInvariant()} {ordinal + 1}" : type.ToString().ToUpperInvariant();
+                var label = count > 1 ? $"{type.Label()} {ordinal + 1}" : type.Label();
                 var module = fitted[slot];
                 _slotRows.Add(new HangarSlotRow(label, module != null ? module.DisplayName.ToUpperInvariant() : "EMPTY", module == null));
             }

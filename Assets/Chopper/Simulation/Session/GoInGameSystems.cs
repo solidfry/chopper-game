@@ -12,6 +12,7 @@ namespace Chopper.Simulation.Session
         public ushort ChassisId;
         public ulong Modules0;
         public ulong Modules1;
+        public ulong Modules2;
         public ushort SkinId;
         public ushort PilotId;
         /// <summary>The client's own progress claim (not trusted): see <see cref="Progression.PlayerProgress"/>.</summary>
@@ -55,6 +56,7 @@ namespace Chopper.Simulation.Session
                     ChassisId = choice.ChassisId,
                     Modules0 = choice.Modules0,
                     Modules1 = choice.Modules1,
+                    Modules2 = choice.Modules2,
                     SkinId = skin,
                     PilotId = choice.PilotId,
                     AccountXp = hasChoice ? chosen.AccountXp : 0,
@@ -103,6 +105,7 @@ namespace Chopper.Simulation.Session
                     ChassisId = goInGame.ValueRO.ChassisId,
                     Modules0 = goInGame.ValueRO.Modules0,
                     Modules1 = goInGame.ValueRO.Modules1,
+                    Modules2 = goInGame.ValueRO.Modules2,
                     PilotId = goInGame.ValueRO.PilotId,
                 };
                 var skinId = goInGame.ValueRO.SkinId;

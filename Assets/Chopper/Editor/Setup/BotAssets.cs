@@ -64,6 +64,22 @@ namespace Chopper.Editor.Setup
             skill.MistakeChance = 0.05f;
         });
 
+        /// <summary>Roster rows from before the countermeasure slot get it (<see cref="CountermeasureSlot"/>).</summary>
+        private static void EnsureCountermeasures(BotSettings settings, LoadoutCatalog catalog)
+        {
+            if (catalog == null) return;
+            var changed = false;
+            foreach (var row in settings.Roster)
+            {
+                if (row?.Chassis == null || row.Modules == null || row.Modules.Count != row.Chassis.Slots.Count - 1) continue;
+                row.Modules = LoadoutAssets.WithCountermeasure(row.Modules, row.Chassis, catalog).ToList();
+                changed = true;
+            }
+            if (!changed) return;
+            EditorUtility.SetDirty(settings);
+            AssetDatabase.SaveAssets();
+        }
+
         /// <summary>
         /// The server bot settings. A new asset gets 8 rows: names, a mix of the default, rookie and ace profiles, the
         /// catalog's chassis and pilots in turn, and a heat seeker on every second bot.
@@ -71,7 +87,11 @@ namespace Chopper.Editor.Setup
         public static BotSettings EnsureSettings(LoadoutCatalog catalog)
         {
             var settings = AssetDatabase.LoadAssetAtPath<BotSettings>(SettingsPath);
-            if (settings != null) return settings;
+            if (settings != null)
+            {
+                EnsureCountermeasures(settings, catalog);
+                return settings;
+            }
 
             EnsureProfile();
             var profiles = new[] { null, EnsureRookie(), EnsureAce(), null };

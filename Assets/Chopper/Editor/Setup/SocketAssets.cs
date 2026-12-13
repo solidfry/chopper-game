@@ -47,7 +47,7 @@ namespace Chopper.Editor.Setup
             { SlotType.Nose, new ushort[] { 101 } },
             { SlotType.Pylon, new ushort[] { 111, GuidedWeaponAssets.HomingMissilesId } },
             { SlotType.Turret, new ushort[] { 121 } },
-            { SlotType.Utility, new ushort[] { 131 } },
+            { SlotType.Countermeasure, new ushort[] { 131 } },
             { SlotType.Winch, new ushort[] { 141 } },
             { SlotType.Rotor, new ushort[] { 151 } },
             { SlotType.Engine, new ushort[] { 161 } },

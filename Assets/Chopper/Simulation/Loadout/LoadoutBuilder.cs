@@ -162,7 +162,7 @@ namespace Chopper.Simulation.Loadout
 
         /// <summary>
         /// The nose module's hitscan weapon is the gun. Every pylon module with a rocket or missile becomes a pylon
-        /// weapon (cycled in play). The first utility ability with flares gives the countermeasure.
+        /// weapon (cycled in play). The countermeasure slot's flares give the countermeasure.
         /// </summary>
         private static void BuildWeapons(ChassisDefinition chassis, IReadOnlyList<ModuleDefinition> modules,
             IReadOnlyList<ChassisSocket> sockets, Func<GameObject, Entity> resolveMissilePrefab, BuiltLoadout built)
