@@ -85,7 +85,7 @@ namespace Chopper.Editor.Setup
                 Module(121, "Flak Turret", "Auto-aims at the closest enemy.", SlotType.Turret, Stats(weight: 20f), 0, null, assault),
                 // Utility
                 Module(131, "Flares", "Breaks missile locks.", SlotType.Countermeasure, Stats(weight: 4f), 0),
-                Module(132, "Smoke", "Blocks sight lines.", SlotType.Countermeasure, Stats(weight: 4f), 2),
+                Module(132, "Smoke", "A cloud that hides you. Missiles lose you.", SlotType.Countermeasure, Stats(weight: 4f), 2),
                 Module(133, "Repair Drone", "Heals you or a team-mate.", SlotType.Utility, Stats(weight: 8f), 6),
                 Module(134, "EMP", "Stops nearby enemy weapons for a short time.", SlotType.Utility, Stats(weight: 10f), 9),
                 Module(135, "Shield", "Blocks damage from the front.", SlotType.Utility, Stats(weight: 12f), 14),
@@ -275,7 +275,7 @@ namespace Chopper.Editor.Setup
                 if (chassis == null || chassis.Slots.Contains(SlotType.Countermeasure)) continue;
                 chassis.SetSlots(chassis.Slots.Append(SlotType.Countermeasure).ToArray());
                 chassis.SetDefaults(null, WithCountermeasure(chassis.DefaultModules, chassis, modules));
-                // Smoke has no effect yet, so built-in builds (bots fly them) always take flares.
+                // Built-in builds (bots fly them) always take flares: smoke is the pilot's own choice.
                 chassis.SetPresets(chassis.Presets.Select(p => new ChassisPreset(p.Name, WithCountermeasure(
                     p.Modules.Select(m => m != null && m.Id == SmokeId ? null : m).ToArray(), chassis, modules))).ToArray());
                 EditorUtility.SetDirty(chassis);

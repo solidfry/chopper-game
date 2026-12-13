@@ -17,6 +17,7 @@ namespace Chopper.Simulation.Combat
     /// even if another scores higher. When it leaves the cone or line of sight the lock holds for the weapon's grace time
     /// (progress frozen) and breaks after that. Flares, death or range break it at once, and so do deep fog and lava heat
     /// (<see cref="Visuals.FogCover"/>); a seeker in deep fog cannot lock at all.
+    /// A <see cref="SmokeCloud"/> hides like deep fog, and one between the seeker and the target blocks the line of sight.
     /// Also fills each target's <see cref="ThreatState"/>.
     /// </summary>
     [BurstCompile]
@@ -69,6 +70,9 @@ namespace Chopper.Simulation.Combat
             _cover.Update(ref state);
 
             var candidates = CollectCandidates(ref state, world);
+            var smoke = new NativeList<SmokeCloud>(4, Allocator.Temp);
+            foreach (var countermeasure in SystemAPI.Query<RefRO<CountermeasureState>>())
+                if (SmokeCloud.TryGet(countermeasure.ValueRO, out var cloud)) smoke.Add(cloud);
 
             foreach (var threat in SystemAPI.Query<RefRW<ThreatState>>())
                 threat.ValueRW = default;
@@ -124,7 +128,7 @@ namespace Chopper.Simulation.Combat
                     {
                         // Under the lock floor: no lock, but the marker shows the cross on the best one in sight.
                         var lowCandidateScore = Seeker.Score(candidate.Heat, alignment, distance);
-                        if (lowCandidateScore > lowScore && HasLineOfSight(world, self, candidate.Entity, origin, candidate.Position))
+                        if (lowCandidateScore > lowScore && HasLineOfSight(world, smoke, self, candidate.Entity, origin, candidate.Position))
                         {
                             low = candidate.Entity;
                             lowScore = lowCandidateScore;
@@ -134,7 +138,7 @@ namespace Chopper.Simulation.Combat
 
                     var score = Seeker.Score(candidate.Heat, alignment, distance);
                     if (!isCurrent && score <= bestScore) continue;
-                    var sight = HasLineOfSight(world, self, candidate.Entity, origin, candidate.Position);
+                    var sight = HasLineOfSight(world, smoke, self, candidate.Entity, origin, candidate.Position);
                     if (isCurrent) currentInSight = sight;
                     if (!sight || score <= bestScore) continue;
                     best = candidate.Entity;
@@ -185,6 +189,7 @@ namespace Chopper.Simulation.Combat
             }
 
             candidates.Dispose();
+            smoke.Dispose();
         }
 
         /// <summary>
@@ -250,8 +255,11 @@ namespace Chopper.Simulation.Combat
             SystemAPI.HasComponent<Match.Team>(entity) ? SystemAPI.GetComponent<Match.Team>(entity).Value : Match.TeamRules.None;
 
         /// <summary>Nothing but the target (or nothing at all) between the seeker and the target.</summary>
-        private static bool HasLineOfSight(in CollisionWorld world, Entity self, Entity target, float3 from, float3 to)
+        private static bool HasLineOfSight(in CollisionWorld world, in NativeList<SmokeCloud> smoke, Entity self, Entity target,
+            float3 from, float3 to)
         {
+            foreach (var cloud in smoke)
+                if (cloud.Blocks(from, to)) return false;
             if (!Explosions.TryRaycast(world, self, from, to, out var hit)) return true;
             return hit.Entity == target;
         }

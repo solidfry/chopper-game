@@ -209,6 +209,7 @@ namespace Chopper.Simulation.Loadout
                         DecoyDuration = flares.DecoyDuration,
                         MagazineSize = flares.MagazineSize,
                         ReloadSeconds = flares.ReloadSeconds,
+                        SmokeRadius = flares.SmokeRadius,
                         Bot = flares.Bot,
                     };
                 }

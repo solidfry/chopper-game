@@ -228,6 +228,36 @@ namespace Chopper.Tests
         }
 
         [Test]
+        public void AfterAMissile_PausesTheSeeker_AndKeepsTheGun()
+        {
+            var brain = BotBrain.Create(9);
+            var s = Self();
+            s.SelectedPylon = 1;
+            s.SeekerPylon = 1;
+            s.SeekerLockRange = 600f;
+            s.Locked = true;
+            s.LockTarget = Enemy;
+            var contacts = Contacts(Ahead(150f));
+            var handling = Handling();
+            handling.SeekerPause = 6f;
+            var order = default(PilotOrder);
+            var missiles = 0;
+            var gun = 0;
+            for (var i = 0; i < 100; i++)
+            {
+                order = default;
+                brain.Think(s, contacts, handling, i * 0.1, 0.1f, ref order, out _);
+                if (order.Fire) gun++;
+                if (!order.FireSecondary) continue;
+                missiles++;
+                s.SeekerRoundsUsed++;
+            }
+            Assert.That(missiles, Is.InRange(2, 3), "10 s with a 6 s pause");
+            Assert.That(gun, Is.GreaterThan(80), "the gun stopped in the pause");
+            contacts.Dispose();
+        }
+
+        [Test]
         public void ChopperCloseIn_GunReady_UsesGunNotRockets()
         {
             var brain = BotBrain.Create(9);

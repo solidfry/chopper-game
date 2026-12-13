@@ -8,9 +8,10 @@ using Unity.Physics.Systems;
 namespace Chopper.Simulation.Combat
 {
     /// <summary>
-    /// Flares (predicted on the owner, decided on the server). Dropping them starts the cooldown and puts a burning
+    /// Flares and smoke (predicted on the owner, decided on the server). Dropping them starts the cooldown and puts a burning
     /// flare cloud in the air (<see cref="FlareFlight"/>) for the decoy duration: heat locks on the chopper move to the
-    /// flares (<see cref="TargetLockSystem"/>) and heat missiles chasing it go after them (<see cref="GuidedMissileSystem"/>).
+    /// flares (<see cref="TargetLockSystem"/>) and heat missiles chasing it go after them (<see cref="GuidedMissileSystem"/>). Smoke
+    /// puts a <see cref="SmokeCloud"/> in the air instead.
     /// </summary>
     [BurstCompile]
     [WorldSystemFilter(WorldSystemFilterFlags.ClientSimulation | WorldSystemFilterFlags.ServerSimulation)]
@@ -42,7 +43,11 @@ namespace Chopper.Simulation.Combat
                 var velocity = SystemAPI.HasComponent<Unity.Physics.PhysicsVelocity>(chopper)
                     ? SystemAPI.GetComponent<Unity.Physics.PhysicsVelocity>(chopper).Linear
                     : float3.zero;
-                FlareFlight.Drop(ref flares, transform.ValueRO.Position, transform.ValueRO.Rotation, velocity, config.ValueRO.DecoyDuration);
+                if (config.ValueRO.SmokeRadius > 0f)
+                    FlareFlight.DropSmoke(ref flares, transform.ValueRO.Position, transform.ValueRO.Rotation, velocity,
+                        config.ValueRO.DecoyDuration, config.ValueRO.SmokeRadius);
+                else
+                    FlareFlight.Drop(ref flares, transform.ValueRO.Position, transform.ValueRO.Rotation, velocity, config.ValueRO.DecoyDuration);
                 flares.FlareCount++;
                 Magazine.Spend(ref flares.RoundsUsed, ref flares.ReloadRemaining, config.ValueRO.MagazineSize, config.ValueRO.ReloadSeconds);
                 if (hasLog)

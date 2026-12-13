@@ -86,12 +86,14 @@ namespace Chopper.Presentation.Hud
             var flareRounds = 0;
             var flareMagazine = -1;
             var flareReload = 1f;
+            var smoke = false;
             if (SystemAPI.HasComponent<CountermeasureConfig>(self))
             {
                 var config = SystemAPI.GetComponent<CountermeasureConfig>(self);
                 var flares = SystemAPI.GetComponent<CountermeasureState>(self);
                 // Cooldown 0 = the loadout has no flare module (flares are a utility choice): the HUD says NO FLARES.
                 flareMagazine = config.Cooldown > 0f ? config.MagazineSize : -1;
+                smoke = config.SmokeRadius > 0f;
                 flareRounds = Magazine.RoundsLeft(flares.RoundsUsed, config.MagazineSize);
                 flareReload = Magazine.ReloadProgress(flares.RoundsUsed, flares.ReloadRemaining, config.ReloadSeconds);
                 flaresReady = config.Cooldown > 0f && flares.CooldownRemaining <= 0f && Magazine.HasRound(flares.RoundsUsed, config.MagazineSize);
@@ -108,7 +110,7 @@ namespace Chopper.Presentation.Hud
                 gunOverheated = gun.Overheated;
             }
             model.UpdateWeaponLimits(gunHasHeat, gunHeat, gunOverheated, pylonRounds, pylonMagazine, flareRounds, flareMagazine,
-                pylonReload, flareReload);
+                pylonReload, flareReload, smoke);
 
             var hasTarget = targetLock.Target != Entity.Null && SystemAPI.HasComponent<LocalToWorld>(targetLock.Target) && camera != null;
             // No lock, but a target in the cone is under the lock floor: the box sits on it with a cross.

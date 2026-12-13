@@ -23,6 +23,7 @@ namespace Chopper.Editor.Setup
         public const ushort ClusterMissilesId = 116;
         public const ushort SwarmPodId = 117;
         private const ushort FlaresId = 131;
+        private const ushort SmokeId = 132;
 
         public static void Ensure(LoadoutCatalog catalog)
         {
@@ -66,8 +67,13 @@ namespace Chopper.Editor.Setup
             });
             var flares = Definition<CountermeasureDefinition>("Ability_Flares", _ => { });
 
+            // Smoke hides for longer than flares burn, but only inside the cloud, and it blinds its owner's seekers too.
+            var smoke = Definition<CountermeasureDefinition>("Ability_Smoke",
+                d => d.InitialiseSmoke(radius: 30f, seconds: 7f, dropCooldown: 6f, drops: 2, reload: 28f));
+
             Link(catalog, HomingMissilesId, m => m.Weapon == null, m => m.SetWeapon(airToAir));
             Link(catalog, FlaresId, m => m.Ability == null, m => m.SetAbility(flares));
+            Link(catalog, SmokeId, m => m.Ability == null, m => m.SetAbility(smoke));
             EnsureModule(catalog, GroundSeekerId, "Ground Seeker", "Heat-seeking air-to-ground missile. Fires only with a lock.",
                 "Pylon_GroundSeeker", weight: 16f, unlockLevel: 6, airToGround);
             EnsureModule(catalog, ClusterMissilesId, "Cluster Missiles", "Splits into bomblets over the target. Area denial.",

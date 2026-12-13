@@ -377,6 +377,9 @@ namespace Chopper.Simulation.Bots
                 {
                     var pylon = pylons[i];
                     var pylonState = pylonStates[i];
+                    var airSeeker = pylon.Behaviour == PylonBehaviour.Guided && pylon.Seeker != SeekerType.None &&
+                                    (pylon.Targets & TargetClass.Air) != 0;
+                    if (airSeeker) s.SeekerRoundsUsed += pylonState.RoundsUsed;
                     var empty = pylon.MagazineSize > 0 && pylonState.RoundsUsed >= pylon.MagazineSize;
                     if (empty) continue;
                     if (pylon.Behaviour == PylonBehaviour.Drone)
@@ -393,8 +396,7 @@ namespace Chopper.Simulation.Bots
                         s.RocketGravity = pylon.Gravity;
                         s.RocketLifetime = pylon.Lifetime;
                     }
-                    else if (pylon.Behaviour == PylonBehaviour.Guided && pylon.Seeker != SeekerType.None &&
-                             (pylon.Targets & TargetClass.Air) != 0 && s.SeekerPylon < 0)
+                    else if (airSeeker && s.SeekerPylon < 0)
                     {
                         s.SeekerPylon = i;
                         s.SeekerLockRange = pylon.LockRange;

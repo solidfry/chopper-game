@@ -235,6 +235,7 @@ namespace Chopper.UI.Hud
             _flarePips = _chopper.Q("flare-pips");
             _pylonPips = _chopper.Q("pylon-pips");
             _weapon = _chopper.Q("weapon");
+            Bind(_chopper.Q<Label>("flare-label"), "text", nameof(ChopperHudModel.DecoyName));
             BindNumber(_chopper.Q<Label>("flare-count"), nameof(ChopperHudModel.FlareCountText));
             Bind(_chopper.Q<ArcGauge>("heat-arc"), nameof(ArcGauge.value), nameof(ChopperHudModel.GunHeat));
             var attitude = _chopper.Q<AttitudeIndicator>("attitude");

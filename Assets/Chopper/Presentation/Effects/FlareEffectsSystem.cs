@@ -14,7 +14,7 @@ namespace Chopper.Presentation.Effects
     /// <summary>
     /// Client only. Each time a chopper drops flares (<see cref="CountermeasureState.FlareCount"/> goes up) they fire out
     /// one by one, left and right in turn (in time with the pops of the flare sound), then hang, fizz and burn out in the
-    /// sky. Cosmetic: the server decides what the flares do.
+    /// sky. A smoke drop makes a cloud instead (<see cref="SmokeClouds"/>). Cosmetic: the server decides what the flares do.
     /// </summary>
     [WorldSystemFilter(WorldSystemFilterFlags.ClientSimulation)]
     [UpdateInGroup(typeof(PresentationSystemGroup))]
@@ -23,6 +23,7 @@ namespace Chopper.Presentation.Effects
         private readonly Dictionary<Entity, uint> _lastCount = new();
         private readonly Dictionary<Entity, uint> _seen = new();
         private readonly FlareVolleys<Entity> _volleys = new();
+        private readonly SmokeClouds _smoke = new();
         private ComponentLookup<LocalToWorld> _poses;
         private ComponentLookup<ObservedVelocity> _observed;
         private ComponentLookup<PhysicsVelocity> _physics;
@@ -40,6 +41,7 @@ namespace Chopper.Presentation.Effects
             if (_effects != context.Effects)
             {
                 _volleys.Clear();
+                _smoke.Clear();
                 _effects = context.Effects;
             }
             var settings = _effects.Settings;
@@ -50,6 +52,7 @@ namespace Chopper.Presentation.Effects
             _observed = SystemAPI.GetComponentLookup<ObservedVelocity>(true);
             _physics = SystemAPI.GetComponentLookup<PhysicsVelocity>(true);
             _volleys.Tick(_effects, deltaTime, PoseOf);
+            _smoke.Tick(deltaTime);
 
             _seen.Clear();
             foreach (var (countermeasure, pose, entity) in SystemAPI
@@ -61,7 +64,8 @@ namespace Chopper.Presentation.Effects
                 if (!_lastCount.TryGetValue(entity, out var last) || count <= last) continue;
 
                 var burn = countermeasure.ValueRO.FlareRemaining > 0f ? countermeasure.ValueRO.FlareRemaining : settings.FlareLifetime;
-                _volleys.Drop(entity, settings.FlaresPerDrop, burn);
+                if (countermeasure.ValueRO.SmokeInAir) _smoke.Drop(settings, countermeasure.ValueRO);
+                else _volleys.Drop(entity, settings.FlaresPerDrop, burn);
                 if (context.Sounds != null) context.Audio.Play(context.Sounds.Flares, pose.ValueRO.Position);
             }
 

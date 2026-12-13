@@ -64,6 +64,8 @@ namespace Chopper.Simulation.Bots
         /// <summary>Index of a seeker pylon with rounds that can lock air targets, or -1.</summary>
         public int SeekerPylon;
         public float SeekerLockRange;
+        /// <summary>Missiles used from all air seeker pylons: goes up at each shot (a pause starts), down at a reload.</summary>
+        public int SeekerRoundsUsed;
         public bool Locked;
         public Entity LockTarget;
         /// <summary>Index of the repair drone pylon when the drone is docked and has a round, or -1.</summary>
@@ -136,6 +138,9 @@ namespace Chopper.Simulation.Bots
         public double ExtendUntil;
         public bool GunCooling;
         public double NextCycle;
+        /// <summary>No missile before this time (<see cref="BotHandling.SeekerPause"/>).</summary>
+        public double NextSeeker;
+        public int SeekerRoundsUsed;
         public double NextFlareTry;
         public double NextAbilityTry;
 
@@ -199,6 +204,7 @@ namespace Chopper.Simulation.Bots
             Aiming = false;
             ExtendUntil = 0d;
             GunCooling = false;
+            NextSeeker = 0d;
         }
 
         public void Think(in BotSituation s, in NativeArray<BotContact> contacts, in BotHandling h, double now, float deltaTime,
@@ -207,6 +213,10 @@ namespace Chopper.Simulation.Bots
             intent = default;
             if (s.Health01 < LastHealth - 1e-3f) LastDamage = now;
             LastHealth = s.Health01;
+            // A missile left: use the gun and rockets for a while (13 Dec: a missile on every lock made 11 of 18 kills, and
+            // the rockets were never selected).
+            if (s.SeekerRoundsUsed > SeekerRoundsUsed) NextSeeker = now + h.SeekerPause * Random.NextFloat(0.7f, 1.3f);
+            SeekerRoundsUsed = s.SeekerRoundsUsed;
 
             var targetIndex = Find(contacts, Target);
             Perceive(contacts, targetIndex, h, deltaTime);
@@ -427,13 +437,13 @@ namespace Chopper.Simulation.Bots
 
             // Weapon by situation (owner, 5 Dec: bots used their pylons over the gun; 13 Dec: gun and missiles together).
             // The nose follows the gun lead and the gun fires when it lines up. A seeker needs no aim, only its lock, so it
-            // fires with the gun at any range. Rockets need the nose, so they are for a turret, a hovering target out past
+            // fires with the gun at any range, with a pause between missiles (BotSkillTuning.SeekerPause). Rockets need the nose, so they are for a turret, a hovering target out past
             // the gun's close range, or while the gun cools. With no pylon wanted, a pylon left selected does not fire.
             var targetSpeed = math.length(TargetVelocity);
             var gunReady = s.HasGun && distance < s.GunRange && !GunCooling;
             var gunClose = gunReady && distance < s.GunRange * GunFirstFraction;
             var wanted = -1;
-            if (s.SeekerPylon >= 0 && distance < s.SeekerLockRange && distance > h.MinRange * 1.5f) wanted = s.SeekerPylon;
+            if (s.SeekerPylon >= 0 && now >= NextSeeker && distance < s.SeekerLockRange && distance > h.MinRange * 1.5f) wanted = s.SeekerPylon;
             else if (s.RocketPylon >= 0 && InRocketRange(s, distance) && (contact.Ground || (targetSpeed < 10f && !gunClose) || !gunReady))
                 wanted = s.RocketPylon;
             if (wanted >= 0 && wanted != s.SelectedPylon && now >= NextCycle)

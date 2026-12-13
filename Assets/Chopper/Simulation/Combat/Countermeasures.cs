@@ -4,7 +4,7 @@ using Unity.NetCode;
 
 namespace Chopper.Simulation.Combat
 {
-    /// <summary>Flares, from the utility module's countermeasure definition.</summary>
+    /// <summary>Flares or smoke, from the countermeasure module's definition.</summary>
     public struct CountermeasureConfig : IComponentData
     {
         public float Cooldown;
@@ -14,6 +14,8 @@ namespace Chopper.Simulation.Combat
         public byte MagazineSize;
         /// <summary>Seconds after the last drop until the magazine is full again.</summary>
         public float ReloadSeconds;
+        /// <summary>Radius of the smoke cloud, metres. 0 = flares, not smoke.</summary>
+        public float SmokeRadius;
         /// <summary>When a bot drops them (Auto = shortly before a missile hits).</summary>
         public Bots.BotUse Bot;
     }
@@ -37,7 +39,11 @@ namespace Chopper.Simulation.Combat
         [GhostField] public float3 FlareOrigin;
         [GhostField] public float3 FlareVelocity;
 
-        public bool FlaresInAir => FlareRemaining > 0f;
+        /// <summary>The last drop was smoke of this radius (m); 0 = flares. Smoke uses the same flight and timers.</summary>
+        [GhostField] public float SmokeRadius;
+
+        public bool FlaresInAir => FlareRemaining > 0f && SmokeRadius <= 0f;
+        public bool SmokeInAir => FlareRemaining > 0f && SmokeRadius > 0f;
     }
 
     /// <summary>
@@ -59,7 +65,18 @@ namespace Chopper.Simulation.Combat
             state.FlareOrigin = position - up * 0.8f;
             state.FlareVelocity = chopperVelocity * 0.6f + back * 6f;
             state.FlareAge = 0f;
-            state.FlareRemaining = math.max(state.FlareRemaining, burnSeconds);
+            // Time left of a smoke cloud does not carry over to flares.
+            state.FlareRemaining = state.SmokeRadius > 0f ? burnSeconds : math.max(state.FlareRemaining, burnSeconds);
+            state.SmokeRadius = 0f;
+        }
+
+        /// <summary>Starts a smoke cloud round the chopper. It slows down and sinks like a flare cloud.</summary>
+        public static void DropSmoke(ref CountermeasureState state, float3 position, quaternion rotation, float3 chopperVelocity,
+            float seconds, float radius)
+        {
+            Drop(ref state, position, rotation, chopperVelocity, seconds);
+            state.FlareRemaining = seconds;
+            state.SmokeRadius = radius;
         }
 
         /// <summary>Counts the burn down.</summary>
@@ -83,6 +100,41 @@ namespace Chopper.Simulation.Combat
         {
             var terminal = new float3(0f, -Gravity / Drag, 0f);
             return origin + terminal * age + (velocity - terminal) * (1f - math.exp(-Drag * age)) / Drag;
+        }
+    }
+
+    /// <summary>
+    /// A smoke cloud in the air (from a <see cref="CountermeasureState"/>). What is inside is hidden like in deep fog
+    /// (<see cref="FogCoverSystem"/>): no lock, no marker, no radar, and it cannot lock either. A lock cannot see through it,
+    /// and a missile of any seeker type loses a target inside it.
+    /// </summary>
+    public struct SmokeCloud
+    {
+        /// <summary>Seconds until the cloud has its full size.</summary>
+        public const float GrowSeconds = 0.8f;
+        /// <summary>Share of the full radius at the drop: enough to hide the chopper at once.</summary>
+        public const float StartShare = 0.4f;
+
+        public float3 Position;
+        public float Radius;
+
+        public static bool TryGet(in CountermeasureState state, out SmokeCloud cloud)
+        {
+            cloud = default;
+            if (!state.SmokeInAir) return false;
+            cloud.Position = FlareFlight.Position(state);
+            cloud.Radius = state.SmokeRadius * math.lerp(StartShare, 1f, math.saturate(state.FlareAge / GrowSeconds));
+            return true;
+        }
+
+        public bool Contains(float3 point) => math.distancesq(point, Position) <= Radius * Radius;
+
+        /// <summary>The line from a to b goes through the cloud.</summary>
+        public bool Blocks(float3 a, float3 b)
+        {
+            var line = b - a;
+            var t = math.saturate(math.dot(Position - a, line) / math.max(math.lengthsq(line), 1e-6f));
+            return Contains(a + line * t);
         }
     }
 }

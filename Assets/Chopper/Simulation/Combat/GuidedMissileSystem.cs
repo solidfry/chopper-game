@@ -70,6 +70,26 @@ namespace Chopper.Simulation.Combat
                 // Flares: a heat seeker chasing a target with flares burning goes for the flares instead (once fooled it
                 // stays fooled), and loses the target when they burn out. The Ghost ability's decoy window loses it at once.
                 var hasFlares = _countermeasures.TryGetComponent(missile.Target, out var flares);
+                // Smoke: any seeker loses a target inside a smoke cloud (its own), for good.
+                if (hasFlares && SmokeCloud.TryGet(flares, out var smoke) && _poses.TryGetComponent(missile.Target, out var smokedPose) &&
+                    smoke.Contains(smokedPose.Position))
+                {
+                    if (hasLog)
+                        log.Add(new MatchLogEntry
+                        {
+                            Kind = MatchLogKind.MissileDecoyed,
+                            Time = now,
+                            Actor = _owners.TryGetComponent(entity, out var smokedShooter) ? smokedShooter.NetworkId : 0,
+                            Target = _owners.TryGetComponent(missile.Target, out var smokedOwner) ? smokedOwner.NetworkId : 0,
+                            Weapon = missile.Weapon,
+                            ActorPosition = start,
+                            TargetPosition = smokedPose.Position,
+                            Distance = math.distance(start, smokedPose.Position),
+                        });
+                    missile.Target = Entity.Null;
+                    missile.Decoyed = false;
+                    hasFlares = false;
+                }
                 var heat = missile.Seeker == SeekerType.Heat && !missile.IgnoresFlares && hasFlares;
                 if (missile.Decoyed && !(hasFlares && flares.FlaresInAir))
                 {

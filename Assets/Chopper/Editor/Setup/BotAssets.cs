@@ -52,6 +52,7 @@ namespace Chopper.Editor.Setup
             skill.MistakeChance = 0.3f;
             skill.VisionRange = 650f;
             skill.GunHeatRelease = 0.95f;
+            skill.SeekerPause = 11f;
         });
 
         /// <summary>Fast, steady aim, few mistakes.</summary>
@@ -62,6 +63,7 @@ namespace Chopper.Editor.Setup
             skill.AimSettleSeconds = 1f;
             skill.FlareTimingScale = 0.9f;
             skill.MistakeChance = 0.05f;
+            skill.SeekerPause = 5f;
         });
 
         /// <summary>Roster rows from before the countermeasure slot get it (<see cref="CountermeasureSlot"/>).</summary>

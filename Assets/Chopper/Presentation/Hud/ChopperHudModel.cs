@@ -107,6 +107,8 @@ namespace Chopper.Presentation.Hud
         private int _pylonRounds;
         private int _pylonMagazine;
         private string _flaresText = "FLARES";
+        private bool _smoke;
+        private string _decoyName = "FLARES";
         private int _flareRounds;
         private int _flareMagazine;
         private int _flareRoundsValue;
@@ -401,7 +403,7 @@ namespace Chopper.Presentation.Hud
         /// <param name="pylonReload">Refill progress, 0..1; 1 = full.</param>
         /// <param name="flareReload">Refill progress, 0..1; 1 = full.</param>
         public void UpdateWeaponLimits(bool gunHasHeat, float gunHeat, bool gunOverheated, int pylonRounds, int pylonMagazine,
-            int flareRounds, int flareMagazine, float pylonReload = 1f, float flareReload = 1f)
+            int flareRounds, int flareMagazine, float pylonReload = 1f, float flareReload = 1f, bool smoke = false)
         {
             PylonReload = MathF.Round(Math.Clamp(pylonReload, 0f, 1f) * 50f) / 50f;
             FlareReload = MathF.Round(Math.Clamp(flareReload, 0f, 1f) * 50f) / 50f;
@@ -420,9 +422,13 @@ namespace Chopper.Presentation.Hud
             PylonMagazine = pylonMagazine;
             PylonRounds = pylonRounds;
 
-            if (Changed(ref _flareRounds, flareRounds) | Changed(ref _flareMagazine, flareMagazine))
+            var smokeChanged = smoke != _smoke;
+            _smoke = smoke;
+            if (Changed(ref _flareRounds, flareRounds) | Changed(ref _flareMagazine, flareMagazine) | smokeChanged)
             {
-                FlaresText = flareMagazine < 0 ? "NO FLARES" : flareMagazine > 0 ? $"FLARES {flareRounds}" : "FLARES";
+                var name = smoke ? "SMOKE" : "FLARES";
+                DecoyName = name;
+                FlaresText = flareMagazine < 0 ? "NO FLARES" : flareMagazine > 0 ? $"{name} {flareRounds}" : name;
                 FlareCountText = flareMagazine > 0 ? flareRounds.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
             }
             FlareMagazine = flareMagazine;
@@ -442,6 +448,8 @@ namespace Chopper.Presentation.Hud
         [CreateProperty] public int FlareMagazine { get => _flareMagazineValue; private set => Set(ref _flareMagazineValue, value, nameof(FlareMagazine)); }
 
         /// <summary>The flare card's big number ("3"); empty with no magazine.</summary>
+        /// <summary>Label of the count: "FLARES" or "SMOKE".</summary>
+        [CreateProperty] public string DecoyName { get => _decoyName; private set => Set(ref _decoyName, value, nameof(DecoyName)); }
         [CreateProperty] public string FlareCountText { get => _flareCountText; private set => Set(ref _flareCountText, value, nameof(FlareCountText)); }
 
         /// <param name="missileDistance">Distance to the closest missile chasing you; ignored when none.</param>
