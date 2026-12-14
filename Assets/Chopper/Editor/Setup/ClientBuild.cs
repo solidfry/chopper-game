@@ -37,6 +37,7 @@ namespace Chopper.Editor.Setup
         {
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             Directory.CreateDirectory(OutputFolder);
+            BuildChecks.Prepare();
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes,
@@ -46,13 +47,13 @@ namespace Chopper.Editor.Setup
             });
 
             var summary = report.summary;
-            if (summary.result == BuildResult.Succeeded) CopySteamAppId();
-            var result = $"{summary.result}: {summary.totalErrors} error(s), {summary.totalSize / (1024f * 1024f):0} MB, " +
+            if (BuildChecks.Good(summary)) CopySteamAppId();
+            var result = $"{BuildChecks.Word(summary)}: {summary.totalErrors} error(s), {summary.totalSize / (1024f * 1024f):0} MB, " +
                          $"{summary.totalTime.TotalSeconds:0} s, scenes {string.Join(", ", scenes.Select(Path.GetFileNameWithoutExtension))}";
             File.WriteAllText(ResultFile, result);
-            if (summary.result == BuildResult.Succeeded) Debug.Log($"Client build: {result} → {summary.outputPath}");
+            if (BuildChecks.Good(summary)) Debug.Log($"Client build: {result} → {summary.outputPath}");
             else Debug.LogError($"Client build {result}. See the errors above.");
-            return summary.result == BuildResult.Succeeded;
+            return BuildChecks.Good(summary);
         }
 
         /// <summary>

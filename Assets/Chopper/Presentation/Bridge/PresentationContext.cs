@@ -432,6 +432,14 @@ namespace Chopper.Presentation.Bridge
             Simulation.Session.LocalSession.Stop();
         }
 
+        /// <summary>
+        /// Keeps the loading screen up while <paramref name="holder"/> still sets up something heavy that the first view
+        /// shows (the Home city). Call <see cref="ReleaseReady"/> when it is done; the flow's hold time is the limit.
+        /// </summary>
+        public void HoldReady(object holder) => _readyHolds.Add(holder);
+        public void ReleaseReady(object holder) => _readyHolds.Remove(holder);
+        private readonly System.Collections.Generic.HashSet<object> _readyHolds = new();
+
         public void UseSceneFlow(SceneFlow flow)
         {
             if (flow == null || flow == _flow || flow.IsDisposed) return;
@@ -564,7 +572,7 @@ namespace Chopper.Presentation.Bridge
             UpdateMatchFade(unscaledDeltaTime);
             UpdateOutsideSounds(unscaledDeltaTime);
             // The scene flow keeps the screen covered until this scene is ready: a match scene once your chopper spawned.
-            if (_flow != null && _flow.WaitingFor(_scene) && (!IsMatchScene || Hud.HasChopper)) _flow.SceneReady(_scene);
+            if (_flow != null && _readyHolds.Count == 0 && _flow.WaitingFor(_scene) && (!IsMatchScene || Hud.HasChopper)) _flow.SceneReady(_scene);
             Effects.Tick(deltaTime);
             ModuleVisuals.Tick(deltaTime);
             Hud.Tick(deltaTime);

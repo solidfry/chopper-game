@@ -185,16 +185,35 @@ namespace Chopper.Presentation.Menu
         {
             if (string.IsNullOrEmpty(sceneName) || !Application.CanStreamedLevelBeLoaded(sceneName)) return;
             var load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
-            if (load != null) load.completed += _ => OnLoaded();
+            if (load == null) return;
+            if (bridge != null) bridge.Context.HoldReady(this);
+            load.completed += _ => { if (this != null) StartCoroutine(SetUpCity()); };
         }
 
-        private void OnLoaded()
+        /// <summary>
+        /// The city copies cost about 40 ms each. All 8 in the load callback froze the Home screen for 0.4 s while it opened
+        /// (build profile, 14 Dec), so: one per frame, and the loading screen stays up until they are done.
+        /// </summary>
+        private System.Collections.IEnumerator SetUpCity()
         {
-            if (this == null) return;
-            var scene = SceneManager.GetSceneByName(sceneName);
-            if (!scene.IsValid() || !FindCity(scene, out _centre, out _radius)) return;
-            Sprawl(scene);
+            try
+            {
+                var scene = SceneManager.GetSceneByName(sceneName);
+                if (!scene.IsValid() || !FindCity(scene, out _centre, out _radius)) yield break;
+                var copies = Sprawl(scene);
+                while (copies.MoveNext()) yield return null;
+                OpenCity(scene);
+                // One frame for the first view of it (and the skirmish) behind the loading screen.
+                yield return null;
+            }
+            finally
+            {
+                if (bridge != null) bridge.Context.ReleaseReady(this);
+            }
+        }
 
+        private void OpenCity(Scene scene)
+        {
             // The city scene holds no cameras or listeners of its own; turn any off so this one renders.
             foreach (var root in scene.GetRootGameObjects())
             {
@@ -423,15 +442,15 @@ namespace Chopper.Presentation.Menu
 
         /// <summary>
         /// Copies of the buildings root on a grid round the core (ring 1 = 8 copies), each turned by a multiple of 90
-        /// degrees about the core centre so the repeats do not read as copies.
+        /// degrees about the core centre so the repeats do not read as copies. One copy per step.
         /// </summary>
-        private void Sprawl(Scene scene)
+        private System.Collections.IEnumerator Sprawl(Scene scene)
         {
-            if (sprawlRings <= 0 || _span <= 0f) return;
+            if (sprawlRings <= 0 || _span <= 0f) yield break;
             GameObject core = null;
             foreach (var root in scene.GetRootGameObjects())
                 if (root.name == focusRoot) core = root;
-            if (core == null) return;
+            if (core == null) yield break;
             var turn = 1;
             for (var x = -sprawlRings; x <= sprawlRings; x++)
             for (var z = -sprawlRings; z <= sprawlRings; z++)
@@ -452,6 +471,7 @@ namespace Chopper.Presentation.Menu
                     foreach (var r in renderers) bounds.Encapsulate(r.bounds);
                     _buildings.Add(bounds);
                 }
+                yield return null;
             }
         }
         /// <summary>Where the tower shot's camera is <paramref name="age"/> seconds in: beside the tower, rising.</summary>

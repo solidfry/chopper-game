@@ -175,6 +175,7 @@ namespace Chopper.Editor.Setup
         {
             Directory.CreateDirectory(OutputFolder);
             SelectServerSubtarget();
+            BuildChecks.Prepare();
             // Entities makes a folder named after the product; "Airwing: Nitro" has a ':' that Windows paths cannot hold.
             // The server never shows its name, so build it without the colon and put the name back after.
             var productName = PlayerSettings.productName;
@@ -203,9 +204,9 @@ namespace Chopper.Editor.Setup
             }
 
             var summary = report.summary;
-            var result = $"{summary.result}: {summary.totalErrors} error(s), {summary.totalSize / (1024f * 1024f):0} MB, {summary.totalTime.TotalSeconds:0} s";
+            var result = $"{BuildChecks.Word(summary)}: {summary.totalErrors} error(s), {summary.totalSize / (1024f * 1024f):0} MB, {summary.totalTime.TotalSeconds:0} s";
             File.WriteAllText(ResultFile, result);
-            if (summary.result == BuildResult.Succeeded)
+            if (BuildChecks.Good(summary))
             {
                 File.Copy(Dockerfile, Path.Combine(OutputFolder, "Dockerfile"), overwrite: true);
                 File.Copy(Dockerfile + "/../.dockerignore", Path.Combine(OutputFolder, ".dockerignore"), overwrite: true);

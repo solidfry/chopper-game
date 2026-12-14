@@ -83,6 +83,8 @@ namespace Chopper.Presentation.Flow
 
         /// <summary>A loaded scene with no bridge does not say it is ready: reveal after this long.</summary>
         private const float NoBridgeSeconds = 1f;
+        /// <summary>Frames longer than this are logged with <c>-loadLog</c> (the same limit as the "[Load]" line's hitches).</summary>
+        private const float HitchSeconds = 0.05f;
 
         private readonly SceneTransitionSettings _settings;
         private readonly GameObject _root;
@@ -97,6 +99,8 @@ namespace Chopper.Presentation.Flow
         private bool _attached;
         private int _seed = 1;
         private int _shownPercent = -1;
+        private readonly bool _logHitches = Simulation.Session.ServerArgs.Flag("-loadLog");
+        private int _collections;
 
         public SceneFlow(SceneTransitionSettings settings, NotificationFeed notices = null)
         {
@@ -243,6 +247,7 @@ namespace Chopper.Presentation.Flow
         public void Tick(float deltaTime)
         {
             if (IsDisposed) return;
+            if (_logHitches) LogHitch(deltaTime);
             Music.Tick(deltaTime);
             Notices.Tick(deltaTime);
             _phaseTime += deltaTime;
@@ -309,6 +314,19 @@ namespace Chopper.Presentation.Flow
 
             Model.Revealing = _phase == Phase.Revealing;
             Volumes.WorldFade = 1f - Model.Cover;
+        }
+
+        /// <summary>
+        /// One "[Hitch]" line for a slow frame: its length, and what the screen showed in it. Cover 1.00 = behind the
+        /// loading screen. Runs before the phase step, so it names the phase the slow frame was in.
+        /// </summary>
+        private void LogHitch(float deltaTime)
+        {
+            var collections = GC.CollectionCount(0);
+            if (deltaTime > HitchSeconds)
+                Debug.Log($"[Hitch] {deltaTime * 1000f:0} ms, {_phase} for {_phaseTime:0.00} s, cover {Model.Cover:0.00}, " +
+                          $"scene {SceneManager.GetActiveScene().name}, GC {collections - _collections}, at {Time.realtimeSinceStartup:0.0} s");
+            _collections = collections;
         }
 
         public void Dispose()
