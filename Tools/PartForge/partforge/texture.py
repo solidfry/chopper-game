@@ -27,7 +27,7 @@ import zlib
 import bpy
 import numpy as np
 
-from . import switchyard, palette, panels, runtime, skins, surface
+from . import switchyard_mk3, palette, panels, runtime, skins, surface
 
 # density: normal-map pixels per metre; skin_scale: size of the skin maps (colour, metal/smoothness, emission) and
 # the occlusion map against the normal map (0.5 = half: a quarter of the file size, the paint is soft-edged anyway).
@@ -87,7 +87,7 @@ def texture_sets(state):
         if texture_set.panel_options and body_by_name[texture_set.name] == "halo":
             options["layout"] = "halo"
             texture_set.markings = None  # Halo carries its own cargo identification and fin livery.
-        if switchyard.fleet_kit(body_by_name[texture_set.name]):
+        if body_by_name[texture_set.name] in switchyard_mk3.BODIES:
             texture_set.fleet_body = body_by_name[texture_set.name]
             if texture_set.panel_options:
                 options["fleet_body"] = texture_set.fleet_body
@@ -583,7 +583,7 @@ def _decode(texture_set, maps, names, style, area):
     tangent[outside] = (0.5, 0.5, 1.0, 1.0)  # flat normal between islands (mipmaps blend into it)
     texture_set.texel = math.sqrt(area / max(len(valid), 1))
     if texture_set.fleet_body:
-        switchyard.fleet_kit(texture_set.fleet_body).fleet_markings(texture_set.surface, names, texture_set.fleet_body, texture_set.panel_seed)
+        switchyard_mk3.fleet_markings(texture_set.surface, names, texture_set.fleet_body, texture_set.panel_seed)
     elif texture_set.markings:
         surface.markings(texture_set.surface, names, style.get("hazard", "hazard"), *texture_set.markings)
     if settings(style)["seams"] and texture_set.seams and texture_set.size == texture_set.data_size:

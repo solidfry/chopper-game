@@ -88,14 +88,6 @@ class PartForgeChassis(PropertyGroup):
                                           ("aegis", "Arcus Aegis", "Assault: broad armoured hull, shoulder pods"),
                                           ("halo", "Arcus Halo", "Lifter: angular transport, roof nacelles"),
                                           ("wisp_v2", "Arcus Wisp Mk II", "Scout with blended shoulders and framed glazing"),
-                                          ("turnstile", "Switchyard Turnstile", "Compact armoured scout"),
-                                          ("thirdrail", "Switchyard Third Rail", "Long-nose gunship with wide shoulders"),
-                                          ("lockgate", "Switchyard Lockgate", "Slab-front assault carrier"),
-                                          ("nightfreight", "Switchyard Night Freight", "Armoured cargo lifter"),
-                                          ("turnstile_mk2", "Switchyard Turnstile Mk II", "Armoured rotor-scout variant"),
-                                          ("thirdrail_mk2", "Switchyard Third Rail Mk II", "Wide-shoulder gunship variant"),
-                                          ("lockgate_mk2", "Switchyard Lockgate Mk II", "Heavy assault variant"),
-                                          ("nightfreight_mk2", "Switchyard Night Freight Mk II", "Reinforced cargo-lifter variant"),
                                           ("turnstile_mk3", "Switchyard Turnstile Mk III", "Realism-pass scout"),
                                           ("thirdrail_mk3", "Switchyard Third Rail Mk III", "Realism-pass gunship"),
                                           ("lockgate_mk3", "Switchyard Lockgate Mk III", "Realism-pass assault carrier"),
@@ -579,7 +571,7 @@ class PARTFORGE_PT_chassis(_Base, Panel):
     bl_parent_id = "PARTFORGE_PT_main"
 
     def draw(self, context):
-        from . import switchyard, switchyard_mk2, switchyard_mk3
+        from . import switchyard_mk3
 
         settings = context.scene.partforge
         layout = self.layout
@@ -593,7 +585,7 @@ class PARTFORGE_PT_chassis(_Base, Panel):
         row = column.row(align=True)
         row.prop(item, "seed")
         row.operator("partforge.reseed", text="", icon="FILE_REFRESH")
-        if item.body in switchyard.BODIES or item.body in switchyard_mk2.BODIES or item.body in switchyard_mk3.BODIES:
+        if item.body in switchyard_mk3.BODIES:
             if item.slots.split(",").count("Pylon") == 1:
                 column.prop(item, "pylon_side")
             column.label(text=f"Slots: {item.slots.replace(',', ', ')}")

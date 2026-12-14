@@ -151,10 +151,8 @@ def apply(maps, tangent, names, options, seed, position_span):
         weight = np.clip((np.maximum(abs(n[:, 0]), abs(n[:, 2])) - 0.55) / 0.25, 0, 1)
         weight *= np.clip(abs(abs(n[:, 0]) - abs(n[:, 2])) / 0.22, 0, 1)
         if options.get("fleet_body"):
-            from .switchyard import fleet_kit
+            from .switchyard_mk3 import SHOULDERS, TAILS
             body = options["fleet_body"]
-            kit = fleet_kit(body)
-            SHOULDERS, TAILS = kit.SHOULDERS, kit.TAILS
             reach, _, length, station = SHOULDERS[body]
             shoulder = (abs(p[:, 0]) > .88 * reach) & (abs(-p[:, 1] - station) < length * .50)
             deck = (n[:, 2] > .65) & (-p[:, 1] < -.72) & (-p[:, 1] > TAILS[body][1] + 1.2)

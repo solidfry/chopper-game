@@ -38,9 +38,9 @@ def shoot(scene, holder, centre, distance, direction, path, lens=50):
 
 def eye_of(spec):
     """The pilot's eye (Unity space) for maker bodies, as parts.cockpit finds it; None for the rugged bodies."""
-    from partforge import blackline, switchyard, switchyard_mk2, switchyard_mk3
+    from partforge import blackline, switchyard_mk3
     body = spec.get("body")
-    for module in (blackline, switchyard_mk3, switchyard_mk2, switchyard):
+    for module in (blackline, switchyard_mk3):
         if body in module.BODIES:
             return Vector(module.EYES[body][0])
     if body in sleek.BODIES:

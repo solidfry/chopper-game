@@ -1,7 +1,7 @@
-"""Switchyard Mk III. A grounded realism pass over the original Switchyard family.
+"""The Switchyard family (Mk III, in Kit02). A grounded realism pass over the first two versions.
 
 The cockpit mass is lower, the gear has a wider track and the common tail is a circular fenestron with
-pitched blades. Kept as a separate family so the original and Mk II concepts remain unchanged.
+pitched blades. The Mk I and Mk II builders were removed on 14 Dec 2026 (owner: keep only the Mk III); git has them.
 """
 import math
 

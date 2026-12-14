@@ -91,49 +91,21 @@ STYLES["arcus_concept"] = dict(
              for spec in kits.CHASSIS if spec.get("maker") == "arcus"],
 )
 # The body keys are the manufacturer's model names. Keep the Unity class names for kit interchange.
-STYLES["switchyard"] = dict(
-    STYLES["neon"], kit="Switchyard", wear=0.52, hazard="hazard_faded",
-    textures=dict(density=138), baked_panels=dict(profile="industrial", scale=.89, fittings=.36, relief=.85, glow=.08),
-    chassis=[dict(next(spec for spec in kits.CHASSIS if spec["name"] == role),
-                  maker="switchyard", body=body, seed=seed)
-             for role, body, seed in (("Scout", "turnstile", 204), ("Gunship", "thirdrail", 317),
-                                      ("Assault", "lockgate", 426), ("Lifter", "nightfreight", 538))],
-    palette=dict(hull=("#3d4742", None, .19, .25), hull_dark=("#252a2c", None, .25, .28),
-                 hull_light=("#73736a", None, .17, .25), hazard=("#bf8b3d", None, .14, .29),
-                 hazard_faded=("#947344", None, .12, .28), primer=("#55392e", None, .23, .25),
-                 bare=("#686d6b", None, .72, .36), steel=("#666a6c", None, .77, .46),
-                 glass=("#16272b", None, .33, .69), missile=("#727777", None, .24, .34),
-                 warhead=("#844535", None, .18, .26), sodium=("#e6a969", "#e6a969", 0, .52),
-                 neon_green=("#5dd4c0", "#328f82", 0, .52)),
-)
-STYLES["switchyard_mk2"] = dict(
-    STYLES["switchyard"], kit="SwitchyardMkII", wear=.47,
-    textures=dict(density=146),
-    baked_panels=dict(profile="industrial", scale=.95, fittings=.32, relief=.92, glow=.10),
-    chassis=[dict(next(spec for spec in kits.CHASSIS if spec["name"] == role),
-                  maker="switchyard", body=f"{body}_mk2", seed=seed)
-             for role, body, seed in (("Scout", "turnstile", 214), ("Gunship", "thirdrail", 327),
-                                      ("Assault", "lockgate", 436), ("Lifter", "nightfreight", 548))],
-    palette=dict(STYLES["switchyard"]["palette"],
-                 hull=("#46534c", None, .20, .28), hull_dark=("#22282a", None, .27, .30),
-                 hull_light=("#89867d", None, .17, .28), primer=("#5e4034", None, .23, .28),
-                 bare=("#747a77", None, .74, .39), steel=("#727779", None, .79, .48),
-                 glass=("#10252b", None, .38, .74), sodium=("#f0b36f", "#f0b36f", 0, .55)),
-)
 STYLES["switchyard_mk3"] = dict(
-    STYLES["switchyard_mk2"], kit="SwitchyardMkIII", wear=.34,
+    STYLES["neon"], kit="SwitchyardMkIII", wear=.34, hazard="hazard_faded",
     textures=dict(density=152),
     baked_panels=dict(profile="industrial", scale=1.08, fittings=.20, relief=.58, glow=.035),
     chassis=[dict(next(spec for spec in kits.CHASSIS if spec["name"] == role),
                   maker="switchyard", body=f"{body}_mk3", seed=seed)
              for role, body, seed in (("Scout", "turnstile", 224), ("Gunship", "thirdrail", 337),
                                       ("Assault", "lockgate", 446), ("Lifter", "nightfreight", 558))],
-    palette=dict(STYLES["switchyard_mk2"]["palette"],
-                 hull=("#414b46", None, .22, .31), hull_dark=("#252b2c", None, .30, .34),
+    palette=dict(hull=("#414b46", None, .22, .31), hull_dark=("#252b2c", None, .30, .34),
                  hull_light=("#626963", None, .18, .30), hazard=("#a87b42", None, .15, .32),
                  hazard_faded=("#766348", None, .13, .31), primer=("#4e3b31", None, .24, .31),
                  bare=("#6a706d", None, .76, .40), steel=("#697073", None, .81, .49),
-                 glass=("#101e22", None, .40, .78), sodium=("#e7aa6e", "#e7aa6e", 0, .55)),
+                 glass=("#101e22", None, .40, .78), missile=("#727777", None, .24, .34),
+                 warhead=("#844535", None, .18, .26), sodium=("#e7aa6e", "#e7aa6e", 0, .55),
+                 neon_green=("#5dd4c0", "#328f82", 0, .52)),
 )
 STYLES["blackline"] = dict(
     STYLES["dystopia"], kit="Blackline", wear=.46, hazard="hazard_faded",
