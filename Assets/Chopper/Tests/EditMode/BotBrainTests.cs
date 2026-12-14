@@ -258,20 +258,40 @@ namespace Chopper.Tests
         }
 
         [Test]
-        public void ChopperCloseIn_GunReady_UsesGunNotRockets()
+        public void ChopperInMiddleRange_GetsRocketRuns_AndGunBetweenThem()
         {
             var brain = BotBrain.Create(9);
             var s = Self();
             s.SelectedPylon = 2;
             s.RocketPylon = 0;
-            s.RocketSpeed = 120f;
+            s.RocketSpeed = 210f;
             var contacts = Contacts(Ahead(150f));
+            var rockets = 0;
+            var gun = 0;
+            for (var i = 0; i < 300; i++)
+            {
+                var order = default(PilotOrder);
+                brain.Think(s, contacts, Handling(), i * 0.1, 0.1f, ref order, out var intent);
+                if (intent.Actions.CyclePylon) s.SelectedPylon = (s.SelectedPylon + 1) % 3;
+                if (order.FireSecondary) rockets++;
+                if (order.Fire) gun++;
+            }
+            Assert.That(rockets, Is.InRange(75, 220), "30 s: rockets in runs, not always and not never");
+            Assert.That(gun, Is.GreaterThan(150), "the gun stopped");
+            contacts.Dispose();
+        }
 
-            var intent = Think(ref brain, s, contacts, out var order, frames: 3);
-
-            Assert.IsFalse(intent.Actions.CyclePylon, "cycled to a pylon with the gun ready close in");
-            Assert.IsFalse(order.FireSecondary);
-            Assert.IsTrue(order.Fire, "did not fire the gun");
+        [Test]
+        public void FastChopperFarAway_GetsNoRocketRun()
+        {
+            var brain = BotBrain.Create(9);
+            var s = Self();
+            s.RocketPylon = 0;
+            s.RocketSpeed = 210f;
+            var far = Ahead(330f);
+            var contacts = Contacts(far);
+            Think(ref brain, s, contacts, out var order, frames: 3);
+            Assert.That(brain.RocketRunUntil, Is.EqualTo(0d));
             contacts.Dispose();
         }
     }

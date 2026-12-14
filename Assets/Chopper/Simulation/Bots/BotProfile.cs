@@ -64,6 +64,9 @@ namespace Chopper.Simulation.Bots
         public float GunHeatRelease = 0.8f;
         [Min(0f), Tooltip("Seconds between missiles, on average. In the pause the bot uses its gun and rockets. 0 = a missile on every lock.")]
         public float SeekerPause = 7f;
+        [Min(0f), Tooltip("Seconds between rocket runs, on average. In a run the nose follows the rocket lead and it fires pods at a chopper " +
+                         "in middle range. Turrets and slow targets get rockets at any time.")]
+        public float RocketRest = 4f;
 
         [Header("Survival")]
         [Range(0f, 1f), Tooltip("Retreats to repair below this health share.")]
@@ -89,6 +92,7 @@ namespace Chopper.Simulation.Bots
             h.AimConeCos = math.cos(math.radians(math.clamp(AimConeDegrees, 1f, 90f)));
             h.GunHeatRelease = math.saturate(GunHeatRelease);
             h.SeekerPause = math.max(0f, SeekerPause);
+            h.RocketRest = math.max(0f, RocketRest);
             h.RetreatHealth = math.saturate(RetreatHealth);
             h.RepairDoneHealth = math.max(math.saturate(RepairDoneHealth), h.RetreatHealth);
             h.RetreatDistance = RetreatDistance;
@@ -278,6 +282,7 @@ namespace Chopper.Simulation.Bots
         public float AimConeCos;
         public float GunHeatRelease;
         public float SeekerPause;
+        public float RocketRest;
         public float RetreatHealth;
         public float RepairDoneHealth;
         public float RetreatDistance;

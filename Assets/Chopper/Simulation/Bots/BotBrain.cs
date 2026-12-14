@@ -141,6 +141,9 @@ namespace Chopper.Simulation.Bots
         /// <summary>No missile before this time (<see cref="BotHandling.SeekerPause"/>).</summary>
         public double NextSeeker;
         public int SeekerRoundsUsed;
+        /// <summary>In a rocket run until this time; the next run starts after <see cref="NextRocketRun"/>.</summary>
+        public double RocketRunUntil;
+        public double NextRocketRun;
         public double NextFlareTry;
         public double NextAbilityTry;
 
@@ -181,6 +184,9 @@ namespace Chopper.Simulation.Bots
             return math.cos(math.max(floor, math.atan(radius / math.max(distance, 1f))));
         }
 
+        /// <summary>A rocket run on a chopper starts only inside this flight time: longer, and a moving target flies out of the lead.</summary>
+        private const float RocketRunFlightSeconds = 1.3f;
+
         /// <summary>True when the rockets reach this far before their lifetime ends (no lifetime: always).</summary>
         public static bool InRocketRange(in BotSituation s, float distance) =>
             s.RocketLifetime <= 0f || s.RocketSpeed <= 1f || distance < s.RocketSpeed * s.RocketLifetime * 0.9f;
@@ -205,6 +211,8 @@ namespace Chopper.Simulation.Bots
             ExtendUntil = 0d;
             GunCooling = false;
             NextSeeker = 0d;
+            RocketRunUntil = 0d;
+            NextRocketRun = 0d;
         }
 
         public void Think(in BotSituation s, in NativeArray<BotContact> contacts, in BotHandling h, double now, float deltaTime,
@@ -437,14 +445,22 @@ namespace Chopper.Simulation.Bots
 
             // Weapon by situation (owner, 5 Dec: bots used their pylons over the gun; 13 Dec: gun and missiles together).
             // The nose follows the gun lead and the gun fires when it lines up. A seeker needs no aim, only its lock, so it
-            // fires with the gun at any range, with a pause between missiles (BotSkillTuning.SeekerPause). Rockets need the nose, so they are for a turret, a hovering target out past
-            // the gun's close range, or while the gun cools. With no pylon wanted, a pylon left selected does not fire.
+            // fires with the gun at any range, with a pause between missiles (BotSkillTuning.SeekerPause). Rockets need the nose, so they come in runs
+            // like a player's (owner, 13 Dec: "as much as they want"): a few seconds on the rocket lead when the flight time is
+            // short, then back to gun and missiles. A turret, a slow target or a hot gun gets rockets at any time. With no pylon wanted, a pylon left selected does not fire.
             var targetSpeed = math.length(TargetVelocity);
             var gunReady = s.HasGun && distance < s.GunRange && !GunCooling;
             var gunClose = gunReady && distance < s.GunRange * GunFirstFraction;
+            var rocketsReach = s.RocketPylon >= 0 && InRocketRange(s, distance);
+            if (now >= NextRocketRun && rocketsReach && !s.Locked && distance < s.RocketSpeed * RocketRunFlightSeconds)
+            {
+                RocketRunUntil = now + Random.NextFloat(2.5f, 4.5f);
+                NextRocketRun = RocketRunUntil + h.RocketRest * Random.NextFloat(0.6f, 1.4f);
+            }
             var wanted = -1;
-            if (s.SeekerPylon >= 0 && now >= NextSeeker && distance < s.SeekerLockRange && distance > h.MinRange * 1.5f) wanted = s.SeekerPylon;
-            else if (s.RocketPylon >= 0 && InRocketRange(s, distance) && (contact.Ground || (targetSpeed < 10f && !gunClose) || !gunReady))
+            if (rocketsReach && now < RocketRunUntil) wanted = s.RocketPylon;
+            else if (s.SeekerPylon >= 0 && now >= NextSeeker && distance < s.SeekerLockRange && distance > h.MinRange * 1.5f) wanted = s.SeekerPylon;
+            else if (rocketsReach && (contact.Ground || (targetSpeed < 10f && !gunClose) || !gunReady))
                 wanted = s.RocketPylon;
             if (wanted >= 0 && wanted != s.SelectedPylon && now >= NextCycle)
             {
