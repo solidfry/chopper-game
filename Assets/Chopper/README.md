@@ -1,6 +1,6 @@
 # Chopper (new code)
 
-All new code goes here. Legacy code in `Assets/Scripts` stays in `Assembly-CSharp` until it is ported, then it is deleted.
+All new code goes here. The old code (`Assets/Scripts`) was deleted on 14 Dec 2026; git has it.
 
 | Assembly | Contains | May reference |
 |---|---|---|
@@ -16,5 +16,5 @@ All new code goes here. Legacy code in `Assets/Scripts` stays in `Assembly-CShar
 Rules (see `Docs/MultiplayerOverhaulPlan.md`, section 1b):
 - Dependencies point one way. Simulation never references Presentation or UI.
 - No `Singleton<T>`, no `static event`, no static mutable state.
-- New code never references `Assets/Scripts` (Assembly-CSharp cannot be referenced anyway).
+- New code never goes into `Assembly-CSharp` (our assemblies cannot reference it).
 - Systemic design (plan section 1c): settings hang off `GameConfig`; content is definition assets; presentation systems derive from `PresentationSystemBase`; simulation events reach presentation only through `PresentationEventSystem` → messages.
