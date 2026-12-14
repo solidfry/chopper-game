@@ -262,7 +262,7 @@ namespace Chopper.Editor.Setup
                 BuildProjectile = BuildRailBolt, Linger = 1.6f,
                 Flash = SciFi + "MuzzleFlash/Laser/LaserMuzzleFlashBlue.prefab",
                 Impact = SciFi + "Explosions/LaserBolt/BlueLaserBoltImpact.prefab",
-                Cue = group => AudioAssets.Cue("Gun_Railgun", AudioAssets.Clips(SciFiGuns + "Weapon 09 Shoot 1.wav", SciFiGuns + "Weapon 09 Shoot 2.wav"),
+                Cue = group => AudioAssets.Cue("Gun_Railgun", AudioAssets.ClipsIn(Guns + "Railgun"),
                     group, 0.9f, blend: 1f, voices: 2, muffle: CueMuffle.Outside),
                 Kick = 0.5f, Tracer = 0.6f, Tail = TailRail,
             };
@@ -273,7 +273,7 @@ namespace Chopper.Editor.Setup
                 Projectile = SciFi + "Missiles/LaserSmall/GreenLaserSmallMissile.prefab",
                 Flash = SciFi + "MuzzleFlash/Laser/LaserMuzzleFlashGreen.prefab",
                 Impact = SciFi + "Explosions/LaserSmall/GreenLaserSmallImpact.prefab",
-                Cue = group => AudioAssets.Cue("Gun_PulseLaser", AudioAssets.Clips(SciFiGuns + "Weapon 07 Shoot 1.wav", SciFiGuns + "Weapon 02 Shoot 1.wav"),
+                Cue = group => AudioAssets.Cue("Gun_PulseLaser", AudioAssets.ClipsIn(Guns + "PulseLaser"),
                     group, 0.6f, blend: 1f, voices: 6, muffle: CueMuffle.Outside),
                 Kick = 0.035f, Tracer = 0.5f, Tail = TailLight,
             };
