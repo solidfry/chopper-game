@@ -81,7 +81,7 @@ namespace Chopper.Editor.Setup
             {
                 // Rockets that forgive a small aim error: a quick lock helps them round, but they turn too slowly to chase.
                 d.Initialise(prefab, TargetClass.Air, needsLock: false, cone: 12f, range: 450f, lockSeconds: 0.5f, missileSpeed: 170f,
-                    turnDegreesPerSecond: 25f, gain: 3f, fuse: 4f, direct: 16f, splash: 18f, radius: 5f, interval: 0.5f, life: 3f);
+                    turnDegreesPerSecond: 25f, gain: 3f, fuse: 4f, direct: 24f, splash: 18f, radius: 5f, interval: 0.5f, life: 3f);
                 d.SetStraightLaunch(speedShare: 0.8f, boost: 0.3f);
                 d.SetMagazine(size: 8, reload: 12f);
                 d.SetMuzzleOffset(new Vector3(1.4f, -0.8f, 1.5f));
