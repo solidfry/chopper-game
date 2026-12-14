@@ -1266,7 +1266,7 @@ namespace Chopper.Presentation.Hangar
                 if (this != null) _model.SetMatchStatus("CONNECTION FAILED", false);
                 return;
             }
-            _context.LoadMatch(scene, false, label: "MATCH // " + SceneFlow.Pretty(scene));
+            _context.LoadMatch(scene, false, label: "MATCH // " + _context.MapName(scene));
         }
 
         /// <summary>Seconds to wait for the server's map before loading <see cref="matchScene"/> (an older server build).</summary>

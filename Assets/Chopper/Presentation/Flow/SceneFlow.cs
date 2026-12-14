@@ -38,7 +38,7 @@ namespace Chopper.Presentation.Flow
     /// </summary>
     public sealed class MatchBriefing
     {
-        /// <summary>e.g. "CITY04 // CRATER".</summary>
+        /// <summary>e.g. "SATAN'S CAULDRON".</summary>
         public string Map = "";
         /// <summary>e.g. "FREE FOR ALL" or "TRAINING".</summary>
         public string Mode = "";
@@ -218,7 +218,7 @@ namespace Chopper.Presentation.Flow
             // A sample briefing, so the layout can be tuned too.
             Model.Briefing = new MatchBriefing
             {
-                Map = "CITY04 // CRATER", Mode = "FREE FOR ALL", Tagline = "EVERY PILOT FOR THEMSELVES",
+                Map = "SATAN'S CAULDRON", Mode = "FREE FOR ALL", Tagline = "EVERY PILOT FOR THEMSELVES",
                 Rules = "FIRST TO 15 KILLS\n10 MINUTES", Players = "2-8 PILOTS", Conditions = "NIGHT // RAIN",
                 Tip = PickTip(_seed),
             };

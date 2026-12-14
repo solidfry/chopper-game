@@ -281,11 +281,16 @@ namespace Chopper.Presentation.Bridge
             if (_flow != null && !_flow.IsDisposed) _flow.SetBriefingConditions(conditions);
         }
 
-        private MatchBriefing MakeBriefing(string scene, bool training)
+        /// <summary>The map's name for the screen, in capitals: its catalogue name, else the scene name made readable.</summary>
+        public string MapName(string scene)
         {
             var map = Config != null && Config.Maps != null ? Config.Maps.FindScene(scene) : null;
-            var mapName = map != null && !string.IsNullOrEmpty(map.DisplayName) ? map.DisplayName.ToUpperInvariant() : SceneFlow.Pretty(scene);
-            var briefing = new MatchBriefing { Map = mapName, Training = training };
+            return map != null && !string.IsNullOrEmpty(map.DisplayName) ? map.DisplayName.ToUpperInvariant() : SceneFlow.Pretty(scene);
+        }
+
+        private MatchBriefing MakeBriefing(string scene, bool training)
+        {
+            var briefing = new MatchBriefing { Map = MapName(scene), Training = training };
             if (training)
             {
                 briefing.Mode = "TRAINING";

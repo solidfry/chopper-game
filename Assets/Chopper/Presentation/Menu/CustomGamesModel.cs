@@ -185,7 +185,7 @@ namespace Chopper.Presentation.Menu
             // The load screen's briefing shows the saved mode.
             _context.LoadoutChoices.MatchMode = modeId;
             SetStatus("LOADING MAP");
-            _context.LoadMatch(scene, false, label: "CUSTOM // " + Flow.SceneFlow.Pretty(scene));
+            _context.LoadMatch(scene, false, label: "CUSTOM // " + _context.MapName(scene));
         }
 
         /// <summary>Players a custom game takes: the lobby size of its mode (8, or 4 per team).</summary>
