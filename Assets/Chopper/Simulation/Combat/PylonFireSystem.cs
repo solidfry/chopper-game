@@ -90,6 +90,9 @@ namespace Chopper.Simulation.Combat
                          .WithEntityAccess())
             {
                 if (weapons.Length == 0) continue;
+                // A wreck does not fire (held trigger or a running salvo). Its owner is 0, so its missile would be an
+                // owner-predicted ghost with no owner: a Netcode error.
+                if (SystemAPI.HasComponent<Health>(shooter) && SystemAPI.GetComponent<Health>(shooter).IsDead) continue;
                 // A foreach variable cannot be written through its indexer; the copy is the same buffer.
                 var cooldowns = cooldownBuffer;
 

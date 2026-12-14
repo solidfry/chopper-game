@@ -93,8 +93,11 @@ namespace Chopper.Simulation.Combat
                 ref var weaponState = ref weapon.ValueRW;
                 weaponState.CooldownRemaining = math.max(0f, weaponState.CooldownRemaining - deltaTime);
                 GunHeat.Tick(ref weaponState, config.ValueRO, deltaTime);
-                weaponState.Spin = GunSpin.Step(weaponState.Spin, input.ValueRO.Fire, config.ValueRO.SpinUpRate, config.ValueRO.SpinDownRate, deltaTime);
-                if (!input.ValueRO.Fire || weaponState.CooldownRemaining > 0f || !GunHeat.CanFire(weaponState) ||
+                // A wreck does not fire; its barrels spin down.
+                var trigger = input.ValueRO.Fire &&
+                              !(SystemAPI.HasComponent<Health>(shooter) && SystemAPI.GetComponent<Health>(shooter).IsDead);
+                weaponState.Spin = GunSpin.Step(weaponState.Spin, trigger, config.ValueRO.SpinUpRate, config.ValueRO.SpinDownRate, deltaTime);
+                if (!trigger || weaponState.CooldownRemaining > 0f || !GunHeat.CanFire(weaponState) ||
                     !GunSpin.Ready(weaponState.Spin)) continue;
                 weaponState.CooldownRemaining = config.ValueRO.FireInterval;
                 weaponState.ShotCount++;
