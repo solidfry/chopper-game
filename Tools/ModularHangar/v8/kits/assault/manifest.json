@@ -1,0 +1,1994 @@
+{
+  "interface": "M3",
+  "schemaVersion": 5,
+  "classId": "assault",
+  "stats": [
+    "Speed",
+    "Agility",
+    "Armor",
+    "Lift"
+  ],
+  "slots": [
+    {
+      "id": "core",
+      "name": "Chassis",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "aegis",
+          "brand": "Arcus",
+          "name": "Aegis",
+          "stats": [
+            26,
+            28,
+            32,
+            32
+          ],
+          "description": "A broad winged frame with precise handling for its class.",
+          "unityChassisId": 33,
+          "baseHealth": 135,
+          "weightBudget": 130,
+          "ability": "135 HP / 130 weight budget"
+        },
+        {
+          "id": "lockgate",
+          "brand": "Switchyard",
+          "name": "Lockgate",
+          "stats": [
+            13,
+            12,
+            46,
+            36
+          ],
+          "description": "A deep armoured hull with the highest base health of these eight chassis.",
+          "unityChassisId": 13,
+          "baseHealth": 172,
+          "weightBudget": 143,
+          "ability": "172 HP / 143 weight budget"
+        },
+        {
+          "id": "assault",
+          "name": "Assault",
+          "brand": "Corvid",
+          "stats": [
+            20,
+            21,
+            39,
+            34
+          ],
+          "description": "Heavy cheek plates and a deep keel distinguish the standard Assault.",
+          "unityChassisId": 3,
+          "baseHealth": 150,
+          "weightBudget": 130,
+          "ability": "150 HP / 130 weight budget"
+        },
+        {
+          "id": "citadel",
+          "name": "Citadel",
+          "brand": "Vanta",
+          "stats": [
+            25,
+            27,
+            36,
+            32
+          ],
+          "description": "A wide chined hull with twin outboard rotors in its factory build.",
+          "unityChassisId": 23,
+          "baseHealth": 142,
+          "weightBudget": 124,
+          "ability": "142 HP / 124 weight budget"
+        }
+      ],
+      "socket": "M3_core",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": []
+    },
+    {
+      "id": "cab",
+      "name": "Cockpit",
+      "mount": [
+        -0.69,
+        0,
+        0
+      ],
+      "explode": [
+        -1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "aegiscab",
+          "brand": "Arcus",
+          "name": "Rake",
+          "stats": [
+            7,
+            7,
+            2,
+            3
+          ],
+          "description": "Arcus assault cockpit. Fits any assault chassis."
+        },
+        {
+          "id": "lockgatecab",
+          "brand": "Switchyard",
+          "name": "Slab visor",
+          "stats": [
+            2,
+            2,
+            12,
+            2
+          ],
+          "description": "Switchyard assault cockpit. Fits any assault chassis."
+        },
+        {
+          "id": "assaultcab",
+          "name": "Bulkhead",
+          "brand": "Corvid",
+          "stats": [
+            4,
+            4,
+            8,
+            2
+          ],
+          "description": "Corvid cockpit for all four assault frames."
+        },
+        {
+          "id": "citadelcab",
+          "name": "Facet",
+          "brand": "Vanta",
+          "stats": [
+            6,
+            7,
+            4,
+            2
+          ],
+          "description": "Vanta cockpit for all four assault frames."
+        }
+      ],
+      "socket": "M3_cab",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0.69
+      ],
+      "mountGltf": [
+        -0.69,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor block",
+      "mount": [
+        0,
+        0,
+        1.229
+      ],
+      "explode": [
+        0,
+        0,
+        1.26
+      ],
+      "parts": [
+        {
+          "id": "aegisrotor",
+          "brand": "Arcus",
+          "name": "Duplex XL",
+          "stats": [
+            8,
+            9,
+            1,
+            9
+          ],
+          "description": "Arcus assault rotor block. Fits any assault chassis."
+        },
+        {
+          "id": "lockgaterotor",
+          "brand": "Switchyard",
+          "name": "Fortress",
+          "stats": [
+            3,
+            2,
+            4,
+            17
+          ],
+          "description": "Switchyard assault rotor block. Fits any assault chassis."
+        },
+        {
+          "id": "assaultrotor",
+          "name": "Anvil",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            13
+          ],
+          "description": "Corvid rotor block for all four assault frames."
+        },
+        {
+          "id": "citadelrotor",
+          "name": "Twin XL",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            2,
+            11
+          ],
+          "description": "Vanta rotor block for all four assault frames."
+        }
+      ],
+      "socket": "M3_rotor",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        1.229,
+        0
+      ],
+      "mountGltf": [
+        0,
+        1.229,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "mount": [
+        2.29,
+        0,
+        0
+      ],
+      "explode": [
+        1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "aegistail",
+          "brand": "Arcus",
+          "name": "Twin fins",
+          "stats": [
+            5,
+            10,
+            3,
+            4
+          ],
+          "description": "Arcus assault tail. Fits any assault chassis."
+        },
+        {
+          "id": "lockgatetail",
+          "brand": "Switchyard",
+          "name": "Deep duct",
+          "stats": [
+            8,
+            3,
+            6,
+            6
+          ],
+          "description": "Switchyard assault tail. Fits any assault chassis."
+        },
+        {
+          "id": "assaulttail",
+          "name": "High fin",
+          "brand": "Corvid",
+          "stats": [
+            6,
+            6,
+            5,
+            5
+          ],
+          "description": "Corvid tail for all four assault frames."
+        },
+        {
+          "id": "citadeltail",
+          "name": "Crest",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            4,
+            4
+          ],
+          "description": "Vanta tail for all four assault frames."
+        }
+      ],
+      "socket": "M3_tail",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        -2.29
+      ],
+      "mountGltf": [
+        2.29,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wings",
+      "name": "Side wings",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.85,
+        -0.45
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "aegiswings",
+          "brand": "Arcus",
+          "name": "Gull",
+          "stats": [
+            8,
+            6,
+            2,
+            4
+          ],
+          "description": "Arcus assault side wings. Fits any assault chassis."
+        },
+        {
+          "id": "lockgatewings",
+          "brand": "Switchyard",
+          "name": "Bastion",
+          "stats": [
+            2,
+            2,
+            8,
+            10
+          ],
+          "description": "Switchyard assault side wings. Fits any assault chassis."
+        },
+        {
+          "id": "assaultwings",
+          "name": "Spar caps",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            4,
+            6,
+            7
+          ],
+          "description": "Corvid side wings for all four assault frames."
+        },
+        {
+          "id": "citadelwings",
+          "name": "Scythe",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            4,
+            5
+          ],
+          "description": "Vanta side wings for all four assault frames."
+        }
+      ],
+      "socket": "M3_wings",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "Boosters",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "aegisboost",
+          "brand": "Arcus",
+          "name": "Crest",
+          "stats": [
+            13,
+            5,
+            1,
+            4
+          ],
+          "description": "Arcus assault boosters. Fits any assault chassis."
+        },
+        {
+          "id": "lockgateboost",
+          "brand": "Switchyard",
+          "name": "Kiln",
+          "stats": [
+            7,
+            2,
+            7,
+            11
+          ],
+          "description": "Switchyard assault boosters. Fits any assault chassis."
+        },
+        {
+          "id": "assaultboost",
+          "name": "Intake XL",
+          "brand": "Corvid",
+          "stats": [
+            9,
+            3,
+            5,
+            8
+          ],
+          "description": "Corvid boosters for all four assault frames."
+        },
+        {
+          "id": "citadelboost",
+          "name": "Shadow",
+          "brand": "Vanta",
+          "stats": [
+            12,
+            4,
+            3,
+            5
+          ],
+          "description": "Vanta boosters for all four assault frames."
+        }
+      ],
+      "socket": "M3_boost",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "vent",
+      "name": "Exhausts",
+      "mount": [
+        1.795,
+        0,
+        0.877
+      ],
+      "explode": [
+        0.96,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "aegisvent",
+          "brand": "Arcus",
+          "name": "Flux",
+          "stats": [
+            8,
+            3,
+            1,
+            4
+          ],
+          "description": "Arcus assault exhausts. Fits any assault chassis."
+        },
+        {
+          "id": "lockgatevent",
+          "brand": "Switchyard",
+          "name": "Baffle",
+          "stats": [
+            3,
+            8,
+            4,
+            3
+          ],
+          "description": "Switchyard assault exhausts. Fits any assault chassis."
+        },
+        {
+          "id": "assaultvent",
+          "name": "Twin bell",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            3
+          ],
+          "description": "Corvid exhausts for all four assault frames."
+        },
+        {
+          "id": "citadelvent",
+          "name": "Gills",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            2,
+            3
+          ],
+          "description": "Vanta exhausts for all four assault frames."
+        }
+      ],
+      "socket": "M3_vent",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0.877,
+        -1.795
+      ],
+      "mountGltf": [
+        1.795,
+        0.877,
+        0
+      ],
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "Landing gear",
+      "mount": [
+        0,
+        0,
+        -0.4
+      ],
+      "explode": [
+        0,
+        0,
+        -1.05
+      ],
+      "parts": [
+        {
+          "id": "aegisgear",
+          "brand": "Arcus",
+          "name": "Fair wheels",
+          "stats": [
+            4,
+            6,
+            1,
+            5
+          ],
+          "description": "A compact nose fork and two faired main wheels tucked under the shoulders.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "wheelCount": 3,
+          "type": "wheels"
+        },
+        {
+          "id": "lockgategear",
+          "brand": "Switchyard",
+          "name": "Tailwheel",
+          "stats": [
+            2,
+            1,
+            9,
+            3
+          ],
+          "description": "A wide forward track and a short rear fork under a swept tail fin.",
+          "parents": [
+            "cab",
+            "tail"
+          ],
+          "wheelCount": 3,
+          "type": "wheels"
+        },
+        {
+          "id": "assaultgear",
+          "name": "Field struts",
+          "brand": "Corvid",
+          "stats": [
+            3,
+            3,
+            6,
+            4
+          ],
+          "description": "Corvid landing gear for all four assault frames.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels",
+          "wheelCount": 4
+        },
+        {
+          "id": "citadelgear",
+          "name": "Low track",
+          "brand": "Vanta",
+          "stats": [
+            4,
+            5,
+            3,
+            4
+          ],
+          "description": "Vanta landing gear for all four assault frames.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels",
+          "wheelCount": 3
+        }
+      ],
+      "socket": "M3_gear",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        -0.4,
+        0
+      ],
+      "mountGltf": [
+        0,
+        -0.4,
+        0
+      ],
+      "parents": [
+        "cab",
+        "core"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Aegis",
+      "group": "Factory",
+      "build": {
+        "core": "aegis",
+        "cab": "aegiscab",
+        "rotor": "aegisrotor",
+        "tail": "aegistail",
+        "wings": "aegiswings",
+        "boost": "aegisboost",
+        "vent": "aegisvent",
+        "gear": "aegisgear"
+      }
+    },
+    {
+      "name": "Lockgate",
+      "group": "Factory",
+      "build": {
+        "core": "lockgate",
+        "cab": "lockgatecab",
+        "rotor": "lockgaterotor",
+        "tail": "lockgatetail",
+        "wings": "lockgatewings",
+        "boost": "lockgateboost",
+        "vent": "lockgatevent",
+        "gear": "lockgategear"
+      }
+    },
+    {
+      "name": "Assault",
+      "group": "Factory",
+      "build": {
+        "core": "assault",
+        "cab": "assaultcab",
+        "rotor": "assaultrotor",
+        "tail": "assaulttail",
+        "wings": "assaultwings",
+        "boost": "assaultboost",
+        "vent": "assaultvent",
+        "gear": "assaultgear"
+      }
+    },
+    {
+      "name": "Citadel",
+      "group": "Factory",
+      "build": {
+        "core": "citadel",
+        "cab": "citadelcab",
+        "rotor": "citadelrotor",
+        "tail": "citadeltail",
+        "wings": "citadelwings",
+        "boost": "citadelboost",
+        "vent": "citadelvent",
+        "gear": "citadelgear"
+      }
+    }
+  ],
+  "units": "metres",
+  "mountSpace": "absolute core-local",
+  "mirrorGltfAxis": "Z",
+  "meshToUnity": [
+    "-Z",
+    "Y",
+    "-X"
+  ],
+  "trims": [
+    {
+      "id": "aegistailsport",
+      "slot": "tail",
+      "asset": "parts/aegistailsport.glb",
+      "triangles": 1344,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.290988,
+          0.273476,
+          -3.839661
+        ],
+        "max": [
+          1.290988,
+          0.959748,
+          -2.989226
+        ]
+      },
+      "brand": "Arcus",
+      "style": "sport",
+      "host": "aegistail"
+    },
+    {
+      "id": "aegistailutility",
+      "slot": "tail",
+      "asset": "parts/aegistailutility.glb",
+      "triangles": 920,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.611403,
+          0.225517,
+          -3.295509
+        ],
+        "max": [
+          0.611403,
+          0.384695,
+          -2.773911
+        ]
+      },
+      "brand": "Arcus",
+      "style": "utility",
+      "host": "aegistail"
+    },
+    {
+      "id": "lockgatetailsport",
+      "slot": "tail",
+      "asset": "parts/lockgatetailsport.glb",
+      "triangles": 1408,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.344441,
+          0.21028,
+          -3.839661
+        ],
+        "max": [
+          1.344324,
+          0.959748,
+          -2.95981
+        ]
+      },
+      "brand": "Switchyard",
+      "style": "sport",
+      "host": "lockgatetail"
+    },
+    {
+      "id": "lockgatetailutility",
+      "slot": "tail",
+      "asset": "parts/lockgatetailutility.glb",
+      "triangles": 1040,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.737153,
+          0.202177,
+          -3.296663
+        ],
+        "max": [
+          0.736573,
+          0.386979,
+          -2.757448
+        ]
+      },
+      "brand": "Switchyard",
+      "style": "utility",
+      "host": "lockgatetail"
+    },
+    {
+      "id": "assaulttailsport",
+      "slot": "tail",
+      "asset": "parts/assaulttailsport.glb",
+      "triangles": 1432,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.373917,
+          0.223601,
+          -3.839661
+        ],
+        "max": [
+          1.373927,
+          0.959748,
+          -2.991217
+        ]
+      },
+      "brand": "Corvid",
+      "style": "sport",
+      "host": "assaulttail"
+    },
+    {
+      "id": "assaulttailutility",
+      "slot": "tail",
+      "asset": "parts/assaulttailutility.glb",
+      "triangles": 920,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.69084,
+          0.209389,
+          -3.296518
+        ],
+        "max": [
+          0.690847,
+          0.385728,
+          -2.776997
+        ]
+      },
+      "brand": "Corvid",
+      "style": "utility",
+      "host": "assaulttail"
+    },
+    {
+      "id": "citadeltailsport",
+      "slot": "tail",
+      "asset": "parts/citadeltailsport.glb",
+      "triangles": 1344,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.435193,
+          0.248381,
+          -3.839661
+        ],
+        "max": [
+          1.435211,
+          0.959748,
+          -2.994648
+        ]
+      },
+      "brand": "Vanta",
+      "style": "sport",
+      "host": "citadeltail"
+    },
+    {
+      "id": "citadeltailutility",
+      "slot": "tail",
+      "asset": "parts/citadeltailutility.glb",
+      "triangles": 920,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.75115,
+          0.216234,
+          -3.299378
+        ],
+        "max": [
+          0.751152,
+          0.389,
+          -2.773771
+        ]
+      },
+      "brand": "Vanta",
+      "style": "utility",
+      "host": "citadeltail"
+    }
+  ],
+  "validation": {
+    "contacts": 128,
+    "fairingContacts": 0,
+    "configurations": 65536,
+    "groundedTyres": 13,
+    "wheelFits": 4,
+    "rotorEnvelopes": 5,
+    "trimFits": 8
+  },
+  "factoryColors": {
+    "Corvid": [
+      "657260",
+      "293537",
+      "ffc153",
+      "133237"
+    ],
+    "Vanta": [
+      "303641",
+      "161e26",
+      "edbc55",
+      "0b1a20"
+    ],
+    "Arcus": [
+      "d4ddea",
+      "1e2446",
+      "78edff",
+      "151834"
+    ],
+    "Switchyard": [
+      "515d55",
+      "30393a",
+      "bc905e",
+      "101e22"
+    ]
+  },
+  "parts": [
+    {
+      "id": "aegis",
+      "slot": "core",
+      "asset": "parts/aegis.glb",
+      "triangles": 5468,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.239869,
+          -0.899,
+          -2.29
+        ],
+        "max": [
+          1.239869,
+          1.325789,
+          0.69
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "aegiscab",
+      "slot": "cab",
+      "asset": "parts/aegiscab.glb",
+      "triangles": 4832,
+      "materials": [
+        "dark",
+        "glass",
+        "joint",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.076405,
+          -0.899,
+          0.69
+        ],
+        "max": [
+          1.076405,
+          1.099641,
+          4.77
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "aegisrotor",
+      "slot": "rotor",
+      "asset": "parts/aegisrotor.glb",
+      "triangles": 9372,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -4.744408,
+          1.079,
+          -4.744408
+        ],
+        "max": [
+          4.744408,
+          3.25,
+          4.744408
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "aegistail",
+      "slot": "tail",
+      "asset": "parts/aegistail.glb",
+      "triangles": 6470,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.32,
+          -0.53,
+          -7.25
+        ],
+        "max": [
+          1.32,
+          1.225,
+          -2.29
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "aegiswings",
+      "slot": "wings",
+      "asset": "parts/aegiswings.glb",
+      "triangles": 1520,
+      "materials": [
+        "dark",
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -3.186456,
+          -0.392033,
+          -1.069774
+        ],
+        "max": [
+          3.186456,
+          0.205604,
+          0.505729
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "aegisboost",
+      "slot": "boost",
+      "asset": "parts/aegisboost.glb",
+      "triangles": 5056,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.734989,
+          0.54466,
+          -1.8472
+        ],
+        "max": [
+          1.734989,
+          1.216049,
+          0.61048
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "aegisvent",
+      "slot": "vent",
+      "asset": "parts/aegisvent.glb",
+      "triangles": 1024,
+      "materials": [
+        "black",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.51092,
+          0.66008,
+          -2.09428
+        ],
+        "max": [
+          1.51092,
+          1.09392,
+          -1.76484
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "aegisgear",
+      "slot": "gear",
+      "asset": "parts/aegisgear.glb",
+      "triangles": 11200,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.123117,
+          -1.712,
+          -1.22756
+        ],
+        "max": [
+          1.123117,
+          -0.47,
+          2.905959
+        ]
+      },
+      "wheelCount": 3,
+      "brand": "Arcus",
+      "type": "wheels",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    },
+    {
+      "id": "lockgate",
+      "slot": "core",
+      "asset": "parts/lockgate.glb",
+      "triangles": 3086,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.316086,
+          -1.028268,
+          -2.29
+        ],
+        "max": [
+          1.316086,
+          1.284114,
+          0.69
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "lockgatecab",
+      "slot": "cab",
+      "asset": "parts/lockgatecab.glb",
+      "triangles": 3400,
+      "materials": [
+        "dark",
+        "glass",
+        "hot",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.308281,
+          -1.037103,
+          0.69
+        ],
+        "max": [
+          1.308281,
+          1.076,
+          3.819
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "lockgaterotor",
+      "slot": "rotor",
+      "asset": "parts/lockgaterotor.glb",
+      "triangles": 4964,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -5.028887,
+          1.003,
+          -4.995324
+        ],
+        "max": [
+          4.502952,
+          2.5,
+          4.594363
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "lockgatetail",
+      "slot": "tail",
+      "asset": "parts/lockgatetail.glb",
+      "triangles": 6250,
+      "materials": [
+        "dark",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "primer",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.754865,
+          -0.547587,
+          -5.73
+        ],
+        "max": [
+          0.754865,
+          1.77,
+          -2.29
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "lockgatewings",
+      "slot": "wings",
+      "asset": "parts/lockgatewings.glb",
+      "triangles": 1272,
+      "materials": [
+        "dark",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -2.066158,
+          -0.26237,
+          -1.3702
+        ],
+        "max": [
+          2.066158,
+          0.3705,
+          0.51
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "lockgateboost",
+      "slot": "boost",
+      "asset": "parts/lockgateboost.glb",
+      "triangles": 2624,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.702653,
+          0.55162,
+          -1.8472
+        ],
+        "max": [
+          1.702653,
+          1.212755,
+          0.55132
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "lockgatevent",
+      "slot": "vent",
+      "asset": "parts/lockgatevent.glb",
+      "triangles": 616,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.594851,
+          0.674,
+          -2.26944
+        ],
+        "max": [
+          1.594851,
+          1.08754,
+          -1.76368
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "lockgategear",
+      "slot": "gear",
+      "asset": "parts/lockgategear.glb",
+      "triangles": 9052,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.4065,
+          -1.796,
+          -5.3
+        ],
+        "max": [
+          1.4065,
+          0.15,
+          2.32484
+        ]
+      },
+      "wheelCount": 3,
+      "brand": "Switchyard",
+      "type": "wheels",
+      "parents": [
+        "cab",
+        "tail"
+      ]
+    },
+    {
+      "id": "assault",
+      "slot": "core",
+      "asset": "parts/assault.glb",
+      "triangles": 3200,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.15903,
+          -0.969395,
+          -2.29
+        ],
+        "max": [
+          1.15903,
+          1.237617,
+          0.69
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "assaultcab",
+      "slot": "cab",
+      "asset": "parts/assaultcab.glb",
+      "triangles": 4006,
+      "materials": [
+        "dark",
+        "glass",
+        "green",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.213232,
+          -0.97953,
+          0.69
+        ],
+        "max": [
+          1.213212,
+          1.092681,
+          4.074
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "assaultrotor",
+      "slot": "rotor",
+      "asset": "parts/assaultrotor.glb",
+      "triangles": 4448,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -4.00372,
+          1.039,
+          -4.00372
+        ],
+        "max": [
+          4.00372,
+          2.41,
+          4.00372
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ],
+      "sweptDiscsUnity": [
+        {
+          "x": 0,
+          "z": 0,
+          "radius": 4.6373948550803314,
+          "low": 2.1432504302263258
+        }
+      ]
+    },
+    {
+      "id": "assaulttail",
+      "slot": "tail",
+      "asset": "parts/assaulttail.glb",
+      "triangles": 3774,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.820429,
+          -0.53,
+          -6.504853
+        ],
+        "max": [
+          0.820429,
+          1.51,
+          -2.29
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "assaultwings",
+      "slot": "wings",
+      "asset": "parts/assaultwings.glb",
+      "triangles": 1392,
+      "materials": [
+        "dark",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -2.41934,
+          -0.1046,
+          -0.91724
+        ],
+        "max": [
+          2.41934,
+          0.188186,
+          0.469506
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "assaultboost",
+      "slot": "boost",
+      "asset": "parts/assaultboost.glb",
+      "triangles": 2064,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.635995,
+          0.60382,
+          -1.8472
+        ],
+        "max": [
+          1.635995,
+          1.159217,
+          0.59248
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "assaultvent",
+      "slot": "vent",
+      "asset": "parts/assaultvent.glb",
+      "triangles": 1632,
+      "materials": [
+        "black",
+        "dark",
+        "metal"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.559825,
+          0.738611,
+          -2.122867
+        ],
+        "max": [
+          1.559825,
+          1.015389,
+          -1.77528
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "assaultgear",
+      "slot": "gear",
+      "asset": "parts/assaultgear.glb",
+      "triangles": 5504,
+      "materials": [
+        "dark",
+        "metal",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.304045,
+          -1.78,
+          -1.347
+        ],
+        "max": [
+          1.304045,
+          -0.323502,
+          2.386367
+        ]
+      },
+      "wheelCount": 4,
+      "brand": "Corvid",
+      "type": "wheels",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    },
+    {
+      "id": "citadel",
+      "slot": "core",
+      "asset": "parts/citadel.glb",
+      "triangles": 3410,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.199535,
+          -1.049851,
+          -2.29
+        ],
+        "max": [
+          1.199535,
+          1.199896,
+          0.69
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "citadelcab",
+      "slot": "cab",
+      "asset": "parts/citadelcab.glb",
+      "triangles": 3956,
+      "materials": [
+        "dark",
+        "glass",
+        "green",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.154292,
+          -1.006003,
+          0.69
+        ],
+        "max": [
+          1.154292,
+          1.157172,
+          4.48
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "citadelrotor",
+      "slot": "rotor",
+      "asset": "parts/citadelrotor.glb",
+      "triangles": 12316,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -4.789239,
+          1.0355,
+          -2.022355
+        ],
+        "max": [
+          4.962354,
+          2.422,
+          1.862355
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ],
+      "sweptDiscsUnity": [
+        {
+          "x": -3.02,
+          "z": -0.08,
+          "radius": 2.0745603723194095,
+          "low": 2.160525515794754
+        },
+        {
+          "x": 3.02,
+          "z": -0.08,
+          "radius": 2.0745603723194095,
+          "low": 2.160525515794754
+        }
+      ]
+    },
+    {
+      "id": "citadeltail",
+      "slot": "tail",
+      "asset": "parts/citadeltail.glb",
+      "triangles": 3434,
+      "materials": [
+        "dark",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.703057,
+          -0.53,
+          -6.3814
+        ],
+        "max": [
+          0.703057,
+          1.34,
+          -2.29
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "citadelwings",
+      "slot": "wings",
+      "asset": "parts/citadelwings.glb",
+      "triangles": 1432,
+      "materials": [
+        "dark",
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -2.892965,
+          -0.114199,
+          -1.195192
+        ],
+        "max": [
+          2.892965,
+          0.240585,
+          0.467275
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "citadelboost",
+      "slot": "boost",
+      "asset": "parts/citadelboost.glb",
+      "triangles": 2208,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.643638,
+          0.60382,
+          -1.8472
+        ],
+        "max": [
+          1.643638,
+          1.159177,
+          0.61974
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "citadelvent",
+      "slot": "vent",
+      "asset": "parts/citadelvent.glb",
+      "triangles": 592,
+      "materials": [
+        "dark",
+        "hot",
+        "joint",
+        "metal"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.564938,
+          0.703807,
+          -2.19984
+        ],
+        "max": [
+          1.564938,
+          1.050183,
+          -1.75904
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "citadelgear",
+      "slot": "gear",
+      "asset": "parts/citadelgear.glb",
+      "triangles": 6120,
+      "materials": [
+        "dark",
+        "metal",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.163625,
+          -1.78,
+          -1.347
+        ],
+        "max": [
+          1.163625,
+          -0.328686,
+          2.38959
+        ]
+      },
+      "wheelCount": 3,
+      "brand": "Vanta",
+      "type": "wheels",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    }
+  ]
+}

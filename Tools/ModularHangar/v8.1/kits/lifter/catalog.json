@@ -1,0 +1,761 @@
+{
+  "interface": "M4",
+  "schemaVersion": 5,
+  "classId": "lifter",
+  "stats": [
+    "Speed",
+    "Agility",
+    "Armor",
+    "Lift"
+  ],
+  "slots": [
+    {
+      "id": "core",
+      "name": "Chassis",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "halo",
+          "brand": "Arcus",
+          "name": "Halo",
+          "stats": [
+            24,
+            21,
+            21,
+            43
+          ],
+          "description": "A wide cargo cabin with a long window strip and a raised flight deck.",
+          "unityChassisId": 34,
+          "baseHealth": 99,
+          "weightBudget": 100,
+          "ability": "99 HP / 100 weight budget"
+        },
+        {
+          "id": "nightfreight",
+          "brand": "Switchyard",
+          "name": "Nightfreight",
+          "stats": [
+            15,
+            13,
+            32,
+            44
+          ],
+          "description": "A high bridge carries an underslung ribbed freight container.",
+          "unityChassisId": 14,
+          "baseHealth": 126,
+          "weightBudget": 110,
+          "ability": "126 HP / 110 weight budget"
+        },
+        {
+          "id": "lifter",
+          "name": "Lifter",
+          "brand": "Corvid",
+          "stats": [
+            19,
+            17,
+            27,
+            43
+          ],
+          "description": "Ribbed cargo cabin with reinforced doors and a squared rear ramp.",
+          "unityChassisId": 4,
+          "baseHealth": 110,
+          "weightBudget": 100,
+          "ability": "110 HP / 100 weight budget"
+        },
+        {
+          "id": "cargo",
+          "name": "Cargo",
+          "brand": "Vanta",
+          "stats": [
+            23,
+            20,
+            24,
+            42
+          ],
+          "description": "A sealed Blackline freighter with a low four-rotor deck and short twin fins.",
+          "unityChassisId": 24,
+          "baseHealth": 104,
+          "weightBudget": 95,
+          "ability": "104 HP / 95 weight budget"
+        }
+      ],
+      "socket": "M4_core",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": []
+    },
+    {
+      "id": "cab",
+      "name": "Cockpit",
+      "mount": [
+        -1.57,
+        0,
+        0
+      ],
+      "explode": [
+        -1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "halocab",
+          "brand": "Arcus",
+          "name": "Flight deck",
+          "stats": [
+            7,
+            7,
+            2,
+            3
+          ],
+          "description": "Arcus lifter cockpit. Fits any lifter chassis."
+        },
+        {
+          "id": "nightfreightcab",
+          "brand": "Switchyard",
+          "name": "High cab",
+          "stats": [
+            2,
+            2,
+            12,
+            2
+          ],
+          "description": "Switchyard lifter cockpit. Fits any lifter chassis."
+        },
+        {
+          "id": "liftercab",
+          "name": "Crew bay",
+          "brand": "Corvid",
+          "stats": [
+            4,
+            4,
+            8,
+            2
+          ],
+          "description": "Corvid cockpit for all four lifter frames."
+        },
+        {
+          "id": "cargocab",
+          "name": "Bridge",
+          "brand": "Vanta",
+          "stats": [
+            6,
+            7,
+            4,
+            2
+          ],
+          "description": "Vanta cockpit for all four lifter frames."
+        }
+      ],
+      "socket": "M4_cab",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        1.57
+      ],
+      "mountGltf": [
+        -1.57,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor block",
+      "mount": [
+        0,
+        0,
+        1.277
+      ],
+      "explode": [
+        0,
+        0,
+        1.26
+      ],
+      "parts": [
+        {
+          "id": "halorotor",
+          "brand": "Arcus",
+          "name": "High coax",
+          "stats": [
+            8,
+            9,
+            1,
+            9
+          ],
+          "description": "Arcus lifter rotor block. Fits any lifter chassis."
+        },
+        {
+          "id": "nightfreightrotor",
+          "brand": "Switchyard",
+          "name": "Yard mast",
+          "stats": [
+            3,
+            2,
+            4,
+            17
+          ],
+          "description": "A braced single mast with a three-blade industrial head."
+        },
+        {
+          "id": "lifterrotor",
+          "name": "Tandem lift",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            13
+          ],
+          "description": "Two separate tapered housings carry staggered three-blade heads.",
+          "parents": [
+            "core",
+            "cab"
+          ]
+        },
+        {
+          "id": "cargorotor",
+          "name": "Quad deck",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            2,
+            11
+          ],
+          "description": "Two integrated crosswings and a flush three-fan service deck.",
+          "parents": [
+            "core",
+            "cab"
+          ]
+        }
+      ],
+      "socket": "M4_rotor",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        1.277,
+        0
+      ],
+      "mountGltf": [
+        0,
+        1.277,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "mount": [
+        3.23,
+        0,
+        0
+      ],
+      "explode": [
+        1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "halotail",
+          "brand": "Arcus",
+          "name": "Wide fins",
+          "stats": [
+            5,
+            10,
+            3,
+            4
+          ],
+          "description": "Arcus lifter tail. Fits any lifter chassis."
+        },
+        {
+          "id": "nightfreighttail",
+          "brand": "Switchyard",
+          "name": "Cargo duct",
+          "stats": [
+            8,
+            3,
+            6,
+            6
+          ],
+          "description": "Switchyard lifter tail. Fits any lifter chassis."
+        },
+        {
+          "id": "liftertail",
+          "name": "Load ramp",
+          "brand": "Corvid",
+          "stats": [
+            6,
+            6,
+            5,
+            5
+          ],
+          "description": "A short armoured rear ramp with reinforced side posts."
+        },
+        {
+          "id": "cargotail",
+          "name": "Twin fins",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            4,
+            4
+          ],
+          "description": "Short tapered stern with two small canted fins."
+        }
+      ],
+      "socket": "M4_tail",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        -3.23
+      ],
+      "mountGltf": [
+        3.23,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wings",
+      "name": "Side wings",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.85,
+        -0.45
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "halowings",
+          "brand": "Arcus",
+          "name": "Delta",
+          "stats": [
+            8,
+            6,
+            2,
+            4
+          ],
+          "description": "Arcus lifter side wings. Fits any lifter chassis."
+        },
+        {
+          "id": "nightfreightwings",
+          "brand": "Switchyard",
+          "name": "Side pods",
+          "stats": [
+            2,
+            2,
+            8,
+            10
+          ],
+          "description": "Switchyard lifter side wings. Fits any lifter chassis."
+        },
+        {
+          "id": "lifterwings",
+          "name": "Sponsons",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            4,
+            6,
+            7
+          ],
+          "description": "Long lower cargo pods with protective side rails."
+        },
+        {
+          "id": "cargowings",
+          "name": "Side rails",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            4,
+            5
+          ],
+          "description": "Low-profile flank fairings with recessed service strips."
+        }
+      ],
+      "socket": "M4_wings",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "Boosters",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "haloboost",
+          "brand": "Arcus",
+          "name": "Stream",
+          "stats": [
+            13,
+            5,
+            1,
+            4
+          ],
+          "description": "Arcus lifter boosters. Fits any lifter chassis."
+        },
+        {
+          "id": "nightfreightboost",
+          "brand": "Switchyard",
+          "name": "Freight",
+          "stats": [
+            7,
+            2,
+            7,
+            11
+          ],
+          "description": "Switchyard lifter boosters. Fits any lifter chassis."
+        },
+        {
+          "id": "lifterboost",
+          "name": "Haul",
+          "brand": "Corvid",
+          "stats": [
+            9,
+            3,
+            5,
+            8
+          ],
+          "description": "Corvid boosters for all four lifter frames."
+        },
+        {
+          "id": "cargoboost",
+          "name": "Tunnel",
+          "brand": "Vanta",
+          "stats": [
+            12,
+            4,
+            3,
+            5
+          ],
+          "description": "Vanta boosters for all four lifter frames."
+        }
+      ],
+      "socket": "M4_boost",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "vent",
+      "name": "Exhausts",
+      "mount": [
+        2.527,
+        0,
+        1.131
+      ],
+      "explode": [
+        0.96,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "halovent",
+          "brand": "Arcus",
+          "name": "Halo jet",
+          "stats": [
+            8,
+            3,
+            1,
+            4
+          ],
+          "description": "Arcus lifter exhausts. Fits any lifter chassis."
+        },
+        {
+          "id": "nightfreightvent",
+          "brand": "Switchyard",
+          "name": "Stack",
+          "stats": [
+            3,
+            8,
+            4,
+            3
+          ],
+          "description": "Switchyard lifter exhausts. Fits any lifter chassis."
+        },
+        {
+          "id": "liftervent",
+          "name": "Stack pair",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            3
+          ],
+          "description": "Corvid exhausts for all four lifter frames."
+        },
+        {
+          "id": "cargovent",
+          "name": "Split slot",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            2,
+            3
+          ],
+          "description": "Vanta exhausts for all four lifter frames."
+        }
+      ],
+      "socket": "M4_vent",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        1.131,
+        -2.527
+      ],
+      "mountGltf": [
+        2.527,
+        1.131,
+        0
+      ],
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "Landing gear",
+      "mount": [
+        0,
+        0,
+        -0.4
+      ],
+      "explode": [
+        0,
+        0,
+        -1.05
+      ],
+      "parts": [
+        {
+          "id": "halogear",
+          "brand": "Arcus",
+          "name": "Load wheels",
+          "stats": [
+            4,
+            6,
+            1,
+            5
+          ],
+          "description": "A single nose wheel and large faired mains on outboard cargo supports.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "wheelCount": 3,
+          "type": "wheels"
+        },
+        {
+          "id": "nightfreightgear",
+          "brand": "Switchyard",
+          "name": "Twin bogies",
+          "stats": [
+            2,
+            1,
+            9,
+            3
+          ],
+          "description": "Four reinforced legs with twin tyres on each axle leave the cargo bay open.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "wheelCount": 8,
+          "type": "wheels"
+        },
+        {
+          "id": "liftergear",
+          "name": "Twin truck",
+          "brand": "Corvid",
+          "stats": [
+            3,
+            3,
+            6,
+            4
+          ],
+          "description": "A central nose fork and two rear legs carry twin tyres.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels",
+          "wheelCount": 6
+        },
+        {
+          "id": "cargogear",
+          "name": "Bay wheels",
+          "brand": "Vanta",
+          "stats": [
+            4,
+            5,
+            3,
+            4
+          ],
+          "description": "Vanta landing gear for all four lifter frames.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels",
+          "wheelCount": 4
+        }
+      ],
+      "socket": "M4_gear",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        -0.4,
+        0
+      ],
+      "mountGltf": [
+        0,
+        -0.4,
+        0
+      ],
+      "parents": [
+        "cab",
+        "core"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Halo",
+      "group": "Factory",
+      "build": {
+        "core": "halo",
+        "cab": "halocab",
+        "rotor": "halorotor",
+        "tail": "halotail",
+        "wings": "halowings",
+        "boost": "haloboost",
+        "vent": "halovent",
+        "gear": "halogear"
+      }
+    },
+    {
+      "name": "Nightfreight",
+      "group": "Factory",
+      "build": {
+        "core": "nightfreight",
+        "cab": "nightfreightcab",
+        "rotor": "nightfreightrotor",
+        "tail": "nightfreighttail",
+        "wings": "nightfreightwings",
+        "boost": "nightfreightboost",
+        "vent": "nightfreightvent",
+        "gear": "nightfreightgear"
+      }
+    },
+    {
+      "name": "Lifter",
+      "group": "Factory",
+      "build": {
+        "core": "lifter",
+        "cab": "liftercab",
+        "rotor": "lifterrotor",
+        "tail": "liftertail",
+        "wings": "lifterwings",
+        "boost": "lifterboost",
+        "vent": "liftervent",
+        "gear": "liftergear"
+      }
+    },
+    {
+      "name": "Cargo",
+      "group": "Factory",
+      "build": {
+        "core": "cargo",
+        "cab": "cargocab",
+        "rotor": "cargorotor",
+        "tail": "cargotail",
+        "wings": "cargowings",
+        "boost": "cargoboost",
+        "vent": "cargovent",
+        "gear": "cargogear"
+      }
+    }
+  ],
+  "units": "metres",
+  "mountSpace": "absolute core-local",
+  "mirrorGltfAxis": "Z",
+  "meshToUnity": [
+    "-Z",
+    "Y",
+    "-X"
+  ]
+}

@@ -1,0 +1,2052 @@
+{
+  "interface": "M4",
+  "schemaVersion": 5,
+  "classId": "lifter",
+  "stats": [
+    "Speed",
+    "Agility",
+    "Armor",
+    "Lift"
+  ],
+  "slots": [
+    {
+      "id": "core",
+      "name": "Chassis",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "halo",
+          "brand": "Arcus",
+          "name": "Halo",
+          "stats": [
+            24,
+            21,
+            21,
+            43
+          ],
+          "description": "A wide cargo cabin with a long window strip and a raised flight deck.",
+          "unityChassisId": 34,
+          "baseHealth": 99,
+          "weightBudget": 100,
+          "ability": "99 HP / 100 weight budget"
+        },
+        {
+          "id": "nightfreight",
+          "brand": "Switchyard",
+          "name": "Nightfreight",
+          "stats": [
+            15,
+            13,
+            32,
+            44
+          ],
+          "description": "A high bridge carries an underslung ribbed freight container.",
+          "unityChassisId": 14,
+          "baseHealth": 126,
+          "weightBudget": 110,
+          "ability": "126 HP / 110 weight budget"
+        },
+        {
+          "id": "lifter",
+          "name": "Lifter",
+          "brand": "Corvid",
+          "stats": [
+            19,
+            17,
+            27,
+            43
+          ],
+          "description": "Ribbed cargo cabin with reinforced doors and a squared rear ramp.",
+          "unityChassisId": 4,
+          "baseHealth": 110,
+          "weightBudget": 100,
+          "ability": "110 HP / 100 weight budget"
+        },
+        {
+          "id": "cargo",
+          "name": "Cargo",
+          "brand": "Vanta",
+          "stats": [
+            23,
+            20,
+            24,
+            42
+          ],
+          "description": "A sealed Blackline freighter with a low four-rotor deck and swept twin fins.",
+          "unityChassisId": 24,
+          "baseHealth": 104,
+          "weightBudget": 95,
+          "ability": "104 HP / 95 weight budget"
+        }
+      ],
+      "socket": "M4_core",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": []
+    },
+    {
+      "id": "cab",
+      "name": "Cockpit",
+      "mount": [
+        -1.57,
+        0,
+        0
+      ],
+      "explode": [
+        -1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "halocab",
+          "brand": "Arcus",
+          "name": "Flight deck",
+          "stats": [
+            7,
+            7,
+            2,
+            3
+          ],
+          "description": "Arcus lifter cockpit. Fits any lifter chassis."
+        },
+        {
+          "id": "nightfreightcab",
+          "brand": "Switchyard",
+          "name": "High cab",
+          "stats": [
+            2,
+            2,
+            12,
+            2
+          ],
+          "description": "Switchyard lifter cockpit. Fits any lifter chassis."
+        },
+        {
+          "id": "liftercab",
+          "name": "Crew bay",
+          "brand": "Corvid",
+          "stats": [
+            4,
+            4,
+            8,
+            2
+          ],
+          "description": "Corvid cockpit for all four lifter frames."
+        },
+        {
+          "id": "cargocab",
+          "name": "Bridge",
+          "brand": "Vanta",
+          "stats": [
+            6,
+            7,
+            4,
+            2
+          ],
+          "description": "Vanta cockpit for all four lifter frames."
+        }
+      ],
+      "socket": "M4_cab",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        1.57
+      ],
+      "mountGltf": [
+        -1.57,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor block",
+      "mount": [
+        0,
+        0,
+        1.277
+      ],
+      "explode": [
+        0,
+        0,
+        1.26
+      ],
+      "parts": [
+        {
+          "id": "halorotor",
+          "brand": "Arcus",
+          "name": "High coax",
+          "stats": [
+            8,
+            9,
+            1,
+            9
+          ],
+          "description": "Arcus lifter rotor block. Fits any lifter chassis."
+        },
+        {
+          "id": "nightfreightrotor",
+          "brand": "Switchyard",
+          "name": "Yard mast",
+          "stats": [
+            3,
+            2,
+            4,
+            17
+          ],
+          "description": "A braced single mast with a three-blade industrial head."
+        },
+        {
+          "id": "lifterrotor",
+          "name": "Tandem lift",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            13
+          ],
+          "description": "Two separate tapered housings carry staggered three-blade heads.",
+          "parents": [
+            "core",
+            "cab"
+          ]
+        },
+        {
+          "id": "cargorotor",
+          "name": "Quad deck",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            2,
+            11
+          ],
+          "description": "Two integrated crosswings and a flush three-fan service deck.",
+          "parents": [
+            "core",
+            "cab"
+          ]
+        }
+      ],
+      "socket": "M4_rotor",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        1.277,
+        0
+      ],
+      "mountGltf": [
+        0,
+        1.277,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "mount": [
+        3.23,
+        0,
+        0
+      ],
+      "explode": [
+        1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "halotail",
+          "brand": "Arcus",
+          "name": "Forked pusher",
+          "stats": [
+            5,
+            10,
+            3,
+            4
+          ],
+          "description": "A broad tapered spine carries a forked stabiliser and a shrouded pusher."
+        },
+        {
+          "id": "nightfreighttail",
+          "brand": "Switchyard",
+          "name": "Freight fin",
+          "stats": [
+            8,
+            3,
+            6,
+            6
+          ],
+          "description": "Deep box girder, tall swept endplate and inset transverse fan."
+        },
+        {
+          "id": "liftertail",
+          "name": "Load ramp",
+          "brand": "Corvid",
+          "stats": [
+            6,
+            6,
+            5,
+            5
+          ],
+          "description": "A deep armoured rear ramp with reinforced side posts."
+        },
+        {
+          "id": "cargotail",
+          "name": "Twin fins",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            4,
+            4
+          ],
+          "description": "Deep freight deck with raised twin fin roots and a level spine."
+        }
+      ],
+      "socket": "M4_tail",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        -3.23
+      ],
+      "mountGltf": [
+        3.23,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wings",
+      "name": "Side wings",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.85,
+        -0.45
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "halowings",
+          "brand": "Arcus",
+          "name": "Delta",
+          "stats": [
+            8,
+            6,
+            2,
+            4
+          ],
+          "description": "Arcus lifter side wings. Fits any lifter chassis."
+        },
+        {
+          "id": "nightfreightwings",
+          "brand": "Switchyard",
+          "name": "Side pods",
+          "stats": [
+            2,
+            2,
+            8,
+            10
+          ],
+          "description": "Switchyard lifter side wings. Fits any lifter chassis."
+        },
+        {
+          "id": "lifterwings",
+          "name": "Sponsons",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            4,
+            6,
+            7
+          ],
+          "description": "Long lower cargo pods with protective side rails."
+        },
+        {
+          "id": "cargowings",
+          "name": "Side rails",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            4,
+            5
+          ],
+          "description": "Low-profile flank fairings with recessed service strips."
+        }
+      ],
+      "socket": "M4_wings",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "Boosters",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "haloboost",
+          "brand": "Arcus",
+          "name": "Stream",
+          "stats": [
+            13,
+            5,
+            1,
+            4
+          ],
+          "description": "Arcus lifter boosters. Fits any lifter chassis."
+        },
+        {
+          "id": "nightfreightboost",
+          "brand": "Switchyard",
+          "name": "Freight",
+          "stats": [
+            7,
+            2,
+            7,
+            11
+          ],
+          "description": "Switchyard lifter boosters. Fits any lifter chassis."
+        },
+        {
+          "id": "lifterboost",
+          "name": "Haul",
+          "brand": "Corvid",
+          "stats": [
+            9,
+            3,
+            5,
+            8
+          ],
+          "description": "Corvid boosters for all four lifter frames."
+        },
+        {
+          "id": "cargoboost",
+          "name": "Tunnel",
+          "brand": "Vanta",
+          "stats": [
+            12,
+            4,
+            3,
+            5
+          ],
+          "description": "Vanta boosters for all four lifter frames."
+        }
+      ],
+      "socket": "M4_boost",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "vent",
+      "name": "Exhausts",
+      "mount": [
+        2.527,
+        0,
+        1.131
+      ],
+      "explode": [
+        0.96,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "halovent",
+          "brand": "Arcus",
+          "name": "Halo jet",
+          "stats": [
+            8,
+            3,
+            1,
+            4
+          ],
+          "description": "Arcus lifter exhausts. Fits any lifter chassis."
+        },
+        {
+          "id": "nightfreightvent",
+          "brand": "Switchyard",
+          "name": "Stack",
+          "stats": [
+            3,
+            8,
+            4,
+            3
+          ],
+          "description": "Switchyard lifter exhausts. Fits any lifter chassis."
+        },
+        {
+          "id": "liftervent",
+          "name": "Stack pair",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            3
+          ],
+          "description": "Corvid exhausts for all four lifter frames."
+        },
+        {
+          "id": "cargovent",
+          "name": "Split slot",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            2,
+            3
+          ],
+          "description": "Vanta exhausts for all four lifter frames."
+        }
+      ],
+      "socket": "M4_vent",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        1.131,
+        -2.527
+      ],
+      "mountGltf": [
+        2.527,
+        1.131,
+        0
+      ],
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "Landing gear",
+      "mount": [
+        0,
+        0,
+        -0.4
+      ],
+      "explode": [
+        0,
+        0,
+        -1.05
+      ],
+      "parts": [
+        {
+          "id": "halogear",
+          "brand": "Arcus",
+          "name": "Load wheels",
+          "stats": [
+            4,
+            6,
+            1,
+            5
+          ],
+          "description": "A single nose wheel and large faired mains on outboard cargo supports.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "wheelCount": 3,
+          "type": "wheels"
+        },
+        {
+          "id": "nightfreightgear",
+          "brand": "Switchyard",
+          "name": "Twin bogies",
+          "stats": [
+            2,
+            1,
+            9,
+            3
+          ],
+          "description": "Four reinforced legs with twin tyres on each axle leave the cargo bay open.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "wheelCount": 8,
+          "type": "wheels"
+        },
+        {
+          "id": "liftergear",
+          "name": "Twin truck",
+          "brand": "Corvid",
+          "stats": [
+            3,
+            3,
+            6,
+            4
+          ],
+          "description": "A central nose fork and two rear legs carry twin tyres.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels",
+          "wheelCount": 6
+        },
+        {
+          "id": "cargogear",
+          "name": "Bay wheels",
+          "brand": "Vanta",
+          "stats": [
+            4,
+            5,
+            3,
+            4
+          ],
+          "description": "Vanta landing gear for all four lifter frames.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels",
+          "wheelCount": 4
+        }
+      ],
+      "socket": "M4_gear",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        -0.4,
+        0
+      ],
+      "mountGltf": [
+        0,
+        -0.4,
+        0
+      ],
+      "parents": [
+        "cab",
+        "core"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Halo",
+      "group": "Factory",
+      "build": {
+        "core": "halo",
+        "cab": "halocab",
+        "rotor": "halorotor",
+        "tail": "halotail",
+        "wings": "halowings",
+        "boost": "haloboost",
+        "vent": "halovent",
+        "gear": "halogear"
+      }
+    },
+    {
+      "name": "Nightfreight",
+      "group": "Factory",
+      "build": {
+        "core": "nightfreight",
+        "cab": "nightfreightcab",
+        "rotor": "nightfreightrotor",
+        "tail": "nightfreighttail",
+        "wings": "nightfreightwings",
+        "boost": "nightfreightboost",
+        "vent": "nightfreightvent",
+        "gear": "nightfreightgear"
+      }
+    },
+    {
+      "name": "Lifter",
+      "group": "Factory",
+      "build": {
+        "core": "lifter",
+        "cab": "liftercab",
+        "rotor": "lifterrotor",
+        "tail": "liftertail",
+        "wings": "lifterwings",
+        "boost": "lifterboost",
+        "vent": "liftervent",
+        "gear": "liftergear"
+      }
+    },
+    {
+      "name": "Cargo",
+      "group": "Factory",
+      "build": {
+        "core": "cargo",
+        "cab": "cargocab",
+        "rotor": "cargorotor",
+        "tail": "cargotail",
+        "wings": "cargowings",
+        "boost": "cargoboost",
+        "vent": "cargovent",
+        "gear": "cargogear"
+      }
+    }
+  ],
+  "units": "metres",
+  "mountSpace": "absolute core-local",
+  "mirrorGltfAxis": "Z",
+  "meshToUnity": [
+    "-Z",
+    "Y",
+    "-X"
+  ],
+  "trims": [
+    {
+      "id": "liftertailsport",
+      "slot": "tail",
+      "asset": "parts/liftertailsport.glb",
+      "triangles": 1432,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.700872,
+          0.154213,
+          -4.79766
+        ],
+        "max": [
+          1.684111,
+          0.891748,
+          -3.954686
+        ]
+      },
+      "brand": "Corvid",
+      "style": "sport",
+      "host": "liftertail"
+    },
+    {
+      "id": "liftertailutility",
+      "slot": "tail",
+      "asset": "parts/liftertailutility.glb",
+      "triangles": 920,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.006511,
+          0.141055,
+          -4.255161
+        ],
+        "max": [
+          1.002439,
+          0.317728,
+          -3.737098
+        ]
+      },
+      "brand": "Corvid",
+      "style": "utility",
+      "host": "liftertail"
+    },
+    {
+      "id": "halotailsport",
+      "slot": "tail",
+      "asset": "parts/halotailsport.glb",
+      "triangles": 1344,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.788273,
+          0.297307,
+          -4.985661
+        ],
+        "max": [
+          1.788464,
+          1.001748,
+          -4.138305
+        ]
+      },
+      "brand": "Arcus",
+      "style": "sport",
+      "host": "halotail"
+    },
+    {
+      "id": "halotailutility",
+      "slot": "tail",
+      "asset": "parts/halotailutility.glb",
+      "triangles": 920,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.101756,
+          0.264918,
+          -4.440948
+        ],
+        "max": [
+          1.102054,
+          0.442571,
+          -3.92473
+        ]
+      },
+      "brand": "Arcus",
+      "style": "utility",
+      "host": "halotail"
+    },
+    {
+      "id": "nightfreighttailsport",
+      "slot": "tail",
+      "asset": "parts/nightfreighttailsport.glb",
+      "triangles": 1408,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.558148,
+          0.312879,
+          -4.94266
+        ],
+        "max": [
+          1.559623,
+          1.004748,
+          -4.066976
+        ]
+      },
+      "brand": "Switchyard",
+      "style": "sport",
+      "host": "nightfreighttail"
+    },
+    {
+      "id": "nightfreighttailutility",
+      "slot": "tail",
+      "asset": "parts/nightfreighttailutility.glb",
+      "triangles": 1040,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.910925,
+          0.268916,
+          -4.399755
+        ],
+        "max": [
+          0.913139,
+          0.431979,
+          -3.868225
+        ]
+      },
+      "brand": "Switchyard",
+      "style": "utility",
+      "host": "nightfreighttail"
+    },
+    {
+      "id": "cargotailsport",
+      "slot": "tail",
+      "asset": "parts/cargotailsport.glb",
+      "triangles": 1344,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.713044,
+          0.356891,
+          -4.81766
+        ],
+        "max": [
+          1.713089,
+          1.047748,
+          -3.966917
+        ]
+      },
+      "brand": "Vanta",
+      "style": "sport",
+      "host": "cargotail"
+    },
+    {
+      "id": "cargotailutility",
+      "slot": "tail",
+      "asset": "parts/cargotailutility.glb",
+      "triangles": 920,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.078402,
+          0.309429,
+          -4.275107
+        ],
+        "max": [
+          1.078585,
+          0.477,
+          -3.751687
+        ]
+      },
+      "brand": "Vanta",
+      "style": "utility",
+      "host": "cargotail"
+    }
+  ],
+  "validation": {
+    "contacts": 136,
+    "fairingContacts": 0,
+    "configurations": 65536,
+    "groundedTyres": 21,
+    "wheelFits": 4,
+    "rotorEnvelopes": 8,
+    "trimFits": 8
+  },
+  "factoryColors": {
+    "Corvid": [
+      "535e55",
+      "252e30",
+      "d7ab55",
+      "101c22"
+    ],
+    "Vanta": [
+      "212834",
+      "10161c",
+      "ddb457",
+      "0a141a"
+    ],
+    "Arcus": [
+      "d4ddea",
+      "1e2446",
+      "78edff",
+      "151834"
+    ],
+    "Switchyard": [
+      "404c42",
+      "23292a",
+      "d29b4b",
+      "0d181b"
+    ]
+  },
+  "parts": [
+    {
+      "id": "halovent",
+      "slot": "vent",
+      "asset": "parts/halovent.glb",
+      "triangles": 1024,
+      "materials": [
+        "black",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.43971,
+          0.88229,
+          -2.87014
+        ],
+        "max": [
+          1.43971,
+          1.37971,
+          -2.49242
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "halogear",
+      "slot": "gear",
+      "asset": "parts/halogear.glb",
+      "triangles": 12684,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.30352,
+          -1.986,
+          -2.668
+        ],
+        "max": [
+          1.30352,
+          0.188,
+          3.366976
+        ]
+      },
+      "wheelCount": 3,
+      "brand": "Arcus",
+      "type": "wheels",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    },
+    {
+      "id": "nightfreightvent",
+      "slot": "vent",
+      "asset": "parts/nightfreightvent.glb",
+      "triangles": 616,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.536051,
+          0.89825,
+          -3.07097
+        ],
+        "max": [
+          1.536051,
+          1.372395,
+          -2.49109
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "nightfreightgear",
+      "slot": "gear",
+      "asset": "parts/nightfreightgear.glb",
+      "triangles": 19720,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.5925,
+          -2.022,
+          -2.730727
+        ],
+        "max": [
+          1.5925,
+          0.206,
+          3.4355
+        ]
+      },
+      "wheelCount": 8,
+      "brand": "Switchyard",
+      "type": "wheels",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    },
+    {
+      "id": "liftervent",
+      "slot": "vent",
+      "asset": "parts/liftervent.glb",
+      "triangles": 1632,
+      "materials": [
+        "black",
+        "dark",
+        "metal"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.49617,
+          0.97233,
+          -2.902977
+        ],
+        "max": [
+          1.49617,
+          1.28967,
+          -2.50439
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "cargovent",
+      "slot": "vent",
+      "asset": "parts/cargovent.glb",
+      "triangles": 592,
+      "materials": [
+        "dark",
+        "hot",
+        "joint",
+        "metal"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.501793,
+          0.932405,
+          -2.99117
+        ],
+        "max": [
+          1.501793,
+          1.329584,
+          -2.48577
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "liftertail",
+      "slot": "tail",
+      "asset": "parts/liftertail.glb",
+      "triangles": 448,
+      "materials": [
+        "dark",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.948,
+          -0.569,
+          -4.7494
+        ],
+        "max": [
+          0.948,
+          1.063,
+          -3.166
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "liftergear",
+      "slot": "gear",
+      "asset": "parts/liftergear.glb",
+      "triangles": 6348,
+      "materials": [
+        "metal",
+        "rubber",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.2595,
+          -1.884,
+          -2.858
+        ],
+        "max": [
+          1.2595,
+          0.204343,
+          3.196875
+        ]
+      },
+      "wheelCount": 6,
+      "brand": "Corvid",
+      "type": "wheels",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    },
+    {
+      "id": "cargogear",
+      "slot": "gear",
+      "asset": "parts/cargogear.glb",
+      "triangles": 6464,
+      "materials": [
+        "metal",
+        "rubber",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.7695,
+          -1.61,
+          -2.761
+        ],
+        "max": [
+          0.7695,
+          0.189443,
+          3.199802
+        ]
+      },
+      "wheelCount": 4,
+      "brand": "Vanta",
+      "type": "wheels",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    },
+    {
+      "id": "halo",
+      "slot": "core",
+      "asset": "parts/halo.glb",
+      "triangles": 7908,
+      "materials": [
+        "dark",
+        "glass",
+        "green",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.240149,
+          -1.2,
+          -3.23
+        ],
+        "max": [
+          1.239766,
+          1.559898,
+          1.57
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "halocab",
+      "slot": "cab",
+      "asset": "parts/halocab.glb",
+      "triangles": 5250,
+      "materials": [
+        "dark",
+        "glass",
+        "green",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.218929,
+          -1.17158,
+          1.57
+        ],
+        "max": [
+          1.218929,
+          1.304,
+          4.63
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "halorotor",
+      "slot": "rotor",
+      "asset": "parts/halorotor.glb",
+      "triangles": 10796,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -6.20519,
+          1.127,
+          -6.20519
+        ],
+        "max": [
+          6.20519,
+          3.51,
+          6.20519
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "halotail",
+      "slot": "tail",
+      "asset": "parts/halotail.glb",
+      "triangles": 3218,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.906466,
+          -0.62,
+          -7.15
+        ],
+        "max": [
+          1.906466,
+          1.7205,
+          -3.1865
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "halowings",
+      "slot": "wings",
+      "asset": "parts/halowings.glb",
+      "triangles": 2160,
+      "materials": [
+        "dark",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -2.567411,
+          -0.960926,
+          -2.247264
+        ],
+        "max": [
+          2.567411,
+          0.330717,
+          1.201195
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "nightfreight",
+      "slot": "core",
+      "asset": "parts/nightfreight.glb",
+      "triangles": 7980,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.231878,
+          -1.1735,
+          -3.23
+        ],
+        "max": [
+          1.231948,
+          1.329976,
+          1.57
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "nightfreightcab",
+      "slot": "cab",
+      "asset": "parts/nightfreightcab.glb",
+      "triangles": 10520,
+      "materials": [
+        "dark",
+        "glass",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.3625,
+          -1.17,
+          1.57
+        ],
+        "max": [
+          1.3625,
+          1.320934,
+          5.1715
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "nightfreightrotor",
+      "slot": "rotor",
+      "asset": "parts/nightfreightrotor.glb",
+      "triangles": 5002,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -4.582348,
+          0.874,
+          -3.443839
+        ],
+        "max": [
+          5.701396,
+          2.547,
+          6.474109
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ],
+      "sweptDiscsUnity": [
+        {
+          "x": 0,
+          "z": 0.568,
+          "radius": 6.001359656376343,
+          "low": 2.280250430226326
+        }
+      ]
+    },
+    {
+      "id": "nightfreighttail",
+      "slot": "tail",
+      "asset": "parts/nightfreighttail.glb",
+      "triangles": 4012,
+      "materials": [
+        "dark",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "primer",
+        "red",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.488852,
+          -0.569,
+          -7.9696
+        ],
+        "max": [
+          1.488852,
+          2.097492,
+          -3.1865
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "nightfreightwings",
+      "slot": "wings",
+      "asset": "parts/nightfreightwings.glb",
+      "triangles": 9272,
+      "materials": [
+        "dark",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -2.754331,
+          -0.382,
+          -2.006
+        ],
+        "max": [
+          2.754331,
+          0.676,
+          1.571
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "nightfreightboost",
+      "slot": "boost",
+      "asset": "parts/nightfreightboost.glb",
+      "triangles": 4400,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -2.071022,
+          0.727547,
+          -2.586
+        ],
+        "max": [
+          2.071022,
+          1.4545,
+          1.5355
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "lifter",
+      "slot": "core",
+      "asset": "parts/lifter.glb",
+      "triangles": 6652,
+      "materials": [
+        "dark",
+        "glass",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.30707,
+          -1.205358,
+          -3.23
+        ],
+        "max": [
+          1.30707,
+          1.336271,
+          1.57
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "liftercab",
+      "slot": "cab",
+      "asset": "parts/liftercab.glb",
+      "triangles": 7876,
+      "materials": [
+        "dark",
+        "glass",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "red",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.301873,
+          -1.203354,
+          1.57
+        ],
+        "max": [
+          1.299747,
+          1.334442,
+          4.644
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "lifterrotor",
+      "slot": "rotor",
+      "asset": "parts/lifterrotor.glb",
+      "triangles": 5056,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -2.963625,
+          0.657608,
+          -6.278312
+        ],
+        "max": [
+          2.905624,
+          3.418,
+          5.746123
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core",
+        "cab"
+      ],
+      "sweptDiscsUnity": [
+        {
+          "x": 0,
+          "z": 2.8,
+          "radius": 3.0168509493471087,
+          "low": 2.396193111538887
+        },
+        {
+          "x": 0,
+          "z": -3.4,
+          "radius": 3.0168509493471087,
+          "low": 3.154193111538887
+        }
+      ]
+    },
+    {
+      "id": "lifterwings",
+      "slot": "wings",
+      "asset": "parts/lifterwings.glb",
+      "triangles": 5040,
+      "materials": [
+        "dark",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "primer",
+        "red",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -2.27284,
+          -1.267633,
+          -2.8419
+        ],
+        "max": [
+          2.27284,
+          -0.266151,
+          1.5086
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "lifterboost",
+      "slot": "boost",
+      "asset": "parts/lifterboost.glb",
+      "triangles": 4296,
+      "materials": [
+        "dark",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.791508,
+          0.750324,
+          -2.586
+        ],
+        "max": [
+          1.791508,
+          1.459551,
+          1.49744
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "cargo",
+      "slot": "core",
+      "asset": "parts/cargo.glb",
+      "triangles": 8598,
+      "materials": [
+        "dark",
+        "green",
+        "joint",
+        "metal",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.269852,
+          -1.17012,
+          -3.23
+        ],
+        "max": [
+          1.269852,
+          1.361646,
+          1.57
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "cargocab",
+      "slot": "cab",
+      "asset": "parts/cargocab.glb",
+      "triangles": 12120,
+      "materials": [
+        "dark",
+        "glass",
+        "green",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.270812,
+          -1.17,
+          1.57
+        ],
+        "max": [
+          1.271282,
+          1.304928,
+          4.47
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "cargorotor",
+      "slot": "rotor",
+      "asset": "parts/cargorotor.glb",
+      "triangles": 26336,
+      "materials": [
+        "dark",
+        "green",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -4.437857,
+          0.929776,
+          -4.242819
+        ],
+        "max": [
+          4.585132,
+          2.366,
+          4.214777
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core",
+        "cab"
+      ],
+      "sweptDiscsUnity": [
+        {
+          "x": -2.78,
+          "z": 2.18,
+          "radius": 2.034947583282651,
+          "low": 1.9246235654354096
+        },
+        {
+          "x": -2.78,
+          "z": -2.22,
+          "radius": 2.034947583282651,
+          "low": 2.1046235654354097
+        },
+        {
+          "x": 2.78,
+          "z": 2.18,
+          "radius": 2.034947583282651,
+          "low": 1.9246235654354096
+        },
+        {
+          "x": 2.78,
+          "z": -2.22,
+          "radius": 2.034947583282651,
+          "low": 2.1046235654354097
+        }
+      ]
+    },
+    {
+      "id": "cargowings",
+      "slot": "wings",
+      "asset": "parts/cargowings.glb",
+      "triangles": 2124,
+      "materials": [
+        "dark",
+        "green",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.652,
+          -0.097,
+          -2.01
+        ],
+        "max": [
+          1.652,
+          0.4865,
+          1.526
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "cargoboost",
+      "slot": "boost",
+      "asset": "parts/cargoboost.glb",
+      "triangles": 2780,
+      "materials": [
+        "dark",
+        "green",
+        "joint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.549096,
+          0.788,
+          -2.586
+        ],
+        "max": [
+          1.549096,
+          1.346,
+          1.379
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "haloboost",
+      "slot": "boost",
+      "asset": "parts/haloboost.glb",
+      "triangles": 5264,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.698224,
+          0.749955,
+          -2.58685
+        ],
+        "max": [
+          1.698224,
+          1.516938,
+          1.51224
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "cargotail",
+      "slot": "tail",
+      "asset": "parts/cargotail.glb",
+      "triangles": 1720,
+      "materials": [
+        "dark",
+        "green",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.339,
+          -0.569,
+          -6.638
+        ],
+        "max": [
+          1.339,
+          2.0755,
+          -3.1865
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    }
+  ]
+}

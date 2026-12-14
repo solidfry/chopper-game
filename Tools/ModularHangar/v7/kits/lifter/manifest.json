@@ -1,0 +1,1134 @@
+{
+  "interface": "M4",
+  "schemaVersion": 5,
+  "classId": "lifter",
+  "stats": [
+    "Speed",
+    "Agility",
+    "Armor",
+    "Lift"
+  ],
+  "slots": [
+    {
+      "id": "core",
+      "name": "Chassis",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "halo",
+          "brand": "Arcus",
+          "name": "Halo",
+          "stats": [
+            24,
+            21,
+            21,
+            43
+          ],
+          "description": "A wide cargo cabin with a long window strip and a raised flight deck.",
+          "unityChassisId": 34,
+          "baseHealth": 99,
+          "weightBudget": 100,
+          "ability": "99 HP / 100 weight budget"
+        },
+        {
+          "id": "nightfreight",
+          "brand": "Switchyard",
+          "name": "Nightfreight",
+          "stats": [
+            15,
+            13,
+            32,
+            44
+          ],
+          "description": "A high freight bridge leaves open space below the spine for cargo.",
+          "unityChassisId": 14,
+          "baseHealth": 126,
+          "weightBudget": 110,
+          "ability": "126 HP / 110 weight budget"
+        }
+      ],
+      "socket": "M4_core",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": []
+    },
+    {
+      "id": "cab",
+      "name": "Cockpit",
+      "mount": [
+        -1.57,
+        0,
+        0
+      ],
+      "explode": [
+        -1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "halocab",
+          "brand": "Arcus",
+          "name": "Flight deck",
+          "stats": [
+            7,
+            7,
+            2,
+            3
+          ],
+          "description": "Arcus lifter cockpit. Fits either lifter chassis."
+        },
+        {
+          "id": "nightfreightcab",
+          "brand": "Switchyard",
+          "name": "High cab",
+          "stats": [
+            2,
+            2,
+            12,
+            2
+          ],
+          "description": "Switchyard lifter cockpit. Fits either lifter chassis."
+        }
+      ],
+      "socket": "M4_cab",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        1.57
+      ],
+      "mountGltf": [
+        -1.57,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor block",
+      "mount": [
+        0,
+        0,
+        1.277
+      ],
+      "explode": [
+        0,
+        0,
+        1.26
+      ],
+      "parts": [
+        {
+          "id": "halorotor",
+          "brand": "Arcus",
+          "name": "High coax",
+          "stats": [
+            8,
+            9,
+            1,
+            9
+          ],
+          "description": "Arcus lifter rotor block. Fits either lifter chassis."
+        },
+        {
+          "id": "nightfreightrotor",
+          "brand": "Switchyard",
+          "name": "Mill XL",
+          "stats": [
+            3,
+            2,
+            4,
+            17
+          ],
+          "description": "Switchyard lifter rotor block. Fits either lifter chassis."
+        }
+      ],
+      "socket": "M4_rotor",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        1.277,
+        0
+      ],
+      "mountGltf": [
+        0,
+        1.277,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "mount": [
+        3.23,
+        0,
+        0
+      ],
+      "explode": [
+        1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "halotail",
+          "brand": "Arcus",
+          "name": "Wide fins",
+          "stats": [
+            5,
+            10,
+            3,
+            4
+          ],
+          "description": "Arcus lifter tail. Fits either lifter chassis."
+        },
+        {
+          "id": "nightfreighttail",
+          "brand": "Switchyard",
+          "name": "Cargo duct",
+          "stats": [
+            8,
+            3,
+            6,
+            6
+          ],
+          "description": "Switchyard lifter tail. Fits either lifter chassis."
+        }
+      ],
+      "socket": "M4_tail",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        -3.23
+      ],
+      "mountGltf": [
+        3.23,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wings",
+      "name": "Side wings",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.85,
+        -0.45
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "halowings",
+          "brand": "Arcus",
+          "name": "Delta",
+          "stats": [
+            8,
+            6,
+            2,
+            4
+          ],
+          "description": "Arcus lifter side wings. Fits either lifter chassis."
+        },
+        {
+          "id": "nightfreightwings",
+          "brand": "Switchyard",
+          "name": "Side pods",
+          "stats": [
+            2,
+            2,
+            8,
+            10
+          ],
+          "description": "Switchyard lifter side wings. Fits either lifter chassis."
+        }
+      ],
+      "socket": "M4_wings",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "Boosters",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "haloboost",
+          "brand": "Arcus",
+          "name": "Stream",
+          "stats": [
+            13,
+            5,
+            1,
+            4
+          ],
+          "description": "Arcus lifter boosters. Fits either lifter chassis."
+        },
+        {
+          "id": "nightfreightboost",
+          "brand": "Switchyard",
+          "name": "Freight",
+          "stats": [
+            7,
+            2,
+            7,
+            11
+          ],
+          "description": "Switchyard lifter boosters. Fits either lifter chassis."
+        }
+      ],
+      "socket": "M4_boost",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "vent",
+      "name": "Exhausts",
+      "mount": [
+        2.527,
+        0,
+        1.131
+      ],
+      "explode": [
+        0.96,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "halovent",
+          "brand": "Arcus",
+          "name": "Halo jet",
+          "stats": [
+            8,
+            3,
+            1,
+            4
+          ],
+          "description": "Arcus lifter exhausts. Fits either lifter chassis."
+        },
+        {
+          "id": "nightfreightvent",
+          "brand": "Switchyard",
+          "name": "Stack",
+          "stats": [
+            3,
+            8,
+            4,
+            3
+          ],
+          "description": "Switchyard lifter exhausts. Fits either lifter chassis."
+        }
+      ],
+      "socket": "M4_vent",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        1.131,
+        -2.527
+      ],
+      "mountGltf": [
+        2.527,
+        1.131,
+        0
+      ],
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "Landing gear",
+      "mount": [
+        0,
+        0,
+        -0.4
+      ],
+      "explode": [
+        0,
+        0,
+        -1.05
+      ],
+      "parts": [
+        {
+          "id": "halogear",
+          "brand": "Arcus",
+          "name": "Load wheels",
+          "stats": [
+            4,
+            6,
+            1,
+            5
+          ],
+          "description": "A single nose wheel and large faired mains on outboard cargo supports.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "wheelCount": 3,
+          "type": "wheels"
+        },
+        {
+          "id": "nightfreightgear",
+          "brand": "Switchyard",
+          "name": "Twin bogies",
+          "stats": [
+            2,
+            1,
+            9,
+            3
+          ],
+          "description": "Four reinforced legs with twin tyres on each axle leave the cargo bay open.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "wheelCount": 8,
+          "type": "wheels"
+        }
+      ],
+      "socket": "M4_gear",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        -0.4,
+        0
+      ],
+      "mountGltf": [
+        0,
+        -0.4,
+        0
+      ],
+      "parents": [
+        "cab",
+        "core"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Halo",
+      "group": "Factory",
+      "build": {
+        "core": "halo",
+        "cab": "halocab",
+        "rotor": "halorotor",
+        "tail": "halotail",
+        "wings": "halowings",
+        "boost": "haloboost",
+        "vent": "halovent",
+        "gear": "halogear"
+      }
+    },
+    {
+      "name": "Nightfreight",
+      "group": "Factory",
+      "build": {
+        "core": "nightfreight",
+        "cab": "nightfreightcab",
+        "rotor": "nightfreightrotor",
+        "tail": "nightfreighttail",
+        "wings": "nightfreightwings",
+        "boost": "nightfreightboost",
+        "vent": "nightfreightvent",
+        "gear": "nightfreightgear"
+      }
+    }
+  ],
+  "trims": [
+    {
+      "id": "halotailsport",
+      "slot": "tail",
+      "asset": "parts/halotailsport.glb",
+      "triangles": 1344,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.206547,
+          0.304019,
+          -4.912661
+        ],
+        "max": [
+          1.206424,
+          0.990748,
+          -4.081832
+        ]
+      },
+      "brand": "Arcus",
+      "style": "sport",
+      "host": "halotail"
+    },
+    {
+      "id": "halotailutility",
+      "slot": "tail",
+      "asset": "parts/halotailutility.glb",
+      "triangles": 920,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.506141,
+          0.260085,
+          -4.373551
+        ],
+        "max": [
+          0.506121,
+          0.415695,
+          -3.857175
+        ]
+      },
+      "brand": "Arcus",
+      "style": "utility",
+      "host": "halotail"
+    },
+    {
+      "id": "nightfreighttailsport",
+      "slot": "tail",
+      "asset": "parts/nightfreighttailsport.glb",
+      "triangles": 1408,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.799382,
+          0.330789,
+          -4.912661
+        ],
+        "max": [
+          1.799035,
+          0.990748,
+          -4.080026
+        ]
+      },
+      "brand": "Switchyard",
+      "style": "sport",
+      "host": "nightfreighttail"
+    },
+    {
+      "id": "nightfreighttailutility",
+      "slot": "tail",
+      "asset": "parts/nightfreighttailutility.glb",
+      "triangles": 1040,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.097916,
+          0.267145,
+          -4.370491
+        ],
+        "max": [
+          1.099254,
+          0.418371,
+          -3.857301
+        ]
+      },
+      "brand": "Switchyard",
+      "style": "utility",
+      "host": "nightfreighttail"
+    }
+  ],
+  "validation": {
+    "contacts": 32,
+    "fairingContacts": 0,
+    "configurations": 256,
+    "groundedTyres": 11,
+    "wheelFits": 2,
+    "trimFits": 4
+  },
+  "units": "metres",
+  "mountSpace": "absolute core-local",
+  "mirrorGltfAxis": "Z",
+  "meshToUnity": [
+    "-Z",
+    "Y",
+    "-X"
+  ],
+  "factoryColors": {
+    "Arcus": [
+      "d4ddea",
+      "1e2446",
+      "78edff",
+      "151834"
+    ],
+    "Switchyard": [
+      "515d55",
+      "30393a",
+      "bc905e",
+      "101e22"
+    ]
+  },
+  "parts": [
+    {
+      "id": "halo",
+      "slot": "core",
+      "asset": "parts/halo.glb",
+      "triangles": 7340,
+      "materials": [
+        "dark",
+        "glass",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.237295,
+          -1.2,
+          -3.23
+        ],
+        "max": [
+          1.237295,
+          1.557591,
+          1.57
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "halocab",
+      "slot": "cab",
+      "asset": "parts/halocab.glb",
+      "triangles": 4862,
+      "materials": [
+        "dark",
+        "glass",
+        "joint",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.132441,
+          -1.085715,
+          1.57
+        ],
+        "max": [
+          1.132441,
+          1.217028,
+          4.63
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "halorotor",
+      "slot": "rotor",
+      "asset": "parts/halorotor.glb",
+      "triangles": 9708,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -5.546453,
+          1.127,
+          -5.546453
+        ],
+        "max": [
+          5.546453,
+          3.51,
+          5.546453
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "halotail",
+      "slot": "tail",
+      "asset": "parts/halotail.glb",
+      "triangles": 5382,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.6025,
+          -0.62,
+          -7.149245
+        ],
+        "max": [
+          1.6025,
+          1.6275,
+          -3.23
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "halowings",
+      "slot": "wings",
+      "asset": "parts/halowings.glb",
+      "triangles": 2064,
+      "materials": [
+        "dark",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -2.567411,
+          -0.960926,
+          -2.247264
+        ],
+        "max": [
+          2.567411,
+          0.330717,
+          1.201195
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "haloboost",
+      "slot": "boost",
+      "asset": "parts/haloboost.glb",
+      "triangles": 5224,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.698224,
+          0.749955,
+          -2.58685
+        ],
+        "max": [
+          1.698224,
+          1.516938,
+          1.51224
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "halovent",
+      "slot": "vent",
+      "asset": "parts/halovent.glb",
+      "triangles": 1024,
+      "materials": [
+        "black",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.43971,
+          0.88229,
+          -2.87014
+        ],
+        "max": [
+          1.43971,
+          1.37971,
+          -2.49242
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "halogear",
+      "slot": "gear",
+      "asset": "parts/halogear.glb",
+      "triangles": 12684,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.30352,
+          -1.986,
+          -2.668
+        ],
+        "max": [
+          1.30352,
+          0.188,
+          3.366976
+        ]
+      },
+      "wheelCount": 3,
+      "brand": "Arcus",
+      "type": "wheels",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    },
+    {
+      "id": "nightfreight",
+      "slot": "core",
+      "asset": "parts/nightfreight.glb",
+      "triangles": 4288,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.111145,
+          -0.896,
+          -3.23
+        ],
+        "max": [
+          1.111145,
+          1.281167,
+          1.57
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "nightfreightcab",
+      "slot": "cab",
+      "asset": "parts/nightfreightcab.glb",
+      "triangles": 3672,
+      "materials": [
+        "dark",
+        "glass",
+        "hot",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.125824,
+          -0.896,
+          1.57
+        ],
+        "max": [
+          1.125824,
+          1.424135,
+          5.019
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "nightfreightrotor",
+      "slot": "rotor",
+      "asset": "parts/nightfreightrotor.glb",
+      "triangles": 5616,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -5.265703,
+          1.051,
+          -5.923266
+        ],
+        "max": [
+          5.265702,
+          2.76,
+          5.923266
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "nightfreighttail",
+      "slot": "tail",
+      "asset": "parts/nightfreighttail.glb",
+      "triangles": 6444,
+      "materials": [
+        "dark",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "primer",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.952177,
+          -0.15,
+          -7.26
+        ],
+        "max": [
+          0.952177,
+          2.1,
+          -3.23
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "nightfreightwings",
+      "slot": "wings",
+      "asset": "parts/nightfreightwings.glb",
+      "triangles": 1272,
+      "materials": [
+        "dark",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -2.163864,
+          -0.11747,
+          -1.77625
+        ],
+        "max": [
+          2.163864,
+          0.6045,
+          1.204
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "nightfreightboost",
+      "slot": "boost",
+      "asset": "parts/nightfreightboost.glb",
+      "triangles": 2624,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.657915,
+          0.757935,
+          -2.58685
+        ],
+        "max": [
+          1.657915,
+          1.511524,
+          1.44441
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "nightfreightvent",
+      "slot": "vent",
+      "asset": "parts/nightfreightvent.glb",
+      "triangles": 616,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.536051,
+          0.89825,
+          -3.07097
+        ],
+        "max": [
+          1.536051,
+          1.372395,
+          -2.49109
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "nightfreightgear",
+      "slot": "gear",
+      "asset": "parts/nightfreightgear.glb",
+      "triangles": 19720,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.5925,
+          -2.022,
+          -2.730727
+        ],
+        "max": [
+          1.5925,
+          0.206,
+          3.4355
+        ]
+      },
+      "wheelCount": 8,
+      "brand": "Switchyard",
+      "type": "wheels",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    }
+  ]
+}

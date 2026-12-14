@@ -91,3 +91,18 @@ h1{font-size:clamp(24px,2.5vw,48px);letter-spacing:2px}
   .logo{font-size:11px}
   #terminal{width:97px}
 }
+
+.livery-panel select{font:12px 'Kode Mono',monospace}
+.livery-panel .color-grid>*{min-width:0}
+.livery-head button{flex-shrink:0}
+@media(max-width:620px){
+  .livery-panel select{font-size:10px;padding:3px}
+  .livery-head{gap:8px}
+  #notice{bottom:auto;top:5px;white-space:nowrap;font-size:11px;padding:7px 10px}
+}
+
+.rack h2 small{white-space:nowrap;letter-spacing:0}
+@media(min-width:901px) and (max-width:1200px){
+  .rack h2{font-size:12px;letter-spacing:1px}
+  .rack h2 small{padding:4px}
+}

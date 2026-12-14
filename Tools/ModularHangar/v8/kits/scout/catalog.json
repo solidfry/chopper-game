@@ -1,0 +1,750 @@
+{
+  "interface": "M1",
+  "schemaVersion": 5,
+  "classId": "scout",
+  "stats": [
+    "Speed",
+    "Agility",
+    "Armor",
+    "Lift"
+  ],
+  "slots": [
+    {
+      "id": "core",
+      "name": "Chassis",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "wisp",
+          "brand": "Arcus",
+          "name": "Wisp",
+          "stats": [
+            39,
+            44,
+            10,
+            18
+          ],
+          "description": "A light teardrop pod with a wraparound canopy and quick handling.",
+          "unityChassisId": 31,
+          "baseHealth": 63,
+          "weightBudget": 60,
+          "ability": "63 HP / 60 weight budget"
+        },
+        {
+          "id": "turnstile",
+          "brand": "Switchyard",
+          "name": "Turnstile",
+          "stats": [
+            31,
+            34,
+            24,
+            22
+          ],
+          "description": "A compact armoured cab trades some agility for protection.",
+          "unityChassisId": 11,
+          "baseHealth": 80,
+          "weightBudget": 66,
+          "ability": "80 HP / 66 weight budget"
+        },
+        {
+          "id": "scout",
+          "name": "Scout",
+          "brand": "Corvid",
+          "stats": [
+            35,
+            39,
+            18,
+            20
+          ],
+          "description": "Standard-issue light frame with a short cabin and exposed running gear.",
+          "unityChassisId": 1,
+          "baseHealth": 70,
+          "weightBudget": 60,
+          "ability": "70 HP / 60 weight budget"
+        },
+        {
+          "id": "needle",
+          "name": "Needle",
+          "brand": "Vanta",
+          "stats": [
+            38,
+            43,
+            14,
+            18
+          ],
+          "description": "A low Blackline hull with a fine, tapered nose and a single rotor.",
+          "unityChassisId": 21,
+          "baseHealth": 66,
+          "weightBudget": 57,
+          "ability": "66 HP / 57 weight budget"
+        }
+      ],
+      "socket": "M1_core",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": []
+    },
+    {
+      "id": "cab",
+      "name": "Cockpit",
+      "mount": [
+        -0.5,
+        0,
+        0
+      ],
+      "explode": [
+        -1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "wispcab",
+          "brand": "Arcus",
+          "name": "Panorama",
+          "stats": [
+            7,
+            7,
+            2,
+            3
+          ],
+          "description": "Arcus scout cockpit. Fits any scout chassis."
+        },
+        {
+          "id": "turnstilecab",
+          "brand": "Switchyard",
+          "name": "Brow",
+          "stats": [
+            2,
+            2,
+            12,
+            2
+          ],
+          "description": "Switchyard scout cockpit. Fits any scout chassis."
+        },
+        {
+          "id": "scoutcab",
+          "name": "Bubble",
+          "brand": "Corvid",
+          "stats": [
+            4,
+            4,
+            8,
+            2
+          ],
+          "description": "Corvid cockpit for all four scout frames."
+        },
+        {
+          "id": "needlecab",
+          "name": "Slit",
+          "brand": "Vanta",
+          "stats": [
+            6,
+            7,
+            4,
+            2
+          ],
+          "description": "Vanta cockpit for all four scout frames."
+        }
+      ],
+      "socket": "M1_cab",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0.5
+      ],
+      "mountGltf": [
+        -0.5,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor block",
+      "mount": [
+        0,
+        0,
+        0.94
+      ],
+      "explode": [
+        0,
+        0,
+        1.26
+      ],
+      "parts": [
+        {
+          "id": "wisprotor",
+          "brand": "Arcus",
+          "name": "Compact coax",
+          "stats": [
+            8,
+            9,
+            1,
+            9
+          ],
+          "description": "Arcus scout rotor block. Fits any scout chassis."
+        },
+        {
+          "id": "turnstilerotor",
+          "brand": "Switchyard",
+          "name": "Tripod",
+          "stats": [
+            3,
+            2,
+            4,
+            17
+          ],
+          "description": "Switchyard scout rotor block. Fits any scout chassis."
+        },
+        {
+          "id": "scoutrotor",
+          "name": "Two blade",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            13
+          ],
+          "description": "Corvid rotor block for all four scout frames."
+        },
+        {
+          "id": "needlerotor",
+          "name": "Whisper",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            2,
+            11
+          ],
+          "description": "Vanta rotor block for all four scout frames."
+        }
+      ],
+      "socket": "M1_rotor",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0.94,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0.94,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "mount": [
+        1.78,
+        0,
+        0
+      ],
+      "explode": [
+        1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "wisptail",
+          "brand": "Arcus",
+          "name": "Fan fin",
+          "stats": [
+            5,
+            10,
+            3,
+            4
+          ],
+          "description": "Arcus scout tail. Fits any scout chassis."
+        },
+        {
+          "id": "turnstiletail",
+          "brand": "Switchyard",
+          "name": "Short duct",
+          "stats": [
+            8,
+            3,
+            6,
+            6
+          ],
+          "description": "Switchyard scout tail. Fits any scout chassis."
+        },
+        {
+          "id": "scouttail",
+          "name": "Spar",
+          "brand": "Corvid",
+          "stats": [
+            6,
+            6,
+            5,
+            5
+          ],
+          "description": "Corvid tail for all four scout frames."
+        },
+        {
+          "id": "needletail",
+          "name": "Quill",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            4,
+            4
+          ],
+          "description": "Vanta tail for all four scout frames."
+        }
+      ],
+      "socket": "M1_tail",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        -1.78
+      ],
+      "mountGltf": [
+        1.78,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wings",
+      "name": "Side wings",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.85,
+        -0.45
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "wispwings",
+          "brand": "Arcus",
+          "name": "Flick",
+          "stats": [
+            8,
+            6,
+            2,
+            4
+          ],
+          "description": "Arcus scout side wings. Fits any scout chassis."
+        },
+        {
+          "id": "turnstilewings",
+          "brand": "Switchyard",
+          "name": "Stub",
+          "stats": [
+            2,
+            2,
+            8,
+            10
+          ],
+          "description": "Switchyard scout side wings. Fits any scout chassis."
+        },
+        {
+          "id": "scoutwings",
+          "name": "Tabs",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            4,
+            6,
+            7
+          ],
+          "description": "Corvid side wings for all four scout frames."
+        },
+        {
+          "id": "needlewings",
+          "name": "Shard",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            4,
+            5
+          ],
+          "description": "Vanta side wings for all four scout frames."
+        }
+      ],
+      "socket": "M1_wings",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "Boosters",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "wispboost",
+          "brand": "Arcus",
+          "name": "Sprint",
+          "stats": [
+            13,
+            5,
+            1,
+            4
+          ],
+          "description": "Arcus scout boosters. Fits any scout chassis."
+        },
+        {
+          "id": "turnstileboost",
+          "brand": "Switchyard",
+          "name": "Scoop",
+          "stats": [
+            7,
+            2,
+            7,
+            11
+          ],
+          "description": "Switchyard scout boosters. Fits any scout chassis."
+        },
+        {
+          "id": "scoutboost",
+          "name": "Ram",
+          "brand": "Corvid",
+          "stats": [
+            9,
+            3,
+            5,
+            8
+          ],
+          "description": "Corvid boosters for all four scout frames."
+        },
+        {
+          "id": "needleboost",
+          "name": "Veil",
+          "brand": "Vanta",
+          "stats": [
+            12,
+            4,
+            3,
+            5
+          ],
+          "description": "Vanta boosters for all four scout frames."
+        }
+      ],
+      "socket": "M1_boost",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "vent",
+      "name": "Exhausts",
+      "mount": [
+        1.25,
+        0,
+        0.513
+      ],
+      "explode": [
+        0.96,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "wispvent",
+          "brand": "Arcus",
+          "name": "Pinjet",
+          "stats": [
+            8,
+            3,
+            1,
+            4
+          ],
+          "description": "Arcus scout exhausts. Fits any scout chassis."
+        },
+        {
+          "id": "turnstilevent",
+          "brand": "Switchyard",
+          "name": "Grille",
+          "stats": [
+            3,
+            8,
+            4,
+            3
+          ],
+          "description": "Switchyard scout exhausts. Fits any scout chassis."
+        },
+        {
+          "id": "scoutvent",
+          "name": "Pipe",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            3
+          ],
+          "description": "Corvid exhausts for all four scout frames."
+        },
+        {
+          "id": "needlevent",
+          "name": "Slot",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            2,
+            3
+          ],
+          "description": "Vanta exhausts for all four scout frames."
+        }
+      ],
+      "socket": "M1_vent",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0.513,
+        -1.25
+      ],
+      "mountGltf": [
+        1.25,
+        0.513,
+        0
+      ],
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "Landing gear",
+      "mount": [
+        0,
+        0,
+        -0.4
+      ],
+      "explode": [
+        0,
+        0,
+        -1.05
+      ],
+      "parts": [
+        {
+          "id": "wispgear",
+          "brand": "Arcus",
+          "name": "Low skids",
+          "stats": [
+            4,
+            6,
+            1,
+            5
+          ],
+          "description": "Arcus scout landing gear. Fits any scout chassis.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "skids"
+        },
+        {
+          "id": "turnstilegear",
+          "brand": "Switchyard",
+          "name": "Trail wheels",
+          "stats": [
+            2,
+            1,
+            9,
+            3
+          ],
+          "description": "Switchyard scout landing gear. Fits any scout chassis.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels"
+        },
+        {
+          "id": "scoutgear",
+          "name": "Rail skids",
+          "brand": "Corvid",
+          "stats": [
+            3,
+            3,
+            6,
+            4
+          ],
+          "description": "Corvid landing gear for all four scout frames.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "skids"
+        },
+        {
+          "id": "needlegear",
+          "name": "Narrow fork",
+          "brand": "Vanta",
+          "stats": [
+            4,
+            5,
+            3,
+            4
+          ],
+          "description": "Vanta landing gear for all four scout frames.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels",
+          "wheelCount": 3
+        }
+      ],
+      "socket": "M1_gear",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        -0.4,
+        0
+      ],
+      "mountGltf": [
+        0,
+        -0.4,
+        0
+      ],
+      "parents": [
+        "cab",
+        "core"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wisp",
+      "group": "Factory",
+      "build": {
+        "core": "wisp",
+        "cab": "wispcab",
+        "rotor": "wisprotor",
+        "tail": "wisptail",
+        "wings": "wispwings",
+        "boost": "wispboost",
+        "vent": "wispvent",
+        "gear": "wispgear"
+      }
+    },
+    {
+      "name": "Turnstile",
+      "group": "Factory",
+      "build": {
+        "core": "turnstile",
+        "cab": "turnstilecab",
+        "rotor": "turnstilerotor",
+        "tail": "turnstiletail",
+        "wings": "turnstilewings",
+        "boost": "turnstileboost",
+        "vent": "turnstilevent",
+        "gear": "turnstilegear"
+      }
+    },
+    {
+      "name": "Scout",
+      "group": "Factory",
+      "build": {
+        "core": "scout",
+        "cab": "scoutcab",
+        "rotor": "scoutrotor",
+        "tail": "scouttail",
+        "wings": "scoutwings",
+        "boost": "scoutboost",
+        "vent": "scoutvent",
+        "gear": "scoutgear"
+      }
+    },
+    {
+      "name": "Needle",
+      "group": "Factory",
+      "build": {
+        "core": "needle",
+        "cab": "needlecab",
+        "rotor": "needlerotor",
+        "tail": "needletail",
+        "wings": "needlewings",
+        "boost": "needleboost",
+        "vent": "needlevent",
+        "gear": "needlegear"
+      }
+    }
+  ],
+  "units": "metres",
+  "mountSpace": "absolute core-local",
+  "mirrorGltfAxis": "Z",
+  "meshToUnity": [
+    "-Z",
+    "Y",
+    "-X"
+  ]
+}

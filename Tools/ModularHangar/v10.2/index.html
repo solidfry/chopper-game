@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23061b13' d='M0 0h32v32H0z'/%3E%3Cpath stroke='%2300ff94' stroke-width='4' d='M6 25L13 7m1 18 7-18m1 18 7-18'/%3E%3C/svg%3E">
+  <title>HANGAR//SYS | Airframe review 10.2</title>
+  <link rel="stylesheet" href="../v8/style.css">
+  <link rel="stylesheet" href="../v8/display.css">
+  <link rel="stylesheet" href="../v8/terminal.css">
+  <link rel="stylesheet" href="../v8/layout.css">
+</head>
+<body>
+<header>
+  <div class="logo">HANGAR<span>//SYS</span></div>
+  <nav aria-label="Hangar">
+    <div id="family" role="tablist" aria-label="Chassis class">
+      <button disabled role="tab" id="tab-scout" data-class="scout" aria-controls="assembly">Scout</button>
+      <button disabled role="tab" id="tab-gunship" data-class="gunship" aria-controls="assembly">Gunship</button>
+      <button disabled role="tab" id="tab-assault" data-class="assault" aria-controls="assembly">Assault</button>
+      <button disabled role="tab" id="tab-lifter" data-class="lifter" aria-controls="assembly">Lifter</button>
+    </div>
+    <button disabled id="library" data-icon="folder">My builds <small id="count"></small></button>
+  </nav>
+  <div class="actions">
+    <label class="display" title="Terminal colour">
+      <select id="terminal" aria-label="Terminal colour">
+        <option value="green">Console green</option>
+        <option value="amber">Phosphor amber</option>
+        <option value="violet">Night violet</option>
+        <option value="white">White phosphor</option>
+      </select>
+    </label><button disabled id="random" data-icon="shuffle">Randomize</button><button disabled id="save" class="primary" data-icon="save">Save build</button></div>
+</header>
+<main id="assembly" role="tabpanel" aria-busy="true">
+  <aside class="rack">
+    <h2>Components <small>8 / 8</small></h2>
+    <div id="slots"></div>
+  </aside>
+  <section id="stage" aria-label="Interactive helicopter. Drag to orbit; use the view buttons for fixed angles.">
+    <div id="viewport"></div>
+    <div class="heading">
+      <div><div class="eyebrow" id="maker"></div><h1 id="title"></h1></div>
+      <div class="stage-actions"><button id="livery-open" type="button" aria-expanded="false" aria-controls="livery-panel">Livery</button><button id="explode" data-icon="explode" aria-pressed="false">Exploded view</button></div>
+    </div>
+    <div id="paint"><span class="eyebrow">Accent</span></div>
+    <div class="toolbar">
+      <div id="views">
+        <button data-view="Orbit" data-icon="cube" class="current">Orbit</button>
+        <button data-view="Side">Side</button>
+        <button data-view="Front">Front</button>
+        <button data-view="Top">Top</button>
+      </div>
+      <div class="tools">
+        <button id="minus" data-icon="minus" title="Zoom out" aria-label="Zoom out"></button>
+        <button id="plus" data-icon="plus" title="Zoom in" aria-label="Zoom in"></button>
+        <button id="reset" data-icon="reset" title="Reset view" aria-label="Reset view"></button>
+      </div>
+    </div>
+  </section>
+  <aside class="inspector">
+    <section id="livery-panel" class="livery-panel" aria-labelledby="livery-title" hidden></section>
+    <section class="details">
+      <h2 id="category"></h2>
+      <div id="choices"></div>
+      <div id="ability"></div>
+      <p id="desc"></p>
+    </section>
+    <section class="performance" title="Hover over a component option to preview how it changes these stats.">
+      <h2>Build stats <small> / 100</small></h2>
+      <div id="stats"></div>
+    </section>
+  </aside>
+</main>
+<dialog id="modal"><button id="close" data-icon="close" aria-label="Close"></button><div id="content"></div></dialog>
+<div id="notice" role="status"></div>
+<script src="hangar.js"></script>
+</body>
+</html>

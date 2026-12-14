@@ -1,0 +1,753 @@
+{
+  "interface": "M3",
+  "schemaVersion": 5,
+  "classId": "assault",
+  "stats": [
+    "Speed",
+    "Agility",
+    "Armor",
+    "Lift"
+  ],
+  "slots": [
+    {
+      "id": "core",
+      "name": "Chassis",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "aegis",
+          "brand": "Arcus",
+          "name": "Aegis",
+          "stats": [
+            26,
+            28,
+            32,
+            32
+          ],
+          "description": "A broad winged frame with precise handling for its class.",
+          "unityChassisId": 33,
+          "baseHealth": 135,
+          "weightBudget": 130,
+          "ability": "135 HP / 130 weight budget"
+        },
+        {
+          "id": "lockgate",
+          "brand": "Switchyard",
+          "name": "Lockgate",
+          "stats": [
+            13,
+            12,
+            46,
+            36
+          ],
+          "description": "A deep armoured hull with the highest base health of these eight chassis.",
+          "unityChassisId": 13,
+          "baseHealth": 172,
+          "weightBudget": 143,
+          "ability": "172 HP / 143 weight budget"
+        },
+        {
+          "id": "assault",
+          "name": "Assault",
+          "brand": "Corvid",
+          "stats": [
+            20,
+            21,
+            39,
+            34
+          ],
+          "description": "Heavy cheek plates and a deep keel distinguish the standard Assault.",
+          "unityChassisId": 3,
+          "baseHealth": 150,
+          "weightBudget": 130,
+          "ability": "150 HP / 130 weight budget"
+        },
+        {
+          "id": "citadel",
+          "name": "Citadel",
+          "brand": "Vanta",
+          "stats": [
+            25,
+            27,
+            36,
+            32
+          ],
+          "description": "A wide chined hull with twin outboard rotors in its factory build.",
+          "unityChassisId": 23,
+          "baseHealth": 142,
+          "weightBudget": 124,
+          "ability": "142 HP / 124 weight budget"
+        }
+      ],
+      "socket": "M3_core",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": []
+    },
+    {
+      "id": "cab",
+      "name": "Cockpit",
+      "mount": [
+        -0.69,
+        0,
+        0
+      ],
+      "explode": [
+        -1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "aegiscab",
+          "brand": "Arcus",
+          "name": "Rake",
+          "stats": [
+            7,
+            7,
+            2,
+            3
+          ],
+          "description": "Arcus assault cockpit. Fits any assault chassis."
+        },
+        {
+          "id": "lockgatecab",
+          "brand": "Switchyard",
+          "name": "Slab visor",
+          "stats": [
+            2,
+            2,
+            12,
+            2
+          ],
+          "description": "Switchyard assault cockpit. Fits any assault chassis."
+        },
+        {
+          "id": "assaultcab",
+          "name": "Bulkhead",
+          "brand": "Corvid",
+          "stats": [
+            4,
+            4,
+            8,
+            2
+          ],
+          "description": "Corvid cockpit for all four assault frames."
+        },
+        {
+          "id": "citadelcab",
+          "name": "Facet",
+          "brand": "Vanta",
+          "stats": [
+            6,
+            7,
+            4,
+            2
+          ],
+          "description": "Vanta cockpit for all four assault frames."
+        }
+      ],
+      "socket": "M3_cab",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0.69
+      ],
+      "mountGltf": [
+        -0.69,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor block",
+      "mount": [
+        0,
+        0,
+        1.229
+      ],
+      "explode": [
+        0,
+        0,
+        1.26
+      ],
+      "parts": [
+        {
+          "id": "aegisrotor",
+          "brand": "Arcus",
+          "name": "Duplex XL",
+          "stats": [
+            8,
+            9,
+            1,
+            9
+          ],
+          "description": "Arcus assault rotor block. Fits any assault chassis."
+        },
+        {
+          "id": "lockgaterotor",
+          "brand": "Switchyard",
+          "name": "Fortress",
+          "stats": [
+            3,
+            2,
+            4,
+            17
+          ],
+          "description": "Switchyard assault rotor block. Fits any assault chassis."
+        },
+        {
+          "id": "assaultrotor",
+          "name": "Anvil",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            13
+          ],
+          "description": "Corvid rotor block for all four assault frames."
+        },
+        {
+          "id": "citadelrotor",
+          "name": "Twin XL",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            2,
+            11
+          ],
+          "description": "Vanta rotor block for all four assault frames."
+        }
+      ],
+      "socket": "M3_rotor",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        1.229,
+        0
+      ],
+      "mountGltf": [
+        0,
+        1.229,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "mount": [
+        2.29,
+        0,
+        0
+      ],
+      "explode": [
+        1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "aegistail",
+          "brand": "Arcus",
+          "name": "Twin fins",
+          "stats": [
+            5,
+            10,
+            3,
+            4
+          ],
+          "description": "Wide shoulder with canted fins and a ducted pusher."
+        },
+        {
+          "id": "lockgatetail",
+          "brand": "Switchyard",
+          "name": "Deep duct",
+          "stats": [
+            8,
+            3,
+            6,
+            6
+          ],
+          "description": "Armoured fin around a recessed duct with broad stabilisers."
+        },
+        {
+          "id": "assaulttail",
+          "name": "High fin",
+          "brand": "Corvid",
+          "stats": [
+            6,
+            6,
+            5,
+            5
+          ],
+          "description": "Deep box spar with twin service bays, a striped high fin and a high-mounted rotor."
+        },
+        {
+          "id": "citadeltail",
+          "name": "Crest",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            4,
+            4
+          ],
+          "description": "Reinforced angular boom and broad swept blade."
+        }
+      ],
+      "socket": "M3_tail",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        -2.29
+      ],
+      "mountGltf": [
+        2.29,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wings",
+      "name": "Side wings",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.85,
+        -0.45
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "aegiswings",
+          "brand": "Arcus",
+          "name": "Gull",
+          "stats": [
+            8,
+            6,
+            2,
+            4
+          ],
+          "description": "Arcus assault side wings. Fits any assault chassis."
+        },
+        {
+          "id": "lockgatewings",
+          "brand": "Switchyard",
+          "name": "Bastion",
+          "stats": [
+            2,
+            2,
+            8,
+            10
+          ],
+          "description": "Switchyard assault side wings. Fits any assault chassis."
+        },
+        {
+          "id": "assaultwings",
+          "name": "Spar caps",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            4,
+            6,
+            7
+          ],
+          "description": "Corvid side wings for all four assault frames."
+        },
+        {
+          "id": "citadelwings",
+          "name": "Scythe",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            4,
+            5
+          ],
+          "description": "Vanta side wings for all four assault frames."
+        }
+      ],
+      "socket": "M3_wings",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "Boosters",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "aegisboost",
+          "brand": "Arcus",
+          "name": "Crest",
+          "stats": [
+            13,
+            5,
+            1,
+            4
+          ],
+          "description": "Arcus assault boosters. Fits any assault chassis."
+        },
+        {
+          "id": "lockgateboost",
+          "brand": "Switchyard",
+          "name": "Kiln",
+          "stats": [
+            7,
+            2,
+            7,
+            11
+          ],
+          "description": "Switchyard assault boosters. Fits any assault chassis."
+        },
+        {
+          "id": "assaultboost",
+          "name": "Intake XL",
+          "brand": "Corvid",
+          "stats": [
+            9,
+            3,
+            5,
+            8
+          ],
+          "description": "Corvid boosters for all four assault frames."
+        },
+        {
+          "id": "citadelboost",
+          "name": "Shadow",
+          "brand": "Vanta",
+          "stats": [
+            12,
+            4,
+            3,
+            5
+          ],
+          "description": "Vanta boosters for all four assault frames."
+        }
+      ],
+      "socket": "M3_boost",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "vent",
+      "name": "Exhausts",
+      "mount": [
+        1.795,
+        0,
+        0.877
+      ],
+      "explode": [
+        0.96,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "aegisvent",
+          "brand": "Arcus",
+          "name": "Flux",
+          "stats": [
+            8,
+            3,
+            1,
+            4
+          ],
+          "description": "Arcus assault exhausts. Fits any assault chassis."
+        },
+        {
+          "id": "lockgatevent",
+          "brand": "Switchyard",
+          "name": "Baffle",
+          "stats": [
+            3,
+            8,
+            4,
+            3
+          ],
+          "description": "Switchyard assault exhausts. Fits any assault chassis."
+        },
+        {
+          "id": "assaultvent",
+          "name": "Twin bell",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            3
+          ],
+          "description": "Corvid exhausts for all four assault frames."
+        },
+        {
+          "id": "citadelvent",
+          "name": "Gills",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            2,
+            3
+          ],
+          "description": "Vanta exhausts for all four assault frames."
+        }
+      ],
+      "socket": "M3_vent",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0.877,
+        -1.795
+      ],
+      "mountGltf": [
+        1.795,
+        0.877,
+        0
+      ],
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "Landing gear",
+      "mount": [
+        0,
+        0,
+        -0.4
+      ],
+      "explode": [
+        0,
+        0,
+        -1.05
+      ],
+      "parts": [
+        {
+          "id": "aegisgear",
+          "brand": "Arcus",
+          "name": "Fair wheels",
+          "stats": [
+            4,
+            6,
+            1,
+            5
+          ],
+          "description": "A compact nose fork and two faired main wheels tucked under the shoulders.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "wheelCount": 3,
+          "type": "wheels"
+        },
+        {
+          "id": "lockgategear",
+          "brand": "Switchyard",
+          "name": "Tailwheel",
+          "stats": [
+            2,
+            1,
+            9,
+            3
+          ],
+          "description": "A wide forward track and a short rear fork under a swept tail fin.",
+          "parents": [
+            "cab",
+            "tail"
+          ],
+          "wheelCount": 3,
+          "type": "wheels"
+        },
+        {
+          "id": "assaultgear",
+          "name": "Field struts",
+          "brand": "Corvid",
+          "stats": [
+            3,
+            3,
+            6,
+            4
+          ],
+          "description": "Corvid landing gear for all four assault frames.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels",
+          "wheelCount": 4
+        },
+        {
+          "id": "citadelgear",
+          "name": "Low track",
+          "brand": "Vanta",
+          "stats": [
+            4,
+            5,
+            3,
+            4
+          ],
+          "description": "Vanta landing gear for all four assault frames.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels",
+          "wheelCount": 3
+        }
+      ],
+      "socket": "M3_gear",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        -0.4,
+        0
+      ],
+      "mountGltf": [
+        0,
+        -0.4,
+        0
+      ],
+      "parents": [
+        "cab",
+        "core"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Aegis",
+      "group": "Factory",
+      "build": {
+        "core": "aegis",
+        "cab": "aegiscab",
+        "rotor": "aegisrotor",
+        "tail": "aegistail",
+        "wings": "aegiswings",
+        "boost": "aegisboost",
+        "vent": "aegisvent",
+        "gear": "aegisgear"
+      }
+    },
+    {
+      "name": "Lockgate",
+      "group": "Factory",
+      "build": {
+        "core": "lockgate",
+        "cab": "lockgatecab",
+        "rotor": "lockgaterotor",
+        "tail": "lockgatetail",
+        "wings": "lockgatewings",
+        "boost": "lockgateboost",
+        "vent": "lockgatevent",
+        "gear": "lockgategear"
+      }
+    },
+    {
+      "name": "Assault",
+      "group": "Factory",
+      "build": {
+        "core": "assault",
+        "cab": "assaultcab",
+        "rotor": "assaultrotor",
+        "tail": "assaulttail",
+        "wings": "assaultwings",
+        "boost": "assaultboost",
+        "vent": "assaultvent",
+        "gear": "assaultgear"
+      }
+    },
+    {
+      "name": "Citadel",
+      "group": "Factory",
+      "build": {
+        "core": "citadel",
+        "cab": "citadelcab",
+        "rotor": "citadelrotor",
+        "tail": "citadeltail",
+        "wings": "citadelwings",
+        "boost": "citadelboost",
+        "vent": "citadelvent",
+        "gear": "citadelgear"
+      }
+    }
+  ],
+  "units": "metres",
+  "mountSpace": "absolute core-local",
+  "mirrorGltfAxis": "Z",
+  "meshToUnity": [
+    "-Z",
+    "Y",
+    "-X"
+  ]
+}

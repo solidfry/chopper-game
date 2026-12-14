@@ -1,0 +1,1123 @@
+{
+  "interface": "M1",
+  "schemaVersion": 5,
+  "classId": "scout",
+  "stats": [
+    "Speed",
+    "Agility",
+    "Armor",
+    "Lift"
+  ],
+  "slots": [
+    {
+      "id": "core",
+      "name": "Chassis",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "wisp",
+          "brand": "Arcus",
+          "name": "Wisp",
+          "stats": [
+            39,
+            44,
+            10,
+            18
+          ],
+          "description": "A light teardrop pod with a wraparound canopy and quick handling.",
+          "unityChassisId": 31,
+          "baseHealth": 63,
+          "weightBudget": 60,
+          "ability": "63 HP / 60 weight budget"
+        },
+        {
+          "id": "turnstile",
+          "brand": "Switchyard",
+          "name": "Turnstile",
+          "stats": [
+            31,
+            34,
+            24,
+            22
+          ],
+          "description": "A compact armoured cab trades some agility for protection.",
+          "unityChassisId": 11,
+          "baseHealth": 80,
+          "weightBudget": 66,
+          "ability": "80 HP / 66 weight budget"
+        }
+      ],
+      "socket": "M1_core",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": []
+    },
+    {
+      "id": "cab",
+      "name": "Cockpit",
+      "mount": [
+        -0.5,
+        0,
+        0
+      ],
+      "explode": [
+        -1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "wispcab",
+          "brand": "Arcus",
+          "name": "Panorama",
+          "stats": [
+            7,
+            7,
+            2,
+            3
+          ],
+          "description": "Arcus scout cockpit. Fits either scout chassis."
+        },
+        {
+          "id": "turnstilecab",
+          "brand": "Switchyard",
+          "name": "Brow",
+          "stats": [
+            2,
+            2,
+            12,
+            2
+          ],
+          "description": "Switchyard scout cockpit. Fits either scout chassis."
+        }
+      ],
+      "socket": "M1_cab",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0.5
+      ],
+      "mountGltf": [
+        -0.5,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor block",
+      "mount": [
+        0,
+        0,
+        0.94
+      ],
+      "explode": [
+        0,
+        0,
+        1.26
+      ],
+      "parts": [
+        {
+          "id": "wisprotor",
+          "brand": "Arcus",
+          "name": "Compact coax",
+          "stats": [
+            8,
+            9,
+            1,
+            9
+          ],
+          "description": "Arcus scout rotor block. Fits either scout chassis."
+        },
+        {
+          "id": "turnstilerotor",
+          "brand": "Switchyard",
+          "name": "Tripod",
+          "stats": [
+            3,
+            2,
+            4,
+            17
+          ],
+          "description": "Switchyard scout rotor block. Fits either scout chassis."
+        }
+      ],
+      "socket": "M1_rotor",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0.94,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0.94,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "mount": [
+        1.78,
+        0,
+        0
+      ],
+      "explode": [
+        1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "wisptail",
+          "brand": "Arcus",
+          "name": "Fan fin",
+          "stats": [
+            5,
+            10,
+            3,
+            4
+          ],
+          "description": "Arcus scout tail. Fits either scout chassis."
+        },
+        {
+          "id": "turnstiletail",
+          "brand": "Switchyard",
+          "name": "Short duct",
+          "stats": [
+            8,
+            3,
+            6,
+            6
+          ],
+          "description": "Switchyard scout tail. Fits either scout chassis."
+        }
+      ],
+      "socket": "M1_tail",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        -1.78
+      ],
+      "mountGltf": [
+        1.78,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wings",
+      "name": "Side wings",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.85,
+        -0.45
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "wispwings",
+          "brand": "Arcus",
+          "name": "Flick",
+          "stats": [
+            8,
+            6,
+            2,
+            4
+          ],
+          "description": "Arcus scout side wings. Fits either scout chassis."
+        },
+        {
+          "id": "turnstilewings",
+          "brand": "Switchyard",
+          "name": "Stub",
+          "stats": [
+            2,
+            2,
+            8,
+            10
+          ],
+          "description": "Switchyard scout side wings. Fits either scout chassis."
+        }
+      ],
+      "socket": "M1_wings",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "Boosters",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "wispboost",
+          "brand": "Arcus",
+          "name": "Sprint",
+          "stats": [
+            13,
+            5,
+            1,
+            4
+          ],
+          "description": "Arcus scout boosters. Fits either scout chassis."
+        },
+        {
+          "id": "turnstileboost",
+          "brand": "Switchyard",
+          "name": "Scoop",
+          "stats": [
+            7,
+            2,
+            7,
+            11
+          ],
+          "description": "Switchyard scout boosters. Fits either scout chassis."
+        }
+      ],
+      "socket": "M1_boost",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "vent",
+      "name": "Exhausts",
+      "mount": [
+        1.25,
+        0,
+        0.513
+      ],
+      "explode": [
+        0.96,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "wispvent",
+          "brand": "Arcus",
+          "name": "Pinjet",
+          "stats": [
+            8,
+            3,
+            1,
+            4
+          ],
+          "description": "Arcus scout exhausts. Fits either scout chassis."
+        },
+        {
+          "id": "turnstilevent",
+          "brand": "Switchyard",
+          "name": "Grille",
+          "stats": [
+            3,
+            8,
+            4,
+            3
+          ],
+          "description": "Switchyard scout exhausts. Fits either scout chassis."
+        }
+      ],
+      "socket": "M1_vent",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0.513,
+        -1.25
+      ],
+      "mountGltf": [
+        1.25,
+        0.513,
+        0
+      ],
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "Landing gear",
+      "mount": [
+        0,
+        0,
+        -0.4
+      ],
+      "explode": [
+        0,
+        0,
+        -1.05
+      ],
+      "parts": [
+        {
+          "id": "wispgear",
+          "brand": "Arcus",
+          "name": "Low skids",
+          "stats": [
+            4,
+            6,
+            1,
+            5
+          ],
+          "description": "Arcus scout landing gear. Fits either scout chassis.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "skids"
+        },
+        {
+          "id": "turnstilegear",
+          "brand": "Switchyard",
+          "name": "Trail wheels",
+          "stats": [
+            2,
+            1,
+            9,
+            3
+          ],
+          "description": "Switchyard scout landing gear. Fits either scout chassis.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels"
+        }
+      ],
+      "socket": "M1_gear",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        -0.4,
+        0
+      ],
+      "mountGltf": [
+        0,
+        -0.4,
+        0
+      ],
+      "parents": [
+        "cab",
+        "core"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wisp",
+      "group": "Factory",
+      "build": {
+        "core": "wisp",
+        "cab": "wispcab",
+        "rotor": "wisprotor",
+        "tail": "wisptail",
+        "wings": "wispwings",
+        "boost": "wispboost",
+        "vent": "wispvent",
+        "gear": "wispgear"
+      }
+    },
+    {
+      "name": "Turnstile",
+      "group": "Factory",
+      "build": {
+        "core": "turnstile",
+        "cab": "turnstilecab",
+        "rotor": "turnstilerotor",
+        "tail": "turnstiletail",
+        "wings": "turnstilewings",
+        "boost": "turnstileboost",
+        "vent": "turnstilevent",
+        "gear": "turnstilegear"
+      }
+    }
+  ],
+  "trims": [
+    {
+      "id": "wisptailsport",
+      "slot": "tail",
+      "asset": "parts/wisptailsport.glb",
+      "triangles": 1344,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.103451,
+          0.081425,
+          -3.13966
+        ],
+        "max": [
+          1.103451,
+          0.811748,
+          -2.295282
+        ]
+      },
+      "brand": "Arcus",
+      "style": "sport",
+      "host": "wisptail"
+    },
+    {
+      "id": "wisptailutility",
+      "slot": "tail",
+      "asset": "parts/wisptailutility.glb",
+      "triangles": 920,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.450739,
+          0.068138,
+          -2.599798
+        ],
+        "max": [
+          0.450741,
+          0.236695,
+          -2.060946
+        ]
+      },
+      "brand": "Arcus",
+      "style": "utility",
+      "host": "wisptail"
+    },
+    {
+      "id": "turnstiletailsport",
+      "slot": "tail",
+      "asset": "parts/turnstiletailsport.glb",
+      "triangles": 1408,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.310753,
+          0.05084,
+          -3.13966
+        ],
+        "max": [
+          1.310767,
+          0.811748,
+          -2.279072
+        ]
+      },
+      "brand": "Switchyard",
+      "style": "sport",
+      "host": "turnstiletail"
+    },
+    {
+      "id": "turnstiletailutility",
+      "slot": "tail",
+      "asset": "parts/turnstiletailutility.glb",
+      "triangles": 1040,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.630845,
+          0.050263,
+          -2.591243
+        ],
+        "max": [
+          0.63197,
+          0.238979,
+          -2.084523
+        ]
+      },
+      "brand": "Switchyard",
+      "style": "utility",
+      "host": "turnstiletail"
+    }
+  ],
+  "validation": {
+    "contacts": 32,
+    "fairingContacts": 0,
+    "configurations": 256,
+    "skidFits": 1,
+    "wheelFits": 1,
+    "trimFits": 4
+  },
+  "units": "metres",
+  "mountSpace": "absolute core-local",
+  "mirrorGltfAxis": "Z",
+  "meshToUnity": [
+    "-Z",
+    "Y",
+    "-X"
+  ],
+  "factoryColors": {
+    "Arcus": [
+      "d4ddea",
+      "1e2446",
+      "78edff",
+      "151834"
+    ],
+    "Switchyard": [
+      "515d55",
+      "30393a",
+      "bc905e",
+      "101e22"
+    ]
+  },
+  "parts": [
+    {
+      "id": "wisp",
+      "slot": "core",
+      "asset": "parts/wisp.glb",
+      "triangles": 4860,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.749094,
+          -0.7,
+          -1.78
+        ],
+        "max": [
+          0.749094,
+          0.999976,
+          0.5
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "wispcab",
+      "slot": "cab",
+      "asset": "parts/wispcab.glb",
+      "triangles": 3786,
+      "materials": [
+        "dark",
+        "glass",
+        "joint",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.728117,
+          -0.7,
+          0.5
+        ],
+        "max": [
+          0.728117,
+          0.846602,
+          3.62
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wisprotor",
+      "slot": "rotor",
+      "asset": "parts/wisprotor.glb",
+      "triangles": 7660,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -3.504175,
+          0.79,
+          -3.293616
+        ],
+        "max": [
+          3.453303,
+          2.5,
+          3.392752
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wisptail",
+      "slot": "tail",
+      "asset": "parts/wisptail.glb",
+      "triangles": 6534,
+      "materials": [
+        "dark",
+        "green",
+        "joint",
+        "metal",
+        "paint",
+        "red",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.808801,
+          -0.46,
+          -7.698232
+        ],
+        "max": [
+          0.808801,
+          1.825,
+          -1.78
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wispwings",
+      "slot": "wings",
+      "asset": "parts/wispwings.glb",
+      "triangles": 1520,
+      "materials": [
+        "dark",
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.634349,
+          -0.141942,
+          -0.566334
+        ],
+        "max": [
+          1.634349,
+          0.213148,
+          0.215846
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wispboost",
+      "slot": "boost",
+      "asset": "parts/wispboost.glb",
+      "triangles": 4616,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.064007,
+          0.286665,
+          -1.28555
+        ],
+        "max": [
+          1.064007,
+          0.739335,
+          0.37312
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wispvent",
+      "slot": "vent",
+      "asset": "parts/wispvent.glb",
+      "triangles": 1024,
+      "materials": [
+        "black",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.90773,
+          0.36527,
+          -1.45382
+        ],
+        "max": [
+          0.90773,
+          0.66073,
+          -1.22946
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "wispgear",
+      "slot": "gear",
+      "asset": "parts/wispgear.glb",
+      "triangles": 2872,
+      "materials": [
+        "dark",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.88176,
+          -1.22436,
+          -2.096551
+        ],
+        "max": [
+          0.88176,
+          -0.222655,
+          2.337688
+        ]
+      },
+      "brand": "Arcus",
+      "type": "skids",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    },
+    {
+      "id": "turnstile",
+      "slot": "core",
+      "asset": "parts/turnstile.glb",
+      "triangles": 2856,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.81784,
+          -0.801927,
+          -1.78
+        ],
+        "max": [
+          0.81784,
+          1.017852,
+          0.5
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "turnstilecab",
+      "slot": "cab",
+      "asset": "parts/turnstilecab.glb",
+      "triangles": 3662,
+      "materials": [
+        "dark",
+        "glass",
+        "hot",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.856378,
+          -0.878549,
+          0.5
+        ],
+        "max": [
+          0.856378,
+          0.887436,
+          3.619
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "turnstilerotor",
+      "slot": "rotor",
+      "asset": "parts/turnstilerotor.glb",
+      "triangles": 3648,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -3.158825,
+          0.714,
+          -1.999243
+        ],
+        "max": [
+          3.275425,
+          2.04,
+          3.683565
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "turnstiletail",
+      "slot": "tail",
+      "asset": "parts/turnstiletail.glb",
+      "triangles": 5826,
+      "materials": [
+        "dark",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "primer",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.452626,
+          -0.339151,
+          -4.4
+        ],
+        "max": [
+          0.452626,
+          1.38,
+          -1.78
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "turnstilewings",
+      "slot": "wings",
+      "asset": "parts/turnstilewings.glb",
+      "triangles": 928,
+      "materials": [
+        "dark",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.187998,
+          -0.262,
+          -0.6011
+        ],
+        "max": [
+          1.187998,
+          0.08,
+          0.22
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "turnstileboost",
+      "slot": "boost",
+      "asset": "parts/turnstileboost.glb",
+      "triangles": 2008,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.041847,
+          0.291405,
+          -1.28555
+        ],
+        "max": [
+          1.041847,
+          0.736965,
+          0.33283
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "turnstilevent",
+      "slot": "vent",
+      "asset": "parts/turnstilevent.glb",
+      "triangles": 616,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.964651,
+          0.37475,
+          -1.57311
+        ],
+        "max": [
+          0.964651,
+          0.656385,
+          -1.22867
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "turnstilegear",
+      "slot": "gear",
+      "asset": "parts/turnstilegear.glb",
+      "triangles": 4368,
+      "materials": [
+        "dark",
+        "metal",
+        "rubber",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.898965,
+          -1.25722,
+          -1.263
+        ],
+        "max": [
+          0.898965,
+          -0.149855,
+          1.912519
+        ]
+      },
+      "brand": "Switchyard",
+      "type": "wheels",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    }
+  ]
+}

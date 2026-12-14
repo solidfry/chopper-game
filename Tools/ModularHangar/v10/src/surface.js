@@ -1,0 +1,85 @@
+import * as T from "three";
+
+// Paint the stencils in assembled coordinates. This keeps the markings on the
+// selected part in exploded view without a second mesh or extra wire edges.
+// Placement is [aft, height or span, width, height, minimum outboard distance].
+const marks={
+  assault:[1.914,.146,.476,.151,.595],
+  lockgate:[1.871,.185,.527,.161,.598],
+  assaultcab:[-3.25,-.197,.179,.065,.835],
+  lockgatecab:[-2.64,.024,.454,.112,.925],
+  assaultwings:[.277,2.055,.295,.192,0],
+  lockgatewings:[.232,1.574,.364,.192,0]
+};
+export const stencilOn={value:1};
+
+const masks=new Map();
+function maskFor(record){
+  if(masks.has(record.id))return masks.get(record.id);
+  const sheet=document.createElement("canvas");
+  sheet.width=512;sheet.height=160;
+  const c=sheet.getContext("2d");
+  c.fillStyle="black";c.fillRect(0,0,512,160);
+  // Red is light ink, green follows the player's accent.
+  const corvid=record.brand==="Corvid";
+  c.fillStyle="#f00";c.textBaseline="middle";c.textAlign="center";
+  if(record.slot==="core"){
+    c.font="900 76px Arial";
+    c.fillText(corvid?"CORVID":"SWITCHYARD",316,83,346);
+    c.fillStyle="#0f0";
+    if(corvid){
+      for(const d of [-1,1]){
+        c.save();c.translate(74,86);c.scale(d,1);
+        for(let i=0;i<3;i++){
+          c.beginPath();c.moveTo(5,-18+i*22);c.lineTo(69-i*13,-55+i*26);
+          c.lineTo(51-i*13,-29+i*26);c.lineTo(5,-3+i*22);c.fill();
+        }
+        c.restore();
+      }
+    }else{
+      for(let i=0;i<3;i++){
+        const x=14+37*i;
+        c.beginPath();c.moveTo(x,125);c.lineTo(x+28,125);c.lineTo(x+54,38);c.lineTo(x+26,38);c.fill();
+      }
+    }
+  }else if(record.slot==="cab"){
+    c.fillStyle="#0f0";c.beginPath();
+    c.moveTo(12,80);c.lineTo(116,19);c.lineTo(116,58);c.lineTo(155,58);
+    c.lineTo(155,102);c.lineTo(116,102);c.lineTo(116,141);c.fill();
+    c.fillStyle="#f00";c.font="900 84px Arial";c.fillText("RESCUE",326,83,301);
+  }else{
+    c.font="900 76px Arial";c.fillText("NO STEP",256,82,408);
+    c.fillStyle="#0f0";for(const y of [17,131])c.fillRect(45,y,422,12);
+  }
+  const t=new T.CanvasTexture(sheet);
+  t.anisotropy=4;
+  masks.set(record.id,t);
+  return t;
+}
+
+export function applyMarks(shader,record){
+  const placement=marks[record.id];
+  if(!placement)return;
+  const [x,y,w,h,reach]=placement;
+  const wing=record.slot==="wings";
+  Object.assign(shader.uniforms,{serviceMask:{value:maskFor(record)},stencilOn,
+    markRegion:{value:new T.Vector4(x,y,w,h)},markReach:{value:reach}});
+  shader.fragmentShader=`
+    uniform sampler2D serviceMask;
+    uniform vec4 markRegion;
+    uniform float markReach, stencilOn;
+  `+shader.fragmentShader.replace("#include <roughnessmap_fragment>",`
+    #include <roughnessmap_fragment>
+    vec2 st=${wing?"vec2(bodyPoint.x,abs(bodyPoint.z))":"bodyPoint.xy"};
+    vec2 printUv=(st-markRegion.xy)/markRegion.zw;
+    ${wing?"":"printUv.x*=sign(bodyPoint.z);"}
+    vec2 pigment=texture2D(serviceMask,printUv+.5).rg;
+    float showPrint=stencilOn*step(markReach,abs(bodyPoint.z))*step(max(abs(printUv.x),abs(printUv.y)),.5);
+    ${wing?"showPrint*=step(.05,bodyPoint.y);":""}
+    vec3 enamel=mix(vec3(.78,.765,.665),vec3(.022,.027,.033),
+                    smoothstep(.27,.61,dot(diffuseColor.rgb,vec3(.21,.72,.07))));
+    showPrint*=clamp(.91-fieldWear*(.16+.72*dirt),0.,1.);
+    diffuseColor.rgb=mix(diffuseColor.rgb,enamel,pigment.r*showPrint);
+    diffuseColor.rgb=mix(diffuseColor.rgb,stripe,pigment.g*showPrint);
+  `);
+}

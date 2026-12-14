@@ -1,0 +1,2351 @@
+{
+  "interface": "M2",
+  "schemaVersion": 5,
+  "classId": "gunship",
+  "stats": [
+    "Speed",
+    "Agility",
+    "Armor",
+    "Lift"
+  ],
+  "slots": [
+    {
+      "id": "core",
+      "name": "Chassis",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "lance",
+          "brand": "Arcus",
+          "name": "Lance",
+          "stats": [
+            34,
+            40,
+            15,
+            25
+          ],
+          "ability": "90 HP / 90 weight budget",
+          "description": "A light, streamlined hull built for speed and precise turns.",
+          "unityChassisId": 32,
+          "baseHealth": 90,
+          "weightBudget": 90
+        },
+        {
+          "id": "thirdrail",
+          "brand": "Switchyard",
+          "name": "Third Rail",
+          "stats": [
+            20,
+            16,
+            42,
+            38
+          ],
+          "ability": "115 HP / 99 weight budget",
+          "description": "A rugged all-rounder with extra capacity for heavy equipment.",
+          "unityChassisId": 12,
+          "baseHealth": 115,
+          "weightBudget": 99
+        },
+        {
+          "id": "gunship",
+          "name": "Gunship",
+          "brand": "Corvid",
+          "stats": [
+            27,
+            27,
+            30,
+            32
+          ],
+          "description": "A workhorse fuselage with a stepped nose and a reinforced belly.",
+          "unityChassisId": 2,
+          "baseHealth": 100,
+          "weightBudget": 90,
+          "ability": "100 HP / 90 weight budget"
+        },
+        {
+          "id": "harrow",
+          "name": "Harrow",
+          "brand": "Vanta",
+          "stats": [
+            33,
+            38,
+            21,
+            26
+          ],
+          "description": "A narrow Blackline canopy and swept shoulders meet a twin rotor deck.",
+          "unityChassisId": 22,
+          "baseHealth": 95,
+          "weightBudget": 86,
+          "ability": "95 HP / 86 weight budget"
+        }
+      ],
+      "socket": "M2_core",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": []
+    },
+    {
+      "id": "cab",
+      "name": "Cockpit",
+      "mount": [
+        -0.54,
+        0,
+        0
+      ],
+      "explode": [
+        -1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "tandem",
+          "brand": "Arcus",
+          "name": "Tandem",
+          "stats": [
+            7,
+            7,
+            2,
+            3
+          ],
+          "description": "A tapered canopy with a wide field of view and low drag."
+        },
+        {
+          "id": "visor",
+          "brand": "Switchyard",
+          "name": "Mk III Visor",
+          "stats": [
+            2,
+            2,
+            12,
+            2
+          ],
+          "description": "Reinforced cab with a split visor and extra chin armor."
+        },
+        {
+          "id": "gunshipcab",
+          "name": "Split deck",
+          "brand": "Corvid",
+          "stats": [
+            4,
+            4,
+            8,
+            2
+          ],
+          "description": "Corvid cockpit for all four gunship frames."
+        },
+        {
+          "id": "harrowcab",
+          "name": "Nightglass",
+          "brand": "Vanta",
+          "stats": [
+            6,
+            7,
+            4,
+            2
+          ],
+          "description": "Vanta cockpit for all four gunship frames."
+        }
+      ],
+      "socket": "M2_cab",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0.54
+      ],
+      "mountGltf": [
+        -0.54,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor block",
+      "mount": [
+        0,
+        0,
+        1.045
+      ],
+      "explode": [
+        0,
+        0,
+        1.26
+      ],
+      "parts": [
+        {
+          "id": "coaxial",
+          "brand": "Arcus",
+          "name": "Duplex",
+          "stats": [
+            8,
+            9,
+            1,
+            9
+          ],
+          "description": "Two coaxial four-blade rotors with a sculpted centre fairing."
+        },
+        {
+          "id": "bearing",
+          "brand": "Switchyard",
+          "name": "Gantry",
+          "stats": [
+            3,
+            2,
+            4,
+            17
+          ],
+          "description": "A four-blade rotor with a heavy hub increases lift."
+        },
+        {
+          "id": "trio",
+          "brand": "Arcus",
+          "name": "Trio",
+          "stats": [
+            11,
+            11,
+            0,
+            5
+          ],
+          "description": "A low three-blade rotor trades lifting capacity for fast turns."
+        },
+        {
+          "id": "mill",
+          "brand": "Switchyard",
+          "name": "Mill",
+          "stats": [
+            1,
+            1,
+            5,
+            19
+          ],
+          "description": "Six broad blades and a tall capped hub maximise lift."
+        },
+        {
+          "id": "gunshiprotor",
+          "name": "Cross",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            13
+          ],
+          "description": "Corvid rotor block for all four gunship frames."
+        },
+        {
+          "id": "harrowrotor",
+          "name": "Twin disc",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            2,
+            11
+          ],
+          "description": "Vanta rotor block for all four gunship frames."
+        }
+      ],
+      "socket": "M2_rotor",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        1.045,
+        0
+      ],
+      "mountGltf": [
+        0,
+        1.045,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "mount": [
+        2.64,
+        0,
+        0
+      ],
+      "explode": [
+        1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "pusher",
+          "brand": "Arcus",
+          "name": "Slipfin",
+          "stats": [
+            5,
+            10,
+            3,
+            4
+          ],
+          "description": "Tapered composite beam carrying a swept fin and inline pusher."
+        },
+        {
+          "id": "duct",
+          "brand": "Switchyard",
+          "name": "Fenestron",
+          "stats": [
+            8,
+            3,
+            6,
+            6
+          ],
+          "description": "Angular boom with a low central wheel mount and an enclosed fan."
+        },
+        {
+          "id": "gunshiptail",
+          "name": "Rudder",
+          "brand": "Corvid",
+          "stats": [
+            6,
+            6,
+            5,
+            5
+          ],
+          "description": "Low-profile girder with exposed collars and an aft-swept rudder."
+        },
+        {
+          "id": "harrowtail",
+          "name": "Spine",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            4,
+            4
+          ],
+          "description": "A raked blade over a long straight keel and a narrow recessed light."
+        }
+      ],
+      "socket": "M2_tail",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        -2.64
+      ],
+      "mountGltf": [
+        2.64,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wings",
+      "name": "Side wings",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.85,
+        -0.45
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "foil",
+          "brand": "Arcus",
+          "name": "Glider",
+          "stats": [
+            8,
+            6,
+            2,
+            4
+          ],
+          "description": "Slim swept wings keep the profile narrow at speed."
+        },
+        {
+          "id": "armour",
+          "brand": "Switchyard",
+          "name": "Shoulders",
+          "stats": [
+            2,
+            2,
+            8,
+            10
+          ],
+          "description": "Long, armoured shoulder sponsons with service shutters and flush lower rails."
+        },
+        {
+          "id": "kite",
+          "brand": "Arcus",
+          "name": "Kite",
+          "stats": [
+            10,
+            4,
+            1,
+            7
+          ],
+          "description": "Long swept wings with upturned tips favour speed and lift."
+        },
+        {
+          "id": "cleat",
+          "brand": "Switchyard",
+          "name": "Cleat",
+          "stats": [
+            3,
+            7,
+            6,
+            3
+          ],
+          "description": "Short, plated wings keep the span compact for tight turns."
+        },
+        {
+          "id": "gunshipwings",
+          "name": "Plank",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            4,
+            6,
+            7
+          ],
+          "description": "Corvid side wings for all four gunship frames."
+        },
+        {
+          "id": "harrowwings",
+          "name": "Cranked",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            4,
+            5
+          ],
+          "description": "Vanta side wings for all four gunship frames."
+        }
+      ],
+      "socket": "M2_wings",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "Boosters",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "cowling",
+          "brand": "Arcus",
+          "name": "Cowl",
+          "stats": [
+            13,
+            5,
+            1,
+            4
+          ],
+          "description": "Streamlined twin turbines deliver high forward thrust."
+        },
+        {
+          "id": "intake",
+          "brand": "Switchyard",
+          "name": "Ram Air",
+          "stats": [
+            7,
+            2,
+            7,
+            11
+          ],
+          "description": "Heavy-duty enclosed fans for lifting larger loads."
+        },
+        {
+          "id": "ribbon",
+          "brand": "Arcus",
+          "name": "Ribbon",
+          "stats": [
+            15,
+            3,
+            0,
+            2
+          ],
+          "description": "Low oval intakes and tapered fairings favour straight-line speed."
+        },
+        {
+          "id": "twin",
+          "brand": "Switchyard",
+          "name": "Twin Stack",
+          "stats": [
+            4,
+            1,
+            5,
+            13
+          ],
+          "description": "Paired turbine drums feed each outlet for more lift at low speed."
+        },
+        {
+          "id": "gunshipboost",
+          "name": "Bypass",
+          "brand": "Corvid",
+          "stats": [
+            9,
+            3,
+            5,
+            8
+          ],
+          "description": "Corvid boosters for all four gunship frames."
+        },
+        {
+          "id": "harrowboost",
+          "name": "Shroud",
+          "brand": "Vanta",
+          "stats": [
+            12,
+            4,
+            3,
+            5
+          ],
+          "description": "Vanta boosters for all four gunship frames."
+        }
+      ],
+      "socket": "M2_boost",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "vent",
+      "name": "Exhausts",
+      "mount": [
+        2.21,
+        0,
+        0.602
+      ],
+      "explode": [
+        0.96,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "flute",
+          "brand": "Arcus",
+          "name": "Flute",
+          "stats": [
+            8,
+            3,
+            1,
+            4
+          ],
+          "description": "Light circular nozzles improve top speed."
+        },
+        {
+          "id": "louvre",
+          "brand": "Switchyard",
+          "name": "Louvre",
+          "stats": [
+            3,
+            8,
+            4,
+            3
+          ],
+          "description": "Boxed vectoring outlets improve low-speed control."
+        },
+        {
+          "id": "gunshipvent",
+          "name": "Bell",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            3
+          ],
+          "description": "Corvid exhausts for all four gunship frames."
+        },
+        {
+          "id": "harrowvent",
+          "name": "Slit",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            2,
+            3
+          ],
+          "description": "Vanta exhausts for all four gunship frames."
+        }
+      ],
+      "socket": "M2_vent",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0.602,
+        -2.21
+      ],
+      "mountGltf": [
+        2.21,
+        0.602,
+        0
+      ],
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "Landing gear",
+      "mount": [
+        0,
+        0,
+        -0.4
+      ],
+      "explode": [
+        0,
+        0,
+        -1.05
+      ],
+      "parts": [
+        {
+          "id": "lightgear",
+          "brand": "Arcus",
+          "name": "Spindle",
+          "stats": [
+            4,
+            6,
+            1,
+            5
+          ],
+          "description": "Narrow paired mains and a slender trailing wheel keep the stance light."
+        },
+        {
+          "id": "fieldgear",
+          "brand": "Switchyard",
+          "name": "Outrigger",
+          "stats": [
+            2,
+            1,
+            9,
+            3
+          ],
+          "description": "Widely spaced main wheels and a faired tail fork for a planted stance."
+        },
+        {
+          "id": "reeds",
+          "brand": "Arcus",
+          "name": "Reed skids",
+          "stats": [
+            5,
+            8,
+            0,
+            2
+          ],
+          "description": "Slim swept struts and curved runners favour quick turns over protection.",
+          "parents": [
+            "cab",
+            "core"
+          ]
+        },
+        {
+          "id": "trestle",
+          "brand": "Switchyard",
+          "name": "Trestle skids",
+          "stats": [
+            0,
+            2,
+            11,
+            6
+          ],
+          "description": "A wide stance and reinforced shoes add protection at the cost of speed.",
+          "parents": [
+            "cab",
+            "core"
+          ]
+        },
+        {
+          "id": "gunshipgear",
+          "name": "Step skids",
+          "brand": "Corvid",
+          "stats": [
+            3,
+            3,
+            6,
+            4
+          ],
+          "description": "Corvid landing gear for all four gunship frames.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "skids"
+        },
+        {
+          "id": "harrowgear",
+          "name": "Inset fork",
+          "brand": "Vanta",
+          "stats": [
+            4,
+            5,
+            3,
+            4
+          ],
+          "description": "Vanta landing gear for all four gunship frames.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels",
+          "wheelCount": 3
+        }
+      ],
+      "socket": "M2_gear",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        -0.4,
+        0
+      ],
+      "mountGltf": [
+        0,
+        -0.4,
+        0
+      ],
+      "parents": [
+        "cab",
+        "tail"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lance",
+      "build": {
+        "core": "lance",
+        "cab": "tandem",
+        "rotor": "coaxial",
+        "tail": "pusher",
+        "wings": "foil",
+        "boost": "cowling",
+        "vent": "flute",
+        "gear": "lightgear"
+      },
+      "group": "Factory"
+    },
+    {
+      "name": "Third Rail",
+      "build": {
+        "core": "thirdrail",
+        "cab": "visor",
+        "rotor": "bearing",
+        "tail": "duct",
+        "wings": "armour",
+        "boost": "intake",
+        "vent": "louvre",
+        "gear": "fieldgear"
+      },
+      "group": "Factory"
+    },
+    {
+      "name": "Swift",
+      "build": {
+        "core": "lance",
+        "cab": "tandem",
+        "rotor": "trio",
+        "tail": "pusher",
+        "wings": "kite",
+        "boost": "ribbon",
+        "vent": "flute",
+        "gear": "reeds"
+      },
+      "group": "Skid builds"
+    },
+    {
+      "name": "Hauler",
+      "build": {
+        "core": "thirdrail",
+        "cab": "visor",
+        "rotor": "mill",
+        "tail": "duct",
+        "wings": "cleat",
+        "boost": "twin",
+        "vent": "louvre",
+        "gear": "trestle"
+      },
+      "group": "Skid builds"
+    },
+    {
+      "name": "Gunship",
+      "group": "Factory",
+      "build": {
+        "core": "gunship",
+        "cab": "gunshipcab",
+        "rotor": "gunshiprotor",
+        "tail": "gunshiptail",
+        "wings": "gunshipwings",
+        "boost": "gunshipboost",
+        "vent": "gunshipvent",
+        "gear": "gunshipgear"
+      }
+    },
+    {
+      "name": "Harrow",
+      "group": "Factory",
+      "build": {
+        "core": "harrow",
+        "cab": "harrowcab",
+        "rotor": "harrowrotor",
+        "tail": "harrowtail",
+        "wings": "harrowwings",
+        "boost": "harrowboost",
+        "vent": "harrowvent",
+        "gear": "harrowgear"
+      }
+    }
+  ],
+  "units": "metres",
+  "mountSpace": "absolute core-local",
+  "mirrorGltfAxis": "Z",
+  "meshToUnity": [
+    "-Z",
+    "Y",
+    "-X"
+  ],
+  "trims": [
+    {
+      "id": "pushersport",
+      "slot": "tail",
+      "asset": "parts/pushersport.glb",
+      "triangles": 1344,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.262186,
+          0.157481,
+          -4.273661
+        ],
+        "max": [
+          1.261883,
+          0.869748,
+          -3.432245
+        ]
+      },
+      "brand": "Arcus",
+      "style": "sport",
+      "host": "pusher"
+    },
+    {
+      "id": "pusherutility",
+      "slot": "tail",
+      "asset": "parts/pusherutility.glb",
+      "triangles": 920,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.570077,
+          0.130039,
+          -3.730535
+        ],
+        "max": [
+          0.569869,
+          0.294695,
+          -3.214981
+        ]
+      },
+      "brand": "Arcus",
+      "style": "utility",
+      "host": "pusher"
+    },
+    {
+      "id": "ductsport",
+      "slot": "tail",
+      "asset": "parts/ductsport.glb",
+      "triangles": 1400,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.278884,
+          0.175599,
+          -4.21066
+        ],
+        "max": [
+          1.278666,
+          0.887748,
+          -3.36626
+        ]
+      },
+      "brand": "Switchyard",
+      "style": "sport",
+      "host": "duct"
+    },
+    {
+      "id": "ductutility",
+      "slot": "tail",
+      "asset": "parts/ductutility.glb",
+      "triangles": 1040,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.591741,
+          0.144838,
+          -3.672315
+        ],
+        "max": [
+          0.592807,
+          0.314979,
+          -3.148188
+        ]
+      },
+      "brand": "Switchyard",
+      "style": "utility",
+      "host": "duct"
+    },
+    {
+      "id": "gunshiptailsport",
+      "slot": "tail",
+      "asset": "parts/gunshiptailsport.glb",
+      "triangles": 1432,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.266758,
+          0.178129,
+          -4.20266
+        ],
+        "max": [
+          1.266759,
+          0.882748,
+          -3.354447
+        ]
+      },
+      "brand": "Corvid",
+      "style": "sport",
+      "host": "gunshiptail"
+    },
+    {
+      "id": "gunshiptailutility",
+      "slot": "tail",
+      "asset": "parts/gunshiptailutility.glb",
+      "triangles": 920,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.586362,
+          0.144186,
+          -3.684012
+        ],
+        "max": [
+          0.586362,
+          0.308728,
+          -3.1401
+        ]
+      },
+      "brand": "Corvid",
+      "style": "utility",
+      "host": "gunshiptail"
+    },
+    {
+      "id": "harrowtailsport",
+      "slot": "tail",
+      "asset": "parts/harrowtailsport.glb",
+      "triangles": 1344,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.29056,
+          0.137585,
+          -4.18866
+        ],
+        "max": [
+          1.290462,
+          0.849748,
+          -3.350237
+        ]
+      },
+      "brand": "Vanta",
+      "style": "sport",
+      "host": "harrowtail"
+    },
+    {
+      "id": "harrowtailutility",
+      "slot": "tail",
+      "asset": "parts/harrowtailutility.glb",
+      "triangles": 920,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.600434,
+          0.10594,
+          -3.650917
+        ],
+        "max": [
+          0.600333,
+          0.279,
+          -3.126905
+        ]
+      },
+      "brand": "Vanta",
+      "style": "utility",
+      "host": "harrowtail"
+    }
+  ],
+  "validation": {
+    "contacts": 176,
+    "fairingContacts": 10,
+    "configurations": 331776,
+    "wheelFits": 3,
+    "skidFits": 3,
+    "groundedTyres": 3,
+    "rotorEnvelopes": 7,
+    "trimFits": 8
+  },
+  "factoryColors": {
+    "Corvid": [
+      "555e52",
+      "303833",
+      "dca74d",
+      "233638"
+    ],
+    "Vanta": [
+      "303641",
+      "161e26",
+      "edbc55",
+      "0b1a20"
+    ],
+    "Arcus": [
+      "d4ddea",
+      "1e2446",
+      "78edff",
+      "151834"
+    ],
+    "Switchyard": [
+      "515d55",
+      "30393a",
+      "bc905e",
+      "101e22"
+    ]
+  },
+  "parts": [
+    {
+      "id": "flute",
+      "slot": "vent",
+      "asset": "parts/flute.glb",
+      "triangles": 1104,
+      "materials": [
+        "black",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.836027,
+          0.444571,
+          -2.513788
+        ],
+        "max": [
+          0.836027,
+          0.761136,
+          -2.207363
+        ]
+      },
+      "brand": "Arcus",
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "lightgear",
+      "slot": "gear",
+      "asset": "parts/lightgear.glb",
+      "triangles": 3400,
+      "materials": [
+        "dark",
+        "metal",
+        "rubber",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.504,
+          -1.495,
+          -5.47
+        ],
+        "max": [
+          0.504,
+          0.139472,
+          2.02
+        ]
+      },
+      "brand": "Arcus",
+      "parents": [
+        "cab",
+        "tail"
+      ],
+      "type": "wheels"
+    },
+    {
+      "id": "reeds",
+      "slot": "gear",
+      "asset": "parts/reeds.glb",
+      "triangles": 2872,
+      "materials": [
+        "dark",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.002,
+          -1.432,
+          -2.43504
+        ],
+        "max": [
+          1.002,
+          -0.260422,
+          2.715116
+        ]
+      },
+      "brand": "Arcus",
+      "parents": [
+        "cab",
+        "core"
+      ],
+      "type": "skids"
+    },
+    {
+      "id": "louvre",
+      "slot": "vent",
+      "asset": "parts/louvre.glb",
+      "triangles": 616,
+      "materials": [
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.981848,
+          0.427,
+          -2.7115
+        ],
+        "max": [
+          0.981848,
+          0.775,
+          -2.21
+        ]
+      },
+      "brand": "Switchyard",
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "fieldgear",
+      "slot": "gear",
+      "asset": "parts/fieldgear.glb",
+      "triangles": 4768,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.214,
+          -1.65681,
+          -6.318062
+        ],
+        "max": [
+          1.214,
+          0.124,
+          2.513899
+        ]
+      },
+      "brand": "Switchyard",
+      "parents": [
+        "cab",
+        "tail"
+      ],
+      "type": "wheels"
+    },
+    {
+      "id": "trestle",
+      "slot": "gear",
+      "asset": "parts/trestle.glb",
+      "triangles": 4248,
+      "materials": [
+        "dark",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.294,
+          -1.6275,
+          -2.64
+        ],
+        "max": [
+          1.294,
+          -0.240688,
+          2.94
+        ]
+      },
+      "brand": "Switchyard",
+      "parents": [
+        "cab",
+        "core"
+      ],
+      "type": "skids"
+    },
+    {
+      "id": "gunshipvent",
+      "slot": "vent",
+      "asset": "parts/gunshipvent.glb",
+      "triangles": 816,
+      "materials": [
+        "black",
+        "dark",
+        "metal"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.86335,
+          0.415593,
+          -2.492736
+        ],
+        "max": [
+          0.86335,
+          0.788407,
+          -2.193
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "gunshipgear",
+      "slot": "gear",
+      "asset": "parts/gunshipgear.glb",
+      "triangles": 2888,
+      "materials": [
+        "dark",
+        "metal",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.043358,
+          -1.563791,
+          -2.294275
+        ],
+        "max": [
+          1.043358,
+          -0.204071,
+          2.593962
+        ]
+      },
+      "brand": "Corvid",
+      "type": "skids",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    },
+    {
+      "id": "harrowvent",
+      "slot": "vent",
+      "asset": "parts/harrowvent.glb",
+      "triangles": 592,
+      "materials": [
+        "dark",
+        "hot",
+        "joint",
+        "metal"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.903567,
+          0.452696,
+          -2.559
+        ],
+        "max": [
+          0.903567,
+          0.751295,
+          -2.179
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "harrowgear",
+      "slot": "gear",
+      "asset": "parts/harrowgear.glb",
+      "triangles": 6120,
+      "materials": [
+        "dark",
+        "metal",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.94593,
+          -1.55,
+          -1.874
+        ],
+        "max": [
+          0.94593,
+          -0.186867,
+          2.104027
+        ]
+      },
+      "wheelCount": 3,
+      "brand": "Vanta",
+      "type": "wheels",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    },
+    {
+      "id": "tandem",
+      "slot": "cab",
+      "asset": "parts/tandem.glb",
+      "triangles": 7162,
+      "materials": [
+        "dark",
+        "glass",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.766001,
+          -0.738,
+          0.54
+        ],
+        "max": [
+          0.766001,
+          1.016679,
+          4.65
+        ]
+      },
+      "brand": "Arcus",
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "coaxial",
+      "slot": "rotor",
+      "asset": "parts/coaxial.glb",
+      "triangles": 10632,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -4.96183,
+          0.93,
+          -4.96183
+        ],
+        "max": [
+          4.96183,
+          2.8,
+          4.96183
+        ]
+      },
+      "brand": "Arcus",
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "trio",
+      "slot": "rotor",
+      "asset": "parts/trio.glb",
+      "triangles": 5394,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -3.917864,
+          0.93,
+          -4.118454
+        ],
+        "max": [
+          5.473913,
+          1.913,
+          5.405764
+        ]
+      },
+      "brand": "Arcus",
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "pusher",
+      "slot": "tail",
+      "asset": "parts/pusher.glb",
+      "triangles": 2632,
+      "materials": [
+        "dark",
+        "green",
+        "joint",
+        "metal",
+        "paint",
+        "red",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.060249,
+          -0.48,
+          -7.860001
+        ],
+        "max": [
+          1.060249,
+          1.79,
+          -2.5965
+        ]
+      },
+      "brand": "Arcus",
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "foil",
+      "slot": "wings",
+      "asset": "parts/foil.glb",
+      "triangles": 1408,
+      "materials": [
+        "dark",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.9275,
+          -0.235,
+          -0.969923
+        ],
+        "max": [
+          1.9275,
+          0.018135,
+          0.076147
+        ]
+      },
+      "brand": "Arcus",
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "kite",
+      "slot": "wings",
+      "asset": "parts/kite.glb",
+      "triangles": 1952,
+      "materials": [
+        "dark",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -3.03953,
+          -0.145999,
+          -1.600506
+        ],
+        "max": [
+          3.03953,
+          0.548984,
+          0.230139
+        ]
+      },
+      "brand": "Arcus",
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "thirdrail",
+      "slot": "core",
+      "asset": "parts/thirdrail.glb",
+      "triangles": 3286,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.851912,
+          -0.756083,
+          -2.64
+        ],
+        "max": [
+          0.852141,
+          1.024429,
+          0.54
+        ]
+      },
+      "brand": "Switchyard",
+      "parents": []
+    },
+    {
+      "id": "visor",
+      "slot": "cab",
+      "asset": "parts/visor.glb",
+      "triangles": 4780,
+      "materials": [
+        "dark",
+        "glass",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.818938,
+          -0.860902,
+          0.54
+        ],
+        "max": [
+          0.818788,
+          1.015015,
+          5.019
+        ]
+      },
+      "brand": "Switchyard",
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "bearing",
+      "slot": "rotor",
+      "asset": "parts/bearing.glb",
+      "triangles": 6224,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -4.596781,
+          0.760585,
+          -4.842505
+        ],
+        "max": [
+          4.600051,
+          2.18,
+          4.354422
+        ]
+      },
+      "brand": "Switchyard",
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "mill",
+      "slot": "rotor",
+      "asset": "parts/mill.glb",
+      "triangles": 8004,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -5.076983,
+          0.760584,
+          -5.523099
+        ],
+        "max": [
+          5.079171,
+          2.485,
+          5.033168
+        ]
+      },
+      "brand": "Switchyard",
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "duct",
+      "slot": "tail",
+      "asset": "parts/duct.glb",
+      "triangles": 4076,
+      "materials": [
+        "dark",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "primer",
+        "red",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.035679,
+          -0.28657,
+          -7.054009
+        ],
+        "max": [
+          1.035679,
+          1.507508,
+          -2.5965
+        ]
+      },
+      "brand": "Switchyard",
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "armour",
+      "slot": "wings",
+      "asset": "parts/armour.glb",
+      "triangles": 6576,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.664242,
+          -0.5187,
+          -3.145
+        ],
+        "max": [
+          1.664242,
+          0.585329,
+          2.472
+        ]
+      },
+      "brand": "Switchyard",
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "cleat",
+      "slot": "wings",
+      "asset": "parts/cleat.glb",
+      "triangles": 952,
+      "materials": [
+        "dark",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.853,
+          -0.447,
+          -1.556569
+        ],
+        "max": [
+          1.853,
+          0.058705,
+          0.29
+        ]
+      },
+      "brand": "Switchyard",
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "intake",
+      "slot": "boost",
+      "asset": "parts/intake.glb",
+      "triangles": 5856,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.314602,
+          0.295,
+          -2.259
+        ],
+        "max": [
+          1.314602,
+          1.053451,
+          0.505791
+        ]
+      },
+      "brand": "Switchyard",
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "twin",
+      "slot": "boost",
+      "asset": "parts/twin.glb",
+      "triangles": 7132,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.539533,
+          0.3695,
+          -2.259
+        ],
+        "max": [
+          1.539533,
+          1.0865,
+          0.451
+        ]
+      },
+      "brand": "Switchyard",
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "gunshiprotor",
+      "slot": "rotor",
+      "asset": "parts/gunshiprotor.glb",
+      "triangles": 5352,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -4.142566,
+          0.855,
+          -4.142566
+        ],
+        "max": [
+          4.142566,
+          2.09,
+          4.142565
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ],
+      "sweptDiscsUnity": [
+        {
+          "x": 0,
+          "z": 0,
+          "radius": 4.8055900904468665,
+          "low": 1.8232939118146898
+        }
+      ]
+    },
+    {
+      "id": "gunshiptail",
+      "slot": "tail",
+      "asset": "parts/gunshiptail.glb",
+      "triangles": 2892,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "red",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.170214,
+          -0.268,
+          -7.289544
+        ],
+        "max": [
+          1.170214,
+          1.74842,
+          -2.64
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "harrow",
+      "slot": "core",
+      "asset": "parts/harrow.glb",
+      "triangles": 3610,
+      "materials": [
+        "dark",
+        "green",
+        "joint",
+        "metal",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.809151,
+          -0.737998,
+          -2.64
+        ],
+        "max": [
+          0.809039,
+          1.043248,
+          0.54
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "harrowcab",
+      "slot": "cab",
+      "asset": "parts/harrowcab.glb",
+      "triangles": 4588,
+      "materials": [
+        "dark",
+        "glass",
+        "green",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.769316,
+          -0.777861,
+          0.54
+        ],
+        "max": [
+          0.769262,
+          1.026878,
+          4.75
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "harrowrotor",
+      "slot": "rotor",
+      "asset": "parts/harrowrotor.glb",
+      "triangles": 13460,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -4.465803,
+          0.8515,
+          -2.463096
+        ],
+        "max": [
+          4.653096,
+          2.102,
+          1.743096
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ],
+      "sweptDiscsUnity": [
+        {
+          "x": -2.55,
+          "z": -0.36,
+          "radius": 2.2464646539036406,
+          "low": 1.841202907681465
+        },
+        {
+          "x": 2.55,
+          "z": -0.36,
+          "radius": 2.2464646539036406,
+          "low": 1.841202907681465
+        }
+      ]
+    },
+    {
+      "id": "harrowtail",
+      "slot": "tail",
+      "asset": "parts/harrowtail.glb",
+      "triangles": 1108,
+      "materials": [
+        "dark",
+        "green",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.49,
+          -0.268,
+          -6.763
+        ],
+        "max": [
+          0.49,
+          1.405,
+          -2.5965
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "harrowwings",
+      "slot": "wings",
+      "asset": "parts/harrowwings.glb",
+      "triangles": 1504,
+      "materials": [
+        "dark",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -2.621645,
+          -0.26031,
+          -1.20055
+        ],
+        "max": [
+          2.621645,
+          0.088635,
+          0.175828
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "harrowboost",
+      "slot": "boost",
+      "asset": "parts/harrowboost.glb",
+      "triangles": 2780,
+      "materials": [
+        "dark",
+        "green",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.014518,
+          0.3665,
+          -2.255
+        ],
+        "max": [
+          1.014518,
+          0.847341,
+          0.4495
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "gunshipcab",
+      "slot": "cab",
+      "asset": "parts/gunshipcab.glb",
+      "triangles": 3004,
+      "materials": [
+        "dark",
+        "glass",
+        "green",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.80913,
+          -0.738,
+          0.54
+        ],
+        "max": [
+          0.809085,
+          1.0828,
+          4.454
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "gunship",
+      "slot": "core",
+      "asset": "parts/gunship.glb",
+      "triangles": 1908,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.916669,
+          -0.738,
+          -2.64
+        ],
+        "max": [
+          0.917302,
+          1.052,
+          0.54
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "gunshipwings",
+      "slot": "wings",
+      "asset": "parts/gunshipwings.glb",
+      "triangles": 1308,
+      "materials": [
+        "dark",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -2.392,
+          -0.245,
+          -1.17456
+        ],
+        "max": [
+          2.392,
+          0.174,
+          0.173389
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "gunshipboost",
+      "slot": "boost",
+      "asset": "parts/gunshipboost.glb",
+      "triangles": 1560,
+      "materials": [
+        "black",
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.084854,
+          0.357886,
+          -2.255
+        ],
+        "max": [
+          1.084854,
+          0.875345,
+          0.424
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "lance",
+      "slot": "core",
+      "asset": "parts/lance.glb",
+      "triangles": 9242,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.805075,
+          -0.738,
+          -2.64
+        ],
+        "max": [
+          0.805075,
+          1.146115,
+          0.54
+        ]
+      },
+      "brand": "Arcus",
+      "parents": []
+    },
+    {
+      "id": "cowling",
+      "slot": "boost",
+      "asset": "parts/cowling.glb",
+      "triangles": 8804,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.953191,
+          0.371031,
+          -2.259
+        ],
+        "max": [
+          0.953191,
+          0.987303,
+          0.46
+        ]
+      },
+      "brand": "Arcus",
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "ribbon",
+      "slot": "boost",
+      "asset": "parts/ribbon.glb",
+      "triangles": 6648,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.168,
+          0.371124,
+          -2.259
+        ],
+        "max": [
+          1.168,
+          0.960378,
+          0.506665
+        ]
+      },
+      "brand": "Arcus",
+      "parents": [
+        "core"
+      ]
+    }
+  ]
+}

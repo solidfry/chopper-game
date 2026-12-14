@@ -101,6 +101,23 @@ try {
   };
   await page.waitForSelector("canvas");
   await snap("orbit");
+  const color=()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--accent").trim());
+  assert.equal(await color(),"#00ff94");
+  assert(await page.evaluate(()=>["Karnivore","Kode Mono"].every(name=>
+    [...document.fonts].some(face=>face.family.replaceAll('"',"")===name&&face.status==="loaded"))));
+  const paintFrame=()=>page.locator("#viewport canvas").evaluate(el=>el.toDataURL());
+  const initialRender=await paintFrame();
+  for(const [palette,accent] of [["white","#f0fffb"],["violet","#be78ff"],["amber","#ffb000"]]){
+    await page.selectOption("#terminal",palette);
+    assert.equal(await color(),accent);
+    assert.equal((await paintFrame())===initialRender,true,"Display colour changed the model");
+  }
+  await snap("amber");
+  await page.reload();
+  await page.waitForSelector("#viewport canvas");
+  assert.equal(await page.inputValue("#terminal"),"amber");
+  assert.equal(await color(),"#ffb000");
+  await page.selectOption("#terminal","green");
   const loadPreset=async i=>{
     await page.selectOption('[aria-label="Build preset"]',String(i));
     assert.deepEqual(await page.locator(".slot strong").allTextContents(),
@@ -180,6 +197,7 @@ try {
   const [download]=await Promise.all([page.waitForEvent("download"),click("[data-export]")]);
   const payload=JSON.parse(readFileSync(await download.path()));
   assert.equal(payload.classId,catalog.classId);
+  assert(!("terminal" in payload || "terminal" in payload.paint));
   assert.equal(payload.interface,catalog.interface);
   assert.equal(payload.schemaVersion,catalog.schemaVersion);
   assert.deepEqual(slots.map(s=>s.parts.find(p=>p.id===payload.build[s.id]).name),mixed);
@@ -205,16 +223,26 @@ try {
   await snap("custom");
   await page.setViewportSize({width:390,height:844});
   await loadPreset(3);
-  for(const width of [390,320,375,901,1024]){
+  for(const width of [390,320,375,620,901,1001,1024,1101,1201,1280]){
     await page.setViewportSize({width,height:844});
     const heading=await page.locator(".heading").boundingBox();
     const toolbar=await page.locator(".rv-bar").boundingBox();
     assert(heading.y+heading.height<=toolbar.y,"Preset toolbar overlaps heading at "+width);
-    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Page overflow at "+width);
+    const overflow=await page.evaluate(()=>Array.from(document.querySelectorAll("header,#views,.toolbar,.slot,.option,.heading,.inspector,.performance,h2")).filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className+":"+el.innerText));
+    assert.deepEqual(overflow,[],"Overflow at "+width+" "+overflow);
+    if(width===901)await snap("laptop");
     if(width===390)await snap("mobile");
     if(width===320)await snap("narrow");
   }
   await page.setViewportSize({width:390,height:844});
+  await click("#livery-open");
+  for(const width of [320,390,901,1101,1440]){
+    await page.setViewportSize({width,height:844});
+    const excess=await page.locator(".inspector").evaluate(e=>e.scrollWidth-e.clientWidth);
+    assert(excess<=2,"Livery panel overflow at "+width+" by "+excess);
+  }
+  await click("[data-close]");
   await select(7,2);
   assert.equal((await list())[7],"Reed skids");
   await page.setViewportSize({width:320,height:720});

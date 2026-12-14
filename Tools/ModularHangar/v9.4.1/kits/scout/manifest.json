@@ -1,0 +1,1988 @@
+{
+  "interface": "M1",
+  "schemaVersion": 5,
+  "classId": "scout",
+  "stats": [
+    "Speed",
+    "Agility",
+    "Armor",
+    "Lift"
+  ],
+  "slots": [
+    {
+      "id": "core",
+      "name": "Chassis",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "wisp",
+          "brand": "Arcus",
+          "name": "Wisp",
+          "stats": [
+            39,
+            44,
+            10,
+            18
+          ],
+          "description": "A lightweight swept shell with a panoramic canopy and quick handling.",
+          "unityChassisId": 31,
+          "baseHealth": 63,
+          "weightBudget": 60,
+          "ability": "63 HP / 60 weight budget"
+        },
+        {
+          "id": "turnstile",
+          "brand": "Switchyard",
+          "name": "Turnstile",
+          "stats": [
+            31,
+            34,
+            24,
+            22
+          ],
+          "description": "A compact armoured cab trades some agility for protection.",
+          "unityChassisId": 11,
+          "baseHealth": 80,
+          "weightBudget": 66,
+          "ability": "80 HP / 66 weight budget"
+        },
+        {
+          "id": "scout",
+          "name": "Scout",
+          "brand": "Corvid",
+          "stats": [
+            35,
+            39,
+            18,
+            20
+          ],
+          "description": "Standard-issue light frame with a short cabin and exposed running gear.",
+          "unityChassisId": 1,
+          "baseHealth": 70,
+          "weightBudget": 60,
+          "ability": "70 HP / 60 weight budget"
+        },
+        {
+          "id": "needle",
+          "name": "Needle",
+          "brand": "Vanta",
+          "stats": [
+            38,
+            43,
+            14,
+            18
+          ],
+          "description": "A low Blackline hull with a fine, tapered nose and a single rotor.",
+          "unityChassisId": 21,
+          "baseHealth": 66,
+          "weightBudget": 57,
+          "ability": "66 HP / 57 weight budget"
+        }
+      ],
+      "socket": "M1_core",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": []
+    },
+    {
+      "id": "cab",
+      "name": "Cockpit",
+      "mount": [
+        -0.5,
+        0,
+        0
+      ],
+      "explode": [
+        -1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "wispcab",
+          "brand": "Arcus",
+          "name": "Panorama",
+          "stats": [
+            7,
+            7,
+            2,
+            3
+          ],
+          "description": "Arcus scout cockpit. Fits any scout chassis."
+        },
+        {
+          "id": "turnstilecab",
+          "brand": "Switchyard",
+          "name": "Brow",
+          "stats": [
+            2,
+            2,
+            12,
+            2
+          ],
+          "description": "Switchyard scout cockpit. Fits any scout chassis."
+        },
+        {
+          "id": "scoutcab",
+          "name": "Bubble",
+          "brand": "Corvid",
+          "stats": [
+            4,
+            4,
+            8,
+            2
+          ],
+          "description": "Corvid cockpit for all four scout frames."
+        },
+        {
+          "id": "needlecab",
+          "name": "Slit",
+          "brand": "Vanta",
+          "stats": [
+            6,
+            7,
+            4,
+            2
+          ],
+          "description": "Vanta cockpit for all four scout frames."
+        }
+      ],
+      "socket": "M1_cab",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0.5
+      ],
+      "mountGltf": [
+        -0.5,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor block",
+      "mount": [
+        0,
+        0,
+        0.94
+      ],
+      "explode": [
+        0,
+        0,
+        1.26
+      ],
+      "parts": [
+        {
+          "id": "wisprotor",
+          "brand": "Arcus",
+          "name": "Compact coax",
+          "stats": [
+            8,
+            9,
+            1,
+            9
+          ],
+          "description": "Arcus scout rotor block. Fits any scout chassis."
+        },
+        {
+          "id": "turnstilerotor",
+          "brand": "Switchyard",
+          "name": "Tripod",
+          "stats": [
+            3,
+            2,
+            4,
+            17
+          ],
+          "description": "Switchyard scout rotor block. Fits any scout chassis."
+        },
+        {
+          "id": "scoutrotor",
+          "name": "Two blade",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            13
+          ],
+          "description": "Corvid rotor block for all four scout frames."
+        },
+        {
+          "id": "needlerotor",
+          "name": "Whisper",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            2,
+            11
+          ],
+          "description": "Vanta rotor block for all four scout frames."
+        }
+      ],
+      "socket": "M1_rotor",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0.94,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0.94,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "mount": [
+        1.78,
+        0,
+        0
+      ],
+      "explode": [
+        1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "wisptail",
+          "brand": "Arcus",
+          "name": "Fan fin",
+          "stats": [
+            5,
+            10,
+            3,
+            4
+          ],
+          "description": "Tapered composite boom with a shrouded fan and a swept fin."
+        },
+        {
+          "id": "turnstiletail",
+          "brand": "Switchyard",
+          "name": "Swept duct",
+          "stats": [
+            8,
+            3,
+            6,
+            6
+          ],
+          "description": "An angular light boom with a swept fin, enclosed fan and short stabilisers."
+        },
+        {
+          "id": "scouttail",
+          "name": "Spar",
+          "brand": "Corvid",
+          "stats": [
+            6,
+            6,
+            5,
+            5
+          ],
+          "description": "Light framed spar with a clipped fin and three-blade rotor."
+        },
+        {
+          "id": "needletail",
+          "name": "Quill",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            4,
+            4
+          ],
+          "description": "Flat upper spine with a flush swept fin and recessed running lights."
+        }
+      ],
+      "socket": "M1_tail",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        -1.78
+      ],
+      "mountGltf": [
+        1.78,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wings",
+      "name": "Side wings",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.85,
+        -0.45
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "wispwings",
+          "brand": "Arcus",
+          "name": "Flick",
+          "stats": [
+            8,
+            6,
+            2,
+            4
+          ],
+          "description": "Arcus scout side wings. Fits any scout chassis."
+        },
+        {
+          "id": "turnstilewings",
+          "brand": "Switchyard",
+          "name": "Stub",
+          "stats": [
+            2,
+            2,
+            8,
+            10
+          ],
+          "description": "Switchyard scout side wings. Fits any scout chassis."
+        },
+        {
+          "id": "scoutwings",
+          "name": "Tabs",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            4,
+            6,
+            7
+          ],
+          "description": "Corvid side wings for all four scout frames."
+        },
+        {
+          "id": "needlewings",
+          "name": "Shard",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            4,
+            5
+          ],
+          "description": "Vanta side wings for all four scout frames."
+        }
+      ],
+      "socket": "M1_wings",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "Boosters",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "wispboost",
+          "brand": "Arcus",
+          "name": "Sprint",
+          "stats": [
+            13,
+            5,
+            1,
+            4
+          ],
+          "description": "Arcus scout boosters. Fits any scout chassis."
+        },
+        {
+          "id": "turnstileboost",
+          "brand": "Switchyard",
+          "name": "Scoop",
+          "stats": [
+            7,
+            2,
+            7,
+            11
+          ],
+          "description": "Switchyard scout boosters. Fits any scout chassis."
+        },
+        {
+          "id": "scoutboost",
+          "name": "Ram",
+          "brand": "Corvid",
+          "stats": [
+            9,
+            3,
+            5,
+            8
+          ],
+          "description": "Corvid boosters for all four scout frames."
+        },
+        {
+          "id": "needleboost",
+          "name": "Veil",
+          "brand": "Vanta",
+          "stats": [
+            12,
+            4,
+            3,
+            5
+          ],
+          "description": "Vanta boosters for all four scout frames."
+        }
+      ],
+      "socket": "M1_boost",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "vent",
+      "name": "Exhausts",
+      "mount": [
+        1.25,
+        0,
+        0.513
+      ],
+      "explode": [
+        0.96,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "wispvent",
+          "brand": "Arcus",
+          "name": "Pinjet",
+          "stats": [
+            8,
+            3,
+            1,
+            4
+          ],
+          "description": "Arcus scout exhausts. Fits any scout chassis."
+        },
+        {
+          "id": "turnstilevent",
+          "brand": "Switchyard",
+          "name": "Grille",
+          "stats": [
+            3,
+            8,
+            4,
+            3
+          ],
+          "description": "Switchyard scout exhausts. Fits any scout chassis."
+        },
+        {
+          "id": "scoutvent",
+          "name": "Pipe",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            3
+          ],
+          "description": "Corvid exhausts for all four scout frames."
+        },
+        {
+          "id": "needlevent",
+          "name": "Slot",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            2,
+            3
+          ],
+          "description": "Vanta exhausts for all four scout frames."
+        }
+      ],
+      "socket": "M1_vent",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0.513,
+        -1.25
+      ],
+      "mountGltf": [
+        1.25,
+        0.513,
+        0
+      ],
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "Landing gear",
+      "mount": [
+        0,
+        0,
+        -0.4
+      ],
+      "explode": [
+        0,
+        0,
+        -1.05
+      ],
+      "parts": [
+        {
+          "id": "wispgear",
+          "brand": "Arcus",
+          "name": "Low skids",
+          "stats": [
+            4,
+            6,
+            1,
+            5
+          ],
+          "description": "Arcus scout landing gear. Fits any scout chassis.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "skids"
+        },
+        {
+          "id": "turnstilegear",
+          "brand": "Switchyard",
+          "name": "Trail wheels",
+          "stats": [
+            2,
+            1,
+            9,
+            3
+          ],
+          "description": "Switchyard scout landing gear. Fits any scout chassis.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels"
+        },
+        {
+          "id": "scoutgear",
+          "name": "Rail skids",
+          "brand": "Corvid",
+          "stats": [
+            3,
+            3,
+            6,
+            4
+          ],
+          "description": "Corvid landing gear for all four scout frames.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "skids"
+        },
+        {
+          "id": "needlegear",
+          "name": "Narrow fork",
+          "brand": "Vanta",
+          "stats": [
+            4,
+            5,
+            3,
+            4
+          ],
+          "description": "Vanta landing gear for all four scout frames.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels",
+          "wheelCount": 3
+        }
+      ],
+      "socket": "M1_gear",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        -0.4,
+        0
+      ],
+      "mountGltf": [
+        0,
+        -0.4,
+        0
+      ],
+      "parents": [
+        "cab",
+        "core"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wisp",
+      "group": "Factory",
+      "build": {
+        "core": "wisp",
+        "cab": "wispcab",
+        "rotor": "wisprotor",
+        "tail": "wisptail",
+        "wings": "wispwings",
+        "boost": "wispboost",
+        "vent": "wispvent",
+        "gear": "wispgear"
+      }
+    },
+    {
+      "name": "Turnstile",
+      "group": "Factory",
+      "build": {
+        "core": "turnstile",
+        "cab": "turnstilecab",
+        "rotor": "turnstilerotor",
+        "tail": "turnstiletail",
+        "wings": "turnstilewings",
+        "boost": "turnstileboost",
+        "vent": "turnstilevent",
+        "gear": "turnstilegear"
+      }
+    },
+    {
+      "name": "Scout",
+      "group": "Factory",
+      "build": {
+        "core": "scout",
+        "cab": "scoutcab",
+        "rotor": "scoutrotor",
+        "tail": "scouttail",
+        "wings": "scoutwings",
+        "boost": "scoutboost",
+        "vent": "scoutvent",
+        "gear": "scoutgear"
+      }
+    },
+    {
+      "name": "Needle",
+      "group": "Factory",
+      "build": {
+        "core": "needle",
+        "cab": "needlecab",
+        "rotor": "needlerotor",
+        "tail": "needletail",
+        "wings": "needlewings",
+        "boost": "needleboost",
+        "vent": "needlevent",
+        "gear": "needlegear"
+      }
+    }
+  ],
+  "units": "metres",
+  "mountSpace": "absolute core-local",
+  "mirrorGltfAxis": "Z",
+  "meshToUnity": [
+    "-Z",
+    "Y",
+    "-X"
+  ],
+  "trims": [
+    {
+      "id": "wisptailsport",
+      "slot": "tail",
+      "asset": "parts/wisptailsport.glb",
+      "triangles": 1344,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.186458,
+          0.111613,
+          -3.19266
+        ],
+        "max": [
+          1.18647,
+          0.803748,
+          -2.354338
+        ]
+      },
+      "brand": "Arcus",
+      "style": "sport",
+      "host": "wisptail"
+    },
+    {
+      "id": "wisptailutility",
+      "slot": "tail",
+      "asset": "parts/wisptailutility.glb",
+      "triangles": 920,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.494524,
+          0.064294,
+          -2.65062
+        ],
+        "max": [
+          0.494525,
+          0.228695,
+          -2.135646
+        ]
+      },
+      "brand": "Arcus",
+      "style": "utility",
+      "host": "wisptail"
+    },
+    {
+      "id": "turnstiletailsport",
+      "slot": "tail",
+      "asset": "parts/turnstiletailsport.glb",
+      "triangles": 1408,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.225756,
+          0.133105,
+          -3.141661
+        ],
+        "max": [
+          1.225826,
+          0.823748,
+          -2.294801
+        ]
+      },
+      "brand": "Switchyard",
+      "style": "sport",
+      "host": "turnstiletail"
+    },
+    {
+      "id": "turnstiletailutility",
+      "slot": "tail",
+      "asset": "parts/turnstiletailutility.glb",
+      "triangles": 1040,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.539687,
+          0.080752,
+          -2.601896
+        ],
+        "max": [
+          0.541214,
+          0.250979,
+          -2.079351
+        ]
+      },
+      "brand": "Switchyard",
+      "style": "utility",
+      "host": "turnstiletail"
+    },
+    {
+      "id": "scouttailsport",
+      "slot": "tail",
+      "asset": "parts/scouttailsport.glb",
+      "triangles": 1432,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.187623,
+          0.113127,
+          -3.12466
+        ],
+        "max": [
+          1.187623,
+          0.817748,
+          -2.277669
+        ]
+      },
+      "brand": "Corvid",
+      "style": "sport",
+      "host": "scouttail"
+    },
+    {
+      "id": "scouttailutility",
+      "slot": "tail",
+      "asset": "parts/scouttailutility.glb",
+      "triangles": 920,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.502533,
+          0.079176,
+          -2.586314
+        ],
+        "max": [
+          0.502533,
+          0.243728,
+          -2.062567
+        ]
+      },
+      "brand": "Corvid",
+      "style": "utility",
+      "host": "scouttail"
+    },
+    {
+      "id": "needletailsport",
+      "slot": "tail",
+      "asset": "parts/needletailsport.glb",
+      "triangles": 1344,
+      "materials": [
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.200096,
+          0.099089,
+          -3.13966
+        ],
+        "max": [
+          1.200111,
+          0.810748,
+          -2.303819
+        ]
+      },
+      "brand": "Vanta",
+      "style": "sport",
+      "host": "needletail"
+    },
+    {
+      "id": "needletailutility",
+      "slot": "tail",
+      "asset": "parts/needletailutility.glb",
+      "triangles": 920,
+      "materials": [
+        "dark",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.507932,
+          0.067123,
+          -2.602908
+        ],
+        "max": [
+          0.507935,
+          0.24,
+          -2.078881
+        ]
+      },
+      "brand": "Vanta",
+      "style": "utility",
+      "host": "needletail"
+    }
+  ],
+  "validation": {
+    "contacts": 128,
+    "fairingContacts": 0,
+    "configurations": 65536,
+    "skidFits": 2,
+    "wheelFits": 2,
+    "groundedTyres": 3,
+    "rotorEnvelopes": 4,
+    "trimFits": 8
+  },
+  "factoryColors": {
+    "Corvid": [
+      "626e5c",
+      "253033",
+      "ffad44",
+      "10242d"
+    ],
+    "Vanta": [
+      "2a3340",
+      "10161e",
+      "dfaf60",
+      "081417"
+    ],
+    "Arcus": [
+      "d4ddea",
+      "1e2446",
+      "78edff",
+      "151834"
+    ],
+    "Switchyard": [
+      "495750",
+      "21292c",
+      "df974a",
+      "0c1c22"
+    ]
+  },
+  "parts": [
+    {
+      "id": "wispvent",
+      "slot": "vent",
+      "asset": "parts/wispvent.glb",
+      "triangles": 1024,
+      "materials": [
+        "black",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.90773,
+          0.36527,
+          -1.45382
+        ],
+        "max": [
+          0.90773,
+          0.66073,
+          -1.22946
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "wispgear",
+      "slot": "gear",
+      "asset": "parts/wispgear.glb",
+      "triangles": 2872,
+      "materials": [
+        "dark",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.88176,
+          -1.22436,
+          -2.096551
+        ],
+        "max": [
+          0.88176,
+          -0.222655,
+          2.337688
+        ]
+      },
+      "brand": "Arcus",
+      "type": "skids",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    },
+    {
+      "id": "turnstilevent",
+      "slot": "vent",
+      "asset": "parts/turnstilevent.glb",
+      "triangles": 616,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.964651,
+          0.37475,
+          -1.57311
+        ],
+        "max": [
+          0.964651,
+          0.656385,
+          -1.22867
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "turnstilegear",
+      "slot": "gear",
+      "asset": "parts/turnstilegear.glb",
+      "triangles": 4368,
+      "materials": [
+        "dark",
+        "metal",
+        "rubber",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.898965,
+          -1.25722,
+          -1.263
+        ],
+        "max": [
+          0.898965,
+          -0.149855,
+          1.912519
+        ]
+      },
+      "brand": "Switchyard",
+      "type": "wheels",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    },
+    {
+      "id": "scoutvent",
+      "slot": "vent",
+      "asset": "parts/scoutvent.glb",
+      "triangles": 816,
+      "materials": [
+        "black",
+        "dark",
+        "metal"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.91219,
+          0.365738,
+          -1.473306
+        ],
+        "max": [
+          0.91219,
+          0.660262,
+          -1.23657
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "scoutgear",
+      "slot": "gear",
+      "asset": "parts/scoutgear.glb",
+      "triangles": 2888,
+      "materials": [
+        "dark",
+        "metal",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.893358,
+          -1.283791,
+          -1.734275
+        ],
+        "max": [
+          0.893358,
+          -0.204855,
+          2.363962
+        ]
+      },
+      "brand": "Corvid",
+      "type": "skids",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    },
+    {
+      "id": "needlevent",
+      "slot": "vent",
+      "asset": "parts/needlevent.glb",
+      "triangles": 592,
+      "materials": [
+        "dark",
+        "hot",
+        "joint",
+        "metal"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.944518,
+          0.39505,
+          -1.52571
+        ],
+        "max": [
+          0.944518,
+          0.630943,
+          -1.22551
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "needlegear",
+      "slot": "gear",
+      "asset": "parts/needlegear.glb",
+      "triangles": 6120,
+      "materials": [
+        "dark",
+        "metal",
+        "rubber",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.802245,
+          -1.27,
+          -1.281
+        ],
+        "max": [
+          0.802245,
+          -0.192178,
+          1.866804
+        ]
+      },
+      "wheelCount": 3,
+      "brand": "Vanta",
+      "type": "wheels",
+      "parents": [
+        "cab",
+        "core"
+      ]
+    },
+    {
+      "id": "wisprotor",
+      "slot": "rotor",
+      "asset": "parts/wisprotor.glb",
+      "triangles": 8748,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -4.156027,
+          0.79,
+          -3.906398
+        ],
+        "max": [
+          4.095692,
+          2.5,
+          4.023978
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wisptail",
+      "slot": "tail",
+      "asset": "parts/wisptail.glb",
+      "triangles": 2580,
+      "materials": [
+        "dark",
+        "green",
+        "joint",
+        "metal",
+        "paint",
+        "red",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.810249,
+          -0.46,
+          -6.589999
+        ],
+        "max": [
+          0.810249,
+          1.825,
+          -1.7365
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "turnstilerotor",
+      "slot": "rotor",
+      "asset": "parts/turnstilerotor.glb",
+      "triangles": 4596,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -3.750382,
+          0.714,
+          -2.373551
+        ],
+        "max": [
+          3.888703,
+          2.04,
+          4.37339
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "turnstiletail",
+      "slot": "tail",
+      "asset": "parts/turnstiletail.glb",
+      "triangles": 3900,
+      "materials": [
+        "dark",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "primer",
+        "red",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.94984,
+          -0.258,
+          -5.446142
+        ],
+        "max": [
+          0.94984,
+          1.410904,
+          -1.7365
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "scoutrotor",
+      "slot": "rotor",
+      "asset": "parts/scoutrotor.glb",
+      "triangles": 3832,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -3.384826,
+          0.75,
+          -2.112864
+        ],
+        "max": [
+          3.384826,
+          1.95,
+          2.112864
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ],
+      "sweptDiscsUnity": [
+        {
+          "x": 0,
+          "z": 0,
+          "radius": 3.926819074864847,
+          "low": 1.6854515701532364
+        }
+      ]
+    },
+    {
+      "id": "scouttail",
+      "slot": "tail",
+      "asset": "parts/scouttail.glb",
+      "triangles": 2864,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "red",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.876727,
+          -0.258,
+          -5.61966
+        ],
+        "max": [
+          0.876727,
+          1.409088,
+          -1.78
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "needlerotor",
+      "slot": "rotor",
+      "asset": "parts/needlerotor.glb",
+      "triangles": 7568,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -3.919666,
+          0.75,
+          -3.830243
+        ],
+        "max": [
+          3.384826,
+          1.95,
+          3.654609
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ],
+      "sweptDiscsUnity": [
+        {
+          "x": 0,
+          "z": 0,
+          "radius": 3.926819924881026,
+          "low": 1.6854515701532364
+        }
+      ]
+    },
+    {
+      "id": "needletail",
+      "slot": "tail",
+      "asset": "parts/needletail.glb",
+      "triangles": 1108,
+      "materials": [
+        "dark",
+        "green",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.36,
+          -0.258,
+          -6.236
+        ],
+        "max": [
+          0.36,
+          1.113,
+          -1.7365
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wispcab",
+      "slot": "cab",
+      "asset": "parts/wispcab.glb",
+      "triangles": 2692,
+      "materials": [
+        "dark",
+        "glass",
+        "green",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.884,
+          -0.742,
+          0.5
+        ],
+        "max": [
+          0.884,
+          0.856,
+          3.767
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wispwings",
+      "slot": "wings",
+      "asset": "parts/wispwings.glb",
+      "triangles": 224,
+      "materials": [
+        "dark",
+        "green",
+        "paint",
+        "shell"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.768,
+          -0.129,
+          -0.505
+        ],
+        "max": [
+          1.768,
+          0.224,
+          0.163
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "turnstile",
+      "slot": "core",
+      "asset": "parts/turnstile.glb",
+      "triangles": 1718,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.073922,
+          -0.756962,
+          -1.78
+        ],
+        "max": [
+          1.07388,
+          0.910297,
+          0.5
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "turnstilecab",
+      "slot": "cab",
+      "asset": "parts/turnstilecab.glb",
+      "triangles": 3596,
+      "materials": [
+        "dark",
+        "glass",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.897433,
+          -0.742,
+          0.5
+        ],
+        "max": [
+          0.897826,
+          0.9005,
+          3.617
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "turnstilewings",
+      "slot": "wings",
+      "asset": "parts/turnstilewings.glb",
+      "triangles": 520,
+      "materials": [
+        "dark",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.365,
+          -0.264,
+          -0.766
+        ],
+        "max": [
+          1.365,
+          0.193968,
+          0.368
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "turnstileboost",
+      "slot": "boost",
+      "asset": "parts/turnstileboost.glb",
+      "triangles": 3408,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.147369,
+          0.291405,
+          -1.28555
+        ],
+        "max": [
+          1.147369,
+          0.74351,
+          0.33283
+        ]
+      },
+      "brand": "Switchyard",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "scout",
+      "slot": "core",
+      "asset": "parts/scout.glb",
+      "triangles": 1610,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.03877,
+          -0.754979,
+          -1.78
+        ],
+        "max": [
+          1.038821,
+          0.924889,
+          0.5
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "scoutcab",
+      "slot": "cab",
+      "asset": "parts/scoutcab.glb",
+      "triangles": 4152,
+      "materials": [
+        "dark",
+        "glass",
+        "hot",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.884,
+          -0.742,
+          0.5
+        ],
+        "max": [
+          0.884,
+          0.882,
+          3.342
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "scoutwings",
+      "slot": "wings",
+      "asset": "parts/scoutwings.glb",
+      "triangles": 336,
+      "materials": [
+        "dark",
+        "hot",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.5595,
+          -0.215,
+          -0.427
+        ],
+        "max": [
+          1.5595,
+          0.008294,
+          0.201
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "scoutboost",
+      "slot": "boost",
+      "asset": "parts/scoutboost.glb",
+      "triangles": 3864,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.116002,
+          0.326955,
+          -1.28555
+        ],
+        "max": [
+          1.116002,
+          0.708655,
+          0.36437
+        ]
+      },
+      "brand": "Corvid",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "needle",
+      "slot": "core",
+      "asset": "parts/needle.glb",
+      "triangles": 1322,
+      "materials": [
+        "dark",
+        "green",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.994087,
+          -0.757976,
+          -1.78
+        ],
+        "max": [
+          0.994159,
+          0.913912,
+          0.5
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "needlecab",
+      "slot": "cab",
+      "asset": "parts/needlecab.glb",
+      "triangles": 2022,
+      "materials": [
+        "dark",
+        "glass",
+        "green",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.884,
+          -0.742,
+          0.5
+        ],
+        "max": [
+          0.884,
+          0.856,
+          3.997
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "needlewings",
+      "slot": "wings",
+      "asset": "parts/needlewings.glb",
+      "triangles": 216,
+      "materials": [
+        "dark",
+        "green",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.711,
+          -0.218,
+          -0.646
+        ],
+        "max": [
+          1.711,
+          0.03103,
+          0.18
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "needleboost",
+      "slot": "boost",
+      "asset": "parts/needleboost.glb",
+      "triangles": 2912,
+      "materials": [
+        "dark",
+        "green",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.051111,
+          0.326955,
+          -1.28555
+        ],
+        "max": [
+          1.051111,
+          0.708648,
+          0.382935
+        ]
+      },
+      "brand": "Vanta",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wisp",
+      "slot": "core",
+      "asset": "parts/wisp.glb",
+      "triangles": 1142,
+      "materials": [
+        "dark",
+        "joint",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -0.948069,
+          -0.750606,
+          -1.78
+        ],
+        "max": [
+          0.948069,
+          0.896163,
+          0.5
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": []
+    },
+    {
+      "id": "wispboost",
+      "slot": "boost",
+      "asset": "parts/wispboost.glb",
+      "triangles": 4656,
+      "materials": [
+        "dark",
+        "joint",
+        "metal",
+        "paint",
+        "shell",
+        "trim"
+      ],
+      "boundsUnity": {
+        "min": [
+          -1.064007,
+          0.286665,
+          -1.28555
+        ],
+        "max": [
+          1.064007,
+          0.739335,
+          0.37312
+        ]
+      },
+      "brand": "Arcus",
+      "type": null,
+      "parents": [
+        "core"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,386 @@
+{
+  "interface": "M4",
+  "schemaVersion": 5,
+  "classId": "lifter",
+  "stats": [
+    "Speed",
+    "Agility",
+    "Armor",
+    "Lift"
+  ],
+  "slots": [
+    {
+      "id": "core",
+      "name": "Chassis",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "halo",
+          "brand": "Arcus",
+          "name": "Halo",
+          "stats": [
+            24,
+            21,
+            21,
+            43
+          ],
+          "description": "A wide cargo cabin with a long window strip and a raised flight deck.",
+          "unityChassisId": 34,
+          "baseHealth": 99,
+          "weightBudget": 100,
+          "ability": "99 HP / 100 weight budget"
+        },
+        {
+          "id": "nightfreight",
+          "brand": "Switchyard",
+          "name": "Nightfreight",
+          "stats": [
+            15,
+            13,
+            32,
+            44
+          ],
+          "description": "A high freight bridge leaves open space below the spine for cargo.",
+          "unityChassisId": 14,
+          "baseHealth": 126,
+          "weightBudget": 110,
+          "ability": "126 HP / 110 weight budget"
+        }
+      ]
+    },
+    {
+      "id": "cab",
+      "name": "Cockpit",
+      "mount": [
+        -1.57,
+        0,
+        0
+      ],
+      "explode": [
+        -1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "halocab",
+          "brand": "Arcus",
+          "name": "Flight deck",
+          "stats": [
+            7,
+            7,
+            2,
+            3
+          ],
+          "description": "Arcus lifter cockpit. Fits either lifter chassis."
+        },
+        {
+          "id": "nightfreightcab",
+          "brand": "Switchyard",
+          "name": "High cab",
+          "stats": [
+            2,
+            2,
+            12,
+            2
+          ],
+          "description": "Switchyard lifter cockpit. Fits either lifter chassis."
+        }
+      ]
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor block",
+      "mount": [
+        0,
+        0,
+        1.277
+      ],
+      "explode": [
+        0,
+        0,
+        1.26
+      ],
+      "parts": [
+        {
+          "id": "halorotor",
+          "brand": "Arcus",
+          "name": "High coax",
+          "stats": [
+            8,
+            9,
+            1,
+            9
+          ],
+          "description": "Arcus lifter rotor block. Fits either lifter chassis."
+        },
+        {
+          "id": "nightfreightrotor",
+          "brand": "Switchyard",
+          "name": "Mill XL",
+          "stats": [
+            3,
+            2,
+            4,
+            17
+          ],
+          "description": "Switchyard lifter rotor block. Fits either lifter chassis."
+        }
+      ]
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "mount": [
+        3.23,
+        0,
+        0
+      ],
+      "explode": [
+        1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "halotail",
+          "brand": "Arcus",
+          "name": "Wide fins",
+          "stats": [
+            5,
+            10,
+            3,
+            4
+          ],
+          "description": "Arcus lifter tail. Fits either lifter chassis."
+        },
+        {
+          "id": "nightfreighttail",
+          "brand": "Switchyard",
+          "name": "Cargo duct",
+          "stats": [
+            8,
+            3,
+            6,
+            6
+          ],
+          "description": "Switchyard lifter tail. Fits either lifter chassis."
+        }
+      ]
+    },
+    {
+      "id": "wings",
+      "name": "Side wings",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.85,
+        -0.45
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "halowings",
+          "brand": "Arcus",
+          "name": "Delta",
+          "stats": [
+            8,
+            6,
+            2,
+            4
+          ],
+          "description": "Arcus lifter side wings. Fits either lifter chassis."
+        },
+        {
+          "id": "nightfreightwings",
+          "brand": "Switchyard",
+          "name": "Side pods",
+          "stats": [
+            2,
+            2,
+            8,
+            10
+          ],
+          "description": "Switchyard lifter side wings. Fits either lifter chassis."
+        }
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "Boosters",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "haloboost",
+          "brand": "Arcus",
+          "name": "Stream",
+          "stats": [
+            13,
+            5,
+            1,
+            4
+          ],
+          "description": "Arcus lifter boosters. Fits either lifter chassis."
+        },
+        {
+          "id": "nightfreightboost",
+          "brand": "Switchyard",
+          "name": "Freight",
+          "stats": [
+            7,
+            2,
+            7,
+            11
+          ],
+          "description": "Switchyard lifter boosters. Fits either lifter chassis."
+        }
+      ]
+    },
+    {
+      "id": "vent",
+      "name": "Exhausts",
+      "mount": [
+        2.527,
+        0,
+        1.131
+      ],
+      "explode": [
+        0.96,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "halovent",
+          "brand": "Arcus",
+          "name": "Halo jet",
+          "stats": [
+            8,
+            3,
+            1,
+            4
+          ],
+          "description": "Arcus lifter exhausts. Fits either lifter chassis."
+        },
+        {
+          "id": "nightfreightvent",
+          "brand": "Switchyard",
+          "name": "Stack",
+          "stats": [
+            3,
+            8,
+            4,
+            3
+          ],
+          "description": "Switchyard lifter exhausts. Fits either lifter chassis."
+        }
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "Landing gear",
+      "mount": [
+        0,
+        0,
+        -0.4
+      ],
+      "explode": [
+        0,
+        0,
+        -1.05
+      ],
+      "parts": [
+        {
+          "id": "halogear",
+          "brand": "Arcus",
+          "name": "Load wheels",
+          "stats": [
+            4,
+            6,
+            1,
+            5
+          ],
+          "description": "A single nose wheel and large faired mains on outboard cargo supports.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "wheelCount": 3,
+          "type": "wheels"
+        },
+        {
+          "id": "nightfreightgear",
+          "brand": "Switchyard",
+          "name": "Twin bogies",
+          "stats": [
+            2,
+            1,
+            9,
+            3
+          ],
+          "description": "Four reinforced legs with twin tyres on each axle leave the cargo bay open.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "wheelCount": 8,
+          "type": "wheels"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Halo",
+      "group": "Factory",
+      "build": {
+        "core": "halo",
+        "cab": "halocab",
+        "rotor": "halorotor",
+        "tail": "halotail",
+        "wings": "halowings",
+        "boost": "haloboost",
+        "vent": "halovent",
+        "gear": "halogear"
+      }
+    },
+    {
+      "name": "Nightfreight",
+      "group": "Factory",
+      "build": {
+        "core": "nightfreight",
+        "cab": "nightfreightcab",
+        "rotor": "nightfreightrotor",
+        "tail": "nightfreighttail",
+        "wings": "nightfreightwings",
+        "boost": "nightfreightboost",
+        "vent": "nightfreightvent",
+        "gear": "nightfreightgear"
+      }
+    }
+  ]
+}

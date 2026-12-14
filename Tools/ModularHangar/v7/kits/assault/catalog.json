@@ -1,0 +1,386 @@
+{
+  "interface": "M3",
+  "schemaVersion": 5,
+  "classId": "assault",
+  "stats": [
+    "Speed",
+    "Agility",
+    "Armor",
+    "Lift"
+  ],
+  "slots": [
+    {
+      "id": "core",
+      "name": "Chassis",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "aegis",
+          "brand": "Arcus",
+          "name": "Aegis",
+          "stats": [
+            26,
+            28,
+            32,
+            32
+          ],
+          "description": "A broad winged frame with precise handling for its class.",
+          "unityChassisId": 33,
+          "baseHealth": 135,
+          "weightBudget": 130,
+          "ability": "135 HP / 130 weight budget"
+        },
+        {
+          "id": "lockgate",
+          "brand": "Switchyard",
+          "name": "Lockgate",
+          "stats": [
+            13,
+            12,
+            46,
+            36
+          ],
+          "description": "A deep armoured hull with the highest base health of these eight chassis.",
+          "unityChassisId": 13,
+          "baseHealth": 172,
+          "weightBudget": 143,
+          "ability": "172 HP / 143 weight budget"
+        }
+      ]
+    },
+    {
+      "id": "cab",
+      "name": "Cockpit",
+      "mount": [
+        -0.69,
+        0,
+        0
+      ],
+      "explode": [
+        -1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "aegiscab",
+          "brand": "Arcus",
+          "name": "Rake",
+          "stats": [
+            7,
+            7,
+            2,
+            3
+          ],
+          "description": "Arcus assault cockpit. Fits either assault chassis."
+        },
+        {
+          "id": "lockgatecab",
+          "brand": "Switchyard",
+          "name": "Slab visor",
+          "stats": [
+            2,
+            2,
+            12,
+            2
+          ],
+          "description": "Switchyard assault cockpit. Fits either assault chassis."
+        }
+      ]
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor block",
+      "mount": [
+        0,
+        0,
+        1.229
+      ],
+      "explode": [
+        0,
+        0,
+        1.26
+      ],
+      "parts": [
+        {
+          "id": "aegisrotor",
+          "brand": "Arcus",
+          "name": "Duplex XL",
+          "stats": [
+            8,
+            9,
+            1,
+            9
+          ],
+          "description": "Arcus assault rotor block. Fits either assault chassis."
+        },
+        {
+          "id": "lockgaterotor",
+          "brand": "Switchyard",
+          "name": "Fortress",
+          "stats": [
+            3,
+            2,
+            4,
+            17
+          ],
+          "description": "Switchyard assault rotor block. Fits either assault chassis."
+        }
+      ]
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "mount": [
+        2.29,
+        0,
+        0
+      ],
+      "explode": [
+        1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "aegistail",
+          "brand": "Arcus",
+          "name": "Twin fins",
+          "stats": [
+            5,
+            10,
+            3,
+            4
+          ],
+          "description": "Arcus assault tail. Fits either assault chassis."
+        },
+        {
+          "id": "lockgatetail",
+          "brand": "Switchyard",
+          "name": "Deep duct",
+          "stats": [
+            8,
+            3,
+            6,
+            6
+          ],
+          "description": "Switchyard assault tail. Fits either assault chassis."
+        }
+      ]
+    },
+    {
+      "id": "wings",
+      "name": "Side wings",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.85,
+        -0.45
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "aegiswings",
+          "brand": "Arcus",
+          "name": "Gull",
+          "stats": [
+            8,
+            6,
+            2,
+            4
+          ],
+          "description": "Arcus assault side wings. Fits either assault chassis."
+        },
+        {
+          "id": "lockgatewings",
+          "brand": "Switchyard",
+          "name": "Bastion",
+          "stats": [
+            2,
+            2,
+            8,
+            10
+          ],
+          "description": "Switchyard assault side wings. Fits either assault chassis."
+        }
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "Boosters",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "aegisboost",
+          "brand": "Arcus",
+          "name": "Crest",
+          "stats": [
+            13,
+            5,
+            1,
+            4
+          ],
+          "description": "Arcus assault boosters. Fits either assault chassis."
+        },
+        {
+          "id": "lockgateboost",
+          "brand": "Switchyard",
+          "name": "Kiln",
+          "stats": [
+            7,
+            2,
+            7,
+            11
+          ],
+          "description": "Switchyard assault boosters. Fits either assault chassis."
+        }
+      ]
+    },
+    {
+      "id": "vent",
+      "name": "Exhausts",
+      "mount": [
+        1.795,
+        0,
+        0.877
+      ],
+      "explode": [
+        0.96,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "aegisvent",
+          "brand": "Arcus",
+          "name": "Flux",
+          "stats": [
+            8,
+            3,
+            1,
+            4
+          ],
+          "description": "Arcus assault exhausts. Fits either assault chassis."
+        },
+        {
+          "id": "lockgatevent",
+          "brand": "Switchyard",
+          "name": "Baffle",
+          "stats": [
+            3,
+            8,
+            4,
+            3
+          ],
+          "description": "Switchyard assault exhausts. Fits either assault chassis."
+        }
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "Landing gear",
+      "mount": [
+        0,
+        0,
+        -0.4
+      ],
+      "explode": [
+        0,
+        0,
+        -1.05
+      ],
+      "parts": [
+        {
+          "id": "aegisgear",
+          "brand": "Arcus",
+          "name": "Fair wheels",
+          "stats": [
+            4,
+            6,
+            1,
+            5
+          ],
+          "description": "A compact nose fork and two faired main wheels tucked under the shoulders.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "wheelCount": 3,
+          "type": "wheels"
+        },
+        {
+          "id": "lockgategear",
+          "brand": "Switchyard",
+          "name": "Tailwheel",
+          "stats": [
+            2,
+            1,
+            9,
+            3
+          ],
+          "description": "A wide forward track and a short rear fork under a swept tail fin.",
+          "parents": [
+            "cab",
+            "tail"
+          ],
+          "wheelCount": 3,
+          "type": "wheels"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Aegis",
+      "group": "Factory",
+      "build": {
+        "core": "aegis",
+        "cab": "aegiscab",
+        "rotor": "aegisrotor",
+        "tail": "aegistail",
+        "wings": "aegiswings",
+        "boost": "aegisboost",
+        "vent": "aegisvent",
+        "gear": "aegisgear"
+      }
+    },
+    {
+      "name": "Lockgate",
+      "group": "Factory",
+      "build": {
+        "core": "lockgate",
+        "cab": "lockgatecab",
+        "rotor": "lockgaterotor",
+        "tail": "lockgatetail",
+        "wings": "lockgatewings",
+        "boost": "lockgateboost",
+        "vent": "lockgatevent",
+        "gear": "lockgategear"
+      }
+    }
+  ]
+}

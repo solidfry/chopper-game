@@ -1,0 +1,872 @@
+{
+  "interface": "M2",
+  "schemaVersion": 5,
+  "classId": "gunship",
+  "stats": [
+    "Speed",
+    "Agility",
+    "Armor",
+    "Lift"
+  ],
+  "slots": [
+    {
+      "id": "core",
+      "name": "Chassis",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "lance",
+          "brand": "Arcus",
+          "name": "Lance",
+          "stats": [
+            34,
+            40,
+            15,
+            25
+          ],
+          "ability": "90 HP / 90 weight budget",
+          "description": "A light, streamlined hull built for speed and precise turns.",
+          "unityChassisId": 32,
+          "baseHealth": 90,
+          "weightBudget": 90
+        },
+        {
+          "id": "thirdrail",
+          "brand": "Switchyard",
+          "name": "Third Rail",
+          "stats": [
+            20,
+            16,
+            42,
+            38
+          ],
+          "ability": "115 HP / 99 weight budget",
+          "description": "A rugged all-rounder with extra capacity for heavy equipment.",
+          "unityChassisId": 12,
+          "baseHealth": 115,
+          "weightBudget": 99
+        },
+        {
+          "id": "gunship",
+          "name": "Gunship",
+          "brand": "Corvid",
+          "stats": [
+            27,
+            27,
+            30,
+            32
+          ],
+          "description": "A workhorse fuselage with a stepped nose and a reinforced belly.",
+          "unityChassisId": 2,
+          "baseHealth": 100,
+          "weightBudget": 90,
+          "ability": "100 HP / 90 weight budget"
+        },
+        {
+          "id": "harrow",
+          "name": "Harrow",
+          "brand": "Vanta",
+          "stats": [
+            33,
+            38,
+            21,
+            26
+          ],
+          "description": "A narrow Blackline canopy and swept shoulders meet a twin rotor deck.",
+          "unityChassisId": 22,
+          "baseHealth": 95,
+          "weightBudget": 86,
+          "ability": "95 HP / 86 weight budget"
+        }
+      ],
+      "socket": "M2_core",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": []
+    },
+    {
+      "id": "cab",
+      "name": "Cockpit",
+      "mount": [
+        -0.54,
+        0,
+        0
+      ],
+      "explode": [
+        -1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "tandem",
+          "brand": "Arcus",
+          "name": "Tandem",
+          "stats": [
+            7,
+            7,
+            2,
+            3
+          ],
+          "description": "A tapered canopy with a wide field of view and low drag."
+        },
+        {
+          "id": "visor",
+          "brand": "Switchyard",
+          "name": "Mk III Visor",
+          "stats": [
+            2,
+            2,
+            12,
+            2
+          ],
+          "description": "Reinforced cab with a split visor and extra chin armor."
+        },
+        {
+          "id": "gunshipcab",
+          "name": "Split deck",
+          "brand": "Corvid",
+          "stats": [
+            4,
+            4,
+            8,
+            2
+          ],
+          "description": "Corvid cockpit for all four gunship frames."
+        },
+        {
+          "id": "harrowcab",
+          "name": "Nightglass",
+          "brand": "Vanta",
+          "stats": [
+            6,
+            7,
+            4,
+            2
+          ],
+          "description": "Vanta cockpit for all four gunship frames."
+        }
+      ],
+      "socket": "M2_cab",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        0.54
+      ],
+      "mountGltf": [
+        -0.54,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor block",
+      "mount": [
+        0,
+        0,
+        1.045
+      ],
+      "explode": [
+        0,
+        0,
+        1.26
+      ],
+      "parts": [
+        {
+          "id": "coaxial",
+          "brand": "Arcus",
+          "name": "Duplex",
+          "stats": [
+            8,
+            9,
+            1,
+            9
+          ],
+          "description": "Two coaxial four-blade rotors with a sculpted centre fairing."
+        },
+        {
+          "id": "bearing",
+          "brand": "Switchyard",
+          "name": "Gantry",
+          "stats": [
+            3,
+            2,
+            4,
+            17
+          ],
+          "description": "A four-blade rotor with a heavy hub increases lift."
+        },
+        {
+          "id": "trio",
+          "brand": "Arcus",
+          "name": "Trio",
+          "stats": [
+            11,
+            11,
+            0,
+            5
+          ],
+          "description": "A low three-blade rotor trades lifting capacity for fast turns."
+        },
+        {
+          "id": "mill",
+          "brand": "Switchyard",
+          "name": "Mill",
+          "stats": [
+            1,
+            1,
+            5,
+            19
+          ],
+          "description": "Six broad blades and a tall capped hub maximise lift."
+        },
+        {
+          "id": "gunshiprotor",
+          "name": "Cross",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            13
+          ],
+          "description": "Corvid rotor block for all four gunship frames."
+        },
+        {
+          "id": "harrowrotor",
+          "name": "Twin disc",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            2,
+            11
+          ],
+          "description": "Vanta rotor block for all four gunship frames."
+        }
+      ],
+      "socket": "M2_rotor",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        1.045,
+        0
+      ],
+      "mountGltf": [
+        0,
+        1.045,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "mount": [
+        2.64,
+        0,
+        0
+      ],
+      "explode": [
+        1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "pusher",
+          "brand": "Arcus",
+          "name": "Slipfin",
+          "stats": [
+            5,
+            10,
+            3,
+            4
+          ],
+          "description": "A long, two-tone boom with a swept dorsal fin and ducted pusher."
+        },
+        {
+          "id": "duct",
+          "brand": "Switchyard",
+          "name": "Fenestron",
+          "stats": [
+            8,
+            3,
+            6,
+            6
+          ],
+          "description": "A faceted circular housing protects the six-blade tail fan."
+        },
+        {
+          "id": "gunshiptail",
+          "name": "Rudder",
+          "brand": "Corvid",
+          "stats": [
+            6,
+            6,
+            5,
+            5
+          ],
+          "description": "Corvid tail for all four gunship frames."
+        },
+        {
+          "id": "harrowtail",
+          "name": "Spine",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            8,
+            4,
+            4
+          ],
+          "description": "Vanta tail for all four gunship frames."
+        }
+      ],
+      "socket": "M2_tail",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        0,
+        -2.64
+      ],
+      "mountGltf": [
+        2.64,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "wings",
+      "name": "Side wings",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.85,
+        -0.45
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "foil",
+          "brand": "Arcus",
+          "name": "Glider",
+          "stats": [
+            8,
+            6,
+            2,
+            4
+          ],
+          "description": "Slim swept wings keep the profile narrow at speed."
+        },
+        {
+          "id": "armour",
+          "brand": "Switchyard",
+          "name": "Shoulders",
+          "stats": [
+            2,
+            2,
+            8,
+            10
+          ],
+          "description": "Long, armoured shoulder sponsons with service shutters and flush lower rails."
+        },
+        {
+          "id": "kite",
+          "brand": "Arcus",
+          "name": "Kite",
+          "stats": [
+            10,
+            4,
+            1,
+            7
+          ],
+          "description": "Long swept wings with upturned tips favour speed and lift."
+        },
+        {
+          "id": "cleat",
+          "brand": "Switchyard",
+          "name": "Cleat",
+          "stats": [
+            3,
+            7,
+            6,
+            3
+          ],
+          "description": "Short, plated wings keep the span compact for tight turns."
+        },
+        {
+          "id": "gunshipwings",
+          "name": "Plank",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            4,
+            6,
+            7
+          ],
+          "description": "Corvid side wings for all four gunship frames."
+        },
+        {
+          "id": "harrowwings",
+          "name": "Cranked",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            4,
+            5
+          ],
+          "description": "Vanta side wings for all four gunship frames."
+        }
+      ],
+      "socket": "M2_wings",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "Boosters",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "cowling",
+          "brand": "Arcus",
+          "name": "Cowl",
+          "stats": [
+            13,
+            5,
+            1,
+            4
+          ],
+          "description": "Streamlined twin turbines deliver high forward thrust."
+        },
+        {
+          "id": "intake",
+          "brand": "Switchyard",
+          "name": "Ram Air",
+          "stats": [
+            7,
+            2,
+            7,
+            11
+          ],
+          "description": "Heavy-duty enclosed fans for lifting larger loads."
+        },
+        {
+          "id": "ribbon",
+          "brand": "Arcus",
+          "name": "Ribbon",
+          "stats": [
+            15,
+            3,
+            0,
+            2
+          ],
+          "description": "Low oval intakes and tapered fairings favour straight-line speed."
+        },
+        {
+          "id": "twin",
+          "brand": "Switchyard",
+          "name": "Twin Stack",
+          "stats": [
+            4,
+            1,
+            5,
+            13
+          ],
+          "description": "Paired turbine drums feed each outlet for more lift at low speed."
+        },
+        {
+          "id": "gunshipboost",
+          "name": "Bypass",
+          "brand": "Corvid",
+          "stats": [
+            9,
+            3,
+            5,
+            8
+          ],
+          "description": "Corvid boosters for all four gunship frames."
+        },
+        {
+          "id": "harrowboost",
+          "name": "Shroud",
+          "brand": "Vanta",
+          "stats": [
+            12,
+            4,
+            3,
+            5
+          ],
+          "description": "Vanta boosters for all four gunship frames."
+        }
+      ],
+      "socket": "M2_boost",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0,
+        0
+      ],
+      "mountGltf": [
+        0,
+        0,
+        0
+      ],
+      "parents": [
+        "core"
+      ]
+    },
+    {
+      "id": "vent",
+      "name": "Exhausts",
+      "mount": [
+        2.21,
+        0,
+        0.602
+      ],
+      "explode": [
+        0.96,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "flute",
+          "brand": "Arcus",
+          "name": "Flute",
+          "stats": [
+            8,
+            3,
+            1,
+            4
+          ],
+          "description": "Light circular nozzles improve top speed."
+        },
+        {
+          "id": "louvre",
+          "brand": "Switchyard",
+          "name": "Louvre",
+          "stats": [
+            3,
+            8,
+            4,
+            3
+          ],
+          "description": "Boxed vectoring outlets improve low-speed control."
+        },
+        {
+          "id": "gunshipvent",
+          "name": "Bell",
+          "brand": "Corvid",
+          "stats": [
+            5,
+            5,
+            3,
+            3
+          ],
+          "description": "Corvid exhausts for all four gunship frames."
+        },
+        {
+          "id": "harrowvent",
+          "name": "Slit",
+          "brand": "Vanta",
+          "stats": [
+            7,
+            6,
+            2,
+            3
+          ],
+          "description": "Vanta exhausts for all four gunship frames."
+        }
+      ],
+      "socket": "M2_vent",
+      "instances": 2,
+      "mountUnity": [
+        0,
+        0.602,
+        -2.21
+      ],
+      "mountGltf": [
+        2.21,
+        0.602,
+        0
+      ],
+      "parents": [
+        "boost"
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "Landing gear",
+      "mount": [
+        0,
+        0,
+        -0.4
+      ],
+      "explode": [
+        0,
+        0,
+        -1.05
+      ],
+      "parts": [
+        {
+          "id": "lightgear",
+          "brand": "Arcus",
+          "name": "Spindle",
+          "stats": [
+            4,
+            6,
+            1,
+            5
+          ],
+          "description": "Narrow paired mains and a slender trailing wheel keep the stance light."
+        },
+        {
+          "id": "fieldgear",
+          "brand": "Switchyard",
+          "name": "Outrigger",
+          "stats": [
+            2,
+            1,
+            9,
+            3
+          ],
+          "description": "Widely spaced main wheels and a faired tail fork for a planted stance."
+        },
+        {
+          "id": "reeds",
+          "brand": "Arcus",
+          "name": "Reed skids",
+          "stats": [
+            5,
+            8,
+            0,
+            2
+          ],
+          "description": "Slim swept struts and curved runners favour quick turns over protection.",
+          "parents": [
+            "cab",
+            "core"
+          ]
+        },
+        {
+          "id": "trestle",
+          "brand": "Switchyard",
+          "name": "Trestle skids",
+          "stats": [
+            0,
+            2,
+            11,
+            6
+          ],
+          "description": "A wide stance and reinforced shoes add protection at the cost of speed.",
+          "parents": [
+            "cab",
+            "core"
+          ]
+        },
+        {
+          "id": "gunshipgear",
+          "name": "Step skids",
+          "brand": "Corvid",
+          "stats": [
+            3,
+            3,
+            6,
+            4
+          ],
+          "description": "Corvid landing gear for all four gunship frames.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "skids"
+        },
+        {
+          "id": "harrowgear",
+          "name": "Inset fork",
+          "brand": "Vanta",
+          "stats": [
+            4,
+            5,
+            3,
+            4
+          ],
+          "description": "Vanta landing gear for all four gunship frames.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels",
+          "wheelCount": 3
+        }
+      ],
+      "socket": "M2_gear",
+      "instances": 1,
+      "mountUnity": [
+        0,
+        -0.4,
+        0
+      ],
+      "mountGltf": [
+        0,
+        -0.4,
+        0
+      ],
+      "parents": [
+        "cab",
+        "tail"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lance",
+      "build": {
+        "core": "lance",
+        "cab": "tandem",
+        "rotor": "coaxial",
+        "tail": "pusher",
+        "wings": "foil",
+        "boost": "cowling",
+        "vent": "flute",
+        "gear": "lightgear"
+      },
+      "group": "Factory"
+    },
+    {
+      "name": "Third Rail",
+      "build": {
+        "core": "thirdrail",
+        "cab": "visor",
+        "rotor": "bearing",
+        "tail": "duct",
+        "wings": "armour",
+        "boost": "intake",
+        "vent": "louvre",
+        "gear": "fieldgear"
+      },
+      "group": "Factory"
+    },
+    {
+      "name": "Swift",
+      "build": {
+        "core": "lance",
+        "cab": "tandem",
+        "rotor": "trio",
+        "tail": "pusher",
+        "wings": "kite",
+        "boost": "ribbon",
+        "vent": "flute",
+        "gear": "reeds"
+      },
+      "group": "Skid builds"
+    },
+    {
+      "name": "Hauler",
+      "build": {
+        "core": "thirdrail",
+        "cab": "visor",
+        "rotor": "mill",
+        "tail": "duct",
+        "wings": "cleat",
+        "boost": "twin",
+        "vent": "louvre",
+        "gear": "trestle"
+      },
+      "group": "Skid builds"
+    },
+    {
+      "name": "Gunship",
+      "group": "Factory",
+      "build": {
+        "core": "gunship",
+        "cab": "gunshipcab",
+        "rotor": "gunshiprotor",
+        "tail": "gunshiptail",
+        "wings": "gunshipwings",
+        "boost": "gunshipboost",
+        "vent": "gunshipvent",
+        "gear": "gunshipgear"
+      }
+    },
+    {
+      "name": "Harrow",
+      "group": "Factory",
+      "build": {
+        "core": "harrow",
+        "cab": "harrowcab",
+        "rotor": "harrowrotor",
+        "tail": "harrowtail",
+        "wings": "harrowwings",
+        "boost": "harrowboost",
+        "vent": "harrowvent",
+        "gear": "harrowgear"
+      }
+    }
+  ],
+  "units": "metres",
+  "mountSpace": "absolute core-local",
+  "mirrorGltfAxis": "Z",
+  "meshToUnity": [
+    "-Z",
+    "Y",
+    "-X"
+  ]
+}

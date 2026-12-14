@@ -1,0 +1,146 @@
+/* Fit the game's wide display type and preserve the hierarchy in compact panels. */
+header{gap:clamp(12px,3vw,60px)}
+.logo{font-size:clamp(16px,1.55vw,24px);letter-spacing:1px;white-space:nowrap}
+.display{display:flex;align-items:center;gap:9px}
+.display:before{content:"";background:var(--accent);width:9px;height:9px}
+#terminal{font:12px "Kode Mono",monospace;background:var(--panel);color:var(--text);border:0;min-height:32px;cursor:pointer}
+#terminal:hover{color:var(--accent)}
+h2{font-size:clamp(14px,1.1vw,17px);gap:6px}
+h1{font-size:clamp(24px,2.5vw,48px);letter-spacing:2px}
+#stage .rv-bar{top:calc(4% + clamp(64px,5vw,92px))}
+#stage .rv-bar select{font-size:12px;padding:2px 6px}
+#maker{font-weight:400}
+#stage:after{opacity:.75}
+#stage .stage-actions button,.toolbar button{font-size:12px;letter-spacing:.5px}
+#livery-open,.livery-panel button,dialog button:not(.primary),input:not([type=range]){
+  border-radius:0;background:var(--panel);border-color:var(--line);color:var(--text)
+}
+#livery-open:hover,.livery-panel button:hover,dialog button:hover,#stage .stage-actions button:hover{background:var(--faint);border-color:var(--accent)}
+.livery-panel label,.livery-panel .override-row button:disabled{color:var(--muted)}
+.livery-panel select{padding:6px}
+#slots .slot.selected,#choices .option.selected,.livery-panel button.selected{background:var(--faint)}
+#slots .slot:not(.selected) svg{color:var(--muted)}
+#slots .slot strong{font-size:clamp(13px,1.05vw,16px)}
+#slots .slot{gap:8px}
+#slots .slot strong,.option strong{line-height:1.15}
+.rack h2,.details h2,.performance h2{font-weight:700}
+.stat{font:400 12px "Karnivore",monospace;text-transform:uppercase;letter-spacing:1px}
+.livery-section h3{font-weight:400}
+#choices .option strong{font-size:clamp(14px,1.15vw,18px)}
+#desc{font-size:13px}
+.inspector{scrollbar-color:var(--dim) var(--panel);scrollbar-width:thin}
+#notice{z-index:12}
+@media(max-width:1200px){
+  header{gap:14px}.actions{gap:7px}nav{gap:14px}
+  nav button,.actions button{font-size:12px;letter-spacing:.4px}
+  .actions button{padding:0 9px}
+  .logo{font-size:16px}
+  #slots .slot{gap:5px}
+  #slots .slot strong{font-size:13px}
+  .slot svg{display:none}
+  .option img{width:40%}
+  .stage-actions button,#stage .stage-actions button{padding:0 7px;font-size:11px}
+  .toolbar button{padding:0 6px;letter-spacing:0}
+  #stage h1{font-size:23px}
+  #maker{font-size:10px;letter-spacing:.9px}
+  .livery-head h2{font-size:13px}
+}
+@media(max-width:1000px){
+  nav button svg,header .actions svg{display:none}
+  .logo{font-size:14px}
+  #stage .rv-bar{top:calc(4% + 56px)}
+  #terminal{font-size:11px}
+  .heading{gap:5px}
+}
+@media(max-width:900px){
+  .actions{width:100%}
+  .actions button{flex:1}
+  #slots .slot{gap:8px}
+  header{gap:6px}
+}
+@media(max-width:620px){
+  #stage .stage-actions button{font-size:10px;padding:0 5px;letter-spacing:0}
+  #stage .rv-bar select{font-size:11px;padding:0 4px}
+  #stage h1{font-size:clamp(15px,4.25vw,22px);letter-spacing:.5px}
+  #stage .rv-bar{top:calc(4% + 48px)}
+  #maker{font-size:9px;letter-spacing:0}
+  .actions button,nav button{font-size:10px;padding:0 4px;letter-spacing:0}
+  nav{gap:5px}
+  .actions button.primary{font:700 10px "Kode Mono",monospace}
+  .logo{font-size:12px;letter-spacing:.35px}
+  #terminal{font-size:10px}
+  .display{gap:3px}
+  .display:before{width:6px;height:6px}
+  #slots .slot{gap:4px}
+  #slots .slot strong,#choices .option strong{font-size:12px}
+  .rack h2,.details h2,.performance h2,.livery-head h2{font-size:11px;letter-spacing:.4px}
+  small,.sub{font-size:9px;letter-spacing:0}
+  #views button{font-size:10px;padding:0 4px}
+  .tools button{padding:0 5px}
+  .stat{font-size:10px}
+  .livery-panel button{font-size:10px}
+}
+@media(max-width:370px){
+  #stage .stage-actions svg,.display:before{display:none}
+  #stage .stage-actions button{padding:0 4px}
+  .toolbar{left:2%;right:2%}
+  #slots .slot strong,#choices .option strong{font-size:11px}
+  .sub{font-size:8px}
+  .option img{width:32%}
+  #views button{font-size:9px}
+  .logo{font-size:11px}
+  #terminal{width:97px}
+}
+
+.livery-panel select{font:12px 'Kode Mono',monospace}
+.livery-panel .color-grid>*{min-width:0}
+.livery-head button{flex-shrink:0}
+@media(max-width:620px){
+  .livery-panel select{font-size:10px;padding:3px}
+  .livery-head{gap:8px}
+  #notice{bottom:auto;top:5px;white-space:nowrap;font-size:11px;padding:7px 10px}
+}
+
+.rack h2 small{white-space:nowrap;letter-spacing:0}
+@media(min-width:901px) and (max-width:1200px){
+  .rack h2{font-size:12px;letter-spacing:1px}
+  .rack h2 small{padding:4px}
+}
+
+#stage h1.long{font-size:clamp(16px,2.19vw,39px);letter-spacing:1px}
+@media(max-width:620px){#stage h1.long{font-size:clamp(12px,3.4vw,19px)}}
+
+/* Chassis tabs stay on a single row, including compact screens. */
+#family{height:100%;display:flex;align-items:stretch}
+#family button{transition:background .12s;-webkit-tap-highlight-color:transparent;display:flex;flex:1 0 auto;justify-content:center;align-items:center;padding:0 clamp(11px,1.16vw,24px);font:400 clamp(12px,.94vw,15px) 'Karnivore',monospace;letter-spacing:1px;border:0;border-bottom:3px solid transparent;color:var(--muted)}
+#family button:focus-visible{outline-offset:-4px}
+#family button:hover,#family button[aria-selected=true]{color:var(--accent);background:var(--faint)}
+#family button[aria-selected=true]{border-color:var(--accent)}
+#family button.pending{color:var(--text);border-bottom-color:var(--dim);cursor:progress}
+header{gap:clamp(12px,2vw,42px)}
+header nav{gap:clamp(10px,1.5vw,28px)}
+#library,.actions button{white-space:nowrap}
+@media(max-width:1380px){
+  header{gap:14px}
+  #family button{font-size:12px;padding:0 10px;letter-spacing:.45px}
+  header nav{gap:12px}
+  .logo{font-size:16px}
+  .actions button,#library{font-size:12px;padding:0 8px;letter-spacing:.4px}
+}
+@media(max-width:1190px){
+  header{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:52px 40px;height:92px;gap:0 16px;padding:0 14px}
+  header nav{display:contents}
+  #family{grid-row:2;grid-column:1/-1;border-top:1px solid var(--line)}
+  #family button{flex:1 1 25%;min-height:38px;padding:0}
+  .actions{width:auto;grid-column:3}
+  #library{justify-self:start;margin-left:0}
+  main{height:calc(100dvh - 92px)}
+}
+@media(max-width:900px){main{height:auto}}
+@media(max-width:720px){
+  header{grid-template-columns:1fr auto;grid-template-rows:40px 42px 40px;height:122px;padding:0 10px;gap:0}
+  #family{grid-row:3}
+  .actions{grid-column:1/-1;grid-row:2;gap:6px}
+  .actions button,#library{font:600 10px 'Kode Mono',monospace;letter-spacing:0;padding:0 4px;min-height:32px}
+  #family button{font:600 clamp(11px,3vw,13px) 'Kode Mono',monospace;letter-spacing:.45px}
+}

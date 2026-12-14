@@ -1,0 +1,384 @@
+{
+  "interface": "M1",
+  "schemaVersion": 5,
+  "classId": "scout",
+  "stats": [
+    "Speed",
+    "Agility",
+    "Armor",
+    "Lift"
+  ],
+  "slots": [
+    {
+      "id": "core",
+      "name": "Chassis",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "wisp",
+          "brand": "Arcus",
+          "name": "Wisp",
+          "stats": [
+            39,
+            44,
+            10,
+            18
+          ],
+          "description": "A light teardrop pod with a wraparound canopy and quick handling.",
+          "unityChassisId": 31,
+          "baseHealth": 63,
+          "weightBudget": 60,
+          "ability": "63 HP / 60 weight budget"
+        },
+        {
+          "id": "turnstile",
+          "brand": "Switchyard",
+          "name": "Turnstile",
+          "stats": [
+            31,
+            34,
+            24,
+            22
+          ],
+          "description": "A compact armoured cab trades some agility for protection.",
+          "unityChassisId": 11,
+          "baseHealth": 80,
+          "weightBudget": 66,
+          "ability": "80 HP / 66 weight budget"
+        }
+      ]
+    },
+    {
+      "id": "cab",
+      "name": "Cockpit",
+      "mount": [
+        -0.5,
+        0,
+        0
+      ],
+      "explode": [
+        -1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "wispcab",
+          "brand": "Arcus",
+          "name": "Panorama",
+          "stats": [
+            7,
+            7,
+            2,
+            3
+          ],
+          "description": "Arcus scout cockpit. Fits either scout chassis."
+        },
+        {
+          "id": "turnstilecab",
+          "brand": "Switchyard",
+          "name": "Brow",
+          "stats": [
+            2,
+            2,
+            12,
+            2
+          ],
+          "description": "Switchyard scout cockpit. Fits either scout chassis."
+        }
+      ]
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor block",
+      "mount": [
+        0,
+        0,
+        0.94
+      ],
+      "explode": [
+        0,
+        0,
+        1.26
+      ],
+      "parts": [
+        {
+          "id": "wisprotor",
+          "brand": "Arcus",
+          "name": "Compact coax",
+          "stats": [
+            8,
+            9,
+            1,
+            9
+          ],
+          "description": "Arcus scout rotor block. Fits either scout chassis."
+        },
+        {
+          "id": "turnstilerotor",
+          "brand": "Switchyard",
+          "name": "Tripod",
+          "stats": [
+            3,
+            2,
+            4,
+            17
+          ],
+          "description": "Switchyard scout rotor block. Fits either scout chassis."
+        }
+      ]
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "mount": [
+        1.78,
+        0,
+        0
+      ],
+      "explode": [
+        1.75,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "id": "wisptail",
+          "brand": "Arcus",
+          "name": "Fan fin",
+          "stats": [
+            5,
+            10,
+            3,
+            4
+          ],
+          "description": "Arcus scout tail. Fits either scout chassis."
+        },
+        {
+          "id": "turnstiletail",
+          "brand": "Switchyard",
+          "name": "Short duct",
+          "stats": [
+            8,
+            3,
+            6,
+            6
+          ],
+          "description": "Switchyard scout tail. Fits either scout chassis."
+        }
+      ]
+    },
+    {
+      "id": "wings",
+      "name": "Side wings",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.85,
+        -0.45
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "wispwings",
+          "brand": "Arcus",
+          "name": "Flick",
+          "stats": [
+            8,
+            6,
+            2,
+            4
+          ],
+          "description": "Arcus scout side wings. Fits either scout chassis."
+        },
+        {
+          "id": "turnstilewings",
+          "brand": "Switchyard",
+          "name": "Stub",
+          "stats": [
+            2,
+            2,
+            8,
+            10
+          ],
+          "description": "Switchyard scout side wings. Fits either scout chassis."
+        }
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "Boosters",
+      "mount": [
+        0,
+        0,
+        0
+      ],
+      "explode": [
+        0,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "wispboost",
+          "brand": "Arcus",
+          "name": "Sprint",
+          "stats": [
+            13,
+            5,
+            1,
+            4
+          ],
+          "description": "Arcus scout boosters. Fits either scout chassis."
+        },
+        {
+          "id": "turnstileboost",
+          "brand": "Switchyard",
+          "name": "Scoop",
+          "stats": [
+            7,
+            2,
+            7,
+            11
+          ],
+          "description": "Switchyard scout boosters. Fits either scout chassis."
+        }
+      ]
+    },
+    {
+      "id": "vent",
+      "name": "Exhausts",
+      "mount": [
+        1.25,
+        0,
+        0.513
+      ],
+      "explode": [
+        0.96,
+        1.12,
+        0.87
+      ],
+      "paired": true,
+      "parts": [
+        {
+          "id": "wispvent",
+          "brand": "Arcus",
+          "name": "Pinjet",
+          "stats": [
+            8,
+            3,
+            1,
+            4
+          ],
+          "description": "Arcus scout exhausts. Fits either scout chassis."
+        },
+        {
+          "id": "turnstilevent",
+          "brand": "Switchyard",
+          "name": "Grille",
+          "stats": [
+            3,
+            8,
+            4,
+            3
+          ],
+          "description": "Switchyard scout exhausts. Fits either scout chassis."
+        }
+      ]
+    },
+    {
+      "id": "gear",
+      "name": "Landing gear",
+      "mount": [
+        0,
+        0,
+        -0.4
+      ],
+      "explode": [
+        0,
+        0,
+        -1.05
+      ],
+      "parts": [
+        {
+          "id": "wispgear",
+          "brand": "Arcus",
+          "name": "Low skids",
+          "stats": [
+            4,
+            6,
+            1,
+            5
+          ],
+          "description": "Arcus scout landing gear. Fits either scout chassis.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "skids"
+        },
+        {
+          "id": "turnstilegear",
+          "brand": "Switchyard",
+          "name": "Trail wheels",
+          "stats": [
+            2,
+            1,
+            9,
+            3
+          ],
+          "description": "Switchyard scout landing gear. Fits either scout chassis.",
+          "parents": [
+            "cab",
+            "core"
+          ],
+          "type": "wheels"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wisp",
+      "group": "Factory",
+      "build": {
+        "core": "wisp",
+        "cab": "wispcab",
+        "rotor": "wisprotor",
+        "tail": "wisptail",
+        "wings": "wispwings",
+        "boost": "wispboost",
+        "vent": "wispvent",
+        "gear": "wispgear"
+      }
+    },
+    {
+      "name": "Turnstile",
+      "group": "Factory",
+      "build": {
+        "core": "turnstile",
+        "cab": "turnstilecab",
+        "rotor": "turnstilerotor",
+        "tail": "turnstiletail",
+        "wings": "turnstilewings",
+        "boost": "turnstileboost",
+        "vent": "turnstilevent",
+        "gear": "turnstilegear"
+      }
+    }
+  ]
+}
