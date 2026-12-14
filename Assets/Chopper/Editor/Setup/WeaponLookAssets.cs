@@ -66,6 +66,19 @@ namespace Chopper.Editor.Setup
                 Projectile = SciFi + "Missiles/Rockets/OrangeRocketMissile.prefab",
                 Flash = SciFi + "MuzzleFlash/Rocket/RocketMuzzleFlashOrange.prefab",
             };
+            // Pilot-steered rockets: purple, so the shooter finds its own in the air. Smart rockets: yellow, like the rocket pods.
+            yield return new GunFamily
+            {
+                Name = "Guided Rockets", Modules = new[] { "Pylon_GuidedRockets" },
+                Projectile = SciFi + "Missiles/Rockets/PurpleRocketMissile.prefab",
+                Flash = SciFi + "MuzzleFlash/Rocket/RocketMuzzleFlashPurple.prefab",
+            };
+            yield return new GunFamily
+            {
+                Name = "Smart Rockets", Modules = new[] { "Pylon_SmartRockets" },
+                Projectile = SciFi + "Missiles/Rockets/YellowRocketMissile.prefab",
+                Flash = SciFi + "MuzzleFlash/Rocket/RocketMuzzleFlashYellow.prefab",
+            };
             // Green carrier with a heavier launch; at the split a yellow fireball pops and yellow bomblets spread.
             yield return new GunFamily
             {

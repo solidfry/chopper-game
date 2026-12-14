@@ -66,7 +66,8 @@ namespace Chopper.Editor.Setup
             (new ushort[]
             {
                 111, GuidedWeaponAssets.SwarmPodId, WeaponRosterAssets.LightRocketsId, WeaponRosterAssets.SalvoPodId,
-                WeaponRosterAssets.FlakRocketsId, WeaponRosterAssets.RocketPodMk2Id, 114,
+                WeaponRosterAssets.FlakRocketsId, WeaponRosterAssets.RocketPodMk2Id, GuidedWeaponAssets.GuidedRocketsId,
+                GuidedWeaponAssets.SmartRocketsId, 114,
             }, "SM_Veh_Heli_Attach_Rocket_Pod_02"),
             // Heavy rockets and bombs (113) hang like missiles until they have their own art.
             (new ushort[]

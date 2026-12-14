@@ -87,7 +87,7 @@ namespace Chopper.Simulation.Combat
                 var jammed = _abilities.TryGetComponent(self, out var ability) && ability.Jammed;
                 // In deep fog the seeker sees nothing: no lock on anything (owner, 6 Dec 2026).
                 if (_cover.TryGetComponent(self, out var selfCover) && selfCover.Hidden) jammed = true;
-                if (jammed || selected >= weapons.Length || weapons[selected].Seeker == SeekerType.None)
+                if (jammed || selected >= weapons.Length || !Seeker.Locks(weapons[selected].Seeker))
                 {
                     lockState = default;
                     continue;

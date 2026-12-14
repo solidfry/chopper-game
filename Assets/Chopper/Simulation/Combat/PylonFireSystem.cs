@@ -321,6 +321,7 @@ namespace Chopper.Simulation.Combat
                 Shooter = shooter,
                 Attacker = attacker,
                 ProximityFuse = weapon.ProximityFuse,
+                FreeFuse = weapon.RequiresLock ? TargetClass.None : weapon.Targets,
                 DirectDamage = weapon.DirectDamage,
                 SplashDamage = weapon.SplashDamage,
                 SplashRadius = weapon.SplashRadius,

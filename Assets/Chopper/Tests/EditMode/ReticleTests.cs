@@ -10,6 +10,7 @@ namespace Chopper.Tests
         public void EachWeaponType_HasItsOwnReticle()
         {
             Assert.AreEqual(ReticleKind.Missile, Reticles.Of(new PylonWeapon { Behaviour = PylonBehaviour.Guided, RequiresLock = true }));
+            Assert.AreEqual(ReticleKind.Rocket, Reticles.Of(new PylonWeapon { Behaviour = PylonBehaviour.Guided, Seeker = SeekerType.Aim }));
             Assert.AreEqual(ReticleKind.Drone, Reticles.Of(new PylonWeapon { Behaviour = PylonBehaviour.Drone }));
             Assert.AreEqual(ReticleKind.Rocket, Reticles.Of(new PylonWeapon { Behaviour = PylonBehaviour.Rocket }));
             Assert.AreEqual(ReticleKind.Bomb, Reticles.Of(new PylonWeapon { Behaviour = PylonBehaviour.Rocket, Gravity = 9.81f }));

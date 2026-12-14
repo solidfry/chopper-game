@@ -27,6 +27,8 @@ namespace Chopper.Presentation.Hud
     {
         public static ReticleKind Of(in PylonWeapon weapon) => weapon.Behaviour switch
         {
+            // Aim-guided: no lock, the nose is the aim point.
+            PylonBehaviour.Guided when weapon.Seeker == SeekerType.Aim => ReticleKind.Rocket,
             PylonBehaviour.Guided => ReticleKind.Missile,
             PylonBehaviour.Drone => ReticleKind.Drone,
             _ when weapon.Drag > 0f => ReticleKind.Mine,

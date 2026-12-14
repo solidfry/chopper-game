@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c2e13c94a83aae4bb1615643e3f888c, type: 3}
+  m_Name: Weapon_GuidedRockets
+  m_EditorClassIdentifier: Chopper.Simulation::Chopper.Simulation.Definitions.GuidedMissileDefinition
+  muzzleOffset: {x: 1.4, y: -0.8, z: 1.5}
+  fireInterval: 1.4
+  speed: 130
+  lifetime: 5
+  armTime: 0.3
+  missilePrefab: {fileID: 9053487813689996900, guid: f397188c652e20c448cd6cde57fd90ce, type: 3}
+  magazineSize: 4
+  reloadSeconds: 12
+  seeker: 2
+  targets: 1
+  lockConeDegrees: 10
+  lockRange: 700
+  lockTime: 1
+  lockGraceSeconds: 1.5
+  requiresLock: 0
+  turnRate: 70
+  navigationGain: 0
+  proximityFuse: 3
+  launchKickDegrees: 0
+  launchSpeedShare: 0.6
+  boostSeconds: 0.5
+  weaveDegrees: 0
+  weaveHz: 0.8
+  directDamage: 40
+  splashDamage: 30
+  splashRadius: 6
+  salvoCount: 1
+  salvoInterval: 0.06
+  salvoSpreadDegrees: 0
+  flareResistance: 0
+  submunitions: 0
+  splitDistance: 60
+  splitTime: 1.8
+  submunitionSpeed: 90
+  spreadDegrees: 14
+  submunitionLifetime: 2.5
+  submunitionDirectDamage: 20
+  submunitionSplashDamage: 18
+  submunitionSplashRadius: 6

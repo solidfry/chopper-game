@@ -53,7 +53,8 @@ namespace Chopper.Presentation.Hangar
         public static string Missile(GuidedMissileDefinition missile)
         {
             var text = new StringBuilder();
-            text.Append($"{missile.DirectDamage + missile.SplashDamage:0} DMG").Append(Gap).Append($"LOCK {missile.LockRange:0} M");
+            text.Append($"{missile.DirectDamage + missile.SplashDamage:0} DMG").Append(Gap)
+                .Append(Seeker.Locks(missile.Seeker) ? $"LOCK {missile.LockRange:0} M" : "HOLD TO STEER");
             if (missile.MagazineSize > 0) text.Append(Gap).Append(missile.SalvoCount > 1 ? $"{missile.MagazineSize} x {missile.SalvoCount}" : $"{missile.MagazineSize} RDS");
             return text.ToString();
         }

@@ -24,6 +24,8 @@ namespace Chopper.Simulation.Combat
         /// <summary>Server only (not sent): the shooter at launch, for kill credit if its chopper is gone at impact.</summary>
         public AttackerSnapshot Attacker;
         public float ProximityFuse;
+        /// <summary>Server: with no target, the fuse goes off near these (weapons that fire without a lock). None = contact only.</summary>
+        public TargetClass FreeFuse;
         public float DirectDamage;
         public float SplashDamage;
         public float SplashRadius;
@@ -59,6 +61,21 @@ namespace Chopper.Simulation.Combat
     /// <summary>Steering maths shared by the missile system and tests.</summary>
     public static class Guidance
     {
+        /// <summary>How far ahead of the missile the aim point sits, in seconds of flight. Shorter = it snaps to the line and swings past it.</summary>
+        private const float AimLeadSeconds = 0.4f;
+
+        /// <summary>
+        /// Where an aim-guided missile steers: a point on the shooter's nose line, a little ahead of the missile. So it
+        /// joins the line and then flies along it, at any range. The line moves with the shooter: its sideways speed goes into
+        /// the point, or a drifting shooter's missile stays beside the line (measured: 11 m at 30 m/s).
+        /// </summary>
+        public static float3 AimLinePoint(float3 origin, float3 forward, float3 shooterVelocity, float3 missile, float speed)
+        {
+            var along = math.max(0f, math.dot(missile - origin, forward));
+            var drift = shooterVelocity - forward * math.dot(shooterVelocity, forward);
+            return origin + forward * (along + speed * AimLeadSeconds) + drift * AimLeadSeconds;
+        }
+
         /// <summary>
         /// Lead pursuit: aim at where the target will be when the missile arrives (scaled by the navigation gain; 3 =
         /// full lead), then turn the velocity towards it by at most <paramref name="turnRate"/> × dt. Speed is kept.

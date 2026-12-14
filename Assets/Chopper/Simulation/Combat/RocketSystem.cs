@@ -80,7 +80,8 @@ namespace Chopper.Simulation.Combat
                     continue;
                 }
 
-                if (rocket.ProximityFuse > 0f && TryFuse(fuseTargets, rocket, end, out var burst, out var fused))
+                if (rocket.ProximityFuse > 0f &&
+                    FuseTarget.TryFuse(fuseTargets, rocket.Shooter, rocket.FuseTargets, rocket.Position, end, rocket.ProximityFuse, out var burst, out var fused))
                 {
                     // The target that set off the fuse is inside the fuse range: it takes the full splash, no falloff.
                     // Without this a fused burst did less damage than the contact hit it replaced (bot test 19 Nov:
@@ -174,23 +175,25 @@ namespace Chopper.Simulation.Combat
                 }
             return false;
         }
+    }
 
-        private struct FuseTarget
-        {
-            public Entity Entity;
-            public float3 Position;
-            public TargetClass Class;
-        }
+    /// <summary>A live target that a proximity fuse can react to, at this tick's position (rockets and unlocked missiles).</summary>
+    internal struct FuseTarget
+    {
+        public Entity Entity;
+        public float3 Position;
+        public TargetClass Class;
 
-        private static bool TryFuse(in NativeList<FuseTarget> targets, in Rocket rocket, float3 end, out float3 burst, out FuseTarget fused)
+        public static bool TryFuse(in NativeList<FuseTarget> targets, Entity shooter, TargetClass classes, float3 start, float3 end, float fuse,
+            out float3 burst, out FuseTarget fused)
         {
             burst = end;
             fused = default;
             for (var i = 0; i < targets.Length; i++)
             {
                 var target = targets[i];
-                if (target.Entity == rocket.Shooter || (target.Class & rocket.FuseTargets) == 0) continue;
-                if (!RocketFlight.FuseHit(rocket.Position, end, target.Position, rocket.ProximityFuse, out burst)) continue;
+                if (target.Entity == shooter || (target.Class & classes) == 0) continue;
+                if (!RocketFlight.FuseHit(start, end, target.Position, fuse, out burst)) continue;
                 fused = target;
                 return true;
             }

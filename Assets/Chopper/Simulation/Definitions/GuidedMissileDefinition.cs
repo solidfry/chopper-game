@@ -123,6 +123,7 @@ namespace Chopper.Simulation.Definitions
             else if (missilePrefab.GetComponent<GuidedMissileAuthoring>() == null)
                 problems.Add($"{name}: missile prefab has no GuidedMissileAuthoring.");
             if (seeker != SeekerType.None && targets == TargetClass.None) problems.Add($"{name}: seeker has no target classes.");
+            if (seeker == SeekerType.Aim && requiresLock) problems.Add($"{name}: an aim-guided missile never locks; turn off 'requires lock' or it cannot fire.");
             if (speed <= 0f || lifetime <= 0f || fireInterval <= 0f) problems.Add($"{name}: speed, lifetime and fire interval must be above 0.");
             if (magazineSize > 0 && reloadSeconds <= fireInterval)
                 problems.Add($"{name}: reload must be longer than the fire interval, or the magazine never empties.");
@@ -154,6 +155,18 @@ namespace Chopper.Simulation.Definitions
             splashRadius = radius;
             fireInterval = interval;
             lifetime = life;
+        }
+
+        /// <summary>Editor only: used by the setup tool.</summary>
+        public void SetSeeker(SeekerType type) => seeker = type;
+
+        /// <summary>Editor only: used by the setup tool. A rocket-like flight: no kick to the side, no corkscrew.</summary>
+        public void SetStraightLaunch(float speedShare, float boost)
+        {
+            launchKickDegrees = 0f;
+            launchSpeedShare = speedShare;
+            boostSeconds = boost;
+            weaveDegrees = 0f;
         }
 
         /// <summary>Editor only: used by the setup tool.</summary>

@@ -104,5 +104,45 @@ namespace Chopper.Tests
         {
             Assert.That(Guidance.InterceptTime(new float3(0, 0, 100), new float3(0, 0, 80), 50f, out _), Is.False);
         }
+
+        [TestCase(0f, 0f)]
+        [TestCase(20f, 0f)]
+        [TestCase(0f, 30f)]
+        [TestCase(20f, -30f)]
+        public void AimLine_MissileJoinsTheNoseLineAndStaysOnIt(float turnDegrees, float driftSpeed)
+        {
+            // Fired beside the hull, then the pilot turns the nose: 3 s later it flies on the new line.
+            const float tick = 1f / 60f;
+            var position = new float3(1.4f, -0.8f, 1.5f);
+            var velocity = new float3(0f, 0f, 130f);
+            var forward = math.mul(quaternion.RotateY(math.radians(turnDegrees)), math.forward());
+            var drift = new float3(0f, driftSpeed, 0f);
+            var shooter = float3.zero;
+            for (var i = 0; i < 180; i++)
+            {
+                shooter += drift * tick;
+                var aim = Guidance.AimLinePoint(shooter, forward, drift, position, 130f);
+                velocity = Guidance.Steer(position, velocity, aim, float3.zero, 130f, math.radians(70f), 0f, tick);
+                position += velocity * tick;
+            }
+            var off = position - shooter - forward * math.dot(position - shooter, forward);
+            Assert.That(math.length(off), Is.LessThan(2f), "off the nose line");
+            Assert.That(math.dot(position, forward), Is.GreaterThan(350f), "did not fly on");
+        }
+
+        [Test]
+        public void AimLine_BehindTheShooter_StillPointsForward()
+        {
+            var aim = Guidance.AimLinePoint(float3.zero, math.forward(), float3.zero, new float3(0f, 0f, -50f), 100f);
+            Assert.That(aim.z, Is.GreaterThan(0f));
+        }
+
+        [Test]
+        public void OnlyTheHeatSeekerLocks()
+        {
+            Assert.That(Seeker.Locks(SeekerType.Heat), Is.True);
+            Assert.That(Seeker.Locks(SeekerType.Aim), Is.False);
+            Assert.That(Seeker.Locks(SeekerType.None), Is.False);
+        }
     }
 }

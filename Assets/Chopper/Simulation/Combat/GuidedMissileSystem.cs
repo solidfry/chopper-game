@@ -29,6 +29,9 @@ namespace Chopper.Simulation.Combat
         private ComponentLookup<CountermeasureState> _countermeasures;
         private BufferLookup<DamageEvent> _damage;
         private ComponentLookup<GhostOwner> _owners;
+        private ComponentLookup<LocalTransform> _transforms;
+        private ComponentLookup<Flight.ChopperInput> _inputs;
+        private ComponentLookup<Health> _health;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -39,6 +42,9 @@ namespace Chopper.Simulation.Combat
             _countermeasures = state.GetComponentLookup<CountermeasureState>(isReadOnly: true);
             _damage = state.GetBufferLookup<DamageEvent>();
             _owners = state.GetComponentLookup<GhostOwner>(isReadOnly: true);
+            _transforms = state.GetComponentLookup<LocalTransform>(isReadOnly: true);
+            _inputs = state.GetComponentLookup<Flight.ChopperInput>(isReadOnly: true);
+            _health = state.GetComponentLookup<Health>(isReadOnly: true);
         }
 
         [BurstCompile]
@@ -52,9 +58,21 @@ namespace Chopper.Simulation.Combat
             _countermeasures.Update(ref state);
             _damage.Update(ref state);
             _owners.Update(ref state);
+            _transforms.Update(ref state);
+            _inputs.Update(ref state);
+            _health.Update(ref state);
             var ecb = new EntityCommandBuffer(Allocator.Temp);
             var now = SystemAPI.Time.ElapsedTime;
             var hasLog = SystemAPI.TryGetSingletonBuffer<MatchLogEntry>(out var log) && isServer;
+
+            // Server: what a missile without a target can burst near (GuidedMissile.FreeFuse).
+            var fuseTargets = new NativeList<FuseTarget>(16, Allocator.Temp);
+            if (isServer)
+                foreach (var (targetable, health, targetTransform, target) in SystemAPI
+                             .Query<RefRO<Targetable>, RefRO<Health>, RefRO<LocalTransform>>()
+                             .WithEntityAccess())
+                    if (!health.ValueRO.IsDead)
+                        fuseTargets.Add(new FuseTarget { Entity = target, Position = targetTransform.ValueRO.Position, Class = targetable.ValueRO.Class });
 
             foreach (var (missileRef, transform, entity) in SystemAPI.Query<RefRW<GuidedMissile>, RefRW<LocalTransform>>()
                          .WithAll<Simulate>()
@@ -138,6 +156,13 @@ namespace Chopper.Simulation.Combat
                     missile.Velocity = Guidance.Steer(start, missile.Velocity, aimPoint, aimVelocity,
                         missile.Speed, missile.TurnRate, missile.NavigationGain, deltaTime);
                 }
+                else if (missile.Seeker == SeekerType.Aim && missile.ArmRemaining <= 0f && Guided(missile.Shooter, out var shooterPose))
+                {
+                    // The shooter's predicted pose and input of this tick, so server and owner steer the same way.
+                    var shooterVelocity = _velocities.TryGetComponent(missile.Shooter, out var moving) ? moving.Linear : float3.zero;
+                    var line = Guidance.AimLinePoint(shooterPose.Position, math.mul(shooterPose.Rotation, math.forward()), shooterVelocity, start, missile.Speed);
+                    missile.Velocity = Guidance.Steer(start, missile.Velocity, line, float3.zero, missile.Speed, missile.TurnRate, 0f, deltaTime);
+                }
 
                 var end = start + missile.Velocity * deltaTime;
                 pose.Position = end;
@@ -152,6 +177,7 @@ namespace Chopper.Simulation.Combat
                 // Where the direct hit lands on the target, and the direction out of its hull there.
                 var directPoint = end;
                 var directNormal = -math.normalizesafe(missile.Velocity, math.forward());
+                var logTarget = missile.Target;
                 var impact = Explosions.TryRaycast(world, missile.Shooter, start, end, out var hit);
                 if (!impact && missile.Cluster.IsCluster)
                 {
@@ -187,6 +213,17 @@ namespace Chopper.Simulation.Combat
                     directNormal = Explosions.SafeNormal(toBlast, directNormal);
                     directPoint = targetPose.Position + directNormal * math.min(math.length(toBlast), 1.5f);
                 }
+                else if (!hasTarget && missile.FreeFuse != TargetClass.None &&
+                         FuseTarget.TryFuse(fuseTargets, missile.Shooter, missile.FreeFuse, start, end, missile.ProximityFuse, out var burst, out var fused))
+                {
+                    detonate = true;
+                    detonateAt = burst;
+                    directTarget = fused.Entity;
+                    logTarget = fused.Entity;
+                    var toBurst = burst - fused.Position;
+                    directNormal = Explosions.SafeNormal(toBurst, directNormal);
+                    directPoint = fused.Position + directNormal * math.min(math.length(toBurst), 1.5f);
+                }
                 else if (missile.Remaining <= 0f)
                 {
                     detonate = true;
@@ -214,7 +251,7 @@ namespace Chopper.Simulation.Combat
                         Time = now,
                         Actor = _owners.TryGetComponent(entity, out var endOwner) ? endOwner.NetworkId : 0,
                         // A decoyed missile was already counted as evaded (MissileDecoyed): target 0, so no second award.
-                        Target = !missile.Decoyed && _owners.TryGetComponent(missile.Target, out var endTarget) ? endTarget.NetworkId : 0,
+                        Target = !missile.Decoyed && _owners.TryGetComponent(logTarget, out var endTarget) ? endTarget.NetworkId : 0,
                         Weapon = missile.Weapon,
                         ActorPosition = detonateAt,
                         TargetPosition = hasTarget ? targetPose.Position : detonateAt,
@@ -228,6 +265,16 @@ namespace Chopper.Simulation.Combat
                 ecb.DestroyEntity(entity);
             }
             ecb.Playback(state.EntityManager);
+            fuseTargets.Dispose();
+        }
+
+        /// <summary>True while the shooter lives and holds the pylon trigger: its aim-guided missiles follow its nose.</summary>
+        private bool Guided(Entity shooter, out LocalTransform pose)
+        {
+            pose = default;
+            if (!_inputs.TryGetComponent(shooter, out var input) || !input.FireSecondary) return false;
+            if (_health.TryGetComponent(shooter, out var health) && health.IsDead) return false;
+            return _transforms.TryGetComponent(shooter, out pose);
         }
 
         /// <summary>Server: the submunitions (straight rockets, flown and damaged by <see cref="RocketSystem"/>) and one RPC for clients.</summary>

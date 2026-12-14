@@ -21,6 +21,9 @@ namespace Chopper.Simulation.Combat
         None = 0,
         /// <summary>Locks the hottest target in the cone; fooled by flares.</summary>
         Heat = 1,
+        /// <summary>No lock: the missile follows the shooter's nose while the pylon trigger is held, and flies straight
+        /// when it is let go (<see cref="Guidance.AimLinePoint"/>).</summary>
+        Aim = 2,
     }
 
     /// <summary>Anything a seeker can lock: choppers (air), ground targets, later turrets, bases and the nuke.</summary>
@@ -63,6 +66,9 @@ namespace Chopper.Simulation.Combat
     /// <summary>Seeker maths shared by the lock system and tests. Pure functions, Burst friendly.</summary>
     public static class Seeker
     {
+        /// <summary>True for seekers that lock a target (not <see cref="SeekerType.Aim"/>, which the pilot steers).</summary>
+        public static bool Locks(SeekerType type) => type == SeekerType.Heat;
+
         /// <summary>Heat per m/s of speed (fast choppers glow brighter to a seeker).</summary>
         public const float HeatPerSpeed = 0.01f;
         /// <summary>Extra heat right after a dash (engine at full power).</summary>

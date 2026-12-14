@@ -377,7 +377,7 @@ namespace Chopper.Simulation.Bots
                 {
                     var pylon = pylons[i];
                     var pylonState = pylonStates[i];
-                    var airSeeker = pylon.Behaviour == PylonBehaviour.Guided && pylon.Seeker != SeekerType.None &&
+                    var airSeeker = pylon.Behaviour == PylonBehaviour.Guided && Seeker.Locks(pylon.Seeker) &&
                                     (pylon.Targets & TargetClass.Air) != 0;
                     if (airSeeker) s.SeekerRoundsUsed += pylonState.RoundsUsed;
                     var empty = pylon.MagazineSize > 0 && pylonState.RoundsUsed >= pylon.MagazineSize;

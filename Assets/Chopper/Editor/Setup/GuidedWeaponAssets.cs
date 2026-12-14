@@ -22,6 +22,8 @@ namespace Chopper.Editor.Setup
         public const ushort GroundSeekerId = 115;
         public const ushort ClusterMissilesId = 116;
         public const ushort SwarmPodId = 117;
+        public const ushort GuidedRocketsId = 126;
+        public const ushort SmartRocketsId = 127;
         private const ushort FlaresId = 131;
         private const ushort SmokeId = 132;
 
@@ -65,6 +67,25 @@ namespace Chopper.Editor.Setup
                 d.SetMagazine(size: 2, reload: 18f);
                 d.SetMuzzleOffset(new Vector3(1.4f, -0.8f, 1.5f));
             });
+            var guided = Definition<GuidedMissileDefinition>("Weapon_GuidedRockets", d =>
+            {
+                // The pilot steers it: it follows the nose while the trigger is held. No lock, so no warning and no flares.
+                d.Initialise(prefab, TargetClass.Air, needsLock: false, cone: 10f, range: 700f, lockSeconds: 1f, missileSpeed: 130f,
+                    turnDegreesPerSecond: 70f, gain: 0f, fuse: 3f, direct: 40f, splash: 30f, radius: 6f, interval: 1.4f, life: 5f);
+                d.SetSeeker(SeekerType.Aim);
+                d.SetStraightLaunch(speedShare: 0.6f, boost: 0.5f);
+                d.SetMagazine(size: 4, reload: 12f);
+                d.SetMuzzleOffset(new Vector3(1.4f, -0.8f, 1.5f));
+            });
+            var smart = Definition<GuidedMissileDefinition>("Weapon_SmartRockets", d =>
+            {
+                // Rockets that forgive a small aim error: a quick lock helps them round, but they turn too slowly to chase.
+                d.Initialise(prefab, TargetClass.Air, needsLock: false, cone: 12f, range: 450f, lockSeconds: 0.5f, missileSpeed: 170f,
+                    turnDegreesPerSecond: 25f, gain: 3f, fuse: 4f, direct: 16f, splash: 18f, radius: 5f, interval: 0.5f, life: 3f);
+                d.SetStraightLaunch(speedShare: 0.8f, boost: 0.3f);
+                d.SetMagazine(size: 8, reload: 12f);
+                d.SetMuzzleOffset(new Vector3(1.4f, -0.8f, 1.5f));
+            });
             var flares = Definition<CountermeasureDefinition>("Ability_Flares", _ => { });
 
             // Smoke hides for longer than flares burn, but only inside the cloud, and it blinds its owner's seekers too.
@@ -80,6 +101,10 @@ namespace Chopper.Editor.Setup
                 "Pylon_ClusterMissiles", weight: 18f, unlockLevel: 8, cluster);
             EnsureModule(catalog, SwarmPodId, "Swarm Pod", "Ten micro-missiles per lock. Some ignore flares.",
                 "Pylon_SwarmPod", weight: 15f, unlockLevel: 10, swarm);
+            EnsureModule(catalog, GuidedRocketsId, "Guided Rockets", "Hold fire to steer them with your nose. No lock, no warning.",
+                "Pylon_GuidedRockets", weight: 15f, unlockLevel: 9, guided);
+            EnsureModule(catalog, SmartRocketsId, "Smart Rockets", "Fast rockets that bend a little to a locked target.",
+                "Pylon_SmartRockets", weight: 13f, unlockLevel: 7, smart);
             AssetDatabase.SaveAssets();
         }
 
