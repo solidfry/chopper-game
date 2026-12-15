@@ -21,6 +21,7 @@ namespace Chopper.Presentation.Hangar
             if (module.Weapon is RocketWeaponDefinition rocket) return Rocket(rocket);
             if (module.Weapon is GuidedMissileDefinition missile) return Missile(missile);
             if (module.Weapon is RepairDroneDefinition drone) return Drone(drone);
+            if (module.Weapon is TurretWeaponDefinition turret) return Turret(turret);
             if (module.Ability is OpticsDefinition optics) return Optics(optics);
             return "";
         }
@@ -34,6 +35,9 @@ namespace Chopper.Presentation.Hangar
             if (gun.MaxZoom > 1f) text.Append(Gap).Append($"ZOOM TO {gun.MaxZoom:0.#}x");
             return text.ToString();
         }
+
+        public static string Turret(TurretWeaponDefinition turret) =>
+            $"{turret.DamagePerSecond:0} DPS{Gap}{turret.Range:0} M{Gap}TURNS {turret.TurnRate:0} DEG/S{Gap}AUTOMATIC";
 
         public static string Rocket(RocketWeaponDefinition rocket)
         {

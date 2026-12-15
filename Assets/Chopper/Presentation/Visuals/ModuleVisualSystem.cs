@@ -33,7 +33,7 @@ namespace Chopper.Presentation.Visuals
             /// <summary>Spin clock (seconds at base rotor speed): runs faster with more collective.</summary>
             public float SpinTime;
             /// <summary>Spin in radians per second on the visual's local axes (zero for most modules).</summary>
-            public readonly List<(GameObject Visual, float3 Position, quaternion Rotation, float3 Spin)> Parts = new();
+            public readonly List<(GameObject Visual, float3 Position, quaternion Rotation, float3 Spin, bool Turret)> Parts = new();
 
             public IEnumerable<GameObject> Visuals
             {
@@ -43,6 +43,8 @@ namespace Chopper.Presentation.Visuals
 
         /// <summary>Rotor speed change at full collective: +25 % climbing, -25 % sinking.</summary>
         private const float RotorThrottleRange = 0.25f;
+        /// <summary>A turret model is one piece with its mount ring: more tilt lifts the ring off the hull.</summary>
+        private static readonly float TurretTilt = math.radians(15f);
 
         /// <summary>The module visuals fitted to <paramref name="chopper"/> (the optics' marks turn them blue with the hull).</summary>
         public void VisualsOf(Entity chopper, List<GameObject> into)
@@ -111,12 +113,19 @@ namespace Chopper.Presentation.Visuals
                 var world = pose.ValueRO.Value;
                 var hidden = hideLocal && SystemAPI.HasComponent<GhostOwnerIsLocal>(entity) &&
                              SystemAPI.IsComponentEnabled<GhostOwnerIsLocal>(entity);
-                foreach (var (visual, position, rotation, spin) in fitted.Parts)
+                // An automatic turret turns its model to the replicated aim.
+                var turretAim = float3.zero;
+                if (SystemAPI.HasComponent<ChopperTurret>(entity) && SystemAPI.HasComponent<ChopperTurretState>(entity) &&
+                    SystemAPI.GetComponent<ChopperTurret>(entity).Gun.FireInterval > 0f)
+                    turretAim = SystemAPI.GetComponent<ChopperTurretState>(entity).Aim;
+                foreach (var (visual, position, rotation, spin, isTurret) in fitted.Parts)
                 {
                     if (visual == null) continue;
                     if (visual.activeSelf == hidden) visual.SetActive(!hidden);
                     if (hidden) continue;
                     var turned = math.all(spin == float3.zero) ? rotation : math.mul(rotation, quaternion.EulerXYZ(spin * fitted.SpinTime));
+                    if (isTurret && math.any(turretAim != float3.zero))
+                        turned = math.mul(rotation, ChopperTurretRules.ModelTurn(math.mul(math.inverse(rotation), turretAim), TurretTilt));
                     visual.transform.SetPositionAndRotation(math.transform(world, position), math.mul(pose.ValueRO.Rotation, turned));
                 }
                 // A falling wreck: the break-up flies this art off when it blows up.
@@ -170,7 +179,7 @@ namespace Chopper.Presentation.Visuals
             // Pooled visuals are reused: always set the scale (socket scale on top of the prefab's own).
             if (visual != null) visual.transform.localScale = module.Visual.transform.localScale * (socket.Scale > 0f ? socket.Scale : 1f);
             var spin = math.radians((float3)module.VisualSpin) * (socket.Index % 2 == 0 ? 1f : -1f);
-            fitted.Parts.Add((visual, socket.LocalPosition, socket.LocalRotation, spin));
+            fitted.Parts.Add((visual, socket.LocalPosition, socket.LocalRotation, spin, module.Slot == SlotType.Turret));
         }
 
         /// <summary>The runtime skin shader's row on every renderer of a module visual (other shaders ignore it).</summary>
@@ -207,7 +216,7 @@ namespace Chopper.Presentation.Visuals
 
         private static void Release(EffectPool pool, Fitted fitted)
         {
-            foreach (var (visual, _, _, _) in fitted.Parts) pool.Release(visual);
+            foreach (var (visual, _, _, _, _) in fitted.Parts) pool.Release(visual);
             fitted.Parts.Clear();
         }
 

@@ -99,6 +99,8 @@ namespace Chopper.Simulation.Flight
                 // runtime. A missing gun or flares is just a zero config.
                 AddComponent(entity, built.Gun);
                 AddComponent<HitscanWeaponState>(entity);
+                AddComponent(entity, built.Turret);
+                AddComponent<ChopperTurretState>(entity);
                 AddComponent(entity, built.Countermeasure);
                 AddComponent<CountermeasureState>(entity);
                 AddComponent(entity, built.Optics);

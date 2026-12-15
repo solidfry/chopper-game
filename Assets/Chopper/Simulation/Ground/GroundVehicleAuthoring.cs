@@ -14,12 +14,12 @@ namespace Chopper.Simulation.Ground
     public sealed class GroundVehicleAuthoring : MonoBehaviour
     {
         [Header("Drive")]
-        [SerializeField, Tooltip("Metres per second.")] private float maxSpeed = 9f;
-        [SerializeField, Tooltip("Metres per second, per second.")] private float acceleration = 4f;
-        [SerializeField, Tooltip("Metres per second, per second.")] private float braking = 8f;
-        [SerializeField, Tooltip("Degrees per second.")] private float turnRate = 50f;
+        [SerializeField, Tooltip("Metres per second.")] private float maxSpeed = 8f;
+        [SerializeField, Tooltip("Metres per second, per second.")] private float acceleration = 2.5f;
+        [SerializeField, Tooltip("Metres per second, per second.")] private float braking = 6f;
+        [SerializeField, Tooltip("Degrees per second.")] private float turnRate = 40f;
         [SerializeField, Range(0f, 1f), Tooltip("Share of the speed while it shoots at a target.")] private float fightSpeed = 0.4f;
-        [SerializeField, Tooltip("Half the track (x) and half the wheel base (y), metres.")] private Vector2 halfFootprint = new(1.3f, 2.2f);
+        [SerializeField, Tooltip("Half the track (x) and half the wheel base (y), metres.")] private Vector2 halfFootprint = new(1.4f, 2.8f);
 
         [Header("Patrol")]
         [SerializeField, Tooltip("Metres outside the base zone.")] private float ringMargin = 30f;

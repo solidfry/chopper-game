@@ -583,61 +583,84 @@ def turret_guns():
     return Part("Prop_Turret_Guns", "module", b, slot="Prop")
 
 
-# The mobile AA truck: a six-wheel armoured hull that carries the pad turret's head and guns. Origin on the ground in the
-# middle of the wheel base, nose +z. The head stands on the rear deck (GroundVehicleAssets in Unity uses the same numbers).
-AA_YAW_HEIGHT = 1.72
-AA_YAW_Z = -0.85
-AA_WHEELS_Z = (2.05, -0.75, -2.2)
-AA_WHEEL_RADIUS = 0.58
+# The mobile AA truck: a heavy eight-wheel armoured hull that carries the pad turret's head and guns (owner, 15 Dec 2026:
+# "heavier"). Origin on the ground in the middle of the wheel base, nose +z. The head stands on the rear deck
+# (GroundVehicleAssets in Unity uses the same numbers).
+AA_YAW_HEIGHT = 2.36
+AA_YAW_Z = -1.0
+AA_WHEELS_Z = (2.65, 1.05, -1.2, -2.8)
+AA_WHEEL_RADIUS = 0.74
 
 
 def aa_hull():
     b = Builder()
     h, l, d = C("hull"), C("hull_light"), C("hull_dark")
     g, s, r = C("gunmetal"), C("steel"), C("rubber")
-    # The tub: a boat-shaped belly, then the upper hull, wider, with a wedge nose and a sloped tail.
-    b.fin([(-2.95, 0.95), (-2.6, 0.55), (2.45, 0.55), (3.15, 0.95), (3.15, 1.1), (-2.95, 1.1)], 0, 1.7, d)
-    b.fin([(-3.1, 1.0), (3.3, 1.0), (3.35, 1.16), (2.35, 1.5), (-2.95, 1.5), (-3.2, 1.3)], 0, 2.36, h)
-    # The cab: low and armoured, forward of the gun, with slit windows that glow.
-    b.fin([(0.75, 1.46), (2.3, 1.46), (1.75, 2.12), (0.95, 2.12)], 0, 1.9, h)
-    b.fin([(0.95, 2.1), (1.72, 2.1), (1.64, 2.19), (1.03, 2.19)], 0, 1.5, d)
-    b.box((0, 1.86, 1.99), (1.5, 0.15, 0.05), C("glass"), rotation=rot_x(-40))
+    R = AA_WHEEL_RADIUS
+    # The tub: a deep mine-proof belly, then the upper hull: tall slab sides, a blunt wedge nose, a cut-off tail.
+    b.fin([(-3.6, 1.25), (-3.2, 0.72), (3.0, 0.72), (3.75, 1.3), (3.75, 1.5), (-3.6, 1.5)], 0, 1.9, d)
+    b.fin([(-3.85, 1.3), (3.85, 1.3), (4.0, 1.62), (3.1, 2.1), (-3.6, 2.1), (-3.95, 1.8)], 0, 2.9, h)
+    # A second armour layer on the nose, bolted on.
+    b.fin([(3.2, 2.02), (4.03, 1.6), (4.12, 1.66), (3.26, 2.13)], 0, 2.3, l)
+    for x in (-1.0, -0.35, 0.35, 1.0):
+        for z, y in ((3.42, 2.06), (3.95, 1.76)):
+            b.cylinder((x, y - 0.03, z - 0.02), (x, y + 0.025, z + 0.012), 0.04, s, segments=6)
+    # The cab: full width, thick pillars, narrow window slits under an armoured brow.
+    b.fin([(1.0, 2.05), (3.0, 2.05), (2.5, 2.88), (1.2, 2.88)], 0, 2.5, h)
+    b.fin([(1.1, 2.86), (2.66, 2.86), (2.6, 3.02), (1.2, 3.02)], 0, 2.2, d)
+    b.box((0, 2.56, 2.72), (2.0, 0.17, 0.06), C("glass"), rotation=rot_x(-31))
+    for x in (-0.36, 0.36):
+        b.box((x, 2.56, 2.74), (0.1, 0.26, 0.08), g, rotation=rot_x(-31))     # window bars
     for side in (1, -1):
-        b.box((side * 0.955, 1.84, 1.4), (0.03, 0.15, 0.5), C("glass"))
-        b.box((side * 0.975, 1.6, 1.3), (0.06, 0.16, 0.9), g)              # door step armour
-    b.box((0.45, 2.24, 1.3), (0.5, 0.06, 0.5), g)                          # hatch
-    b.cylinder((-0.6, 2.18, 1.15), (-0.6, 3.0, 1.0), 0.016, g, segments=5)  # whip aerial
-    # The gun ring on the rear deck.
-    b.lathe((0, 0, AA_YAW_Z), (0.0, 1.0, 0.0), [(1.46, 1.16), (1.58, 1.16), (1.62, 1.08, g), (1.62, 0.98),
-                                                (AA_YAW_HEIGHT, 0.95, s)], d, segments=16, cap_end=g)
-    for x, z in _circle(12, 1.07):
-        b.cylinder((x, 1.6, z + AA_YAW_Z), (x, 1.645, z + AA_YAW_Z), 0.03, s, segments=6)
+        b.box((side * 1.255, 2.58, 1.85), (0.03, 0.15, 0.55), C("glass"))
+        b.box((side * 1.28, 2.3, 1.75), (0.1, 0.28, 1.2), l)                  # door armour
+    b.lathe((0.6, 0, 1.75), (0.0, 1.0, 0.0), [(3.0, 0.34), (3.1, 0.34), (3.14, 0.26)], g, segments=12, cap_end=d)  # hatch
+    b.box((-0.6, 3.1, 2.25), (0.5, 0.16, 0.14), g)                            # light bar
+    b.box((-0.6, 3.1, 2.325), (0.42, 0.08, 0.02), C("sodium"))
+    b.cylinder((-0.95, 3.0, 1.35), (-0.95, 4.3, 1.1), 0.018, g, segments=5)    # whip aerial
+    # The gun ring: a thick armoured collar on the rear deck.
+    b.lathe((0, 0, AA_YAW_Z), (0.0, 1.0, 0.0), [(2.05, 1.38), (2.2, 1.34), (2.26, 1.18, g), (2.26, 1.02),
+                                                (AA_YAW_HEIGHT, 0.96, s)], d, segments=12, cap_end=g)
+    for x, z in _circle(12, 1.1):
+        b.cylinder((x, 2.25, z + AA_YAW_Z), (x, 2.295, z + AA_YAW_Z), 0.035, s, segments=6)
     for side in (1, -1):
-        # Side skirt plates over the wheels, with gaps between them, and team lights along the top.
-        for z0, z1 in ((1.2, 2.85), (-0.1, 1.1), (-1.45, -0.2), (-2.95, -1.55)):
-            b.box((side * 1.24, 1.22, (z0 + z1) / 2), (0.09, 0.42, z1 - z0), l if z0 != -0.1 else h)
-        b.box((side * 1.295, 1.36, -0.9), (0.02, 0.035, 3.6), C("neon_green"))
-        b.box((side * 1.292, 1.12, 2.0), (0.015, 0.16, 0.7), C("hazard_faded"))
-        # Wheels: a tyre with a tread step, a deep rim and a hub.
+        # Thick side armour in separate blocks that hang over the wheels.
+        for k, (z0, z1) in enumerate(((1.9, 3.45), (0.15, 1.8), (-1.9, 0.05), (-3.6, -2.0))):
+            b.block((side * 1.56, 1.66, (z0 + z1) / 2), (0.26, 0.72, z1 - z0), h if k % 2 else l, taper=0.75, taper_depth=0.97)
+            for z in (z0 + 0.18, z1 - 0.18):
+                b.cylinder((side * 1.66, 1.5, z), (side * 1.715, 1.5, z), 0.045, s, segments=6)
+        b.box((side * 1.47, 2.08, -0.9), (0.05, 0.05, 4.6), C("neon_green"))   # light strip along the deck edge
+        b.box((side * 1.705, 1.62, 2.7), (0.02, 0.2, 0.8), C("hazard_faded"))
+        # Wheels: a wide tyre, a raised tread, a deep rim, a hub and its axle.
         for z in AA_WHEELS_Z:
-            x0, x1 = side * 0.78, side * 1.17
-            b.cylinder((x0, AA_WHEEL_RADIUS, z), (x1, AA_WHEEL_RADIUS, z), AA_WHEEL_RADIUS, r, segments=18)
-            b.cylinder((side * 0.86, AA_WHEEL_RADIUS, z), (side * 1.09, AA_WHEEL_RADIUS, z), AA_WHEEL_RADIUS + 0.025, r, segments=18)
-            b.cylinder((x1, AA_WHEEL_RADIUS, z), (side * 1.185, AA_WHEEL_RADIUS, z), 0.34, g, segments=14)
-            b.cylinder((side * 1.185, AA_WHEEL_RADIUS, z), (side * 1.23, AA_WHEEL_RADIUS, z), 0.14, s, segments=8)
-            b.cylinder((side * 0.5, 0.66, z), (x0, AA_WHEEL_RADIUS, z), 0.07, s, segments=6)   # axle
-        # Ammunition boxes and a tow eye at the tail, head lamps and a bumper guard at the nose.
-        b.box((side * 0.82, 1.62, -2.5), (0.6, 0.26, 0.7), d)
-        b.box((side * 0.82, 1.76, -2.5), (0.64, 0.04, 0.74), g)
-        b.box((side * 0.82, 1.62, -2.14), (0.3, 0.1, 0.02), C("hazard"))
-        b.box((side * 0.85, 1.22, 3.2), (0.34, 0.1, 0.1), C("sodium"))
-        b.box((side * 0.85, 1.22, -3.17), (0.3, 0.08, 0.06), C("warning"))
-        b.box((side * 0.5, 0.86, 3.2), (0.12, 0.3, 0.22), g)
-    b.box((0, 0.92, 3.28), (1.9, 0.16, 0.14), g)
-    # Engine louvres on the tail deck and the exhaust.
+            x0, x1 = side * 0.98, side * 1.52
+            b.cylinder((x0, R, z), (x1, R, z), R - 0.04, r, segments=20)
+            b.cylinder((side * 1.06, R, z), (side * 1.2, R, z), R, r, segments=20)
+            b.cylinder((side * 1.28, R, z), (side * 1.44, R, z), R, r, segments=20)
+            b.cylinder((x1, R, z), (side * 1.54, R, z), 0.44, g, segments=14)
+            b.cylinder((side * 1.54, R, z), (side * 1.62, R, z), 0.2, s, segments=8)
+            b.cylinder((side * 0.6, 0.85, z), (x0, R, z), 0.1, s, segments=6)
+        # Ammunition lockers on the tail, smoke tubes by the cab, lamps.
+        b.box((side * 1.0, 2.28, -3.05), (0.78, 0.4, 0.95), d)
+        b.box((side * 1.0, 2.5, -3.05), (0.84, 0.06, 1.0), g)
+        b.box((side * 1.0, 2.3, -2.565), (0.4, 0.12, 0.02), C("hazard"))
+        for k in range(3):
+            b.cylinder((side * 1.32, 2.2, 0.75 - k * 0.2), (side * 1.52, 2.46, 0.82 - k * 0.2), 0.07, g, segments=8, cap_end=r)
+        b.box((side * 1.1, 1.5, 3.93), (0.4, 0.13, 0.1), C("sodium"))
+        b.box((side * 1.1, 1.6, -3.93), (0.36, 0.1, 0.08), C("warning"))
+        # The arms of the ram.
+        b.box((side * 0.75, 1.12, 3.85), (0.2, 0.34, 0.7), g)
+    # The ram: a thick bevelled beam with a hazard band and two upright guards.
+    b.fin([(4.1, 0.82), (4.36, 0.96), (4.36, 1.28), (4.1, 1.42)], 0, 2.9, g)
+    b.box((0, 1.12, 4.368), (1.5, 0.14, 0.02), C("hazard"))
+    for x in (-0.55, 0.55):
+        b.fin([(4.1, 1.35), (4.26, 1.35), (4.2, 1.86), (4.04, 1.86)], x, 0.13, g)
+    # Engine louvres between the lockers, and two exhaust stacks behind the cab.
     for k in range(4):
-        b.box((0, 1.53, -2.15 - k * 0.2), (0.85, 0.06, 0.09), g)
-    b.cylinder((1.0, 1.05, -2.9), (1.0, 1.05, -3.35), 0.08, g, segments=8, cap_end=C("soot"))
+        b.box((0, 2.13, -2.65 - k * 0.22), (0.95, 0.07, 0.1), g)
+    for side in (1, -1):
+        b.cylinder((side * 0.85, 2.05, 0.72), (side * 0.85, 3.15, 0.72), 0.1, g, segments=8)
+        b.cylinder((side * 0.85, 3.15, 0.72), (side * 0.85, 3.4, 0.6), 0.1, s, segments=8, cap_end=C("soot"))
     return Part("Prop_AA_Hull", "module", b, slot="Prop")
 
 

@@ -1,11 +1,11 @@
 # Ground vehicles: the mobile AA and the tank
 
 Owner, 15 Dec 2026: ground AI for Capture the Nuke, the mobile AA first. State: **AA written and compiled outside Unity,
-not run in Unity yet.** Tank: not started.
+run in Unity 16 Dec, played on City01 and City04.** Tank: not started.
 
 ## 1. What it does
 
-- Each team has one AA truck. It patrols a ring 30 m outside its base and shoots enemy choppers.
+- Each team has one AA truck: a heavy eight-wheel hull, 8.2 m long (owner: "heavier"). It patrols a ring 30 m outside its base and shoots enemy choppers.
 - It slows to 40 % speed while its gun has a target.
 - Destroyed: it stops where it is, its guns droop, and it is repaired there after 90 s.
 - Other modes: the trucks are removed at the start, like the pad turrets (`TurretModeSystem`).
@@ -40,7 +40,8 @@ aim and lead, server bullets, damage, health per pilot, locks, tracers, kill fee
 | Barrel turn speed | 60 deg/s | 70 deg/s |
 | Aim error | 2 deg | 1.5 deg |
 | Back after | 90 s | 600 s, all together |
-| Drive | 9 m/s, turns 50 deg/s | - |
+| Health (a pilot / least / most) | 25 / 35 / 100 | 15 / 20 / 60 |
+| Drive | 8 m/s, turns 40 deg/s | - |
 
 A chopper that flies past close and fast is quicker than the barrel. That is the way to beat it.
 
@@ -66,5 +67,4 @@ map on the Edgegap server, and the balance.
 1. **Tank:** the same drive code, a slower hull, and a gun that shoots ground targets. It needs targets on the ground first (the
    enemy truck and base).
 2. **Look:** wheels that turn, dust, an engine sound, team colours.
-3. **Flak Turret (module 121):** its text says "Auto-aims at the closest enemy", but no code fires it. `TurretSystem` can
-   do that with a chopper as the base.
+3. **Flak Turret (module 121):** written 15 Dec, see `Docs/Handoff.md` section 6, entry -7.

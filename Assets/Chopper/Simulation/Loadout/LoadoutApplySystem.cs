@@ -100,6 +100,8 @@ namespace Chopper.Simulation.Loadout
             EntityManager.SetComponentData(entity, built.Crash);
             if (EntityManager.HasComponent<RepairConfig>(entity)) EntityManager.SetComponentData(entity, built.Repair);
             EntityManager.SetComponentData(entity, built.Gun);
+            // Older baked prefabs do not have it yet: no turret until they bake again.
+            if (EntityManager.HasComponent<ChopperTurret>(entity)) EntityManager.SetComponentData(entity, built.Turret);
             EntityManager.SetComponentData(entity, built.Countermeasure);
             // Added here, not baked, so old chopper prefabs need no re-bake.
             if (EntityManager.HasComponent<Match.NukeHookConfig>(entity)) EntityManager.SetComponentData(entity, built.NukeHook);

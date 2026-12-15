@@ -29,6 +29,8 @@ namespace Chopper.Simulation.Loadout
         public Targetable Target = new() { Class = TargetClass.Air, BaseHeat = 1f, LockTimeScale = 1f };
         /// <summary>FireInterval 0 = no gun.</summary>
         public HitscanWeaponConfig Gun;
+        /// <summary>The automatic turret. Gun.FireInterval 0 = no turret.</summary>
+        public ChopperTurret Turret;
         public readonly List<PylonWeapon> Pylons = new();
         /// <summary>Cooldown 0 = no flares.</summary>
         public CountermeasureConfig Countermeasure;
@@ -117,6 +119,7 @@ namespace Chopper.Simulation.Loadout
             built.Repair.InterruptCooldown *= Positive(m.RepairLockMultiplier);
 
             built.Gun.Damage *= Positive(m.GunDamageMultiplier);
+            built.Turret.Gun.Damage *= Positive(m.GunDamageMultiplier);
             for (var i = 0; i < built.Pylons.Count; i++)
             {
                 var pylon = built.Pylons[i];
@@ -199,6 +202,29 @@ namespace Chopper.Simulation.Loadout
                         ModuleId = module.Id,
                     };
                 }
+
+                if (built.Turret.Gun.FireInterval <= 0f && module.Weapon is TurretWeaponDefinition turret)
+                    built.Turret = new ChopperTurret
+                    {
+                        Gun = new HitscanWeaponConfig
+                        {
+                            FireInterval = turret.FireInterval,
+                            Damage = turret.DamagePerShot,
+                            Range = turret.Range,
+                            FalloffStart = turret.FalloffStart,
+                            FalloffFloor = turret.FalloffFloor,
+                            // The ball's centre: the barrel turns about it.
+                            MuzzleOffset = Muzzle(sockets, SlotType.Turret, 0, turret.Pivot, turret.MuzzleOffset, mirror: false),
+                            BulletSpeed = turret.BulletSpeed,
+                            Name = ShortName(module),
+                            ModuleId = module.Id,
+                        },
+                        BarrelLength = turret.BarrelLength,
+                        TurnRate = math.radians(turret.TurnRate),
+                        FireCone = math.radians(turret.FireCone),
+                        Spread = math.radians(turret.Spread),
+                        MaxUp = math.radians(turret.MaxUp),
+                    };
 
                 if (!flaresFound && module.Ability is CountermeasureDefinition flares)
                 {

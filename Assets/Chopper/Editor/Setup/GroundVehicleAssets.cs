@@ -19,8 +19,8 @@ namespace Chopper.Editor.Setup
         public const string PrefabPath = "Assets/Chopper/Prefabs/MobileAA.prefab";
         private const string Models = KitAssets.KitsFolder + "/Kit02/Models";
         // PartForge modules.py: AA_YAW_HEIGHT, AA_YAW_Z and TURRET_PITCH_HEIGHT.
-        private const float YawHeight = 1.72f;
-        private const float YawZ = -0.85f;
+        private const float YawHeight = 2.36f;
+        private const float YawZ = -1f;
         private const float PitchHeight = 1.3f;
 
         /// <summary>Builds the prefab. An existing one is kept, so values tuned by hand stay: delete it to build it again.</summary>
@@ -54,8 +54,8 @@ namespace Chopper.Editor.Setup
                 Model(gunsPart, guns);
 
                 var box = root.AddComponent<BoxCollider>();
-                box.center = new Vector3(0f, 1.45f, 0f);
-                box.size = new Vector3(2.6f, 2.5f, 6.6f);
+                box.center = new Vector3(0f, 1.95f, 0.1f);
+                box.size = new Vector3(3.4f, 3.3f, 8.2f);
                 // Kinematic: the drive system moves it, and a chopper cannot push it.
                 var body = root.AddComponent<Rigidbody>();
                 body.isKinematic = true;
@@ -66,7 +66,10 @@ namespace Chopper.Editor.Setup
                 turret.FindProperty("guns").objectReferenceValue = guns;
                 turret.FindProperty("muzzleOffset").vector3Value = new Vector3(0f, YawHeight + PitchHeight, YawZ);
                 turret.FindProperty("gunName").stringValue = "MOBILE AA";
-                // Against the pad turret: less reach and damage, a slower barrel, back much sooner.
+                // Heavier than the pad turret (owner, 15 Dec 2026), but less reach and damage, a slower barrel, back much sooner.
+                turret.FindProperty("maxHealth").floatValue = 100f;
+                turret.FindProperty("healthPerPilot").floatValue = 25f;
+                turret.FindProperty("minHealth").floatValue = 35f;
                 turret.FindProperty("range").floatValue = 200f;
                 turret.FindProperty("damage").floatValue = 3f;
                 turret.FindProperty("falloffStart").floatValue = 120f;

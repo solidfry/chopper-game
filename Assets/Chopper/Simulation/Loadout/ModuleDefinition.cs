@@ -68,6 +68,8 @@ namespace Chopper.Simulation.Loadout
                 problems.Add($"{name}: a hitscan weapon must be in the Nose slot.");
             if ((weapon is RocketWeaponDefinition || weapon is GuidedMissileDefinition || weapon is RepairDroneDefinition) && slot != SlotType.Pylon)
                 problems.Add($"{name}: rockets and missiles must be in a Pylon slot.");
+            if (weapon is TurretWeaponDefinition && slot != SlotType.Turret)
+                problems.Add($"{name}: a turret weapon must be in the Turret slot.");
             CollectChainProblems(problems);
         }
 

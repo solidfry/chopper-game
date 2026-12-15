@@ -38,6 +38,7 @@ namespace Chopper.Editor.Setup
 
         private const ushort MinigunId = 101;
         private const ushort RocketPodId = 111;
+        private const ushort FlakTurretId = 121;
         private const ushort BombsId = 113;
         private const ushort AirMinesId = 114;
         /// <summary>Chassis class mastery level for a Mk II tier.</summary>
@@ -53,6 +54,7 @@ namespace Chopper.Editor.Setup
             EnsureRockets(catalog);
             EnsureOptics(catalog);
             EnsureRepairDrone(catalog);
+            EnsureFlakTurret(catalog);
             EnsureBulletSpeeds();
             AssetDatabase.SaveAssets();
         }
@@ -242,6 +244,13 @@ namespace Chopper.Editor.Setup
             Pylon(catalog, RepairDroneId, "Repair Drone",
                 "Pylon fire sends a drone that mends 40% of the hull in 6 s. Hits do not stop it. One drone; ready again after 30 s.",
                 "Pylon_RepairDrone", 9f, 4, drone);
+        }
+
+        /// <summary>The Flak Turret (owner, 15 Dec 2026) aims and fires by itself. The module was in the first catalog with no weapon.</summary>
+        private static void EnsureFlakTurret(LoadoutCatalog catalog)
+        {
+            var turret = GuidedWeaponAssets.Definition<TurretWeaponDefinition>("Weapon_FlakTurret", d => d.SetMuzzleOffset(new Vector3(0f, -1.2f, 0f)));
+            GuidedWeaponAssets.Link(catalog, FlakTurretId, m => m.Weapon == null, m => m.SetWeapon(turret));
         }
 
         private static ModuleDefinition Pylon(LoadoutCatalog catalog, ushort id, string displayName, string description, string assetName,

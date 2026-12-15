@@ -51,12 +51,15 @@ namespace Chopper.Presentation.Effects
             public WeaponLook Look;
         }
 
-        private readonly Dictionary<Entity, uint> _lastShotCount = new();
+        /// <summary>Gun number on one entity: the nose gun (or a ground turret's gun), and a chopper's automatic turret.</summary>
+        private const byte MainGun = 0, TurretGun = 1;
+
+        private readonly Dictionary<(Entity Shooter, byte Gun), uint> _lastShotCount = new();
         /// <summary>Spin and fire-loop sound per gun that has them (minigun).</summary>
         private readonly Dictionary<Entity, GunSpinSound> _spinSounds = new();
         private readonly List<Entity> _spinGone = new();
-        private readonly Dictionary<Entity, uint> _seen = new();
-        private readonly Dictionary<Entity, float> _lastFlashTime = new();
+        private readonly Dictionary<(Entity Shooter, byte Gun), uint> _seen = new();
+        private readonly Dictionary<(Entity Shooter, byte Gun), float> _lastFlashTime = new();
         private readonly List<Bullet> _bullets = new();
         private CombatEffects _effects;
         private PresentationContext _context;
@@ -103,7 +106,7 @@ namespace Chopper.Presentation.Effects
                     ? float3.zero
                     : ObservedVelocity.Of(entity, SystemAPI.GetComponentLookup<ObservedVelocity>(true), SystemAPI.GetComponentLookup<PhysicsVelocity>(true));
                 var muzzlePoint = math.transform(pose.ValueRO.Value, config.ValueRO.MuzzleOffset);
-                var fired = _lastShotCount.TryGetValue(entity, out var before) && weapon.ValueRO.ShotCount > before;
+                var fired = _lastShotCount.TryGetValue((entity, MainGun), out var before) && weapon.ValueRO.ShotCount > before;
                 DrawShots(settings, audio, gunSound, world, now, entity, weapon.ValueRO.ShotCount, config.ValueRO,
                     muzzlePoint, pose.ValueRO.Forward, pose.ValueRO.Up, velocity, fromCockpit, own);
                 var spinLook = settings.Look(config.ValueRO.ModuleId, WeaponKind.Gun);
@@ -114,7 +117,7 @@ namespace Chopper.Presentation.Effects
                 }
             }
             // Guns gone (chopper despawned): stop their loops.
-            foreach (var pair in _spinSounds) if (!_seen.ContainsKey(pair.Key)) _spinGone.Add(pair.Key);
+            foreach (var pair in _spinSounds) if (!_seen.ContainsKey((pair.Key, MainGun))) _spinGone.Add(pair.Key);
             foreach (var gone in _spinGone)
             {
                 _spinSounds[gone].Drop(audio);
@@ -132,28 +135,41 @@ namespace Chopper.Presentation.Effects
                     math.up(), float3.zero, fromCockpit: false, own: false);
             }
 
+            // Automatic turrets on choppers: the same shots, along the replicated aim (chopper space).
+            foreach (var (turret, config, pose, entity) in SystemAPI
+                         .Query<RefRO<ChopperTurretState>, RefRO<ChopperTurret>, RefRO<LocalToWorld>>().WithEntityAccess())
+            {
+                if (config.ValueRO.Gun.FireInterval <= 0f) continue;
+                var aim = ChopperTurretRules.WorldAim(pose.ValueRO.Rotation, turret.ValueRO.Aim);
+                var velocity = ObservedVelocity.Of(entity, SystemAPI.GetComponentLookup<ObservedVelocity>(true), SystemAPI.GetComponentLookup<PhysicsVelocity>(true));
+                DrawShots(settings, audio, gunSound, world, now, entity, turret.ValueRO.ShotCount, config.ValueRO.Gun,
+                    ChopperTurretRules.Muzzle(pose.ValueRO.Position, pose.ValueRO.Rotation, config.ValueRO, aim), aim,
+                    pose.ValueRO.Up, velocity, fromCockpit: false, own: false, TurretGun);
+            }
+
             // Swap, so despawned choppers drop out.
             _lastShotCount.Clear();
-            foreach (var (entity, count) in _seen) _lastShotCount[entity] = count;
+            foreach (var (gun, count) in _seen) _lastShotCount[gun] = count;
             if (_lastFlashTime.Count > _seen.Count) PruneFlashTimes();
         }
 
         private void DrawShots(CombatEffectsSettings settings, IAudioService audio, SoundCue gunSound, CollisionWorld world, float now,
             Entity entity, uint count, in HitscanWeaponConfig config, float3 muzzle, float3 forward, float3 up, float3 shooterVelocity,
-            bool fromCockpit, bool own)
+            bool fromCockpit, bool own, byte gun = MainGun)
         {
-            _seen[entity] = count;
+            var key = (entity, gun);
+            _seen[key] = count;
             // First sight of this shooter: remember its count, draw nothing.
-            if (!_lastShotCount.TryGetValue(entity, out var last) || count <= last) return;
+            if (!_lastShotCount.TryGetValue(key, out var last) || count <= last) return;
 
             // The gun family's look and sound (Docs/WeaponFeelPlan.md); empty slots use the shared ones.
             var look = settings.Look(config.ModuleId, WeaponKind.Gun);
             var rotation = quaternion.LookRotationSafe(forward, up);
             if (!fromCockpit &&
-                (!_lastFlashTime.TryGetValue(entity, out var lastFlash) || now - lastFlash >= settings.GunMuzzleFlashInterval))
+                (!_lastFlashTime.TryGetValue(key, out var lastFlash) || now - lastFlash >= settings.GunMuzzleFlashInterval))
             {
                 _effects.SpawnOneShot(settings.GunMuzzleFlashFor(look), muzzle, rotation);
-                _lastFlashTime[entity] = now;
+                _lastFlashTime[key] = now;
             }
 
             // A gun with a fire loop sounds from GunSpinSound (one continuous burst, tail at the end).
@@ -195,10 +211,10 @@ namespace Chopper.Presentation.Effects
 
         private void PruneFlashTimes()
         {
-            var gone = new List<Entity>();
-            foreach (var entity in _lastFlashTime.Keys)
-                if (!_seen.ContainsKey(entity)) gone.Add(entity);
-            foreach (var entity in gone) _lastFlashTime.Remove(entity);
+            var gone = new List<(Entity, byte)>();
+            foreach (var gun in _lastFlashTime.Keys)
+                if (!_seen.ContainsKey(gun)) gone.Add(gun);
+            foreach (var gun in gone) _lastFlashTime.Remove(gun);
         }
 
         private void Fire(CombatEffectsSettings settings, Vector3 muzzle, Vector3 forward, Quaternion rotation, float distance, float speed,

@@ -42,6 +42,10 @@ def export(state, folder):
     collection.hide_viewport = False
     for name in NEW_PARTS:
         part, obj = state.built[name]
+        # The palette material reads UV0. This part is not unwrapped here, so its palette cells (UV1) go to UV0 too.
+        base, cells = obj.data.uv_layers["UVMap"].data, obj.data.uv_layers["Palette"].data
+        for target, source in zip(base, cells):
+            target.uv = source.uv
         build._export_fbx(obj, os.path.abspath(os.path.join(folder, "Models", f"{name}.fbx")))
         entry = {"name": name, "file": f"Models/{name}.fbx", "kind": part.kind, "slot": part.slot,
                  "moduleIds": part.module_ids, "triangles": build._triangles(obj), "textureSet": texture.PALETTE_SET,
@@ -86,9 +90,9 @@ def render(state, samples):
         camera.constraints.remove(constraint)
     scene.camera = camera
     camera.data.lens = 45
-    target = Vector((0, 0, 1.4))
+    target = Vector((0, 0, 1.9))
     # Blender -Y is the nose (+z in Unity).
-    for label, eye in (("front", (-6.5, -9.5, 3.4)), ("side", (12.5, 0.4, 2.0)), ("rear", (7.0, 9.5, 5.0)), ("above", (-9, -10, 14))):
+    for label, eye in (("front", (-8.0, -11.5, 3.6)), ("side", (15.5, 0.4, 2.4)), ("rear", (8.5, 11.5, 6.0))):
         camera.location = Vector(eye)
         camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
         build._render(scene, os.path.join(out_dir, f"ground_aa_{label}.jpg"))

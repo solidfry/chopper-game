@@ -11,8 +11,8 @@ namespace Chopper.Simulation.Combat
     public struct Health : IComponentData
     {
         [GhostField(Quantization = 10)] public float Current;
-        /// <summary>Baked on the prefab, same on client and server, so it is not sent.</summary>
-        public float Max;
+        /// <summary>Sent too: the server scales turrets and trucks to the team size (<see cref="TurretRules.HealthFor"/>).</summary>
+        [GhostField(Quantization = 10)] public float Max;
 
         public bool IsDead => Current <= 0f;
 

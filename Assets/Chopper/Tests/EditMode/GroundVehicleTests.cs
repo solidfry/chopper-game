@@ -11,7 +11,7 @@ namespace Chopper.Tests
 
         private static readonly GroundVehicle Vehicle = new()
         {
-            MaxSpeed = 9f, Acceleration = 4f, Braking = 8f, TurnRate = math.radians(50f), FightSpeed = 0.4f,
+            MaxSpeed = 8f, Acceleration = 2.5f, Braking = 6f, TurnRate = math.radians(40f), FightSpeed = 0.4f,
         };
 
         /// <summary>A 40 x 40 map from a height function (cell x, cell z); NaN = no ground.</summary>

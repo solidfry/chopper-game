@@ -142,6 +142,20 @@ namespace Chopper.Tests.EditMode
             Assert.That(built.Gun.ModuleId, Is.EqualTo(21));
             Assert.That(built.Pylons.Count, Is.EqualTo(1));
             Assert.That(built.Pylons[0].ModuleId, Is.EqualTo(22));
+            Assert.That(built.Turret.Gun.FireInterval, Is.EqualTo(0f), "no turret module = no turret");
+        }
+
+        [Test]
+        public void Build_TurretModule_IsNotTheNoseGun()
+        {
+            var weapon = Make<TurretWeaponDefinition>();
+            var turret = Module(23, SlotType.Turret, weapon);
+            var built = LoadoutBuilder.Build(null, new[] { turret }, null, _ => Entity.Null);
+
+            Assert.That(built.Gun.FireInterval, Is.EqualTo(0f));
+            Assert.That(built.Turret.Gun.ModuleId, Is.EqualTo(23));
+            Assert.That(built.Turret.Gun.Damage, Is.EqualTo(weapon.DamagePerShot));
+            Assert.That(built.Turret.TurnRate, Is.GreaterThan(0f));
         }
     }
 }
