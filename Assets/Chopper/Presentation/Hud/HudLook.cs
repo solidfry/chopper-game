@@ -24,10 +24,8 @@ namespace Chopper.Presentation.Hud
         /// <summary>(trail decay per frame, trail strength, world feed 0..1, cockpit depth in metres). Strength 0 = no history pass;
         /// feed 0 = the world is not changed.</summary>
         public static readonly int Params3 = Shader.PropertyToID("_ChopperHudParams3");
-        /// <summary>(feed boot 0..1, biggest pixel size, colour steps, dropout).</summary>
+        /// <summary>(feed cover 0..1, dot cell in pixels, gap share of the cell, unused).</summary>
         public static readonly int Params4 = Shader.PropertyToID("_ChopperHudParams4");
-        /// <summary>(honeycomb 0..1 now, strength, hexagon size, reach from the corners).</summary>
-        public static readonly int Params5 = Shader.PropertyToID("_ChopperHudParams5");
     }
 
     /// <summary>
@@ -101,6 +99,10 @@ namespace Chopper.Presentation.Hud
         /// <summary>Set each frame by the context: the camera is in a cockpit view (the world is a camera feed).</summary>
         public bool CockpitView { get; set; }
 
+        /// <summary>Set each frame by the context: seconds until you respawn, below 0 when you fly or no countdown runs.
+        /// The world feed closes at the end of it, so the new chopper starts from dark.</summary>
+        public float RespawnLeft { get; set; } = -1f;
+
         /// <summary>Where to draw a HUD element in the panel, so it shows at this screen point (a world marker on its target).</summary>
         public Vector2 ToHud(Vector2 viewport) => HudSphere.ToHud(viewport, SphereRadians, Aspect);
 
@@ -148,6 +150,7 @@ namespace Chopper.Presentation.Hud
             _model.LowHull = _hud.HasChopper && _hud.HealthLow;
             _model.MissileUrgency = _hud.MissileInbound ? _hud.MissileUrgency : 0f;
             _model.CockpitView = CockpitView;
+            _model.RespawnLeft = RespawnLeft;
             _model.Tick(deltaTime);
 
             Shader.SetGlobalVector(HudLookShaderIds.Params0,
@@ -159,14 +162,10 @@ namespace Chopper.Presentation.Hud
             var decay = profile.PersistenceTime > 0f ? Mathf.Exp(-deltaTime / profile.PersistenceTime) : 0f;
             Shader.SetGlobalVector(HudLookShaderIds.Params3, new Vector4(decay, profile.Persistence, _model.Feed, _settings.FeedCockpitDepth));
             var reactions = _settings.Reactions;
-            Shader.SetGlobalVector(HudLookShaderIds.Params4,
-                new Vector4(_model.FeedBoot, reactions.BootPixelSize, reactions.BootColourSteps, reactions.BootDropout));
-            // Boot is eased (squared): its root makes the dots go evenly, as the picture clears.
-            var dots = CockpitView ? Mathf.Max(Mathf.Sqrt(_model.FeedBoot), reactions.BootDotsRest) : 0f;
             // A panel pixel in screen pixels: the panels scale with both sides of 1920 x 1080 (match 0.5).
             var panelPixel = Mathf.Sqrt(Screen.width / 1920f * (Screen.height / 1080f));
-            Shader.SetGlobalVector(HudLookShaderIds.Params5,
-                new Vector4(dots, reactions.BootDots, Mathf.Max(3f, _screenGrid.Size * panelPixel), _screenGrid.Gap));
+            Shader.SetGlobalVector(HudLookShaderIds.Params4,
+                new Vector4(_model.FeedCover, Mathf.Max(_screenGrid.Size, reactions.FeedDotSize) * panelPixel, _screenGrid.Gap));
         }
 
         public void Dispose()

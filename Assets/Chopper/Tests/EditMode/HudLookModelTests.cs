@@ -15,7 +15,7 @@ namespace Chopper.Tests
         {
             FullGlitchDamage = 40f, GlitchDecay = 2f, GlitchChromatic = 4f, LowHullFlicker = 0.2f,
             LockPulse = 0.5f, PulseDecay = 2f, MissileNoise = 0.2f, SpawnGlitch = 0.8f,
-            FeedBootHold = 0.5f, FeedBootSeconds = 1f, FeedGlitch = 0.5f,
+            FeedCloseSeconds = 0.5f, FeedBootHold = 0.5f, FeedBootSeconds = 1f, FeedGlitch = 0.5f,
         };
 
         private static HudLookModel Make(bool reduceEffects = false)
@@ -125,29 +125,29 @@ namespace Chopper.Tests
             model.CockpitView = true;
             model.BootFeed();
             model.Tick(0.4f);
-            Assert.That(model.Feed, Is.EqualTo(1f).Within(0.001f), "full static during the hold");
+            Assert.That(model.Feed, Is.EqualTo(1f).Within(0.001f), "dark during the hold");
             model.Tick(0.6f);
-            Assert.That(model.Feed, Is.InRange(0.01f, 0.99f), "clearing");
+            Assert.That(model.Feed, Is.InRange(0.01f, 0.99f), "opening");
             for (var i = 0; i < 60; i++) model.Tick(1f / 60f);
             Assert.That(model.Feed, Is.EqualTo(0f).Within(0.0001f));
         }
 
         [Test]
-        public void FeedBoot_OnlyTheBootUp_NotHits()
+        public void FeedCover_OnlyTheBootUp_NotHits()
         {
             var model = Make();
             model.CockpitView = true;
             model.OnDamage(40f);
             model.Tick(0f);
             Assert.That(model.Feed, Is.GreaterThan(0f), "a hit gives feed noise");
-            Assert.That(model.FeedBoot, Is.EqualTo(0f), "but not the digital look");
+            Assert.That(model.FeedCover, Is.EqualTo(0f), "but does not cover the view");
 
             model.BootFeed();
             model.Tick(0f);
-            Assert.That(model.FeedBoot, Is.EqualTo(1f).Within(0.001f));
+            Assert.That(model.FeedCover, Is.EqualTo(1f).Within(0.001f));
             model.CockpitView = false;
             model.Tick(0f);
-            Assert.That(model.FeedBoot, Is.EqualTo(0f));
+            Assert.That(model.FeedCover, Is.EqualTo(0f));
         }
 
         [Test]
@@ -174,13 +174,37 @@ namespace Chopper.Tests
         }
 
         [Test]
-        public void Feed_ReduceEffectsWeakensBoot()
+        public void FeedCover_ReduceEffectsKeepsItWhole()
         {
             var model = Make(reduceEffects: true);
             model.CockpitView = true;
             model.BootFeed();
             model.Tick(0f);
-            Assert.That(model.Feed, Is.EqualTo(HudLookModel.ReducedScale).Within(0.001f));
+            Assert.That(model.FeedCover, Is.EqualTo(1f).Within(0.001f), "a partly covered switch would show");
+        }
+
+        [Test]
+        public void FeedCover_ClosesBeforeTheRespawnAndOpensAfterIt()
+        {
+            var model = Make();
+            model.CockpitView = true;
+            model.RespawnLeft = 2f;
+            model.Tick(0.1f);
+            Assert.That(model.FeedCover, Is.EqualTo(0f), "the kill cam stays clear");
+
+            model.RespawnLeft = 0.25f;
+            model.Tick(0.25f);
+            Assert.That(model.FeedCover, Is.EqualTo(0.5f).Within(0.001f), "closing");
+            model.RespawnLeft = 0f;
+            model.Tick(1f);
+            Assert.That(model.FeedCover, Is.EqualTo(1f), "dark until the spawn");
+
+            model.RespawnLeft = -1f;
+            model.BootFeed();
+            model.Tick(0.1f);
+            Assert.That(model.FeedCover, Is.EqualTo(1f), "no jump at the switch");
+            model.Tick(1.5f);
+            Assert.That(model.FeedCover, Is.EqualTo(0f));
         }
     }
 }

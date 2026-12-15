@@ -5,7 +5,7 @@ namespace Chopper.Presentation.Hud
     /// <summary>
     /// The gameplay-driven part of the HUD look: turns hits, low hull, locks, missiles and disruptions (EMP, hack, death)
     /// into glitch, flicker, colour split, noise and pulse values for the shader. In a cockpit view it also drives the
-    /// world feed (<see cref="Feed"/>): static on spawn that clears (boot-up), and noise again on hits. Plain C#, so it can be tested.
+    /// world feed (<see cref="Feed"/>): a cover that closes before the respawn and opens after it, and noise again on hits. Plain C#, so it can be tested.
     /// <see cref="HudLook"/> feeds it and sends the outputs to the GPU.
     /// </summary>
     public sealed class HudLookModel
@@ -29,7 +29,7 @@ namespace Chopper.Presentation.Hud
         private float _disruptionTime;
         private float _sampleTime;
         private float _flickerSample;
-        private float _feedBoot;
+        private float _feedCover;
         private float _feedHold;
 
         public HudLookModel(int seed = 1984) => _random = new Random(seed);
@@ -42,6 +42,9 @@ namespace Chopper.Presentation.Hud
 
         /// <summary>The camera is in a cockpit view: the world is seen through a camera feed.</summary>
         public bool CockpitView { get; set; }
+
+        /// <summary>Seconds until the respawn, below 0 when none is counted: the world feed closes at the end of it.</summary>
+        public float RespawnLeft { get; set; } = -1f;
 
         /// <summary>0 = clean, 1 = full glitch (bands torn sideways, colour split).</summary>
         public float Glitch { get; private set; }
@@ -56,11 +59,9 @@ namespace Chopper.Presentation.Hud
         public float GlitchSeed { get; private set; }
         /// <summary>World feed noise: 0 = clear view, 1 = full static. Always 0 outside a cockpit view.</summary>
         public float Feed { get; private set; }
-        /// <summary>
-        /// The boot-up's part of <see cref="Feed"/>: 1 = the picture is all big pixels, 0 = done. It draws the digital look
-        /// and the lens dirt; the rest of the feed (hits) draws the analog noise. Always 0 outside a cockpit view.
-        /// </summary>
-        public float FeedBoot { get; private set; }
+        /// <summary>How far the view is closed: 0 = open, 1 = dark. It closes at the end of the kill cam and opens on spawn.
+        /// Always 0 outside a cockpit view.</summary>
+        public float FeedCover { get; private set; }
 
         public void Configure(in HudLookProfile profile, in HudLookReactions reactions, bool reduceEffects)
         {
@@ -89,12 +90,27 @@ namespace Chopper.Presentation.Hud
             _disruptionTime = Math.Max(_disruptionTime, seconds);
         }
 
-        /// <summary>The chopper spawned: the world feed boots (full static, then clears). Seen only in a cockpit view.</summary>
+        /// <summary>The chopper spawned: the world feed starts dark, then opens. Seen only in a cockpit view.</summary>
         public void BootFeed()
         {
             if (_reactions.FeedBootSeconds <= 0f) return;
-            _feedBoot = 1f;
+            _feedCover = 1f;
             _feedHold = Math.Max(0f, _reactions.FeedBootHold);
+        }
+
+        /// <summary>Closes the feed over the last part of the respawn countdown and keeps it dark until the spawn; else holds,
+        /// then opens it.</summary>
+        private void TickFeedCover(float deltaTime)
+        {
+            if (RespawnLeft >= 0f && RespawnLeft <= _reactions.FeedCloseSeconds && _reactions.FeedBootSeconds > 0f)
+            {
+                _feedCover = _reactions.FeedCloseSeconds > 0f ? Math.Min(1f, _feedCover + deltaTime / _reactions.FeedCloseSeconds) : 1f;
+                return;
+            }
+            // The hold first; time left over this frame goes to opening.
+            var held = Math.Min(_feedHold, deltaTime);
+            _feedHold -= held;
+            _feedCover = _reactions.FeedBootSeconds > 0f ? Math.Max(0f, _feedCover - (deltaTime - held) / _reactions.FeedBootSeconds) : 0f;
         }
 
         public void Tick(float deltaTime)
@@ -110,15 +126,10 @@ namespace Chopper.Presentation.Hud
             Glitch = Math.Max(_impulse, _disruption) * scale;
             Pulse = _pulse * _reactions.LockPulse * scale;
             Chromatic = _profile.Chromatic + Glitch * _reactions.GlitchChromatic;
-            // The hold first; time left over this frame goes to clearing.
-            var held = Math.Min(_feedHold, deltaTime);
-            _feedHold -= held;
-            if (_feedBoot > 0f)
-                _feedBoot = _reactions.FeedBootSeconds > 0f ? Math.Max(0f, _feedBoot - (deltaTime - held) / _reactions.FeedBootSeconds) : 0f;
-            // Ease out: the picture locks in quickly at the end, not a slow fade.
-            var boot = _feedBoot * _feedBoot;
-            FeedBoot = CockpitView ? Math.Clamp(boot * scale, 0f, 1f) : 0f;
-            Feed = CockpitView ? Math.Clamp(Math.Max(FeedBoot, Glitch * _reactions.FeedGlitch), 0f, 1f) : 0f;
+            TickFeedCover(deltaTime);
+            // A slow fade with no flashes, so 'reduce effects' keeps it whole: at a part of it the switch would show.
+            FeedCover = CockpitView ? _feedCover : 0f;
+            Feed = CockpitView ? Math.Clamp(Math.Max(FeedCover, Glitch * _reactions.FeedGlitch), 0f, 1f) : 0f;
             Noise = (_profile.Noise + Glitch * GlitchNoise + Math.Clamp(MissileUrgency, 0f, 1f) * _reactions.MissileNoise) * scale;
 
             _sampleTime -= deltaTime;

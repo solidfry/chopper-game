@@ -3,6 +3,7 @@ using Chopper.Presentation.Visuals;
 using Chopper.Simulation.Combat;
 using Chopper.Simulation.Flight;
 using Chopper.Simulation.Loadout;
+using Chopper.Simulation.Session;
 using Unity.Entities;
 using Unity.NetCode;
 using Unity.Transforms;
@@ -89,6 +90,7 @@ namespace Chopper.Presentation.Camera
                 if (!wreck.ValueRO.Active || wreck.ValueRO.OwnerNetworkId != self.Value) continue;
                 _wreckPoint = localToWorld.ValueRO.Position;
                 _hasWreckPoint = true;
+                context.Match.HoldRespawn(ChopperRespawnSystem.KillCamHold);
                 // Measured, like the live chopper: the wreck may be an interpolated ghost here.
                 _velocity.Update(localToWorld.ValueRO.Position, deltaTime);
                 rig.FollowWreck(_wreckPoint, _velocity.Velocity, deltaTime);

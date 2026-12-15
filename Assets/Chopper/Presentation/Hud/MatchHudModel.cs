@@ -469,6 +469,17 @@ namespace Chopper.Presentation.Hud
             RefreshRespawn();
         }
 
+        /// <summary>Seconds until you respawn (0 = any moment now), below 0 when no countdown runs.</summary>
+        public float RespawnLeft => _respawnLeft;
+
+        /// <summary>Your wreck still falls: the server waits until this long after its blast (the kill cam).</summary>
+        public void HoldRespawn(float seconds)
+        {
+            if (_respawnLeft < 0f || _respawnLeft >= seconds) return;
+            _respawnLeft = seconds;
+            RefreshRespawn();
+        }
+
         private void RefreshRespawn()
         {
             if (_respawnLeft < 0f) RespawnText = "";

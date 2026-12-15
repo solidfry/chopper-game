@@ -65,8 +65,13 @@ namespace Chopper.Tests
             model.Tick(5f);
             Assert.That(model.RespawnText, Is.EqualTo("REDEPLOYING"));
 
+            model.HoldRespawn(1.2f);
+            Assert.That(model.RespawnText, Is.EqualTo("REDEPLOY IN 2"), "the wreck still falls");
+
             model.ClearDeathAlert();
             Assert.That(model.RespawnText, Is.Empty);
+            model.HoldRespawn(1.2f);
+            Assert.That(model.RespawnLeft, Is.LessThan(0f), "no countdown to hold");
         }
     }
 }

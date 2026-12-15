@@ -29,7 +29,7 @@ namespace Chopper.Simulation.Session
     public partial struct ChopperRespawnSystem : ISystem
     {
         /// <summary>Seconds the kill cam holds on the wreck's blast before the new chopper spawns.</summary>
-        private const float KillCamHold = 1.2f;
+        public const float KillCamHold = 1.2f;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)

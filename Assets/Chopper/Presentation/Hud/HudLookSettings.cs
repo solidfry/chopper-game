@@ -63,26 +63,16 @@ namespace Chopper.Presentation.Hud
         public float SpawnGlitch;
 
         [Header("World feed (cockpit view: the pilot sees out through a camera feed)")]
-        [Tooltip("Seconds of full static when the chopper spawns, before the feed starts to clear.")]
+        [Tooltip("Seconds to close the view (dots shrink to dark) at the end of the respawn countdown.")]
+        public float FeedCloseSeconds;
+        [Tooltip("Seconds the view stays dark when the chopper spawns, before it opens.")]
         public float FeedBootHold;
-        [Tooltip("Seconds for the feed to clear after the hold. 0 = no boot-up.")]
+        [Tooltip("Seconds for the view to open after the hold. 0 = no closing and no opening.")]
         public float FeedBootSeconds;
         [Range(0f, 1f), Tooltip("Feed noise from a hit, as a part of the HUD glitch (damage brings the noise back).")]
         public float FeedGlitch;
-
-        [Header("Cockpit boot-up: the picture resolves from big round dots, in patches (gap: the player's screen grid)")]
-        [Range(2f, 256f), Tooltip("Biggest dot at the start of the boot-up, in screen pixels.")]
-        public float BootPixelSize;
-        [Range(2f, 32f), Tooltip("Colour steps per channel while the picture is rough. Lower = harder bands.")]
-        public float BootColourSteps;
-        [Range(0f, 1f), Tooltip("How many blocks show dead data (dark and flashing) at the start of the boot-up.")]
-        public float BootDropout;
-
-        [Header("Cockpit boot-up: the dots of the home screen over the cockpit (size and gap: the player's screen grid)")]
-        [Range(0f, 1f), Tooltip("How dark the gaps between the dots are. 0 = no dots.")]
-        public float BootDots;
-        [Range(0f, 1f), Tooltip("Share of the dots that stays after the boot-up. 0 = they go with the boot-up.")]
-        public float BootDotsRest;
+        [Range(2f, 32f), Tooltip("Cell of one dot while the view closes and opens, in panel pixels. Never smaller than the player's screen grid.")]
+        public float FeedDotSize;
     }
 
     /// <summary>
@@ -116,9 +106,7 @@ namespace Chopper.Presentation.Hud
         {
             FullGlitchDamage = 40f, GlitchDecay = 2.5f, GlitchChromatic = 4f, LowHullFlicker = 0.2f,
             LockPulse = 0.5f, PulseDecay = 3f, MissileNoise = 0.15f, SpawnGlitch = 0.5f,
-            FeedBootHold = 0.4f, FeedBootSeconds = 1.6f, FeedGlitch = 0.6f,
-            BootPixelSize = 64f, BootColourSteps = 8f, BootDropout = 0.25f,
-            BootDots = 0.85f, BootDotsRest = 0f,
+            FeedCloseSeconds = 0.6f, FeedBootHold = 0.15f, FeedBootSeconds = 1.2f, FeedGlitch = 0.6f, FeedDotSize = 6f,
         };
 
         [SerializeField, Tooltip("The pilot's live portrait (HUD corner and pilot select screen).")]
@@ -151,7 +139,7 @@ namespace Chopper.Presentation.Hud
             if (reactions.FullGlitchDamage <= 0f) problems.Add($"{name}: full glitch damage must be above 0.");
             if (reactions.GlitchDecay <= 0f || reactions.PulseDecay <= 0f)
                 problems.Add($"{name}: glitch and pulse decay must be above 0, or the effect never clears.");
-            if (reactions.FeedBootHold < 0f || reactions.FeedBootSeconds < 0f) problems.Add($"{name}: feed boot times must not be below 0.");
+            if (reactions.FeedCloseSeconds < 0f || reactions.FeedBootHold < 0f || reactions.FeedBootSeconds < 0f) problems.Add($"{name}: feed close and boot times must not be below 0.");
             if (vector.ScanlineCount <= 0f || crt84.ScanlineCount <= 0f) problems.Add($"{name}: scanline count must be above 0.");
             if (PilotPortrait.Shader == null) problems.Add($"{name}: pilot portrait has no shader (Chopper/PilotPortrait). Run Setup step 1.");
         }

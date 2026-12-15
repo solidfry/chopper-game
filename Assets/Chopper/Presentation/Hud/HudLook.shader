@@ -26,8 +26,7 @@ Shader "Hidden/Chopper/HudLook"
         float4 _ChopperHudParams1;  // sphere angle (radians), chromatic (px), vignette, noise
         float4 _ChopperHudParams2;  // brightness, glitch, glitch seed, unused
         float4 _ChopperHudParams3;  // trail decay per frame, trail strength, world feed 0..1, cockpit depth (m)
-        float4 _ChopperHudParams4;  // feed boot 0..1, biggest pixel size, colour steps, dropout
-        float4 _ChopperHudParams5;  // start-up dots: 0..1 now, strength, cell size in pixels, gap share of the cell
+        float4 _ChopperHudParams4;  // feed cover 0..1 (1 = dark), dot cell in pixels, gap share of the cell, unused
         ENDHLSL
 
         // Pass 0: composite the HUD (and its trail) over the camera colour.
@@ -58,49 +57,38 @@ Shader "Hidden/Chopper/HudLook"
                 return SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv, 0).rgb;
             }
 
-            // The screen grid of the home screen (ScreenGridBinding.Draw): a round dot of picture in every cell, the gaps
-            // between them in the palette's dark green. local: 0..1 in the cell, size: of the cell in pixels.
-            float3 Dots(float3 colour, float2 local, float size, float strength)
-            {
-                float radius = 0.5 * (1.0 - _ChopperHudParams5.w);
-                float soft = 0.75 / size;
-                float gap = smoothstep(radius - soft, radius + soft, length(local - 0.5));
-                return lerp(colour, float3(0.0007, 0.006, 0.004), gap * strength);
-            }
-
-            // Cell size of the dots while the cockpit starts up: halves in steps from `biggest`, ends on the home screen's.
-            float DotCell(float now, float biggest)
-            {
-                return max(exp2(ceil(saturate(now) * log2(max(biggest, 2.0)))), _ChopperHudParams5.z);
-            }
+            // What shows between the dots, and when the feed is off: the palette's dark green.
+            static const float3 FeedDark = float3(0.0007, 0.006, 0.004);
 
             // The world seen through a weak camera feed. feed 0 = the scene as it is; 1 = only static.
-            // The boot-up part of it (Params4.x) is digital: big pixels that resolve in patches, few colours and dead blocks.
-            // What is left of the feed (hits) is the analog noise.
+            // The cover (Params4.x) closes it at the end of the kill cam and opens it on spawn: the home screen's small round
+            // dots (ScreenGridBinding.Draw) shrink to dark and grow back. What is left of the feed (hits) is the analog noise.
             float3 WorldFeed(float2 uv, float rawFeed)
             {
                 float t = _Time.y;
                 float2 pixel = 1.0 / _ScreenParams.xy;
                 float2 feedUv = uv;
 
-                float boot = _ChopperHudParams4.x;
-                float feed = saturate(rawFeed - boot);
-                float digital = 0.0;
-                float blockSize = 1.0;
-                float2 block = 0.0;
-                float2 blockLocal = 0.5;
-                float digitalFrame = floor(t * 15.0);
-                if (boot > 0.0)
+                float cover = _ChopperHudParams4.x;
+                float feed = saturate(rawFeed - cover);
+                float grid = 0.0;
+                float dots = 0.0;
+                if (cover > 0.0)
                 {
-                    float biggest = max(_ChopperHudParams4.y, 2.0);
-                    float2 screen = uv * _ScreenParams.xy;
-                    // One grid for the whole picture, like the home screen. Its root makes the steps go evenly. Groups of the
-                    // biggest dots step a little before or after each other.
-                    digital = sqrt(boot);
-                    blockSize = DotCell(digital + (Hash(floor(screen / biggest) * 0.37 + 3.1) - 0.5) * 0.06 * step(boot, 0.99), biggest);
-                    block = floor(screen / blockSize);
-                    blockLocal = frac(screen / blockSize);
-                    feedUv = (block + 0.5) * blockSize * pixel;
+                    // The middle of the view opens first and closes last.
+                    const float spread = 0.4;
+                    float middle = 1.0 - saturate(length(uv - 0.5) * 1.41421356);
+                    float here = saturate(cover * (1.0 + spread) - spread * middle);
+                    // First the gaps appear between full dots, then the dots shrink to nothing. Opening runs the other way.
+                    grid = smoothstep(0.0, 0.4, here);
+                    float size = 1.0 - smoothstep(0.3, 1.0, here);
+
+                    float cell = max(_ChopperHudParams4.y, 2.0);
+                    float2 at = uv * _ScreenParams.xy / cell;
+                    float soft = 0.75 / cell;
+                    float radius = lerp(-soft, 0.5 * (1.0 - _ChopperHudParams4.z), size);
+                    dots = smoothstep(radius - soft, radius + soft, length(frac(at) - 0.5));
+                    feedUv = lerp(uv, (floor(at) + 0.5) * cell * pixel, grid);
                 }
 
                 // Vertical hold: a weak signal rolls the picture; a dark bar runs with the seam.
@@ -118,7 +106,7 @@ Shader "Hidden/Chopper/HudLook"
                 feedUv.x += band * (Hash(float2(row, frame + 3.0)) - 0.5) * 0.04;
 
                 // Colour split, wider with the feed.
-                float2 split = float2(pixel.x * (1.5 * saturate(feed * 8.0) + 7.0 * feed + blockSize * 0.5 * digital), 0.0);
+                float2 split = float2(pixel.x * (1.5 * saturate(feed * 8.0) + 7.0 * feed), 0.0);
                 float3 colour = float3(SampleScene(feedUv + split).r, SampleScene(feedUv).g, SampleScene(feedUv - split).b);
 
                 // Washed-out, cool camera colour, and scanlines.
@@ -133,24 +121,7 @@ Shader "Hidden/Chopper/HudLook"
                 colour = lerp(colour, snow.xxx * 0.6, smoothstep(0.55, 1.0, feed));
                 colour *= 1.0 - seam;
 
-                if (boot > 0.0)
-                {
-                    // Few colours, in the HUD's green, while the patch is rough.
-                    float steps = max(_ChopperHudParams4.z, 2.0);
-                    float3 banded = floor(max(0.0, colour) * steps + 0.5) / steps * float3(0.7, 1.0, 0.85);
-                    colour = lerp(colour, banded, saturate(digital * 1.5));
-
-                    // Dead blocks: dark data, some lit, new every 1/15 s. All of them at the start of the boot-up.
-                    float2 seed = block * 0.31 + blockSize * 0.7;
-                    if (Hash(seed + digitalFrame * 0.11) < digital * digital * _ChopperHudParams4.w)
-                    {
-                        float data = Hash(seed + digitalFrame * 0.17 + 0.7);
-                        colour = float3(0.01, 0.05, 0.035) + step(0.8, data) * data * float3(0.0, 0.65, 0.45);
-                    }
-
-                    // Every block is a round dot with a dark gap round it; the gaps close as the picture clears.
-                    colour = Dots(colour, blockLocal, blockSize, smoothstep(0.0, 0.2, digital));
-                }
+                colour = lerp(colour, FeedDark, dots * grid);
                 return max(0.0, colour);
             }
 
@@ -162,22 +133,13 @@ Shader "Hidden/Chopper/HudLook"
 
                 // World feed: only past the cockpit (depth), so the dashboard and frame stay clean.
                 float feed = _ChopperHudParams3.z;
-                float outside = 0.0;
                 if (feed > 0.001)
                 {
                     float rawDepth = SAMPLE_TEXTURE2D_X_LOD(_ChopperFeedDepth, sampler_PointClamp, uv, 0).r;
-                    outside = saturate(LinearEyeDepth(rawDepth, _ZBufferParams) - _ChopperHudParams3.w);
-                    scene = lerp(scene, WorldFeed(uv, feed), outside);
-                }
-
-                // The cockpit starts up behind the small dots of the home screen (the world has its own, above). Under the HUD.
-                float grid = smoothstep(0.0, 0.2, _ChopperHudParams5.x) * _ChopperHudParams5.y * (1.0 - outside);
-                if (grid > 0.001)
-                {
-                    float cell = DotCell(_ChopperHudParams5.x, 16.0);
-                    float2 dots = uv * _ScreenParams.xy / cell;
-                    float3 sampled = SampleScene((floor(dots) + 0.5) * cell / _ScreenParams.xy);
-                    scene = lerp(scene, Dots(sampled, frac(dots), cell, 1.0), grid);
+                    float outside = saturate(LinearEyeDepth(rawDepth, _ZBufferParams) - _ChopperHudParams3.w);
+                    // The cockpit has no dots: its lights come up just before the view opens.
+                    float lights = 1.0 - smoothstep(0.8, 1.0, _ChopperHudParams4.x);
+                    scene = lerp(lerp(FeedDark, scene, lights), WorldFeed(uv, feed), outside);
                 }
 
                 float glow = _ChopperHudParams0.x;

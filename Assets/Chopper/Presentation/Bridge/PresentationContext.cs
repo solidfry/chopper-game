@@ -598,6 +598,7 @@ namespace Chopper.Presentation.Bridge
             Results.Tick(unscaledDeltaTime);
             Lobby.Tick(unscaledDeltaTime);
             HudLook.CockpitView = CameraRig != null && CameraRig.HidesOwnChopper;
+            HudLook.RespawnLeft = Hud.HasChopper ? -1f : Match.RespawnLeft;
             HudLook.Tick(unscaledDeltaTime);
         }
 
