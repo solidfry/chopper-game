@@ -14,6 +14,8 @@ namespace Chopper.Presentation.Hud
         private const float SampleRate = 30f;
         /// <summary>With 'reduce effects': glitch, pulse and noise are scaled by this; flicker is off.</summary>
         public const float ReducedScale = 0.25f;
+        /// <summary>The cockpit lights are up after this part of the opening.</summary>
+        private const float LightsUpShare = 0.25f;
         /// <summary>Glitch adds this much noise at full strength.</summary>
         private const float GlitchNoise = 0.3f;
         /// <summary>Glitch adds this much flicker at full strength.</summary>
@@ -62,6 +64,9 @@ namespace Chopper.Presentation.Hud
         /// <summary>How far the view is closed: 0 = open, 1 = dark. It closes at the end of the kill cam and opens on spawn.
         /// Always 0 outside a cockpit view.</summary>
         public float FeedCover { get; private set; }
+        /// <summary>0 = the cockpit is dark, 1 = lit. Dark while the view closes (the new cockpit can show a moment before the
+        /// spawn is known), then up at the start of the opening.</summary>
+        public float CockpitLights { get; private set; } = 1f;
 
         public void Configure(in HudLookProfile profile, in HudLookReactions reactions, bool reduceEffects)
         {
@@ -129,6 +134,7 @@ namespace Chopper.Presentation.Hud
             TickFeedCover(deltaTime);
             // A slow fade with no flashes, so 'reduce effects' keeps it whole: at a part of it the switch would show.
             FeedCover = CockpitView ? _feedCover : 0f;
+            CockpitLights = FeedCover <= 0f ? 1f : RespawnLeft >= 0f ? 0f : Math.Min(1f, (1f - FeedCover) / LightsUpShare);
             Feed = CockpitView ? Math.Clamp(Math.Max(FeedCover, Glitch * _reactions.FeedGlitch), 0f, 1f) : 0f;
             Noise = (_profile.Noise + Glitch * GlitchNoise + Math.Clamp(MissileUrgency, 0f, 1f) * _reactions.MissileNoise) * scale;
 

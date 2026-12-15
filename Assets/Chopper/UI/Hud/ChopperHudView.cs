@@ -746,9 +746,13 @@ namespace Chopper.UI.Hud
             Reveal(_bannerReveal, _match.BannerVisible, _match.BannerText);
         }
 
+        /// <summary>The red goes out while the view closes, so the switch to the new chopper is from dark to dark.</summary>
+        private void RefreshDeathTint() =>
+            _deathTint.EnableInClassList("hud-death-tint--hidden", !_match.DeathAlertVisible || bridge.Context.HudLook.FeedClosing);
+
         private void RefreshDeathAlert()
         {
-            _deathTint.EnableInClassList("hud-death-tint--hidden", !_match.DeathAlertVisible);
+            RefreshDeathTint();
             _deathAlert.EnableInClassList("hud-death-alert--hidden", !_match.DeathAlertVisible);
             Reveal(_deathReveal, _match.DeathAlertVisible, _match.DeathAlertText);
         }
@@ -794,6 +798,7 @@ namespace Chopper.UI.Hud
             EaseLockSize(Time.unscaledDeltaTime);
             var look = bridge.Context.HudLook;
             _radar?.EnableInClassList(RadarHiddenClass, look.CockpitView);
+            RefreshDeathTint();
             var inset = look.PanelInset;
             if (inset == _panelInset) return;
             _panelInset = inset;

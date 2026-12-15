@@ -198,6 +198,7 @@ namespace Chopper.Tests
             model.RespawnLeft = 0f;
             model.Tick(1f);
             Assert.That(model.FeedCover, Is.EqualTo(1f), "dark until the spawn");
+            Assert.That(model.CockpitLights, Is.EqualTo(0f), "a cockpit that shows early stays dark");
 
             model.RespawnLeft = -1f;
             model.BootFeed();
@@ -205,6 +206,7 @@ namespace Chopper.Tests
             Assert.That(model.FeedCover, Is.EqualTo(1f), "no jump at the switch");
             model.Tick(1.5f);
             Assert.That(model.FeedCover, Is.EqualTo(0f));
+            Assert.That(model.CockpitLights, Is.EqualTo(1f));
         }
     }
 }

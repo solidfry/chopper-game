@@ -26,7 +26,7 @@ Shader "Hidden/Chopper/HudLook"
         float4 _ChopperHudParams1;  // sphere angle (radians), chromatic (px), vignette, noise
         float4 _ChopperHudParams2;  // brightness, glitch, glitch seed, unused
         float4 _ChopperHudParams3;  // trail decay per frame, trail strength, world feed 0..1, cockpit depth (m)
-        float4 _ChopperHudParams4;  // feed cover 0..1 (1 = dark), dot cell in pixels, gap share of the cell, unused
+        float4 _ChopperHudParams4;  // feed cover 0..1 (1 = dark), dot cell in pixels, gap share of the cell, cockpit lights 0..1
         ENDHLSL
 
         // Pass 0: composite the HUD (and its trail) over the camera colour.
@@ -138,8 +138,7 @@ Shader "Hidden/Chopper/HudLook"
                     float rawDepth = SAMPLE_TEXTURE2D_X_LOD(_ChopperFeedDepth, sampler_PointClamp, uv, 0).r;
                     float outside = saturate(LinearEyeDepth(rawDepth, _ZBufferParams) - _ChopperHudParams3.w);
                     // The cockpit has no dots: its lights come up just before the view opens.
-                    float lights = 1.0 - smoothstep(0.8, 1.0, _ChopperHudParams4.x);
-                    scene = lerp(lerp(FeedDark, scene, lights), WorldFeed(uv, feed), outside);
+                    scene = lerp(lerp(FeedDark, scene, _ChopperHudParams4.w), WorldFeed(uv, feed), outside);
                 }
 
                 float glow = _ChopperHudParams0.x;

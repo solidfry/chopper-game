@@ -24,7 +24,7 @@ namespace Chopper.Presentation.Hud
         /// <summary>(trail decay per frame, trail strength, world feed 0..1, cockpit depth in metres). Strength 0 = no history pass;
         /// feed 0 = the world is not changed.</summary>
         public static readonly int Params3 = Shader.PropertyToID("_ChopperHudParams3");
-        /// <summary>(feed cover 0..1, dot cell in pixels, gap share of the cell, unused).</summary>
+        /// <summary>(feed cover 0..1, dot cell in pixels, gap share of the cell, cockpit lights 0..1).</summary>
         public static readonly int Params4 = Shader.PropertyToID("_ChopperHudParams4");
     }
 
@@ -103,6 +103,9 @@ namespace Chopper.Presentation.Hud
         /// The world feed closes at the end of it, so the new chopper starts from dark.</summary>
         public float RespawnLeft { get; set; } = -1f;
 
+        /// <summary>The world feed closes now, or is dark, before your respawn (cockpit view only).</summary>
+        public bool FeedClosing => RespawnLeft >= 0f && _model.FeedCover > 0f;
+
         /// <summary>Where to draw a HUD element in the panel, so it shows at this screen point (a world marker on its target).</summary>
         public Vector2 ToHud(Vector2 viewport) => HudSphere.ToHud(viewport, SphereRadians, Aspect);
 
@@ -165,7 +168,8 @@ namespace Chopper.Presentation.Hud
             // A panel pixel in screen pixels: the panels scale with both sides of 1920 x 1080 (match 0.5).
             var panelPixel = Mathf.Sqrt(Screen.width / 1920f * (Screen.height / 1080f));
             Shader.SetGlobalVector(HudLookShaderIds.Params4,
-                new Vector4(_model.FeedCover, Mathf.Max(_screenGrid.Size, reactions.FeedDotSize) * panelPixel, _screenGrid.Gap));
+                new Vector4(_model.FeedCover, Mathf.Max(_screenGrid.Size, reactions.FeedDotSize) * panelPixel, _screenGrid.Gap,
+                    _model.CockpitLights));
         }
 
         public void Dispose()

@@ -396,8 +396,10 @@
   transition-duration: 0.15s;
 }
 
+/* Slower out than in: it goes while the view closes before the respawn (HudLook.FeedClosing) */
 .hud-death-tint--hidden {
   opacity: 0;
+  transition-duration: 0.4s;
 }
 
 .hud-death-alert {
