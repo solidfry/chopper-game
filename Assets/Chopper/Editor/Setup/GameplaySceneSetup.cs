@@ -107,9 +107,10 @@ namespace Chopper.Editor.Setup
             EnsureSpawner(scene);
             var points = SpawnAssets.EnsurePoints(scene);
             var turrets = EnsureNukePad(scene);
+            var trucks = GroundVehicleAssets.EnsureInScene(scene);
 
             EditorSceneManager.MarkSceneDirty(scene);
-            Debug.Log($"Setup: gameplay subscene '{scene.name}' ready ({targets} training target(s) added, {points} spawn point(s) added, {turrets} pad turret(s) added).");
+            Debug.Log($"Setup: gameplay subscene '{scene.name}' ready ({targets} training target(s) added, {points} spawn point(s) added, {turrets} pad turret(s) added, {trucks} mobile AA added).");
         }
 
         private static GameObject FindOrCreateSettingsObject(Scene scene)
@@ -216,7 +217,8 @@ namespace Chopper.Editor.Setup
             EnsureBaseLooks(scene, keepSmall);
 
             // Turrets already placed: move them onto the ring (owner 20 Nov: too tight).
-            var placed = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<TurretAuthoring>(true)).ToArray();
+            var placed = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<TurretAuthoring>(true))
+                .Where(t => t.GetComponent<Chopper.Simulation.Ground.GroundVehicleAuthoring>() == null).ToArray();
             if (placed.Length > 0)
             {
                 for (var i = 0; i < placed.Length; i++)

@@ -38,6 +38,8 @@ namespace Chopper.Simulation.Bots
         public byte Team;
         /// <summary>Its gun range, metres.</summary>
         public float Reach;
+        /// <summary>A ground vehicle: bots shoot it, but do not lay siege to it (it guards a base, not the pad).</summary>
+        public bool Mobile;
     }
 
     /// <summary>
@@ -236,7 +238,7 @@ namespace Chopper.Simulation.Bots
 
         /// <summary>True when <paramref name="turret"/> is an enemy of <paramref name="team"/> and its gun reaches the nuke.</summary>
         public static bool Covers(in BotObjectiveInfo info, in BotTurretInfo turret, byte team) =>
-            Combat.TurretRules.IsEnemy(turret.Team, team) && math.distance(turret.Position.xz, info.NukePosition.xz) < turret.Reach;
+            !turret.Mobile && Combat.TurretRules.IsEnemy(turret.Team, team) && math.distance(turret.Position.xz, info.NukePosition.xz) < turret.Reach;
 
         /// <summary>
         /// Siege: true (and the siege point) while turrets cover the nuke. The bot holds there, out of their reach, and

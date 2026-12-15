@@ -84,6 +84,7 @@ namespace Chopper.Simulation.Bots
                     Health01 = health.ValueRO.Max > 0f ? health.ValueRO.Current / health.ValueRO.Max : 1f,
                     Team = config.ValueRO.Team,
                     Reach = config.ValueRO.Gun.Range,
+                    Mobile = SystemAPI.HasComponent<Ground.GroundVehicle>(entity),
                 });
             }
             frame.Turrets = turrets.AsArray();

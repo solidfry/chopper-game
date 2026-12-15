@@ -583,6 +583,64 @@ def turret_guns():
     return Part("Prop_Turret_Guns", "module", b, slot="Prop")
 
 
+# The mobile AA truck: a six-wheel armoured hull that carries the pad turret's head and guns. Origin on the ground in the
+# middle of the wheel base, nose +z. The head stands on the rear deck (GroundVehicleAssets in Unity uses the same numbers).
+AA_YAW_HEIGHT = 1.72
+AA_YAW_Z = -0.85
+AA_WHEELS_Z = (2.05, -0.75, -2.2)
+AA_WHEEL_RADIUS = 0.58
+
+
+def aa_hull():
+    b = Builder()
+    h, l, d = C("hull"), C("hull_light"), C("hull_dark")
+    g, s, r = C("gunmetal"), C("steel"), C("rubber")
+    # The tub: a boat-shaped belly, then the upper hull, wider, with a wedge nose and a sloped tail.
+    b.fin([(-2.95, 0.95), (-2.6, 0.55), (2.45, 0.55), (3.15, 0.95), (3.15, 1.1), (-2.95, 1.1)], 0, 1.7, d)
+    b.fin([(-3.1, 1.0), (3.3, 1.0), (3.35, 1.16), (2.35, 1.5), (-2.95, 1.5), (-3.2, 1.3)], 0, 2.36, h)
+    # The cab: low and armoured, forward of the gun, with slit windows that glow.
+    b.fin([(0.75, 1.46), (2.3, 1.46), (1.75, 2.12), (0.95, 2.12)], 0, 1.9, h)
+    b.fin([(0.95, 2.1), (1.72, 2.1), (1.64, 2.19), (1.03, 2.19)], 0, 1.5, d)
+    b.box((0, 1.86, 1.99), (1.5, 0.15, 0.05), C("glass"), rotation=rot_x(-40))
+    for side in (1, -1):
+        b.box((side * 0.955, 1.84, 1.4), (0.03, 0.15, 0.5), C("glass"))
+        b.box((side * 0.975, 1.6, 1.3), (0.06, 0.16, 0.9), g)              # door step armour
+    b.box((0.45, 2.24, 1.3), (0.5, 0.06, 0.5), g)                          # hatch
+    b.cylinder((-0.6, 2.18, 1.15), (-0.6, 3.0, 1.0), 0.016, g, segments=5)  # whip aerial
+    # The gun ring on the rear deck.
+    b.lathe((0, 0, AA_YAW_Z), (0.0, 1.0, 0.0), [(1.46, 1.16), (1.58, 1.16), (1.62, 1.08, g), (1.62, 0.98),
+                                                (AA_YAW_HEIGHT, 0.95, s)], d, segments=16, cap_end=g)
+    for x, z in _circle(12, 1.07):
+        b.cylinder((x, 1.6, z + AA_YAW_Z), (x, 1.645, z + AA_YAW_Z), 0.03, s, segments=6)
+    for side in (1, -1):
+        # Side skirt plates over the wheels, with gaps between them, and team lights along the top.
+        for z0, z1 in ((1.2, 2.85), (-0.1, 1.1), (-1.45, -0.2), (-2.95, -1.55)):
+            b.box((side * 1.24, 1.22, (z0 + z1) / 2), (0.09, 0.42, z1 - z0), l if z0 != -0.1 else h)
+        b.box((side * 1.295, 1.36, -0.9), (0.02, 0.035, 3.6), C("neon_green"))
+        b.box((side * 1.292, 1.12, 2.0), (0.015, 0.16, 0.7), C("hazard_faded"))
+        # Wheels: a tyre with a tread step, a deep rim and a hub.
+        for z in AA_WHEELS_Z:
+            x0, x1 = side * 0.78, side * 1.17
+            b.cylinder((x0, AA_WHEEL_RADIUS, z), (x1, AA_WHEEL_RADIUS, z), AA_WHEEL_RADIUS, r, segments=18)
+            b.cylinder((side * 0.86, AA_WHEEL_RADIUS, z), (side * 1.09, AA_WHEEL_RADIUS, z), AA_WHEEL_RADIUS + 0.025, r, segments=18)
+            b.cylinder((x1, AA_WHEEL_RADIUS, z), (side * 1.185, AA_WHEEL_RADIUS, z), 0.34, g, segments=14)
+            b.cylinder((side * 1.185, AA_WHEEL_RADIUS, z), (side * 1.23, AA_WHEEL_RADIUS, z), 0.14, s, segments=8)
+            b.cylinder((side * 0.5, 0.66, z), (x0, AA_WHEEL_RADIUS, z), 0.07, s, segments=6)   # axle
+        # Ammunition boxes and a tow eye at the tail, head lamps and a bumper guard at the nose.
+        b.box((side * 0.82, 1.62, -2.5), (0.6, 0.26, 0.7), d)
+        b.box((side * 0.82, 1.76, -2.5), (0.64, 0.04, 0.74), g)
+        b.box((side * 0.82, 1.62, -2.14), (0.3, 0.1, 0.02), C("hazard"))
+        b.box((side * 0.85, 1.22, 3.2), (0.34, 0.1, 0.1), C("sodium"))
+        b.box((side * 0.85, 1.22, -3.17), (0.3, 0.08, 0.06), C("warning"))
+        b.box((side * 0.5, 0.86, 3.2), (0.12, 0.3, 0.22), g)
+    b.box((0, 0.92, 3.28), (1.9, 0.16, 0.14), g)
+    # Engine louvres on the tail deck and the exhaust.
+    for k in range(4):
+        b.box((0, 1.53, -2.15 - k * 0.2), (0.85, 0.06, 0.09), g)
+    b.cylinder((1.0, 1.05, -2.9), (1.0, 1.05, -3.35), 0.08, g, segments=8, cap_end=C("soot"))
+    return Part("Prop_AA_Hull", "module", b, slot="Prop")
+
+
 def nuke():
     """Capture the Nuke warhead: a fat finned bomb on a carry cradle. Origin = the hook eye on top (a chopper's rope
     clips on here); the body hangs below, nose +z. About 3.6 m long."""
@@ -780,7 +838,7 @@ def all_modules():
         engine("Engine_Standard", [161], 2, "exhaust", 0.13),
         engine("Engine_Boost", [162], 2, "neon_pink", 0.15),
         engine("Engine_Turbine", [163], 1, "exhaust", 0.22),
-        turret_base(), turret_head(), turret_guns(), nuke(),
+        turret_base(), turret_head(), turret_guns(), aa_hull(), nuke(),
         team_base("Prop_Base_Team1", "neon_cyan"), team_base("Prop_Base_Team2", "warning"),
         dock_arm_base(), dock_arm_upper(), dock_arm_fore(), dock_drone(),
     ]

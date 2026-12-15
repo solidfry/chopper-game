@@ -21,6 +21,7 @@ namespace Chopper.Simulation.Combat
         private byte team;
 
         [Header("Gun")]
+        [SerializeField, Tooltip("Name in the kill feed.")] private string gunName = "TURRET";
         [SerializeField] private float range = 260f;
         [SerializeField] private float fireInterval = 0.15f;
         [SerializeField] private float damage = 4f;
@@ -61,7 +62,7 @@ namespace Chopper.Simulation.Combat
                         FalloffFloor = a.falloffFloor,
                         MuzzleOffset = a.muzzleOffset,
                         BulletSpeed = math.max(a.bulletSpeed, 1f),
-                        Name = "TURRET",
+                        Name = a.gunName,
                     },
                     BarrelLength = a.barrelLength,
                     TurnRate = math.radians(a.turnRate),
