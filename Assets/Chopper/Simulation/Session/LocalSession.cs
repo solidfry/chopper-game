@@ -1,3 +1,4 @@
+using System;
 using Unity.Collections;
 using System.Collections.Generic;
 using Unity.Entities;
@@ -108,6 +109,31 @@ namespace Chopper.Simulation.Session
             return !query.IsEmpty;
         }
 #endif
+
+        /// <summary>
+        /// Makes and removes one client world, then one server world, one per call; true when done. The first world of
+        /// each kind costs far more than the next (Mono compiles every system's set-up: 400 ms against 25 ms in the
+        /// editor), and <see cref="Join"/> and <see cref="CreateHost"/> run with a menu in view. Call it once per frame
+        /// behind the first loading screen. The worlds never update. Does nothing while netcode worlds run.
+        /// </summary>
+        public static Func<bool> WarmUpInSteps()
+        {
+            var step = 0;
+            return () =>
+            {
+                foreach (var world in World.All)
+                    if (world.IsServer() || world.IsClient()) return true;
+
+                ClientServerBootstrap.AutoConnectPort = 0;
+                var menuWorld = World.DefaultGameObjectInjectionWorld;
+                var warm = step++ == 0
+                    ? ClientServerBootstrap.CreateClientWorld("WarmUpClient")
+                    : ClientServerBootstrap.CreateServerWorld("WarmUpServer");
+                warm.Dispose();
+                World.DefaultGameObjectInjectionWorld = menuWorld;
+                return step > 1;
+            };
+        }
 
         /// <summary>
         /// Online match: makes only a client world and connects it to a hosted server (Edgegap, from the matchmaker),

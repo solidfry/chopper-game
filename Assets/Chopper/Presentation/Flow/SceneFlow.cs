@@ -94,6 +94,7 @@ namespace Chopper.Presentation.Flow
         private string _target;
         private Action _whenCovered;
         private Func<bool> _prepare;
+        private Func<bool> _warmUp;
         private AsyncOperation _loading;
         private bool _ready;
         private bool _attached;
@@ -122,6 +123,7 @@ namespace Chopper.Presentation.Flow
             {
                 // The first scene: start covered and clear in once it is ready.
                 Model.Cover = 1f;
+                _warmUp = Simulation.Session.LocalSession.WarmUpInSteps();
                 Enter(Phase.Waiting);
             }
         }
@@ -288,6 +290,21 @@ namespace Chopper.Presentation.Flow
                     break;
                 case Phase.Waiting:
                     Model.Cover = 1f;
+                    if (_warmUp != null)
+                    {
+                        // First loading screen only: pay the first match worlds' cost here, not in view on a join.
+                        var warm = true;
+                        try
+                        {
+                            warm = _warmUp();
+                        }
+                        catch (Exception e)
+                        {
+                            Debug.LogException(e);
+                        }
+                        if (warm) _warmUp = null;
+                        break;
+                    }
                     Model.Status = _phaseTime > 1f ? "SYNCING" : "LINKING";
                     var minHold = _settings != null ? _settings.MinHoldSeconds : 0.25f;
                     // A briefing stays up long enough to read (counted from fully covered, so the load time counts).
