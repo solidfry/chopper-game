@@ -59,6 +59,7 @@ namespace Chopper.Editor.Setup
             EnsureVolume(profile);
             EnsureOpaqueTexture();
             if (buto != null) ButoFogMapPatch.Apply();
+            if (buto != null) ButoShadowKeywordPatch.Apply();
             EnsureFogFieldSettings();
             AssetDatabase.SaveAssets();
         }
@@ -119,6 +120,8 @@ namespace Chopper.Editor.Setup
                     yield return ($"URP asset {asset.name}: opaque texture off, so the lava has no heat shimmer. Press '9. City look'.", asset);
             if (!ButoFogMapPatch.IsPatched(out var butoPresent) && butoPresent)
                 yield return ("Buto's fog shader has no fog map patch: no deep fog banks or lava smoke in the volumetric fog. Press '9. City look'.", null);
+            if (!ButoShadowKeywordPatch.IsClean)
+                yield return ("Buto's light shader gives a 'macro redefinition' warning (harmless). Press '9. City look'.", null);
             var fogField = AssetDatabase.LoadAssetAtPath<Chopper.Simulation.Visuals.FogFieldSettings>(Chopper.Simulation.Visuals.FogFieldSettings.AssetPath);
             if (fogField == null)
                 yield return ("No fog field settings (deep fog banks, lava heat). Press '9. City look'.", null);
