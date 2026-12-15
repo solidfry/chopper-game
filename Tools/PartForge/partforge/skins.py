@@ -290,9 +290,10 @@ def _hex_grid(u, v):
 
 # -- compose ---------------------------------------------------------------------------------------------------------
 
-def prepare(surface):
-    """Skin-independent noise fields, worked out once per texture set: paint blotches, chips, rain streaks."""
-    p = surface["position"]
+def prepare(surface, scale=1.0):
+    """Skin-independent noise fields, worked out once per texture set: paint blotches, chips, rain streaks.
+    scale: finer noise for surfaces seen from close by (cockpits)."""
+    p = surface["position"] * np.float32(scale)
     normal = surface["normal"]
     surface["blotch"] = fbm(p * 0.9, 3, 77)
     # Chips: coarse patches (where paint fails) broken up by a fine speckle, so their rims are crisp, not blobs.

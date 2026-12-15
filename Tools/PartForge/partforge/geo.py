@@ -22,6 +22,7 @@ DEFAULT_FORM = dict(
     edge_segments=1,     # bevel segments: 1 = chamfer (soft-shaded with hardened normals), 2-3 = real fillets (costly)
     edge_profile=0.5,    # bevel profile: 0.5 = round, higher = fuller
     box_rounding=0.0,    # boxes: long edges rounded with this share of the smaller cross size (0 = square boxes)
+    bevel_skip=0.0,      # pieces smaller than this (m, longest side) get no bevel at all (screw heads, needles)
     box_min=0.1,         # boxes thinner than this (m) stay square (slats, vents, bars: cheap)
     sharp_angle=35.0,    # soft forms: edges sharper than this shade hard (rounded corners step 30° or less)
 )
@@ -463,6 +464,9 @@ class Builder:
                         seen.add(other)
                         stack.append(other)
             edges = {edge for vert in verts for edge in vert.link_edges}
+            if FORM["bevel_skip"] and (marked or len(seen) < len(self.bm.verts)) and max(
+                    max(v.co[k] for v in verts) - min(v.co[k] for v in verts) for k in range(3)) < FORM["bevel_skip"]:
+                continue
             simple = all(len(edge.link_faces) == 2 and edge.is_convex for edge in edges)
             sizes = {}
             for edge in edges:

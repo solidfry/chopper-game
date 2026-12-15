@@ -144,7 +144,7 @@ namespace Chopper.Editor.Setup
             public float scale;
         }
 
-        /// <summary>Colour and Normal keep the baked size; the others are capped at <see cref="DetailMapSize"/> (build size,
+        /// <summary>Colour and Normal keep the baked size; the others are capped at <see cref="DetailMapSize"/>, or half of a larger set (build size,
         /// 12 Nov 2026). Mask = one channel read as .r (occlusion): BC4 on desktop.</summary>
         private enum Map { Colour, Emission, Data, Mask, Normal }
 
@@ -375,6 +375,9 @@ namespace Chopper.Editor.Setup
                 // Chassis meshes stay readable: the wreck break-up cuts them into chunks at run time (MeshShatter).
                 var readable = System.IO.Path.GetFileName(part.file).StartsWith("Chassis_");
                 if (importer.isReadable != readable) { importer.isReadable = readable; changed = true; }
+                // Links to texture sets that the kit no longer has.
+                foreach (var old in importer.GetExternalObjectMap().Keys.Where(key => key.type == typeof(Material) && IsGoneSet(manifest, key.name)).ToArray())
+                    changed |= importer.RemoveRemap(old);
 
                 var source = new AssetImporter.SourceAssetIdentifier(typeof(Material), onPalette ? manifest.palette.material : set.material);
                 if (!importer.GetExternalObjectMap().TryGetValue(source, out var mapped) || mapped != material)
@@ -405,7 +408,18 @@ namespace Chopper.Editor.Setup
                 }
                 if (changed) importer.SaveAndReimport();
             }
+            // Their materials ("<kit>_<set>_<skin>") go too, when no model links to them any more.
+            var sets = manifest.textureSets.Select(set => $"{manifest.kit}_{set.name}_").ToArray();
+            foreach (var guid in AssetDatabase.FindAssets($"{manifest.kit}_Cockpit_ t:Material", new[] { $"{folder}/Materials" }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!sets.Any(Path.GetFileName(path).StartsWith)) AssetDatabase.DeleteAsset(path);
+            }
         }
+
+        /// <summary>A model's material name that belongs to a cockpit texture set the manifest does not have (any more).</summary>
+        private static bool IsGoneSet(Manifest manifest, string material) =>
+            material.StartsWith($"{manifest.kit}_Cockpit_") && manifest.textureSets.All(set => set.material != material);
 
         /// <summary>The material of a part in a texture set. Cockpit interiors take no skin: they use the baked maps of
         /// the first skin (plain URP Lit), not the runtime skin shader.</summary>
@@ -521,7 +535,7 @@ namespace Chopper.Editor.Setup
                 var srgb = map is Map.Colour or Map.Emission;
                 var type = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
                 var maxSize = Mathf.Clamp(Mathf.NextPowerOfTwo(Mathf.Max(size, 32)), 32, 8192);
-                if (map is not (Map.Colour or Map.Normal)) maxSize = Mathf.Min(maxSize, DetailMapSize);
+                if (map is not (Map.Colour or Map.Normal)) maxSize = Mathf.Min(maxSize, Mathf.Max(DetailMapSize, maxSize / 2));
                 var standalone = importer.GetPlatformTextureSettings("Standalone");
                 var bc4 = map == Map.Mask;
                 if (importer.textureType != type || importer.sRGBTexture != srgb || !importer.mipmapEnabled ||

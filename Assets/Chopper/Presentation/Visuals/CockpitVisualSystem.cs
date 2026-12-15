@@ -25,6 +25,7 @@ namespace Chopper.Presentation.Visuals
         private PresentationContext _context;
         private GameObject _source;
         private GameObject _instance;
+        private CockpitLights _lights;
         /// <summary>The chopper whose hull is hidden now (Entity.Null = none).</summary>
         private Entity _hidden;
 
@@ -49,17 +50,23 @@ namespace Chopper.Presentation.Visuals
                 _context = context;
                 _source = null;
                 _instance = null;
+                _lights = null;
             }
 
             var catalog = context.Config != null ? context.Config.LoadoutCatalog : null;
             GameObject wanted = null;
+            Chopper.Simulation.Loadout.ChassisDefinition definition = null;
             var local = Entity.Null;
             var position = Vector3.zero;
             var rotation = Quaternion.identity;
             foreach (var (loadout, pose, entity) in SystemAPI.Query<RefRO<ChopperLoadout>, RefRO<LocalToWorld>>()
                          .WithAll<GhostOwnerIsLocal>().WithEntityAccess())
             {
-                if (_chassis.TryGet(catalog, loadout.ValueRO.ChassisId, out var chassis)) wanted = chassis.Cockpit;
+                if (_chassis.TryGet(catalog, loadout.ValueRO.ChassisId, out var chassis))
+                {
+                    wanted = chassis.Cockpit;
+                    definition = chassis;
+                }
                 local = entity;
                 position = pose.ValueRO.Position;
                 rotation = pose.ValueRO.Rotation;
@@ -77,14 +84,31 @@ namespace Chopper.Presentation.Visuals
 
             if (wanted != _source)
             {
+                _lights?.Remove();
+                _lights = null;
                 if (_instance != null) context.ModuleVisuals.Release(_instance);
                 _source = wanted;
                 _instance = context.ModuleVisuals.Spawn(wanted, position, rotation);
+                var lightSettings = context.Config != null ? context.Config.CockpitLight : null;
+                if (_instance != null && definition != null && lightSettings != null)
+                    _lights = new CockpitLights(lightSettings, _instance.transform, definition.CockpitEye, definition.Maker);
             }
             if (_instance == null) return;
 
             if (_instance.activeSelf != cockpitView) _instance.SetActive(cockpitView);
-            if (cockpitView) _instance.transform.SetPositionAndRotation(position, rotation);
+            if (!cockpitView) return;
+            _instance.transform.SetPositionAndRotation(position, rotation);
+            var hud = context.Hud;
+            _lights?.Tick(SystemAPI.Time.DeltaTime, new CockpitLightState
+            {
+                Health = hud.HealthFraction,
+                HealthLow = hud.HealthLow,
+                Locking = hud.ThreatLocking,
+                Locked = hud.ThreatLocked || hud.MissileInbound,
+                Urgency = hud.MissileUrgency,
+                Jammed = hud.Jammed,
+                Steady = context.HudLook.ReduceEffects,
+            });
         }
 
         /// <summary>Hides or shows every rendered entity of a chopper (its linked entity group).</summary>

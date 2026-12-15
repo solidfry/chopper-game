@@ -27,7 +27,7 @@ Shader "Hidden/Chopper/HudLook"
         float4 _ChopperHudParams2;  // brightness, glitch, glitch seed, unused
         float4 _ChopperHudParams3;  // trail decay per frame, trail strength, world feed 0..1, cockpit depth (m)
         float4 _ChopperHudParams4;  // feed boot 0..1, biggest pixel size, colour steps, dropout
-        float4 _ChopperHudParams5;  // honeycomb 0..1 now, strength, hexagon size, reach from the corners
+        float4 _ChopperHudParams5;  // start-up dots: 0..1 now, strength, cell size in pixels, gap share of the cell
         ENDHLSL
 
         // Pass 0: composite the HUD (and its trail) over the camera colour.
@@ -58,35 +58,20 @@ Shader "Hidden/Chopper/HudLook"
                 return SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv, 0).rgb;
             }
 
-            // Honeycomb in the screen corners: a repeating grid of hexagon outlines. Each whole cell has its own strength
-            // (from its distance to the nearest corner), so the edge of the frame breaks up cell by cell, and cells go out
-            // one by one as "now" falls to 0. Some cells are lit, and blink like tech that is starting up.
-            float3 HexGrid(float2 uv, float now, float size, float reach)
+            // The screen grid of the home screen (ScreenGridBinding.Draw): a round dot of picture in every cell, the gaps
+            // between them in the palette's dark green. local: 0..1 in the cell, size: of the cell in pixels.
+            float3 Dots(float3 colour, float2 local, float size, float strength)
             {
-                float aspect = _ScreenParams.x / _ScreenParams.y;
-                float2 p = uv * float2(aspect, 1.0) / size + 8.0;
+                float radius = 0.5 * (1.0 - _ChopperHudParams5.w);
+                float soft = 0.75 / size;
+                float gap = smoothstep(radius - soft, radius + soft, length(local - 0.5));
+                return lerp(colour, float3(0.0007, 0.006, 0.004), gap * strength);
+            }
 
-                // Two offset rectangular grids make the hexagon tiling: the nearer centre is this pixel's cell.
-                const float2 tile = float2(1.0, 1.7320508);
-                float2 a = fmod(p, tile) - tile * 0.5;
-                float2 b = fmod(p - tile * 0.5, tile) - tile * 0.5;
-                float2 local = dot(a, a) < dot(b, b) ? a : b;
-                float2 id = p - local;
-
-                float2 centreUv = (id - 8.0) * size / float2(aspect, 1.0);
-                float2 toCorner = min(centreUv, 1.0 - centreUv) * float2(aspect, 1.0);
-                float corner = saturate(1.0 - length(toCorner) / max(reach, 0.001));
-                float cellSeed = Hash(id * 0.0731);
-                if (corner <= cellSeed * 0.45 || cellSeed > now * 1.3) return 0.0;
-
-                float2 edge = abs(local);
-                float side = max(dot(edge, float2(0.5, 0.8660254)), edge.x);
-                float lineWidth = 1.6 / (size * _ScreenParams.y);
-                float outline = smoothstep(lineWidth, 0.0, 0.5 - side);
-
-                float blink = floor(_Time.y * 6.0 + cellSeed * 37.0);
-                float lit = step(0.84, Hash(id * 0.0417 + blink * 0.13)) * 0.3;
-                return (outline * 0.8 + lit) * corner * float3(0.25, 1.0, 0.68);
+            // Cell size of the dots while the cockpit starts up: halves in steps from `biggest`, ends on the home screen's.
+            float DotCell(float now, float biggest)
+            {
+                return max(exp2(ceil(saturate(now) * log2(max(biggest, 2.0)))), _ChopperHudParams5.z);
             }
 
             // The world seen through a weak camera feed. feed 0 = the scene as it is; 1 = only static.
@@ -109,12 +94,10 @@ Shader "Hidden/Chopper/HudLook"
                 {
                     float biggest = max(_ChopperHudParams4.y, 2.0);
                     float2 screen = uv * _ScreenParams.xy;
-                    float2 tile = floor(screen / biggest);
-                    // Each patch resolves at its own time; pixel size halves in steps, so it reads as a digital signal.
-                    digital = saturate(boot * lerp(0.55, 1.6, Hash(tile * 0.37 + 3.1)));
-                    blockSize = pow(2.0, ceil(digital * log2(biggest)));
-                    // Rows of blocks slide sideways while the signal is weak.
-                    screen.x += (Hash(float2(tile.y * 0.41, digitalFrame * 0.07)) - 0.5) * biggest * boot * 2.0;
+                    // One grid for the whole picture, like the home screen. Its root makes the steps go evenly. Groups of the
+                    // biggest dots step a little before or after each other.
+                    digital = sqrt(boot);
+                    blockSize = DotCell(digital + (Hash(floor(screen / biggest) * 0.37 + 3.1) - 0.5) * 0.06 * step(boot, 0.99), biggest);
                     block = floor(screen / blockSize);
                     blockLocal = frac(screen / blockSize);
                     feedUv = (block + 0.5) * blockSize * pixel;
@@ -165,9 +148,8 @@ Shader "Hidden/Chopper/HudLook"
                         colour = float3(0.01, 0.05, 0.035) + step(0.8, data) * data * float3(0.0, 0.65, 0.45);
                     }
 
-                    // A dark line round the bigger blocks, so they read as pixels.
-                    float outline = step(0.92, max(blockLocal.x, blockLocal.y)) * step(8.0, blockSize);
-                    colour *= 1.0 - outline * 0.4 * digital;
+                    // Every block is a round dot with a dark gap round it; the gaps close as the picture clears.
+                    colour = Dots(colour, blockLocal, blockSize, smoothstep(0.0, 0.2, digital));
                 }
                 return max(0.0, colour);
             }
@@ -180,16 +162,23 @@ Shader "Hidden/Chopper/HudLook"
 
                 // World feed: only past the cockpit (depth), so the dashboard and frame stay clean.
                 float feed = _ChopperHudParams3.z;
+                float outside = 0.0;
                 if (feed > 0.001)
                 {
                     float rawDepth = SAMPLE_TEXTURE2D_X_LOD(_ChopperFeedDepth, sampler_PointClamp, uv, 0).r;
-                    float outside = saturate(LinearEyeDepth(rawDepth, _ZBufferParams) - _ChopperHudParams3.w);
+                    outside = saturate(LinearEyeDepth(rawDepth, _ZBufferParams) - _ChopperHudParams3.w);
                     scene = lerp(scene, WorldFeed(uv, feed), outside);
                 }
 
-                // Honeycomb: over the world and the cockpit, under the HUD.
-                if (_ChopperHudParams5.x > 0.001 && _ChopperHudParams5.y > 0.0)
-                    scene += HexGrid(uv, _ChopperHudParams5.x, _ChopperHudParams5.z, _ChopperHudParams5.w) * _ChopperHudParams5.y;
+                // The cockpit starts up behind the small dots of the home screen (the world has its own, above). Under the HUD.
+                float grid = smoothstep(0.0, 0.2, _ChopperHudParams5.x) * _ChopperHudParams5.y * (1.0 - outside);
+                if (grid > 0.001)
+                {
+                    float cell = DotCell(_ChopperHudParams5.x, 16.0);
+                    float2 dots = uv * _ScreenParams.xy / cell;
+                    float3 sampled = SampleScene((floor(dots) + 0.5) * cell / _ScreenParams.xy);
+                    scene = lerp(scene, Dots(sampled, frac(dots), cell, 1.0), grid);
+                }
 
                 float glow = _ChopperHudParams0.x;
                 float glowRadius = _ChopperHudParams0.y;

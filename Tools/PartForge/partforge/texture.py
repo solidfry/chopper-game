@@ -27,14 +27,15 @@ import zlib
 import bpy
 import numpy as np
 
-from . import switchyard_mk3, palette, panels, runtime, skins, surface
+from . import device, interior, switchyard_mk3, palette, panels, runtime, skins, surface
+from .geo import to_blender
 
 # density: normal-map pixels per metre; skin_scale: size of the skin maps (colour, metal/smoothness, emission) and
 # the occlusion map against the normal map (0.5 = half: a quarter of the file size, the paint is soft-edged anyway).
 # Atlas budget (unwrap): separate pieces under tiny_area (m2 of surface) become one flat island at tiny_scale, pieces
 # under small_area keep their islands at small_scale; pack_margin is the space between islands (share of the map).
 DEFAULTS = dict(density=110.0, min_size=512, max_size=2048, module_size=2048, skin_scale=1.0, samples=16, margin=8,
-                tiny_area=0.02, tiny_scale=0.4, small_area=0.09, small_scale=0.6, pack_margin=0.0025, cockpit_size=2048,
+                tiny_area=0.02, tiny_scale=0.4, small_area=0.09, small_scale=0.6, pack_margin=0.0025, cockpit_size=4096,
                 edge_round=0.012, seams=True)
 SPAN = 40.0  # positions are baked as p / SPAN + 0.5 (every part fits in +-20 m)
 BUMP = {"glass": 0.0, "rubber": 0.3, "carbon": 0.2, "neon_green": 0.0, "neon_cyan": 0.0, "neon_pink": 0.0,
@@ -59,6 +60,10 @@ class TextureSet:
         self.panel_options = None
         self.fleet_body = None
         self.panel_seed = 0
+        self.eye = None        # cockpits: the pilot's eye of objects[0] (Unity model space)
+        self.layout = None     # cockpits: one of interior.LAYOUTS
+        self.legends = None    # cockpits: the printed words and lines their builder placed (flightdeck.py)
+        self.twins = []        # cockpits of the same layout: (object, eye); they take the UVs of objects[0]
         self.seams = True      # the regular seam grid and rivets (surface.apply); off for hulls with planned lines
         self.texel = 0.004     # size of one texel on the surface (m), set by the bake
 
@@ -95,32 +100,53 @@ def texture_sets(state):
         texture_set.panel_seed = part.seed
         texture_set.seams = not part.planned_lines and texture_set.panel_options is None
     sets.append(TextureSet(MODULES_SET, modules, int(values["module_size"]), scale))
-    # Cockpits: the large surfaces (shell, panels, seat, frames) get a baked set each, so the interior has occlusion,
-    # worn edges, grime and a normal map; the millimetre parts (switches, lamps, screen graphics) stay on the palette
-    # (mark_baked), where their colours are exact at any size.
+    return sets + cockpit_sets(state)
+
+
+def cockpit_sets(state):
+    """Cockpits: the large surfaces (shell, panels, seat, frames) get a baked set, so the interior has occlusion, worn
+    edges, grain and a normal map; the millimetre parts (switches, lamps, screen graphics) stay on the palette
+    (mark_baked), where their colours are exact at any size. One set per layout (interior.LAYOUTS), not per chassis."""
+    values = settings(state.style)
+    sets = {}
     if values["cockpit_size"]:
         for part, obj in state.built.values():
-            if part.kind == "cockpit" and obj.data.attributes.get(BAKED) is not None:
-                cockpit = TextureSet(part.name, [obj], int(values["cockpit_size"]), scale)
-                cockpit.interior = True
-                sets.append(cockpit)
-    return sets
+            if part.kind != "cockpit" or obj.data.attributes.get(BAKED) is None:
+                continue
+            eye = part.sockets[0][2]
+            if part.layout in sets:
+                sets[part.layout].twins.append((obj, eye))
+                continue
+            cockpit = TextureSet(f"Cockpit_{part.layout}", [obj], int(values["cockpit_size"]), values["skin_scale"])
+            cockpit.legends = getattr(part.builder, "legends", None)
+            cockpit.interior, cockpit.eye, cockpit.layout = True, eye, part.layout
+            sets[part.layout] = cockpit
+    return list(sets.values())
 
 
 BAKED = "pf_baked"  # face attribute (cockpits): this face is in the cockpit's texture set, not on the palette
 
 
-def mark_baked(obj, emissive, min_area=0.012):
+def mark_baked(obj, emissive, legends=(), min_area=0.012):
     """Marks the faces of a cockpit that go into its texture set: every separate piece with at least min_area (m2) of
-    surface and no glowing swatch. Call before the palette UVs are applied (it reads the "swatch" attribute)."""
+    surface, and every piece something is printed on (legends), but no glowing swatch and no live screen (those keep
+    their page UVs). Call before the palette UVs are applied (it reads the "swatch" and "screen" attributes)."""
     import bmesh
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
 
     mesh = obj.data
     bm = bmesh.new()
     bm.from_mesh(mesh)
-    swatch = bm.faces.layers.int.get("swatch")
+    bm.faces.ensure_lookup_table()
+    swatch, screen = bm.faces.layers.int.get("swatch"), bm.faces.layers.int.get("screen")
     flags = [False] * len(bm.faces)
     seen = set()
+    tree = BVHTree.FromBMesh(bm)
+    printed = set()
+    for item in legends:
+        x, y = Vector(item["x"]), Vector(item["y"])
+        printed.add(tree.find_nearest(to_blender(Vector(item["at"]) + y.cross(x) * 0.0004))[2])
     for start in bm.verts:
         if start.index in seen:
             continue
@@ -134,10 +160,10 @@ def mark_baked(obj, emissive, min_area=0.012):
                 if other.index not in seen:
                     seen.add(other.index)
                     stack.append(other)
-        if sum(face.calc_area() for face in faces) < min_area:
+        if sum(face.calc_area() for face in faces) < min_area and not any(face.index in printed for face in faces):
             continue
         for face in faces:
-            flags[face.index] = swatch is None or face[swatch] not in emissive
+            flags[face.index] = (swatch is None or face[swatch] not in emissive) and not (screen and face[screen] > 0)
     bm.free()
     attribute = mesh.attributes.get(BAKED) or mesh.attributes.new(BAKED, "BOOLEAN", "FACE")
     attribute.data.foreach_set("value", flags)
@@ -174,13 +200,15 @@ def _size(objects, values):
 
 # -- unwrap ---------------------------------------------------------------------------------------------------------
 
-def unwrap(objects, values=None):
+def unwrap(objects, values=None, eye=None):
     """Smart UV projection + packing of every object's "UVMap" into one 0..1 square.
 
     Texel budget: the hull must get most of the map. Small separate pieces (nuts, greebles, clips: thousands of them)
     would each become several islands with a margin round each one and take most of the atlas, so they are deflated
     before the packing: tiny pieces (style "textures": tiny_area) become one flat island each at tiny_scale, small
-    pieces (small_area) keep their islands at small_scale."""
+    pieces (small_area) keep their islands at small_scale.
+
+    eye (cockpits, Unity model space): the texels go to what the pilot sees instead (interior.scale_by_view)."""
     values = values or DEFAULTS
     view_layer = bpy.context.view_layer
     # Live screens (palette.apply_screens: material slot 1) keep their page UVs. They are not in the set, but the pack
@@ -193,13 +221,13 @@ def unwrap(objects, values=None):
     view_layer.objects.active = objects[0]
     subsets = {obj.name: baked_faces(obj.data) for obj in objects}
 
-    def select():
-        """Edit mode: select the faces of the set (all, or a cockpit's baked faces)."""
+    def select(only=None):
+        """Edit mode: select the faces of the set (all, or a cockpit's baked faces; only: these flags instead)."""
         import bmesh
         bpy.ops.mesh.select_mode(type="FACE")
         bpy.ops.mesh.select_all(action="SELECT")
         for obj in objects:
-            flags = subsets[obj.name]
+            flags = only or subsets[obj.name]
             if flags is None:
                 continue
             bm = bmesh.from_edit_mesh(obj.data)
@@ -208,22 +236,39 @@ def unwrap(objects, values=None):
             bm.select_flush_mode()
             bmesh.update_edit_mesh(obj.data)
 
-    bpy.ops.object.mode_set(mode="EDIT")
-    select()
-    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, area_weight=0.0,
-                             scale_to_bounds=False)
-    bpy.ops.object.mode_set(mode="OBJECT")
-    for obj in objects:
-        _deflate_details(obj.data, values, subsets[obj.name])
+    def project(only=None):
+        bpy.ops.object.mode_set(mode="EDIT")
+        select(only)
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, area_weight=0.0,
+                                 scale_to_bounds=False)
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+    if eye is not None:
+        (obj,) = objects
+        interior.scale_by_view(obj, subsets[obj.name], interior.visible_faces(obj.data, to_blender(eye)), project)
+    else:
+        project()
+        for obj in objects:
+            _deflate_details(obj.data, values, subsets[obj.name])
     bpy.ops.object.mode_set(mode="EDIT")
     select()
     bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, margin=float(values["pack_margin"]))
+    if eye is not None:  # follow the outlines of the long dash and frame islands: much less empty space
+        bpy.ops.uv.pack_islands(rotate=True, margin=0.0012, shape_method="CONCAVE")
+    else:
+        bpy.ops.uv.pack_islands(rotate=True, margin=float(values["pack_margin"]))
     bpy.ops.object.mode_set(mode="OBJECT")
     for obj in objects:
         layer = obj.data.uv_layers["UVMap"]
         for index, uv in kept[obj.name]:
             layer.data[index].uv = uv
+
+
+def _check_screens(source, twin):
+    """The live screens of two cockpits of one layout show the same parts of the pages."""
+    a, c = ([tuple(round(x, 3) for x in uv) for _, uv in _screen_uvs(obj)] for obj in (source, twin))
+    if sorted(a) != sorted(c):
+        raise RuntimeError(f"{twin.name}: the live screens have other UVs than {source.name}")
 
 
 def _screen_uvs(obj):
@@ -452,6 +497,15 @@ def _bake_object(objects, material):
     for obj in objects:
         offset = obj.location.copy() if obj.parent in objects else None
         mesh = obj.data.copy()
+        flags = baked_faces(mesh)
+        if flags is not None:
+            # Faces outside the set only cast shade. The live screens have page UVs, which lie over the atlas: their
+            # bake wrote over the islands below them.
+            uv = mesh.uv_layers["UVMap"].data
+            for polygon, baked in zip(mesh.polygons, flags):
+                if not baked:
+                    for loop in polygon.loop_indices:
+                        uv[loop].uv = (-1.0, -1.0)
         attribute = mesh.attributes.new(LOCAL, "FLOAT_VECTOR", "POINT")
         attribute.data.foreach_set("vector", [c for v in mesh.vertices for c in (v.co + offset if offset else v.co)])
         gear = mesh.attributes.new("pf_gear", "FLOAT", "POINT")
@@ -486,15 +540,14 @@ def bake(sets, style, names):
     scene = bpy.context.scene
     engine, samples = scene.render.engine, scene.cycles.samples
     scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
+    print("PartForge: baking on", device.use_fastest(scene))
     bake_settings = scene.render.bake
     bake_settings.margin = int(values["margin"])
     bake_settings.margin_type = "EXTEND"
     bake_settings.use_clear = True
     bake_settings.use_selected_to_active = False
     bake_settings.normal_space = "TANGENT"
-    material, n = _bake_material(_id_image(names, style.get("bump")), float(values["edge_round"]))
-    links = material.node_tree.links
+    # Interiors: tight edges, and no cast-metal noise (interior.finish has its own grain).
     hidden = {}
     for texture_set in sets:
         for obj in texture_set.objects:
@@ -504,8 +557,18 @@ def bake(sets, style, names):
     render_hidden = {obj.name: obj.hide_render for obj in scene.objects}
     try:
         for texture_set in sets:
-            started = time.time()
-            unwrap(texture_set.objects, values)
+            started, traced = time.time(), 0.0
+            material, n = _bake_material(
+                _id_image(names, dict.fromkeys(names, 0.0) if texture_set.interior else style.get("bump")),
+                0.004 if texture_set.interior else float(values["edge_round"]))
+            links = material.node_tree.links
+            unwrap(texture_set.objects, values, texture_set.eye)
+            source = texture_set.objects[0]
+            for twin, eye in texture_set.twins:
+                interior.copy_uvs(source.data, to_blender(texture_set.eye), baked_faces(source.data),
+                                  twin.data, to_blender(eye), baked_faces(twin.data))
+                _check_screens(source, twin)
+            unwrapped = time.time() - started
             target = _bake_object(texture_set.objects, material)
             for obj in scene.objects:
                 obj.hide_render = obj is not target
@@ -526,7 +589,9 @@ def bake(sets, style, names):
                     links.new(n["diffuse"].outputs[0], n["output"].inputs["Surface"])
                 scene.cycles.samples = count
                 scene.cycles.filter_width = 0.01 if count == 1 else 1.5
+                clock = time.time()
                 bpy.ops.object.bake(type=kind)
+                traced += time.time() - clock
                 maps[key] = _pixels(image)
                 bpy.data.images.remove(image)
             mesh = target.data
@@ -534,7 +599,8 @@ def bake(sets, style, names):
             bpy.data.objects.remove(target, do_unlink=True)
             bpy.data.meshes.remove(mesh)
             _decode(texture_set, maps, names, style, area)
-            print(f"PartForge: baked {texture_set.name} ({texture_set.size} px) in {time.time() - started:.0f} s")
+            print(f"PartForge: baked {texture_set.name} ({texture_set.size} px) in {time.time() - started:.0f} s "
+                  f"(unwrap {unwrapped:.0f}, ray tracing {traced:.0f})", flush=True)
     finally:
         for name, viewport in hidden.items():
             collection = bpy.data.collections.get(name)
@@ -582,18 +648,23 @@ def _decode(texture_set, maps, names, style, area):
     outside = tangent[:, :3].sum(axis=1) < 1e-6  # a baked normal is never (0, 0, 0)
     tangent[outside] = (0.5, 0.5, 1.0, 1.0)  # flat normal between islands (mipmaps blend into it)
     texture_set.texel = math.sqrt(area / max(len(valid), 1))
+    if texture_set.interior:
+        normal_b = flat["normal"][valid, :3] * 2.0 - 1.0
+        normal_b /= np.maximum(np.linalg.norm(normal_b, axis=1, keepdims=True), 1e-6)
+        interior.finish(texture_set.surface, names, tangent, valid, normal_b, flat["uvtan"][valid, :3] * 2.0 - 1.0,
+                        0.0006, texture_set.eye, texture_set.layout, texture_set.legends)
     if texture_set.fleet_body:
         switchyard_mk3.fleet_markings(texture_set.surface, names, texture_set.fleet_body, texture_set.panel_seed)
     elif texture_set.markings:
         surface.markings(texture_set.surface, names, style.get("hazard", "hazard"), *texture_set.markings)
-    if settings(style)["seams"] and texture_set.seams and texture_set.size == texture_set.data_size:
+    if not texture_set.interior and settings(style)["seams"] and texture_set.seams and texture_set.size == texture_set.data_size:
         # Panel lines and rivets: into the normal map here, into the dirt and wear masks in skins.prepare.
         normal_b = flat["normal"][valid, :3] * 2.0 - 1.0
         normal_b /= np.maximum(np.linalg.norm(normal_b, axis=1, keepdims=True), 1e-6)
         surface.apply(texture_set.surface, names, tangent, valid, normal_b, flat["uvtan"][valid, :3] * 2.0 - 1.0,
-                      texture_set.texel,
-                      painted_names=surface.PAINTED[:3] if texture_set.interior else surface.PAINTED)
-    skins.prepare(texture_set.surface)
+                      texture_set.texel)
+    # Wear and dirt seen from half a metre: the same noise, four times as fine.
+    skins.prepare(texture_set.surface, 4.0 if texture_set.interior else 1.0)
     texture_set.normal = tangent.reshape(maps["tangent"].shape)
     occlusion = np.ones(texture_set.data_size * texture_set.data_size, dtype=np.float32)
     occlusion[valid] = 0.35 + 0.65 * masks[:, 0]
@@ -639,8 +710,12 @@ def _compose(texture_set, style, skin):
     names = [name for name, *_ in palette.SWATCHES]
     # Interiors are looked after: half the chipped paint of the hull.
     wear = max(style.get("wear", 0.0), 0.15) * (0.5 if texture_set.interior else 1.0)
-    colour, emission, metallic, smoothness = skins.compose(skin, texture_set.surface, palette_rows(style), names,
-                                                           style_wear=wear)
+    rows = palette_rows(style)
+    if texture_set.interior:
+        rows = interior.palette(rows, names)
+    colour, emission, metallic, smoothness = skins.compose(skin, texture_set.surface, rows, names, style_wear=wear)
+    if texture_set.interior:
+        colour, emission, metallic, smoothness = interior.paint(texture_set.surface, colour, emission, metallic, smoothness)
     size, valid = texture_set.data_size, texture_set.valid
     zero = np.zeros_like(metallic)
     # Metallic and smoothness in 32 steps: no visible change, half the file size.
@@ -696,7 +771,7 @@ def _quantise(pixels):
     return np.round(np.clip(pixels, 0, 1) * 255.0) / 255.0
 
 
-def write(kit, sets, style, skin_list, folder, runtime_folder=None, keep=()):
+def write(kit, sets, style, skin_list, folder, runtime_folder=None, keep=(), only=""):
     """Writes per set the shared maps, the runtime skin maps and the first skin's maps (the runtime shader's base);
     with style "baked_skins" also every other skin's baked maps (one skin at a time: the arrays are large). With
     runtime_folder, the runtime shader's result per skin (previews), with the same file names. Returns the manifest's
@@ -724,8 +799,9 @@ def write(kit, sets, style, skin_list, folder, runtime_folder=None, keep=()):
         if texture_set.interior:
             mask[:, :3] = 0.0  # no skin paint inside the cockpit
         size, valid = texture_set.data_size, texture_set.valid
-        write_png(os.path.join(folder, shared["skinMask"]), _image_array(size, valid, mask), 4)
-        write_png(os.path.join(folder, shared["skinWear"]), _image_array(size, valid, wear), 4)
+        step = max(1, size // 512) if texture_set.interior else 1  # interiors take no skin: the files only exist
+        write_png(os.path.join(folder, shared["skinMask"]), _image_array(size, valid, mask)[::step, ::step], 4)
+        write_png(os.path.join(folder, shared["skinWear"]), _image_array(size, valid, wear)[::step, ::step], 4)
         set_entries.append(dict(name=texture_set.name, size=texture_set.size, material=f"{kit}_{texture_set.name}",
                                 normal=f"{rel}/{shared['normal']}", occlusion=f"{rel}/{shared['occlusion']}",
                                 emission=f"{rel}/{shared['emission']}", skinMask=f"{rel}/{shared['skinMask']}",
@@ -782,7 +858,7 @@ def write(kit, sets, style, skin_list, folder, runtime_folder=None, keep=()):
                 for key, path in files.items() if key != "set"}
     written |= set(keep)
     for old in os.listdir(folder):
-        if old.startswith(f"{kit}_") and old.endswith(".png") and old not in written:
+        if old.startswith(f"{kit}_{only}") and old.endswith(".png") and old not in written:
             os.remove(os.path.join(folder, old))
             if os.path.exists(os.path.join(folder, old + ".meta")):
                 os.remove(os.path.join(folder, old + ".meta"))

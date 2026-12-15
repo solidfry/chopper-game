@@ -13,7 +13,7 @@ import os
 import bpy
 from mathutils import Vector
 
-from . import geo, kits, palette, parts, runtime, skins, styles, texture
+from . import device, geo, kits, palette, parts, runtime, skins, styles, texture
 from .geo import to_blender
 
 EXPORT_COLLECTION = "PartForge: export parts"
@@ -84,7 +84,11 @@ def generate(style, kit=None):
         detail = (part.seed, values) if part.kind == "chassis" and values else None
         # Cockpit: a chamfer per edge, sized to its room (fine on switches, wide on the seat and consoles).
         cockpit = part.kind == "cockpit"
-        bevel = COCKPIT_CHAMFER if cockpit else MODULE_BEVEL if part.kind == "module" else None
+        crisp = getattr(part, "chamfer", None)  # flight decks: machined edges, square boxes
+        rounding = geo.FORM["box_rounding"]
+        if crisp:
+            geo.FORM["box_rounding"], geo.FORM["bevel_skip"] = 0.0, 0.0115
+        bevel = (crisp or COCKPIT_CHAMFER) if cockpit else MODULE_BEVEL if part.kind == "module" else None
         # Landing gear legs leave the hull mesh before it is baked into an object: each is a child of its own.
         legs = part.builder.split_off([leg.faces for leg in part.gear_legs], [leg.hinge for leg in part.gear_legs]) \
             if part.gear_legs else []
@@ -93,10 +97,11 @@ def generate(style, kit=None):
             geo.configure({"form": part.form})
         obj = part.builder.to_object(part.name, export_collection, bevel_width=bevel, detail=detail,
                                      bevel_fine=COCKPIT_BEVEL if cockpit else None)
+        geo.FORM["box_rounding"], geo.FORM["bevel_skip"] = rounding, 0.0
         if part.form is not None:
             geo.configure(style)
         if part.kind == "cockpit":
-            texture.mark_baked(obj, emissive)
+            texture.mark_baked(obj, emissive, getattr(part.builder, "legends", None) or ())
         palette.apply_uvs(obj, palette_only=part.kind == "cockpit")
         # One material per kit: Geometry Nodes can leave an empty slot behind, so start clean.
         obj.data.materials.clear()
@@ -193,28 +198,31 @@ def _showcase(scene, built, specs):
 
 # -- export ---------------------------------------------------------------------------------------------------------
 
-def export(state, out_dir):
-    """Texture sets (unwrap, bake, every skin: texture.py, skins.py), one FBX per part (sockets as SOCKET_<Slot>_<Index>
+def export(state, out_dir, cockpits_only=False):
+    """cockpits_only: bakes and writes the cockpits alone and puts them into the manifest that is there; every other
+    file of the kit stays as it is.
+
+    Texture sets (unwrap, bake, every skin: texture.py, skins.py), one FBX per part (sockets as SOCKET_<Slot>_<Index>
     children, the material named <kit>_<set>) and the manifest. After this the file shows the baked textures."""
     out_dir = os.path.abspath(out_dir)  # Blender image paths resolve differently from Python relative paths.
     models_dir = os.path.join(out_dir, "Models")
     texture_dir = os.path.join(out_dir, "Textures")
     os.makedirs(models_dir, exist_ok=True)
     names = [name for name, *_ in palette.SWATCHES]
-    sets = texture.texture_sets(state)
+    sets = texture.cockpit_sets(state) if cockpits_only else texture.texture_sets(state)
     texture.bake(sets, state.style, names)
     skin_list = skins.every(state.style)
     runtime_dir = os.path.join(CACHE_DIR, state.kit, "runtime")
     # The palette maps first: the texture writer removes old maps of the kit, and keeps these.
     palette_files = [os.path.basename(path) for path in palette.save_images(state.images, texture_dir)]
     set_entries, skin_entries = texture.write(state.kit, sets, state.style, skin_list, texture_dir, runtime_dir,
-                                              keep=palette_files)
+                                              keep=palette_files, only="Cockpit_" if cockpits_only else "")
     state.texture_folder, state.skins, state.sets = texture_dir, skin_list, sets
     state.runtime_folder = runtime_dir
     set_of = {}
     for texture_set in sets:
         material = texture.preview_material(state.kit, texture_set.name, texture_dir, skin_list[0]["key"])
-        for obj in texture_set.objects:
+        for obj in texture_set.objects + [twin for twin, _eye in texture_set.twins]:
             flags = texture.baked_faces(obj.data)
             if flags is None:
                 obj.data.materials.clear()
@@ -253,6 +261,8 @@ def export(state, out_dir):
     export_collection.hide_viewport = False  # hidden objects cannot be selected for the exporter
     try:
         for name, (part, obj) in state.built.items():
+            if cockpits_only and part.kind != "cockpit":
+                continue
             prefix = f"{part.name}:"
             for child in obj.children:
                 child.name = child.name[len(prefix):] if child.name.startswith(prefix) else child.name
@@ -271,9 +281,27 @@ def export(state, out_dir):
     finally:
         export_collection.hide_viewport = True
 
-    with open(os.path.join(out_dir, f"{state.kit}.manifest.json"), "w") as handle:
+    manifest_path = os.path.join(out_dir, f"{state.kit}.manifest.json")
+    if cockpits_only and os.path.exists(manifest_path):
+        with open(manifest_path) as handle:
+            manifest = _with_cockpits(json.load(handle), manifest)
+    with open(manifest_path, "w") as handle:
         json.dump(manifest, handle, indent=2)
     return manifest
+
+
+def _with_cockpits(old, new):
+    """The kit's manifest with its cockpit parts and sets replaced by the new ones."""
+    def merge(before, after, key):
+        return [entry for entry in before if not entry[key].startswith("Cockpit_")] + after
+
+    old["textureSets"] = merge(old["textureSets"], new["textureSets"], "name")
+    fresh = {skin["key"]: skin["sets"] for skin in new["skins"]}
+    for skin in old["skins"]:
+        skin["sets"] = merge(skin["sets"], fresh.get(skin["key"], []), "set")
+    parts_by_name = {part["name"]: part for part in new["parts"]}
+    old["parts"] = [parts_by_name.get(part["name"], part) for part in old["parts"]]
+    return old
 
 
 def bake_chassis_preview(state, name):
@@ -330,7 +358,7 @@ def _ensure_stage(scene):
                 bpy.data.objects.remove(obj, do_unlink=True)
         scene["partforge_stage"] = STAGE_VERSION
     scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
+    device.use_fastest(scene)
     scene.cycles.use_denoising = True
     scene.render.resolution_x, scene.render.resolution_y = 1600, 900
     scene.render.image_settings.file_format = "JPEG"

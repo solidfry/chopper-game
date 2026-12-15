@@ -31,6 +31,8 @@ namespace Chopper.Presentation.Config
         [SerializeField] private CombatEffectsSettings effects;
         [SerializeField, Tooltip("Chopper camera: views (chase, cockpit), blends, speed effects, shake.")]
         private CameraSettings camera;
+        [SerializeField, Tooltip("Light inside the cockpit: lamps, colours per maker, reactions. Setup step 1 links it.")]
+        private CockpitLightSettings cockpitLight;
         [SerializeField, Tooltip("Identity track (hangar, menus) and the match playlist. Each scene's bridge picks the set.")]
         private MusicLibrary music;
 
@@ -70,6 +72,7 @@ namespace Chopper.Presentation.Config
         public SoundLibrary Audio => audio;
         public CombatEffectsSettings Effects => effects;
         public CameraSettings Camera => camera;
+        public CockpitLightSettings CockpitLight => cockpitLight;
         public MusicLibrary Music => music;
         public PanelSettings PanelSettings => panelSettings;
         public VisualTreeAsset HudLayout => hudLayout;
@@ -96,6 +99,7 @@ namespace Chopper.Presentation.Config
             Require(music, "music library", problems);
             Require(effects, "combat effects settings", problems);
             Require(camera, "camera settings", problems);
+            Require(cockpitLight, "cockpit light settings (press '1. Create / repair config')", problems);
             Require(panelSettings, "panel settings", problems);
             Require(hudLayout, "HUD layout", problems);
             Require(optionsLayout, "options layout", problems);
@@ -118,6 +122,7 @@ namespace Chopper.Presentation.Config
             if (music != null) music.CollectProblems(problems);
             if (effects != null) effects.CollectProblems(problems);
             if (camera != null) camera.CollectProblems(problems);
+            if (cockpitLight != null) cockpitLight.CollectProblems(problems);
             if (hudLook != null) hudLook.CollectProblems(problems);
             if (skins != null) skins.CollectProblems(problems);
             if (hangar != null) hangar.CollectProblems(problems);
@@ -179,6 +184,9 @@ namespace Chopper.Presentation.Config
 
         /// <summary>Editor only: used by the config step.</summary>
         public void SetSpawn(SpawnSettings settings) => spawn = settings;
+
+        /// <summary>Editor only: used by the setup tool.</summary>
+        public void SetCockpitLight(CockpitLightSettings settings) => cockpitLight = settings;
 
         /// <summary>Editor only: used by the config step.</summary>
         public void SetBots(Chopper.Simulation.Bots.BotSettings settings) => bots = settings;

@@ -1,4 +1,5 @@
 using System;
+using Chopper.Presentation.Bridge;
 using Chopper.Presentation.Events;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -52,14 +53,17 @@ namespace Chopper.Presentation.Hud
         private PanelRenderer _renderer;
         private PanelSettings _sourcePanel;
         private PanelSettings _texturePanel;
+        private readonly ScreenGridOption _screenGrid;
         private RenderTexture _texture;
         private HudLookPreset _preset;
         private bool _reduceEffects;
         private bool _hadChopper;
 
         /// <param name="settings">Can be null: the HUD then stays plain UI.</param>
-        public HudLook(HudLookSettings settings, ChopperHudModel hud, PresentationEvents events)
+        /// <param name="screenGrid">The player's dot grid: the cockpit starts up behind the same dots as the home screen.</param>
+        public HudLook(HudLookSettings settings, ChopperHudModel hud, PresentationEvents events, ScreenGridOption screenGrid)
         {
+            _screenGrid = screenGrid;
             _settings = settings;
             _hud = hud;
             _preset = (HudLookPreset)PlayerPrefs.GetInt(PresetKey, (int)(settings != null ? settings.DefaultPreset : HudLookPreset.Clean));
@@ -157,10 +161,12 @@ namespace Chopper.Presentation.Hud
             var reactions = _settings.Reactions;
             Shader.SetGlobalVector(HudLookShaderIds.Params4,
                 new Vector4(_model.FeedBoot, reactions.BootPixelSize, reactions.BootColourSteps, reactions.BootDropout));
-            // Boot is eased (squared): its root makes the honeycomb go evenly, as the picture clears.
-            var hexGrid = CockpitView ? Mathf.Max(Mathf.Sqrt(_model.FeedBoot), reactions.HexGridRest) : 0f;
+            // Boot is eased (squared): its root makes the dots go evenly, as the picture clears.
+            var dots = CockpitView ? Mathf.Max(Mathf.Sqrt(_model.FeedBoot), reactions.BootDotsRest) : 0f;
+            // A panel pixel in screen pixels: the panels scale with both sides of 1920 x 1080 (match 0.5).
+            var panelPixel = Mathf.Sqrt(Screen.width / 1920f * (Screen.height / 1080f));
             Shader.SetGlobalVector(HudLookShaderIds.Params5,
-                new Vector4(hexGrid, reactions.HexGrid, reactions.HexGridSize, reactions.HexGridReach));
+                new Vector4(dots, reactions.BootDots, Mathf.Max(3f, _screenGrid.Size * panelPixel), _screenGrid.Gap));
         }
 
         public void Dispose()

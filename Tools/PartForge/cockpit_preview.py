@@ -2,8 +2,10 @@
 Renders the cockpit of one chassis from the pilot's eye (front, head look right and left) and one view from outside, to
 previews/<kit>/cockpit_<name>_*.jpg.
     blender --background --python cockpit_preview.py -- [--style dystopia] [--chassis Gunship] [--samples 24] [--baked 1]
---chassis: one name, a list with commas, or "all". --baked 1: bakes the texture sets first (about 3 minutes, into
-Tools/PartForge/cache, not the kit folder), so the views show what Unity shows: occlusion, edge wear, grime, normal map.
+--chassis: one name, a list with commas, or "all". --baked 1: bakes the cockpit texture sets first (into
+Tools/PartForge/cache, not the kit folder), so the views show what Unity shows: occlusion, edge wear, grain, normal map.
+--size 2048: smaller bake, for a fast look.
+--export 1: writes the cockpits (models, textures, manifest entries) into the game's kit; nothing else of the kit changes.
 Without it the views show the palette colours only (shape check, a few seconds).
 """
 import math
@@ -26,9 +28,13 @@ def main():
     samples = int(options.get("--samples", 24))
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    if "--size" in options:
+        style = dict(style, textures=dict(style.get("textures") or {}, cockpit_size=int(options["--size"])))
     state = build.generate(style)
-    if options.get("--baked", "0") not in ("0", ""):
-        build.export(state, os.path.join(build.CACHE_DIR, state.kit, "cockpit_preview"))
+    if options.get("--export", "0") not in ("0", ""):
+        build.export(state, os.path.join(HERE, "..", "..", "Assets", "Chopper", "Art", "Kits", state.kit), cockpits_only=True)
+    elif options.get("--baked", "0") not in ("0", ""):
+        build.export(state, os.path.join(build.CACHE_DIR, state.kit, "cockpit_preview"), cockpits_only=True)
     chosen = options.get("--chassis", "Gunship")
     names = [key[len("Cockpit_"):] for key in state.built if key.startswith("Cockpit_")]
     for name in (names if chosen == "all" else chosen.split(",")):

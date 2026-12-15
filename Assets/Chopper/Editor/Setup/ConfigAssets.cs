@@ -80,6 +80,7 @@ namespace Chopper.Editor.Setup
                     config.CockpitScreensPanel != null ? config.CockpitScreensPanel : CockpitScreenAssets.EnsurePanel(config.PanelSettings));
 
             if (config.Spawn == null) config.SetSpawn(SpawnAssets.EnsureSettings());
+            if (config.CockpitLight == null) config.SetCockpitLight(EnsureCockpitLight());
             // Always: an existing roster may need an upgrade.
             var bots = BotAssets.EnsureSettings(config.LoadoutCatalog);
             if (config.Bots == null) config.SetBots(bots);
@@ -152,6 +153,17 @@ namespace Chopper.Editor.Setup
 
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(PanelSettingsPath));
             AssetDatabase.CreateAsset(settings, PanelSettingsPath);
+            return settings;
+        }
+
+        /// <summary>Cockpit light: made once, then left alone for tuning.</summary>
+        internal static Chopper.Presentation.Visuals.CockpitLightSettings EnsureCockpitLight()
+        {
+            const string path = "Assets/Chopper/Data/Camera/CockpitLightSettings.asset";
+            var settings = AssetDatabase.LoadAssetAtPath<Chopper.Presentation.Visuals.CockpitLightSettings>(path);
+            if (settings != null) return settings;
+            settings = ScriptableObject.CreateInstance<Chopper.Presentation.Visuals.CockpitLightSettings>();
+            AssetDatabase.CreateAsset(settings, path);
             return settings;
         }
     }

@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f89d37ac87c6324dbfe489d0aa403c5, type: 3}
+  m_Name: CockpitLightSettings
+  m_EditorClassIdentifier: Chopper.Presentation::Chopper.Presentation.Visuals.CockpitLightSettings
+  strength: 0.6
+  schemes:
+  - Maker: Corvid Heavy Industries
+    Key: {r: 1, g: 0.6039216, b: 0.23529412, a: 1}
+    Accent: {r: 1, g: 0.2901961, b: 0.13333334, a: 1}
+    Fill: {r: 1, g: 0.8117647, b: 0.627451, a: 1}
+  - Maker: Arcus Aerodyne
+    Key: {r: 0.20784314, g: 0.78431374, b: 1, a: 1}
+    Accent: {r: 0.41568628, g: 0.3019608, b: 1, a: 1}
+    Fill: {r: 0.65882355, g: 0.78431374, b: 1, a: 1}
+  - Maker: Vanta Dynamics
+    Key: {r: 0.6509804, g: 0.3019608, b: 1, a: 1}
+    Accent: {r: 1, g: 0.23921569, b: 0.5411765, a: 1}
+    Fill: {r: 0.7882353, g: 0.7058824, b: 1, a: 1}
+  - Maker: Switchyard Flight Works
+    Key: {r: 0.3019608, g: 1, b: 0.627451, a: 1}
+    Accent: {r: 1, g: 0.68235296, b: 0.25882354, a: 1}
+    Fill: {r: 0.78431374, g: 1, b: 0.8784314, a: 1}
+  lamps:
+  - Name: Left display
+    Colour: 0
+    Offset: {x: -0.24, y: -0.24, z: 0.3}
+    Intensity: 0.2
+    Range: 1.1
+    Warning: 1
+  - Name: Right display
+    Colour: 0
+    Offset: {x: 0.24, y: -0.24, z: 0.3}
+    Intensity: 0.2
+    Range: 1.1
+    Warning: 1
+  - Name: Foot well
+    Colour: 1
+    Offset: {x: 0, y: -0.62, z: 0.3}
+    Intensity: 0.75
+    Range: 1.3
+    Warning: 1
+  - Name: Frame left
+    Colour: 1
+    Offset: {x: -0.2, y: 0.16, z: -0.1}
+    Intensity: 0.22
+    Range: 1.6
+    Warning: 1
+  - Name: Frame right
+    Colour: 0
+    Offset: {x: 0.2, y: 0.16, z: -0.1}
+    Intensity: 0.14
+    Range: 1.6
+    Warning: 1
+  - Name: Map light
+    Colour: 2
+    Offset: {x: 0, y: 0.34, z: 0.12}
+    Intensity: 0.3
+    Range: 2
+    Warning: 0.4
+  warning: {r: 1, g: 0.101960786, b: 0.101960786, a: 1}
+  locking: 0.25
+  locked: 0.85
+  pulseRate: 1.6
+  pulseStrength: 2.2
+  hitDrop: 0.85
+  hitSeconds: 0.45
+  faultDrop: 0.6

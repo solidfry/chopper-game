@@ -71,7 +71,7 @@ namespace Chopper.Presentation.Bridge
             var moduleRoot = new GameObject("Module Visuals").transform;
             moduleRoot.SetParent(root, false);
             ModuleVisuals = new EffectPool(moduleRoot);
-            HudLook = new HudLook(config != null ? config.HudLook : null, Hud, Events);
+            HudLook = new HudLook(config != null ? config.HudLook : null, Hud, Events, ScreenGrid);
             PilotPortrait = new Pilots.PilotPortraitRig(config != null && config.HudLook != null ? config.HudLook.PilotPortrait : null);
             var progression = config != null ? config.Progression : null;
             Profile = new ProfileService(new PrefsProfileStore(new PlayerPrefsHangarPrefs()), progression);

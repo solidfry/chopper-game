@@ -4,6 +4,7 @@ code turns the chopper about its root). Module origin = its attach point: it sna
 with no offset, pointing forward (+z), hanging down (-y).
 """
 import math
+import sys
 import random
 
 from mathutils import Matrix, Vector
@@ -249,24 +250,6 @@ def _live(face, w, h, content):
     return True
 
 
-def _screen(b, centre, rotation, w, h, content, glow, rng, buttons=True):
-    """A CRT display: bezel housing, dark glass, soft-key buttons down both sides (an MFD) and glowing graphics."""
-    b.box(centre, (w + (0.07 if buttons else 0.03), h + 0.05, 0.03), C("carbon"), rotation=rotation)
-    bezel = _Face(b, centre, rotation, surface=-0.015)
-    bezel.box(0, 0, (w, h, 0.004), C("glass"))
-    if buttons:
-        rows = max(3, int(h / 0.026))
-        for side in (-1, 1):
-            for i in range(rows):
-                bezel.box(side * (w / 2 + 0.019), (i - (rows - 1) / 2) * h / rows, (0.016, 0.011, 0.006),
-                          C("hull_light") if (i + side) % 3 else C("gunmetal"))
-        for i in range(4):
-            bezel.box((i - 1.5) * w / 4.5, h / 2 + 0.013, (0.012, 0.006, 0.004), glow if i == 0 else C("gunmetal"))
-    glass = bezel.raised(0.004 - EMBED)
-    if not _live(glass, w, h, content):
-        _screen_graphics(glass, w, h, content, glow, rng)
-
-
 def _screen_graphics(face, w, h, kind, glow, rng):
     """Baked graphics in the screen's glow colour, for displays with no live page (palette.SCREEN_OF)."""
     alert, line = C("warning"), face.line
@@ -336,74 +319,13 @@ def _screen_graphics(face, w, h, kind, glow, rng):
                 x += word + 0.035 * w
 
 
-def _gauge(b, centre, rotation, r, glow, rng):
-    """Round 80s gauge facing the pilot: bezel, dark dial, glowing ticks with a red line, a needle and a hub."""
-    face = _Face(b, centre, rotation)
-    b.cylinder(face.at(0, 0, -0.02), face.at(0, 0, 0.006), r, C("gunmetal"), segments=14, cap_end=C("glass"))
-    dial = face.raised(0.006)
-    for i in range(7):
-        a = math.radians(-135 + i * 45)
-        dial.box(0.74 * r * math.sin(a), 0.74 * r * math.cos(a), (0.22 * r, 0.0035, 0.002),
-                 C("warning") if i >= 5 else glow, spin=90 - math.degrees(a))
-    a = math.radians(rng.uniform(-120, 80))
-    dial.box(0.32 * r * math.sin(a), 0.32 * r * math.cos(a), (0.64 * r, 0.004, 0.003), C("warning"),
-             spin=90 - math.degrees(a))
-    dial.cylinder(0, 0, 0.005, 0.006, C("steel"), segments=6)
-
-
-def _toggles(face, x0, y, count, spacing, glow, rng, guarded=False):
-    """A plate with a row of toggle switches, a lamp over each; guarded = red flip guards (master switches)."""
-    face.box(x0 + (count - 1) * spacing / 2, y, (count * spacing + 0.012, 0.055, 0.005), C("hull_light"))
-    top = face.raised(0.005 - EMBED)
-    for i in range(count):
-        x, on = x0 + i * spacing, rng.random() < 0.6
-        top.cylinder(x, y - 0.006, 0.008, 0.005, C("steel"), segments=8)
-        lever = top.raised(0.008)
-        tip = lever.at(x, y - 0.006 + (0.012 if on else -0.012), 0.022)
-        top.b.cylinder(lever.at(x, y - 0.006, -EMBED), tip, 0.0025, C("steel"), segments=6, end_radius=0.0045)
-        top.box(x, y + 0.018, (0.008, 0.006, 0.003), glow if on else C("gunmetal"))
-        top.box(x, y - 0.0225, (spacing * 0.62, 0.0035, 0.0008), C("missile"))   # engraved label
-        if guarded:
-            for side in (-1, 1):
-                top.box(x + side * 0.0115, y - 0.006, (0.003, 0.004, 0.03), C("warhead"))
-            top.box(x, y - 0.006, (0.026, 0.004, 0.004), C("warhead"), lift=0.027)
-
-
-def _rockers(face, x0, y, count, spacing, glow, lit=(0,)):
-    """Row of rocker switches with a lit tip on some."""
-    for i in range(count):
-        x = x0 + i * spacing
-        face.box(x, y, (0.016, 0.028, 0.008), C("carbon"))
-        face.raised(0.008 - EMBED).box(x, y + 0.008, (0.011, 0.006, 0.002), glow if i in lit else C("hull_light"))
-
-
-def _keypad(face, x0, y0, cols, rows, glow, pitch=0.024):
-    for row in range(rows):
-        for col in range(cols):
-            face.box(x0 + col * pitch, y0 - row * pitch, (0.019, 0.019, 0.007),
-                     glow if row == rows - 1 and col == cols - 1 else C("hull_light"))
-
-
-def _knob(face, x, y, radius, glow):
-    face.cylinder(x, y, 0.016, radius, C("gunmetal"), segments=12, cap=C("carbon"))
-    face.raised(0.016).box(x, y + radius * 0.5, (0.003, radius, 0.002), glow)
-
-
-def _readout(face, x, y, digits, glow):
-    """Seven-segment style readout: a dark window with glowing digit blocks."""
-    face.box(x, y, (digits * 0.013 + 0.01, 0.018, 0.004), C("glass"))
-    lit = face.raised(0.004 - EMBED)
-    for i in range(digits):
-        lit.box(x + (i - (digits - 1) / 2) * 0.013, y, (0.008, 0.011, 0.002), glow)
-
-
 def cockpit(spec, style):
     """The pilot's cockpit interior, in the chassis' own space (placed at the chassis root with no offset). Attack and
     utility bodies (Gunship, Assault, Scout) get a minimal military cockpit with a wide view; the heavy Lifter gets
     the busy 80s cabin dash. The socket "Eye" is the pilot's eye (the cockpit camera view)."""
     H, F = spec["height"], spec["front"]
     body = spec.get("body", "utility")
-    from . import blackline, sleek, switchyard_mk3
+    from . import blackline, flightdeck, sleek, switchyard_mk3
     if body in blackline.BODIES:
         eye, kind = blackline.EYES[body]
         build = {"military": _military_cockpit, "cabin": _cabin_cockpit, "scout": _scout_cockpit}[kind]
@@ -421,50 +343,11 @@ def cockpit(spec, style):
         eye, build = (0.0, 0.40 * H, F - 1.9), _scout_cockpit              # under the bubble canopy
     b = Builder()
     build(b, eye, random.Random(spec["seed"] + 7))
-    return Part(f"Cockpit_{spec['name']}", "cockpit", b, sockets=[("Eye", 0, eye, 1.0)], seed=spec["seed"])
-
-
-def _sweep(b, path, profiles, swatch, y0):
-    """Lofts a profile along a polyline in plan (Unity x, z), corners mitred so each straight run stays flat
-    (faceted). profiles: one [(u, v)] per path point, u outward (left of travel), v height above y0.
-    Returns the joint frames [((x, z), outward, mitre scale)] for placing parts along the sweep."""
-    runs = []
-    for (x0, z0), (x1, z1) in zip(path, path[1:]):
-        length = math.hypot(x1 - x0, z1 - z0)
-        runs.append(Vector(((z0 - z1) / length, (x1 - x0) / length)))
-    frames, rings = [], []
-    for k, (x, z) in enumerate(path):
-        if 0 < k < len(path) - 1:
-            outward = (runs[k - 1] + runs[k]).normalized()
-            scale = 1.0 / outward.dot(runs[k])
-        else:
-            outward, scale = runs[0] if k == 0 else runs[-1], 1.0
-        frames.append(((x, z), outward, scale))
-        rings.append([(x + outward.x * u * scale, y0 + v, z + outward.y * u * scale) for u, v in profiles[k]])
-    smooth = FORM["loft_smooth"]
-    FORM["loft_smooth"] = 0  # faceted: no curved in-between sections
-    try:
-        b.loft(rings, swatch)
-    finally:
-        FORM["loft_smooth"] = smooth
-    return frames
-
-
-def _display(face, w, h, content, glow, rng, keys=5):
-    """A display set into a panel face: glass flush with a thin frame, soft keys down both sides."""
-    face.box(0, 0, (w, h, 0.003), C("glass"))
-    for side in (-1, 1):
-        face.box(0, side * (h / 2 + 0.004), (w + 0.016, 0.008, 0.005), C("gunmetal"))
-        face.box(side * (w / 2 + 0.004), 0, (0.008, h, 0.005), C("gunmetal"))
-        for i in range(keys):
-            face.box(side * (w / 2 + 0.021), (i - (keys - 1) / 2) * h / keys, (0.014, 0.011, 0.006), C("hull_light"))
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            face.cylinder(sx * (w / 2 + 0.021), sy * (h / 2 + 0.007), 0.003, 0.0038, C("steel"), segments=6)
-    graphics = face.raised(0.003 - EMBED)
-    if not _live(graphics, w, h, content):
-        _screen_graphics(graphics, w, h, content, glow, rng)
-        _vector_frame(graphics, w, h, glow)
+    part = Part(f"Cockpit_{spec['name']}", "cockpit", b, sockets=[("Eye", 0, eye, 1.0)], seed=spec["seed"])
+    # Cockpits of one layout share one texture set (interior.py).
+    part.layout = {_scout_cockpit: "Light", _military_cockpit: "Military", _cabin_cockpit: "Cabin"}[build]
+    part.chamfer = flightdeck.CHAMFER
+    return part
 
 
 def _vector_frame(face, w, h, glow):
@@ -483,17 +366,11 @@ def _scout_cockpit(b, eye, rng):
     _military_cockpit(b, eye, rng, open_view=True)
 
 
-def _military_cockpit(b, eye, rng, open_view=False):
-    """Minimal military cockpit (Gunship, Assault; the Scout with open_view): built for the view. Everything sits
-    low, under a glare shield at about 18 degrees below the eye line (open_view: about 25, and no frame in front);
-    the canopy frame is thin and sweeps out of view.
+def _military_cockpit(b, eye, rng, open_view=False, cabin=False):
+    """Military cockpit (Gunship, Assault; the Scout with open_view): built for the view. Everything sits low, under a
+    glare shield at about 18 degrees below the eye line (open_view: lower, and no frame in front); the canopy frame
+    is thin and sweeps out of view. Panel, consoles and controls: flightdeck.py.
 
-    - one faceted shell wraps round the pilot: dash in front, low side consoles at the sides;
-    - one faceted instrument panel across the front, facets facing the eye: two square displays with soft keys (flight
-      and target pages), a centre strip with an up-front readout, two standby gauges, caution and warning lamps; a
-      glare shield over it with an amber eyebrow light underneath;
-    - master-arm switches under guards, power levers and collective on the left, a side-stick cyclic and keypad
-      on the right, a narrow pedestal between the knees (small display, keys, lamps), pedals;
     - thin frame: windscreen pillars, roof rails, door hoops, a standby compass on the bow;
     - armoured seat with side plates, pads, headrest and harness; a rear bulkhead with a data module and an
       extinguisher.
@@ -508,178 +385,71 @@ def _military_cockpit(b, eye, rng, open_view=False):
     dark, carbon, metal = C("hull_dark"), C("carbon"), C("gunmetal")
     glow, amber, alert = C("neon_green"), C("sodium"), C("warning")
 
-    # -- floor and the wrap-round shell -----------------------------------------------------------------------------
-    b.box(P(0, -0.47, -0.10), (0.70, 0.04, 1.5), dark)
-    deck = -0.37 if open_view else -0.30   # shell and console top
-    drop = deck + 0.30                     # how much lower than the attack layout
-    shell = [(-0.34, -0.80), (-0.34, 0.12), (-0.27, 0.33), (-0.12, 0.44), (0.12, 0.44), (0.27, 0.33), (0.34, 0.12),
-             (0.34, -0.80)]
-    widths = [0.12, 0.12, 0.16, 0.40, 0.40, 0.16, 0.12, 0.12]
-    _sweep(b, [(ex + x, ez + z) for x, z in shell],
-           [[(0, -0.46), (0, deck - 0.03), (0.02, deck), (w, deck), (w, -0.46)] for w in widths], dark, ey)
-
-    # -- instrument panel: three facets facing the eye, glare shield on top -----------------------------------------
-    r0, bottom = 0.47, deck - 0.01
-    top = bottom + (0.10 if open_view else 0.13)
-    lean = math.atan2(-(bottom + top) / 2, r0)   # the face looks at the eye
-    screen, end = (0.085, 0.10) if open_view else (0.105, 0.13)
-    dirs = [Vector((math.sin(a), math.cos(a))) for a in map(math.radians, (-24, 0, 24))]
-
-    def along(d):
-        return Vector((d.y, -d.x))
-
-    def joint(a, c):
-        return r0 * (a + c) / (1 + a.dot(c))
-
-    path = [r0 * dirs[0] - end * along(dirs[0]), joint(dirs[0], dirs[1]), joint(dirs[1], dirs[2]),
-            r0 * dirs[2] + end * along(dirs[2])]
-    lip = (top - bottom) * math.tan(lean)
-    frames = _sweep(b, [(ex + p.x, ez + p.y) for p in path],
-                    [[(0, bottom), (lip, top), (-0.03, top + 0.012), (-0.03, top + 0.022), (depth, top + 0.018),
-                      (depth, bottom)] for depth in (0.15, 0.20, 0.20, 0.15)], carbon, ey)
-
-    def facet(j, offset, v):
-        """A face on panel facet j, `offset` metres right of its middle, at height v (eye-relative)."""
-        a, c, d = path[j], path[j + 1], dirs[j]
-        run = (c - a).normalized()
-        middle = (a + c) / 2 + run * offset
-        u = (v - bottom) * math.tan(lean)
-        x_axis = Vector((run.x, 0, run.y))
-        y_axis = Vector((d.x * math.sin(lean), math.cos(lean), d.y * math.sin(lean)))
-        return _Face(b, (ex + middle.x + d.x * u, ey + v, ez + middle.y + d.y * u),
-                     _basis(x_axis, y_axis, x_axis.cross(y_axis)))
-
-    middle = (bottom + top) / 2
-    _display(facet(0, 0.01, middle), screen, screen, "horizon", glow, rng)
-    _display(facet(2, -0.01, middle), screen, screen, "radar", glow, rng)
-    _readout(facet(1, 0, top - 0.02), 0, 0, 8, glow)
-    for x in (-0.045, 0.045):
-        face = facet(1, x, bottom + 0.042)
-        _gauge(b, face.at(0, 0, 0), face.rotation, 0.022, glow, rng)
-    facet(1, -0.078, top - 0.02).box(0, 0, (0.022, 0.012, 0.004), amber)   # master caution
-    facet(1, 0.078, top - 0.02).box(0, 0, (0.022, 0.012, 0.004), alert)    # master warning
-
-    def at_joint(k, u, v):
-        (x, z), outward, scale = frames[k]
-        return (x + outward.x * u * scale, ey + v, z + outward.y * u * scale)
-
-    for k in range(len(frames) - 1):                                       # eyebrow light under the glare shield
-        _beam(b, at_joint(k, -0.015, top + 0.009), at_joint(k + 1, -0.015, top + 0.009), (0.006, 0.006), amber)
-
-    # Master-arm switches either side of the pedestal, on the shell.
-    arm = _Face(b, P(0, (deck - 0.49) / 2, 0.44), FACE_PILOT)
-    for x0 in (-0.20, 0.11):
-        _toggles(arm, x0, 0, 2, 0.045, alert, rng, guarded=True)
-    arm.box(-0.1775, 0.045, (0.07, 0.012, 0.003), C("hazard_faded"))
-
-    # -- side consoles ----------------------------------------------------------------------------------------------
-    left = _Face(b, P(-0.40, deck, 0), FACE_UP)
-    left.box(0, 0.02, (0.07, 0.12, 0.015), carbon)                         # power levers
-    for i, x in enumerate((-0.016, 0.016)):
-        b.cylinder(left.at(x, 0.02, 0.014), left.at(x, -0.01, 0.07), 0.005, C("steel"), segments=6)
-        b.box(left.at(x, -0.01, 0.075), (0.024, 0.014, 0.018), (C("hull_light"), C("warhead"))[i])
-    _toggles(left, -0.03, -0.25, 3, 0.03, glow, rng)
-    left.box(0, -0.42, (0.09, 0.12, 0.004), C("hull"))
-    _rockers(left.raised(0.004 - EMBED), -0.02, -0.42, 3, 0.02, glow, lit=(1,))
-    right = _Face(b, P(0.40, deck, 0), FACE_UP)
-    _keypad(right, -0.036, -0.06, 4, 3, glow)
-    _knob(right, -0.022, -0.21, 0.013, glow)
-    _knob(right, 0.022, -0.21, 0.013, glow)
-    _readout(right, 0, -0.29, 5, glow)
-    _toggles(right, -0.03, -0.42, 3, 0.03, alert, rng)
-
-    # -- controls ---------------------------------------------------------------------------------------------------
-    b.cylinder(P(-0.345, -0.40, -0.42), P(-0.29, -0.29, -0.02), 0.013, C("steel"), segments=8)   # collective
-    b.cylinder(P(-0.292, -0.293, -0.03), P(-0.285, -0.287, 0.03), 0.018, C("rubber"), segments=10)
-    b.box(P(-0.283, -0.28, 0.06), (0.045, 0.04, 0.06), carbon)
-    head = _Face(b, P(-0.283, -0.26, 0.06), FACE_UP)
-    head.box(-0.011, 0.01, (0.01, 0.01, 0.004), alert)
-    head.box(0.011, 0.01, (0.01, 0.01, 0.004), glow)
-    right.cylinder(0, 0.08, 0.04, 0.03, C("rubber"), segments=10, end_radius=0.014)            # side-stick cyclic
-    b.cylinder(right.at(0, 0.08, 0.035), right.at(0, 0.075, 0.09), 0.009, C("steel"), segments=8)
-    b.cylinder(right.at(0, 0.075, 0.085), right.at(0, 0.068, 0.15), 0.016, C("rubber"), segments=10)
-    for i in range(3):
-        b.cylinder(right.at(0, 0.074 - i * 0.002, 0.095 + i * 0.016),
-                   right.at(0, 0.0735 - i * 0.002, 0.101 + i * 0.016), 0.0175, carbon, segments=10)
-    b.box(right.at(0, 0.066, 0.165), (0.034, 0.04, 0.03), carbon)
-    b.box(right.at(0, 0.09, 0.14), (0.01, 0.012, 0.02), C("warhead"))                           # trigger
-    b.cylinder(right.at(-0.006, 0.066, 0.178), right.at(-0.006, 0.066, 0.188), 0.007, metal, segments=8,
-               cap_end=glow)                                                                    # hat
-    b.cylinder(right.at(0.009, 0.072, 0.178), right.at(0.009, 0.072, 0.186), 0.005, metal, segments=6,
-               cap_end=alert)
-
-    # Narrow pedestal between the knees, its top tilted to the pilot: a small display, keys and a lamp row.
-    b.box(P(0, -0.39 + drop / 2, 0.34), (0.14, 0.12 + drop, 0.20), dark)
-    tilt = rot_x(-25) @ FACE_UP
-    b.box(P(0, -0.326 + drop, 0.335), (0.13, 0.012, 0.20), carbon, rotation=rot_x(-25))
-    pedestal = _Face(b, P(0, -0.326 + drop, 0.335), tilt, surface=-0.006)
-    _display(_Face(b, pedestal.at(0, 0.05, 0), tilt), 0.075, 0.045, "text", glow, rng, keys=3)
-    _keypad(pedestal, -0.024, -0.02, 3, 2, glow)
-    for i in range(4):
-        pedestal.box(-0.036 + i * 0.024, -0.085, (0.014, 0.01, 0.004), alert if i % 2 == 0 else amber)
-    for side in (-1, 1):                                                                                 # pedals
-        b.box(P(side * 0.12, -0.43, 0.40), (0.02, 0.04, 0.04), metal)
-        b.box(P(side * 0.12, -0.40, 0.395), (0.07, 0.11, 0.02), C("hull_light"), rotation=rot_x(25))  # top leans away
+    from . import flightdeck
+    flightdeck.build(b, eye, rng, open_view, cabin)
+    flightdeck.canopy_frame(b, eye, open_view)
+    foot = flightdeck.wall_top(open_view)  # foot of the canopy frame
 
     # -- canopy frame: thin, sweeps out of the view (open view: nothing in front of the pilot) ------------------------
     for side in (-1, 1):
-        hoop = P(side * 0.31, 0.28, -0.35)
+        hoop = P(side * 0.34, 0.29, -0.35)
         if not open_view:
-            base, crown = P(side * 0.34, -0.31, 0.48), P(side * 0.30, 0.28, 0.10)
-            _beam(b, base, crown, (0.03, 0.025), dark)                                 # windscreen pillar
+            base, crown = P(side * 0.505, foot + 0.02, 0.43), P(side * 0.335, 0.29, 0.08)
+            flightdeck.spar(b, base, crown, 0.046, 0.032, dark, eye)                   # windscreen pillar
             a, c = Vector(base), Vector(crown)
-            _beam(b, a + (c - a) * 0.05, a + (c - a) * 0.11, (0.034, 0.029), C("hazard_faded"))
-            _beam(b, crown, hoop, (0.025, 0.022), dark)                                # roof rail
+            _beam(b, a + (c - a) * 0.05, a + (c - a) * 0.11, (0.050, 0.036), C("hazard_faded"))
+            flightdeck.spar(b, crown, hoop, 0.042, 0.030, dark, eye)                   # roof rail
             # A cable clipped up the pillar to the roof rail, and a grab handle on the rail.
             inward = Vector((-side * 0.022, -0.004, -0.012))
             run = [a + (c - a) * t + inward for t in (0.14, 0.4, 0.7, 0.97)]
-            b.tube([tuple(p) for p in run] + [P(side * 0.292, 0.262, -0.02)], 0.0055, C("rubber"), segments=6)
+            b.tube([tuple(p) for p in run] + [P(side * 0.318, 0.268, -0.02)], 0.0055, C("rubber"), segments=6)
             for t in (0.3, 0.62, 0.9):
                 _beam(b, a + (c - a) * (t - 0.012) + inward * 0.6, a + (c - a) * (t + 0.012) + inward * 0.6,
                       (0.022, 0.02), metal)
-            b.tube([P(side * 0.302, 0.272, -0.08), P(side * 0.285, 0.238, -0.1), P(side * 0.285, 0.238, -0.22),
-                    P(side * 0.302, 0.272, -0.24)], 0.007, C("hazard_faded"), segments=6)
-        _beam(b, hoop, P(side * 0.30, 0.28, -0.75), (0.025, 0.022), dark)
-        _beam(b, P(side * 0.40, deck - 0.01, -0.35), hoop, (0.025, 0.022), dark)        # door hoop
-        _beam(b, P(side * 0.40, deck - 0.01, -0.75), P(side * 0.30, 0.28, -0.75), (0.03, 0.025), dark)  # rear arch
-    _beam(b, P(-0.31, 0.28, -0.35), P(0.31, 0.28, -0.35), (0.025, 0.022), dark)
-    if open_view:   # standby compass on the glare shield
-        b.box(P(0, top + 0.04, r0 + 0.04), (0.05, 0.04, 0.035), carbon)
-        compass = _Face(b, P(0, top + 0.04, r0 + 0.0225), FACE_PILOT)
-    else:           # standby compass under the windscreen bow
-        _beam(b, P(-0.30, 0.28, 0.10), P(0.30, 0.28, 0.10), (0.03, 0.025), dark)
-        b.box(P(0, 0.248, 0.10), (0.05, 0.04, 0.035), carbon)
-        compass = _Face(b, P(0, 0.248, 0.0825), FACE_PILOT)
-    compass.box(0, 0, (0.032, 0.024, 0.003), C("glass"))
-    compass.box(0, 0, (0.002, 0.02, 0.002), amber, lift=0.002)
+            b.tube([P(side * 0.332, 0.280, -0.08), P(side * 0.312, 0.244, -0.1), P(side * 0.312, 0.244, -0.22),
+                    P(side * 0.332, 0.280, -0.24)], 0.007, C("hazard_faded"), segments=6)
+        flightdeck.spar(b, hoop, P(side * 0.34, 0.29, -0.82), 0.042, 0.030, dark, eye)
+        flightdeck.spar(b, P(side * 0.52, foot - 0.01, -0.35), hoop, 0.046, 0.032, dark, eye)      # door hoop
+    flightdeck.spar(b, P(-0.34, 0.29, -0.35), P(0.34, 0.29, -0.35), 0.046, 0.032, dark, eye)
+    if not open_view:   # standby compass under the windscreen bow
+        flightdeck.spar(b, P(-0.335, 0.29, 0.08), P(0.335, 0.29, 0.08), 0.046, 0.032, dark, eye)
+        b.box(P(0, 0.252, 0.08), (0.05, 0.04, 0.035), carbon)
+        compass = _Face(b, P(0, 0.252, 0.0625), FACE_PILOT)
+        compass.box(0, 0, (0.032, 0.024, 0.003), C("glass"))
+        compass.box(0, 0, (0.002, 0.02, 0.002), amber, lift=0.002)
 
     # -- armoured seat ----------------------------------------------------------------------------------------------
     wing = [(-0.08, -0.45), (-0.08, -0.33), (-0.14, -0.27), (-0.42, -0.27), (-0.48, 0.08), (-0.54, 0.16),
             (-0.66, 0.16), (-0.70, -0.45)]
     for side in (-1, 1):
         b.fin([(ez + z, ey + y) for z, y in wing], ex + side * 0.24, 0.025, metal)    # side armour
-        b.box(P(side * 0.08, -0.02, -0.535), (0.045, 0.42, 0.006), C("hull_light"), rotation=rot_x(-8))  # harness
-        b.box(P(side * 0.09, -0.288, -0.22), (0.045, 0.006, 0.22), C("hull_light"))
-    b.box(P(0, -0.405, -0.36), (0.46, 0.09, 0.52), dark)                               # seat bucket
+        b.box(P(side * 0.072, -0.02, -0.534), (0.045, 0.46, 0.006), C("hull_light"), rotation=rot_x(-8))  # harness
+        b.box(P(side * 0.072, -0.297, -0.24), (0.045, 0.006, 0.26), C("hull_light"))
+    seat = flightdeck._Deck(b, eye, rng, open_view, cabin, sys.modules[__name__], fresh=False)
+    b.box(P(0, (seat.floor - 0.360) / 2, -0.36), (0.46, -0.360 - seat.floor, 0.52), dark)                               # seat bucket
     leather = C("primer")                                                              # worn oxide-brown pads
-    b.box(P(0, -0.325, -0.31), (0.44, 0.07, 0.42), leather)                            # cushion
-    for i in range(3):                                                                 # piping across the cushion
-        b.box(P(0, -0.288, -0.43 + i * 0.105), (0.41, 0.01, 0.012), carbon)
-    b.box(P(0, -0.06, -0.60), (0.46, 0.60, 0.03), metal, rotation=rot_x(-8))           # back armour
-    b.box(P(0, -0.06, -0.565), (0.40, 0.56, 0.05), leather, rotation=rot_x(-8))        # back pad
+    cushion = _Face(b, P(0, -0.362, -0.33), FACE_UP)
+    for x, w in ((-0.150, 0.120), (0.0, 0.170), (0.150, 0.120)):                       # cushion: thick faceted blocks
+        for k, long in ((-0.105, 0.200), (0.105, 0.200)):
+            seat.slab(cushion, x, k, w, long, 0.072 if x else 0.062, leather, 0.022, (0.018,) * 4)
     lean = rot_x(-8)
-    for i in range(4):                                                                 # piping across the back pad
-        offset = lean @ Vector((0, -0.2 + i * 0.125, 0.026))
-        b.box(P(0, -0.06 + offset.y, -0.565 + offset.z), (0.37, 0.012, 0.01), carbon, rotation=lean)
-    for side in (-1, 1):                                                               # side bolsters
-        offset = lean @ Vector((side * 0.185, 0.0, 0.02))
-        b.box(P(offset.x, -0.06 + offset.y, -0.565 + offset.z), (0.04, 0.54, 0.06), carbon, rotation=lean)
-    b.box(P(0, 0.27, -0.62), (0.22, 0.13, 0.06), leather, rotation=rot_x(-8))          # headrest
+    b.box(P(0, -0.02, -0.60), (0.50, 0.68, 0.03), metal, rotation=lean)                # back armour
+    ahead = lean @ _basis((-1, 0, 0), (0, 1, 0), (0, 0, -1))
+    back = _Face(b, P(0, -0.06, -0.588), ahead)
+    for i in range(4):                                                                 # spine of the back pad
+        seat.slab(back, 0, -0.205 + i * 0.137, 0.190, 0.130, 0.050, leather, 0.020, (0.022,) * 4)
+        for side in (-1, 1):
+            seat.slab(back, side * 0.160, -0.205 + i * 0.137, 0.118, 0.130, 0.068, carbon if i in (0, 3) else leather, 0.026, (0.020,) * 4)
+    head = _Face(b, P(0, 0.295, -0.640), ahead)                              # headrest with ears
+    seat.slab(head, 0, 0, 0.200, 0.140, 0.062, leather, 0.024, (0.03,) * 4)
+    for side in (-1, 1):
+        seat.slab(head, side * 0.140, 0, 0.072, 0.170, 0.092, dark, 0.026, (0.026,) * 4)
+        head.raised(0.0905).box(side * 0.140, 0, (0.004, 0.070, 0.0024), amber)
     b.box(P(0, -0.285, -0.13), (0.07, 0.012, 0.06), C("steel"))                        # buckle
 
     # -- rear bulkhead ----------------------------------------------------------------------------------------------
-    b.box(P(0, -0.02, -0.83), (0.78, 0.86, 0.04), dark)
-    bulkhead = _Face(b, P(0, -0.02, -0.81), _basis((-1, 0, 0), (0, 1, 0), (0, 0, -1)))
+    b.box(P(0, (0.315 + seat.floor) / 2, -0.85), (1.28, 0.315 - seat.floor + 0.03, 0.04), dark)
+    bulkhead = _Face(b, P(0, -0.02, -0.83), _basis((-1, 0, 0), (0, 1, 0), (0, 0, -1)))
     bulkhead.box(-0.24, 0.05, (0.18, 0.22, 0.05), C("hull"))                           # data module
     for i in range(4):
         bulkhead.box(-0.24, -0.02 + i * 0.035, (0.13, 0.008, 0.056), metal)
@@ -690,186 +460,9 @@ def _military_cockpit(b, eye, rng, open_view=False):
 
 
 def _cabin_cockpit(b, eye, rng):
-    """The Lifter's cabin dash: an 80s car-dash cockpit (art direction: Nissan 300ZX binnacle and satellite pods,
-    cyberpunk vehicle screens), retrofitted and worn, busy with instruments:
-
-    - dash: binnacle hood over the main display (attitude), satellite pods with rockers and knobs, side displays
-      (radar, systems), a retrofitted map monitor on a gooseneck, a glowing edge strip;
-    - dash face: a cluster of six round gauges, a keypad, guarded master switches, an under-dash light;
-    - centre pedestal, cyclic stick with a grip, collective with its switch head, throttle quadrant;
-    - side consoles (keypad, small CRT, rockers, lamp strips), side walls with vents;
-    - canopy frame (pillars with hazard bands and a cable loom, roof bow, rails, sills), a rear-camera screen where
-      a car's mirror sits, an overhead breaker panel and a dome light;
-    - bucket seat with bolsters, headrest and harness; rear bulkhead with avionics, a screen and an extinguisher.
-
-    Screens and gauges face the eye (readable). Everything stays within 0.47 m of the eye sideways."""
-    ex, ey, ez = eye
-
-    def P(x, y, z):
-        """Point relative to the eye."""
-        return (ex + x, ey + y, ez + z)
-
-    dark, carbon, metal = C("hull_dark"), C("carbon"), C("gunmetal")
-    cyan, amber, alert = C("neon_cyan"), C("neon_green"), C("warning")   # neon_green is amber in the dystopia style
-
-    def facing(x, y, z):
-        return _facing(P(x, y, z), eye)
-
-    # -- tub, dash and binnacle -------------------------------------------------------------------------------------
-    b.box(P(0, -0.46, -0.05), (0.82, 0.06, 1.5), dark)                     # floor tub
-    for i in range(4):
-        b.box(P(0, -0.428, 0.06 + i * 0.07), (0.46, 0.006, 0.02), metal)    # footwell treads
-    b.box(P(0, -0.38, 0.72), (0.94, 0.30, 0.50), dark)                      # dash cowl
-    b.box(P(0, -0.225, 0.74), (0.96, 0.03, 0.56), carbon)                   # dash top
-    b.box(P(0, -0.205, 0.99), (0.98, 0.05, 0.10), carbon)                   # far lip
-    b.box(P(0, -0.215, 0.462), (0.86, 0.008, 0.012), cyan)                  # glowing edge strip
-
-    _screen(b, P(0, -0.145, 0.60), facing(0, -0.145, 0.60), 0.22, 0.13, "horizon", cyan, rng)
-    b.box(P(0, -0.05, 0.66), (0.36, 0.016, 0.15), carbon)                   # binnacle hood
-    for side in (1, -1):
-        b.box(P(side * 0.172, -0.13, 0.66), (0.016, 0.16, 0.15), carbon)    # hood cheeks
-        b.box(P(side * 0.172, -0.06, 0.588), (0.012, 0.012, 0.006), amber)  # hood lamps
-
-    # Satellite pods either side of the binnacle (300ZX): rockers and a readout on the left, knobs on the right.
-    for side in (-1, 1):
-        centre = P(side * 0.225, -0.165, 0.56)
-        rotation = facing(side * 0.225, -0.165, 0.56)
-        b.box(centre, (0.09, 0.09, 0.07), dark, rotation=rotation)
-        pod = _Face(b, centre, rotation, surface=-0.035)
-        if side < 0:
-            _readout(pod, 0, 0.025, 4, amber)
-            _rockers(pod, -0.027, -0.015, 3, 0.027, amber, lit=(0, 2))
-        else:
-            _knob(pod, -0.02, 0.012, 0.013, cyan)
-            _knob(pod, 0.022, 0.012, 0.011, amber)
-            for i in range(3):
-                pod.box(-0.02 + i * 0.02, -0.025, (0.012, 0.008, 0.004), (alert, amber, cyan)[i])
-
-    _screen(b, P(-0.37, -0.155, 0.64), facing(-0.37, -0.155, 0.64), 0.12, 0.095, "radar", amber, rng)
-    _screen(b, P(0.37, -0.155, 0.64), facing(0.37, -0.155, 0.64), 0.12, 0.095, "bars", amber, rng)
-
-    # Retrofitted map monitor on a gooseneck, clamped to the right of the dash (a later add-on).
-    b.box(P(0.40, -0.20, 0.84), (0.05, 0.03, 0.05), C("hazard_faded"))
-    monitor = P(0.36, -0.03, 0.73)
-    monitor_rotation = facing(0.36, -0.03, 0.73)
-    _screen(b, monitor, monitor_rotation, 0.10, 0.07, "map", cyan, rng, buttons=False)
-    b.cylinder(P(0.40, -0.19, 0.84), _Face(b, monitor, monitor_rotation).at(0, -0.035, -0.01), 0.008, metal,
-               segments=8)
-
-    # -- dash face: gauge cluster, keypad, master switches, under-dash light ----------------------------------------
-    face = _Face(b, P(0, -0.38, 0.47), FACE_PILOT)
-    for x in (-0.41, -0.29, -0.17, 0.17, 0.29, 0.41):
-        point = face.at(x, 0.085, 0)
-        _gauge(b, point, _facing(point, eye), 0.034 if abs(x) < 0.4 else 0.026, amber if abs(x) < 0.25 else cyan, rng)
-    _keypad(face, -0.33, 0.01, 4, 3, amber)
-    face.box(-0.19, -0.005, (0.06, 0.016, 0.003), C("hazard_faded"))      # placard
-    _toggles(face, 0.20, -0.02, 4, 0.045, alert, rng, guarded=True)
-    face.box(0, -0.045, (0.86, 0.01, 0.01), C("sodium"))                    # under-dash light
-
-    # Centre pedestal between the knees: knobs and a readout.
-    b.box(P(0, -0.37, 0.42), (0.17, 0.12, 0.095), dark)                    # under 0.1 m: crisp, not rounded
-    pedestal = _Face(b, P(0, -0.37, 0.37), FACE_PILOT)
-    _knob(pedestal, -0.045, 0.02, 0.014, cyan)
-    _knob(pedestal, 0.045, 0.02, 0.014, amber)
-    _readout(pedestal, 0, -0.03, 5, cyan)
-
-    # -- controls ---------------------------------------------------------------------------------------------------
-    b.cylinder(P(0, -0.432, 0.28), P(0, -0.37, 0.285), 0.05, C("rubber"), segments=10, end_radius=0.02)   # boot
-    b.cylinder(P(0, -0.38, 0.285), P(0, -0.29, 0.30), 0.012, C("steel"), segments=8)
-    b.cylinder(P(0, -0.295, 0.30), P(0, -0.235, 0.288), 0.017, C("rubber"), segments=10)                   # grip
-    for i in range(3):
-        b.cylinder(P(0, -0.285 + i * 0.016, 0.298 - i * 0.003), P(0, -0.279 + i * 0.016, 0.297 - i * 0.003),
-                   0.0185, carbon, segments=10)                                                             # finger ridges
-    b.box(P(0, -0.222, 0.293), (0.042, 0.03, 0.05), carbon, rotation=rot_x(-12))                           # grip head
-    b.box(P(0, -0.245, 0.315), (0.01, 0.022, 0.012), C("warhead"))                                          # trigger
-    b.cylinder(P(0, -0.208, 0.285), P(0, -0.198, 0.284), 0.008, metal, segments=8, cap_end=cyan)            # hat
-    b.cylinder(P(0.014, -0.209, 0.300), P(0.014, -0.201, 0.299), 0.005, metal, segments=6, cap_end=alert)   # weapon release
-    b.cylinder(P(-0.36, -0.20, -0.40), P(-0.31, -0.17, 0.02), 0.014, C("steel"), segments=8)               # collective
-    b.cylinder(P(-0.312, -0.172, 0.0), P(-0.305, -0.168, 0.06), 0.02, C("rubber"), segments=10)            # twist grip
-    b.box(P(-0.30, -0.155, 0.09), (0.05, 0.045, 0.07), carbon)                                              # switch head
-    head = _Face(b, P(-0.30, -0.1325, 0.09), FACE_UP)
-    head.box(-0.012, 0.01, (0.01, 0.01, 0.004), alert)
-    head.box(0.012, 0.01, (0.01, 0.01, 0.004), amber)
-    head.box(0, -0.015, (0.02, 0.008, 0.004), C("hull_light"))
-
-    # -- side consoles and walls ------------------------------------------------------------------------------------
-    for side in (-1, 1):
-        x = side * 0.40
-        b.box(P(x, -0.32, -0.04), (0.14, 0.24, 1.02), dark)
-        top = _Face(b, P(x, -0.20, 0), FACE_UP)
-        top.box(-side * 0.062, 0.05, (0.006, 0.5, 0.004), cyan if side < 0 else C("sodium"))   # inner lamp strip
-        _rockers(top, -0.03, -0.45, 3, 0.03, amber, lit=(1,))
-        b.box(P(side * 0.455, -0.12, -0.05), (0.03, 0.16, 1.0), dark)                         # side wall
-        wall = _Face(b, P(side * 0.44, -0.12, -0.05), _basis((0, 0, -side), (0, 1, 0), (side, 0, 0)))
-        for i in range(6):
-            wall.box(-0.25 + i * 0.025, -0.02, (0.008, 0.07, 0.006), metal)                  # vent slats
-        wall.box(0.25, 0.055, (0.15, 0.012, 0.004), C("sodium"))                             # side lamp
-        wall.box(0.05, 0.03, (0.06, 0.03, 0.003), C("primer") if side > 0 else C("hazard_faded"))
-    left = _Face(b, P(-0.40, -0.20, 0), FACE_UP)
-    left.box(0, 0.25, (0.08, 0.14, 0.02), carbon)                                              # throttle quadrant
-    for i, x in enumerate((-0.018, 0.018)):
-        b.cylinder(left.at(x, 0.25, 0.019), left.at(x, 0.22, 0.075), 0.005, C("steel"), segments=6)
-        b.box(left.at(x, 0.22, 0.08), (0.026, 0.016, 0.02), (C("hull_light"), C("warhead"))[i])
-    right = _Face(b, P(0.40, -0.20, 0), FACE_UP)
-    _keypad(right, -0.024, -0.02, 3, 4, cyan)
-    _knob(right, 0.0, -0.17, 0.016, amber)
-    _screen(b, P(0.40, -0.16, 0.21), facing(0.40, -0.16, 0.21), 0.09, 0.065, "text", amber, rng, buttons=False)
-
-    # -- canopy frame -----------------------------------------------------------------------------------------------
-    for side in (-1, 1):
-        base, top = P(side * 0.44, -0.26, 0.86), P(side * 0.40, 0.30, 0.42)
-        _beam(b, base, top, (0.045, 0.035), metal)                                             # windscreen pillar
-        a, c = Vector(base), Vector(top)
-        for i in range(4):                                                                     # hazard band
-            _beam(b, a + (c - a) * (0.10 + i * 0.04), a + (c - a) * (0.14 + i * 0.04), (0.05, 0.04),
-                  C("hazard_faded") if i % 2 == 0 else dark)
-        _beam(b, top, P(side * 0.38, 0.30, -0.80), (0.035, 0.03), metal)                       # roof rail
-        _beam(b, P(side * 0.44, -0.20, -0.80), P(side * 0.38, 0.30, -0.80), (0.04, 0.03), metal)
-        _beam(b, P(side * 0.425, -0.05, 0.70), P(side * 0.44, -0.05, -0.80), (0.03, 0.03), metal)  # sill
-    for k, swatch in enumerate((C("rubber"), C("warhead"), C("hazard_faded"))):                # cable loom
-        offset = Vector((0.026, 0, -0.012 + k * 0.012))
-        b.cylinder(Vector(P(-0.44, -0.26, 0.86)) + offset, Vector(P(-0.40, 0.30, 0.42)) + offset, 0.006, swatch,
-                   segments=6)
-    _beam(b, P(-0.40, 0.30, 0.42), P(0.40, 0.30, 0.42), (0.05, 0.04), metal)                   # roof bow
-    _beam(b, P(0, 0.30, 0.42), P(0, 0.30, -0.80), (0.03, 0.025), metal)                        # roof spine
-
-    # Rear-camera screen where a car's mirror sits.
-    b.cylinder(P(0, 0.29, 0.415), P(0, 0.235, 0.405), 0.008, metal, segments=8)
-    _screen(b, P(0, 0.215, 0.40), facing(0, 0.215, 0.40), 0.17, 0.04, "rear", cyan, rng, buttons=False)
-
-    # Overhead breaker panel, switches and a dome light.
-    b.box(P(0, 0.31, 0.05), (0.30, 0.04, 0.50), dark)
-    overhead = _Face(b, P(0, 0.29, 0.05), FACE_DOWN)
-    for row in range(3):
-        for i in range(7):
-            tripped = rng.random() < 0.12
-            overhead.cylinder(-0.09 + i * 0.03, -0.17 + row * 0.04, 0.012, 0.0065, metal, segments=6,
-                              cap=alert if tripped else C("hull_light"))
-    _toggles(overhead, -0.08, 0.06, 5, 0.04, amber, rng)
-    _readout(overhead, 0, 0.17, 6, cyan)
-    b.box(P(0, 0.278, -0.35), (0.06, 0.02, 0.10), C("sodium"))                                 # dome light
-
-    # -- seat and rear bulkhead -------------------------------------------------------------------------------------
-    b.box(P(0, -0.36, -0.30), (0.44, 0.10, 0.48), carbon)
-    for side in (-1, 1):
-        b.box(P(side * 0.20, -0.30, -0.30), (0.06, 0.08, 0.46), carbon)                        # cushion bolsters
-        b.box(P(side * 0.20, -0.08, -0.53), (0.06, 0.56, 0.12), carbon, rotation=rot_x(-8))    # back bolsters
-        b.box(P(side * 0.15, -0.42, -0.30), (0.03, 0.04, 0.5), metal)                          # seat rails
-        b.box(P(side * 0.07, -0.307, -0.25), (0.045, 0.006, 0.36), C("hazard_faded"))          # harness
-    b.box(P(0, -0.08, -0.58), (0.44, 0.60, 0.10), carbon, rotation=rot_x(-8))
-    b.box(P(0, 0.28, -0.62), (0.26, 0.18, 0.09), C("rubber"))
-    b.box(P(0, -0.303, -0.10), (0.05, 0.012, 0.04), C("steel"))                               # buckle
-    b.box(P(0, 0.08, -0.86), (0.90, 0.70, 0.05), dark)
-    bulkhead = _Face(b, P(0, 0.08, -0.835), _basis((-1, 0, 0), (0, 1, 0), (0, 0, -1)))
-    bulkhead.box(-0.25, -0.08, (0.22, 0.30, 0.06), C("hull_light"))                            # avionics box
-    for i in range(5):
-        bulkhead.box(-0.25, -0.18 + i * 0.03, (0.16, 0.008, 0.066), metal)
-    bulkhead.box(-0.19, 0.04, (0.012, 0.012, 0.066), amber)
-    b.box(P(-0.30, -0.10, -0.81), (0.08, 0.03, 0.04), metal)                                   # extinguisher bracket
-    b.cylinder(P(-0.30, -0.25, -0.79), P(-0.30, 0.05, -0.79), 0.035, C("warhead"), segments=10, cap_end=metal)
-    b.cylinder(P(-0.30, 0.05, -0.79), P(-0.30, 0.09, -0.79), 0.012, metal, segments=8)
-    _screen(b, P(0, 0.20, -0.82), _basis((-1, 0, 0), (0, 1, 0), (0, 0, -1)), 0.14, 0.08, "text", cyan, rng,
-            buttons=False)
+    """Transport cockpit (Lifter, Halo, Nightfreight, Cargo): the same shell and kit of parts with a wide centre display,
+    six engine dials, a stick between the knees, displays in the corner pods and an overhead panel."""
+    _military_cockpit(b, eye, rng, cabin=True)
 
 
 def cockpits(specs, style):
