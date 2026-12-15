@@ -76,6 +76,9 @@ namespace Chopper.Presentation.Hud
             Changed?.Invoke();
         }
 
+        /// <summary>The player changed a key (<see cref="Bridge.KeyBindings"/>): prompts on screen are made again.</summary>
+        public void KeysChanged() => Changed?.Invoke();
+
         /// <summary>Call once per frame: a real press or move on a device makes it the current one.</summary>
         public void Tick()
         {
@@ -212,7 +215,8 @@ namespace Chopper.Presentation.Hud
             return string.Join("  ·  ", parts);
         }
 
-        private string KeyName(InputBinding binding, PromptDevice device)
+        /// <summary>Name of one binding's key, upper case.</summary>
+        public string KeyName(InputBinding binding, PromptDevice device)
         {
             var path = binding.effectivePath ?? "";
             if (device == PromptDevice.Gamepad) return PadKey(path);

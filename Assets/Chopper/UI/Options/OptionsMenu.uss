@@ -258,3 +258,88 @@
   border-width: 1px;
   border-color: var(--chopper-green-40);
 }
+
+/* CONTROLS > KEYS (KeyBindingSettings): name, keyboard / mouse keys, gamepad buttons. Fixed sizes: a new key name or a
+   message never moves the list. */
+.options__key-status {
+  height: 24px;
+  font-size: 12px;
+  color: var(--chopper-text);
+  white-space: nowrap;
+  padding: 0;
+}
+
+.options__key-row {
+  flex-direction: row;
+  align-items: center;
+  height: 34px;
+  max-width: 900px;
+}
+
+.options__key-name {
+  width: 260px;
+  flex-shrink: 0;
+  font-size: 13px;
+  padding: 0;
+}
+
+.options__key-cell {
+  width: 310px;
+  flex-shrink: 0;
+  flex-direction: row;
+  font-size: 12px;
+  padding: 0;
+}
+
+.options__key-header {
+  color: var(--chopper-green);
+  font-size: 12px;
+}
+
+.options__key-none {
+  font-size: 13px;
+  opacity: 0.5;
+  padding: 0;
+}
+
+/* Kode Mono: single letters of the title font look alike (R / A, V / U, X / H). */
+.options__key {
+  -unity-font-definition: url("/Assets/Fonts/KodeMono/KodeMono-Medium.ttf");
+  letter-spacing: 0;
+  width: 140px;
+  height: 28px;
+  margin: 0 8px 0 0;
+  padding: 0 6px;
+  font-size: 14px;
+  color: var(--chopper-green);
+  background-color: rgba(0, 0, 0, 0.4);
+  border-width: var(--chopper-border-width);
+  border-color: var(--chopper-green-dim);
+  border-radius: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.options__key:hover,
+.options__key:focus {
+  background-color: var(--chopper-green-faint);
+  border-color: var(--chopper-green);
+  color: var(--chopper-text);
+}
+
+.options__key--custom {
+  color: var(--chopper-text);
+}
+
+.options__key--waiting,
+.options__key--waiting:hover,
+.options__key--waiting:focus {
+  color: var(--chopper-yellow);
+  border-color: var(--chopper-yellow);
+}
+
+.options__key-reset {
+  width: 260px;
+  margin-top: 14px;
+}

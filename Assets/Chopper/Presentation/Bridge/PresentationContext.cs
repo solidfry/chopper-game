@@ -90,10 +90,13 @@ namespace Chopper.Presentation.Bridge
             _owned.Add(new MatchFeedback(this));
             _owned.Add(new TargetingFeedback(this));
             _owned.Add(Events.Subscribe<ConnectionLost>(OnConnectionLost));
+            Simulation.Input.ControlOverrides.Load(_controls);
             _controls.Flight.Scoreboard.Enable();
             _controls.Flight.Zoom.Enable();
             _controls.Flight.Vision.Enable();
             Prompts = new InputPrompts(_controls);
+            Keys = new KeyBindings(_controls, Prompts);
+            _owned.Add(Keys);
             Prompts.Changed += ApplyPromptKeys;
             ApplyPromptKeys();
         }
@@ -138,7 +141,14 @@ namespace Chopper.Presentation.Bridge
         /// <summary>Key names for on-screen prompts, for the input device in use.</summary>
         public InputPrompts Prompts { get; }
 
-        private void ApplyPromptKeys() => Hud.SetPromptKeys(Prompts.Key("Repair"), Prompts.Key("Ability"));
+        /// <summary>The player's own keys (options, CONTROLS).</summary>
+        public KeyBindings Keys { get; }
+
+        private void ApplyPromptKeys()
+        {
+            Hud.SetPromptKeys(Prompts.Key("Repair"), Prompts.Key("Ability"));
+            _opticsHintKey = -1;
+        }
 
         public GameConfig Config { get; }
         public IAudioService Audio => _audio;

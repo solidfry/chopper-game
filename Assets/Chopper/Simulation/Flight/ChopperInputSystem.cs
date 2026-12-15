@@ -28,10 +28,12 @@ namespace Chopper.Simulation.Flight
         private PlayerControls _controls;
         private double _nextCycleTime;
         private float2 _mouseRate;
+        private int _keysVersion;
 
         protected override void OnCreate()
         {
             _controls = new PlayerControls();
+            ControlOverrides.Load(_controls);
             _controls.Flight.Enable();
             RequireForUpdate<NetworkStreamInGame>();
         }
@@ -53,6 +55,11 @@ namespace Chopper.Simulation.Flight
             if (SystemAPI.HasSingleton<Session.ScriptedPilotOverride>()) return;
 
             var settings = SystemAPI.TryGetSingleton<PlayerInputSettings>(out var saved) ? saved : PlayerInputSettings.Default;
+            if (settings.KeysVersion != _keysVersion)
+            {
+                _keysVersion = settings.KeysVersion;
+                ControlOverrides.Load(_controls);
+            }
             if (settings.Blocked)
             {
                 _mouseRate = float2.zero;

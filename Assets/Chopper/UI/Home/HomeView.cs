@@ -393,6 +393,8 @@ namespace Chopper.UI.Home
                             (gamepad != null && gamepad.buttonSouth.wasPressedThisFrame)))
                 FinishBoot();
 
+            // The options wait for a new key: this press is for them.
+            if (options != null && options.TakesKeys) return;
             var back = (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) ||
                        (gamepad != null && gamepad.buttonEast.wasPressedThisFrame);
             var start = gamepad != null && gamepad.startButton.wasPressedThisFrame;

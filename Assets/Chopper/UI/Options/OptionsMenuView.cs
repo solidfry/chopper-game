@@ -58,6 +58,7 @@ namespace Chopper.UI.Options
         private DragScrollBinding _dragScroll;
         private readonly List<(Slider Slider, AudioChannel Channel)> _volumes = new();
         private HudGroupSettings _hudGroups;
+        private KeyBindingSettings _keys;
         private readonly List<(Button Tab, VisualElement Group, System.Action Show)> _tabs = new();
         private int _tab;
         /// <summary>Same order as the option's choices (<see cref="TerminalColourOption.ChoiceName"/>).</summary>
@@ -70,6 +71,9 @@ namespace Chopper.UI.Options
         private readonly List<string> _viewNames = new();
 
         public bool IsOpen { get; private set; }
+
+        /// <summary>The CONTROLS tab waits for a new key: Escape and the pad buttons belong to it.</summary>
+        public bool TakesKeys => _keys != null && _keys.Busy;
 
         /// <summary>Editor only: used by the setup tool (home screen: false).</summary>
         public void SetToggleWithEscape(bool value) => toggleWithEscape = value;
@@ -178,6 +182,7 @@ namespace Chopper.UI.Options
             _gridPreview = new ScreenGridBinding(_root.Q(className: "options__grid-preview-dots"), _context.ScreenGrid);
             _hudPreview = new HudPreview(_root.Q("hud-preview"), _context);
             _hudGroups = new HudGroupSettings(_root.Q("hud-groups"), _context);
+            _keys = new KeyBindingSettings(_root.Q("key-bindings"), _context.Keys);
             _readouts = new SliderReadouts();
             _readouts.Add(_mouseSensitivity, SliderReadouts.Times);
             _readouts.Add(_gridSize, size => size + " PX");
@@ -214,6 +219,8 @@ namespace Chopper.UI.Options
             _hudPreview = null;
             _hudGroups?.Dispose();
             _hudGroups = null;
+            _keys?.Dispose();
+            _keys = null;
             _picker = null;
             _prompts = null;
             _mouseSteer.UnregisterValueChangedCallback(OnMouseSteerChanged);
@@ -237,6 +244,7 @@ namespace Chopper.UI.Options
 
         private void Update()
         {
+            if (TakesKeys) return;
             var escape = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
             var start = Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame;
             if (toggleWithEscape && (escape || start) && _root != null) SetOpen(!IsOpen);
@@ -273,7 +281,11 @@ namespace Chopper.UI.Options
             _root.EnableInClassList(HiddenClass, !open);
             if (!_context.IsDisposed) _context.MenuOpen = open;
             if (_context.CameraRig != null) _context.CameraRig.SetCursorFree(open);
-            if (!open) return;
+            if (!open)
+            {
+                _keys?.Cancel();
+                return;
+            }
 
             // Show the saved values each time it opens.
             var input = _context.InputOptions;

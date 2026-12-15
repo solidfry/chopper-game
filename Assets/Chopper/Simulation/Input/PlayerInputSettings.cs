@@ -29,6 +29,8 @@ namespace Chopper.Simulation.Input
         public float ZoomMouseScale;
         /// <summary>Zoom: multiplies the pitch, roll and yaw axes (<see cref="Combat.ZoomMath.AxisScale"/>). 0 = 1 (not set).</summary>
         public float ZoomAxisScale;
+        /// <summary>Changes when the player changes a key: flight input loads the saved keys again (<see cref="ControlOverrides"/>).</summary>
+        public int KeysVersion;
 
         public static PlayerInputSettings Default => new() { MouseSteer = MouseSteer.Roll, MouseSensitivity = 1f };
     }

@@ -76,6 +76,7 @@ namespace Chopper.Presentation.Bridge
             settings.MouseSteer = options.MouseSteer;
             settings.MouseSensitivity = options.MouseSensitivity;
             settings.InvertPitch = options.InvertPitch;
+            settings.KeysVersion = context.Keys.Version;
             var zoom = context.Zoom.Current;
             settings.ZoomMouseScale = Chopper.Simulation.Combat.ZoomMath.MouseScale(zoom);
             settings.ZoomAxisScale = Chopper.Simulation.Combat.ZoomMath.AxisScale(zoom);

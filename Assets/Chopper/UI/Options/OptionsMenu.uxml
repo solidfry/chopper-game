@@ -29,6 +29,8 @@
             <ui:DropdownField name="mouse-steer" label="MOUSE LEFT / RIGHT" class="options__row" />
             <ui:Slider name="mouse-sensitivity" label="MOUSE SENSITIVITY" low-value="0.25" high-value="3" class="options__row" />
             <ui:Toggle name="invert-pitch" label="INVERT PITCH" class="options__row" />
+            <!-- One line per control with its keys (made by KeyBindingSettings) -->
+            <ui:VisualElement name="key-bindings" />
           </ui:VisualElement>
           <ui:VisualElement name="group-display" class="options__group">
             <ui:Label text="// DISPLAY" class="options__section chopper-title" />
