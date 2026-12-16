@@ -24,6 +24,8 @@ namespace Chopper.Simulation.Session
         /// <summary>As <see cref="Progression.AccountClaim.DisplayName"/> and <see cref="Progression.AccountClaim.SteamId"/>.</summary>
         public FixedString32Bytes DisplayName;
         public ulong SteamId;
+        /// <summary>Only watch: no chopper, team or score (see <see cref="Observer"/>).</summary>
+        public bool Observe;
     }
 
     /// <summary>Client: once connected, mark the connection in game and ask the server for a chopper.</summary>
@@ -46,6 +48,7 @@ namespace Chopper.Simulation.Session
             var skin = hasChoice ? chosen.SkinId : (ushort)0;
             var hasAccount = SystemAPI.TryGetSingleton<Progression.AccountClaim>(out var account);
             var accountId = hasAccount ? account.Id : default;
+            var observe = SystemAPI.HasSingleton<ObserveMatch>();
             var ecb = new EntityCommandBuffer(Allocator.Temp);
             foreach (var (_, connection) in SystemAPI.Query<RefRO<NetworkId>>().WithNone<NetworkStreamInGame>().WithEntityAccess())
             {
@@ -65,9 +68,11 @@ namespace Chopper.Simulation.Session
                     AccountId = accountId,
                     DisplayName = hasAccount ? account.DisplayName : default,
                     SteamId = hasAccount ? account.SteamId : 0,
+                    Observe = observe,
                 });
                 ecb.AddComponent(request, new SendRpcCommandRequest { TargetConnection = connection });
-                UnityEngine.Debug.Log("[Client] Connected; asking the server for a chopper.");
+                if (observe) UnityEngine.Debug.Log("[Client] Connected; asking the server to watch.");
+                else UnityEngine.Debug.Log("[Client] Connected; asking the server for a chopper.");
             }
             ecb.Playback(state.EntityManager);
         }
@@ -92,12 +97,27 @@ namespace Chopper.Simulation.Session
         public void OnUpdate(ref SystemState state)
         {
             var ecb = new EntityCommandBuffer(Allocator.Temp);
-
+            var observers = SystemAPI.QueryBuilder().WithAll<Observer, NetworkId>().Build().CalculateEntityCount();
             foreach (var (request, goInGame, requestEntity) in SystemAPI.Query<RefRO<ReceiveRpcCommandRequest>, RefRO<GoInGameRequest>>()
                          .WithEntityAccess())
             {
                 var connection = request.ValueRO.SourceConnection;
                 var networkId = SystemAPI.GetComponent<NetworkId>(connection).Value;
+                if (goInGame.ValueRO.Observe)
+                {
+                    ecb.DestroyEntity(requestEntity);
+                    if (!ObserverRules.HasRoom(observers))
+                    {
+                        ecb.AddComponent(connection, new NetworkStreamRequestDisconnect { Reason = NetworkStreamDisconnectReason.ConnectionClose });
+                        UnityEngine.Debug.Log($"[Server] Observer {networkId} refused: no room.");
+                        continue;
+                    }
+                    observers++;
+                    ecb.AddComponent<NetworkStreamInGame>(connection);
+                    ecb.AddComponent<Observer>(connection);
+                    UnityEngine.Debug.Log($"[Server] Observer {networkId} watches.");
+                    continue;
+                }
                 ecb.AddComponent<NetworkStreamInGame>(connection);
 
                 var loadout = new LoadoutCode

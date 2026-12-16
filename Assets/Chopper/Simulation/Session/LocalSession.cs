@@ -204,6 +204,8 @@ namespace Chopper.Simulation.Session
             if (!string.IsNullOrEmpty(accountId) && accountId.Length <= 60) claim.Id = accountId;
             if (!string.IsNullOrEmpty(displayName)) claim.DisplayName.CopyFromTruncated(displayName);
             client.EntityManager.CreateSingleton(claim, "AccountClaim");
+            // Test windows: "-spectate" with "-join IP:PORT" watches the match.
+            if (ServerArgs.Flag("-spectate")) client.EntityManager.CreateSingleton<ObserveMatch>("ObserveMatch");
         }
 
         /// <summary>

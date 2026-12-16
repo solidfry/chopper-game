@@ -374,6 +374,21 @@ namespace Chopper.Presentation.Camera
             transform.SetPositionAndRotation(at, rotation * Shake(deltaTime, Settings, 1f));
         }
 
+        private const float WatchFieldOfView = 50f;
+
+        /// <summary>A spectator's view (<see cref="ObserverCameraSystem"/>): from <paramref name="eye"/> to
+        /// <paramref name="target"/>. <paramref name="cut"/> jumps there, else the view glides.</summary>
+        public void Watch(Vector3 target, Vector3 eye, bool cut, float deltaTime)
+        {
+            if (_camera == null) return;
+            EndKillCam();
+            var at = cut ? eye : Vector3.Lerp(transform.position, eye, 1f - Mathf.Exp(-6f * deltaTime));
+            var look = Quaternion.LookRotation((target - at).normalized + Vector3.up * 1e-4f, Vector3.up);
+            var rotation = cut ? look : Quaternion.Slerp(transform.rotation, look, 1f - Mathf.Exp(-12f * deltaTime));
+            _camera.fieldOfView = WatchFieldOfView;
+            transform.SetPositionAndRotation(at, rotation);
+        }
+
         /// <summary>The chase cam takes over again (a new chopper).</summary>
         private void EndKillCam() => _killCamActive = false;
 

@@ -317,6 +317,9 @@ namespace Chopper.Presentation.Bridge
         }
 
         /// <summary>The hangar scene is in the build, so a match can go back to it.</summary>
+        /// <summary>This client watches the match and has something in view (<see cref="Camera.ObserverCameraSystem"/>).</summary>
+        public bool Observing { get; set; }
+
         public bool CanOpenHangar => UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != HangarStage.SceneName &&
                                      Application.CanStreamedLevelBeLoaded(HangarStage.SceneName);
 
@@ -587,7 +590,7 @@ namespace Chopper.Presentation.Bridge
             UpdateMatchFade(unscaledDeltaTime);
             UpdateOutsideSounds(unscaledDeltaTime);
             // The scene flow keeps the screen covered until this scene is ready: a match scene once your chopper spawned.
-            if (_flow != null && _readyHolds.Count == 0 && _flow.WaitingFor(_scene) && (!IsMatchScene || Hud.HasChopper)) _flow.SceneReady(_scene);
+            if (_flow != null && _readyHolds.Count == 0 && _flow.WaitingFor(_scene) && (!IsMatchScene || Hud.HasChopper || Observing)) _flow.SceneReady(_scene);
             Effects.Tick(deltaTime);
             ModuleVisuals.Tick(deltaTime);
             Hud.Tick(deltaTime);

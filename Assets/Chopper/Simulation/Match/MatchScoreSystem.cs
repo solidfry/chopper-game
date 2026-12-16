@@ -193,22 +193,32 @@ namespace Chopper.Simulation.Match
                 Broadcast(ecb, new ScoreRpc { NetworkId = id, Team = joined });
                 // A server bot has no connection to send the scoreboard to.
                 if (!SystemAPI.HasComponent<NetworkId>(connection)) continue;
-
-                foreach (var (otherScore, otherId, other) in SystemAPI.Query<RefRO<PlayerScore>, RefRO<PlayerId>>().WithEntityAccess())
-                {
-                    Send(ecb, connection, new ScoreRpc
-                    {
-                        NetworkId = otherId.ValueRO.Value,
-                        Kills = otherScore.ValueRO.Kills,
-                        Deaths = otherScore.ValueRO.Deaths,
-                        Team = TeamOf(ref state, other),
-                    });
-                }
-                Send(ecb, connection, ToRpc(match));
-                for (var team = 0; team < match.TeamScores.Length; team++)
-                    Send(ecb, connection, new TeamScoreRpc { Team = (byte)(team + 1), Score = match.TeamScores[team] });
+                SendScoreboard(ref state, ecb, connection, match);
+            }
+            foreach (var (_, connection) in SystemAPI.Query<RefRO<Session.Observer>>().WithNone<Session.ObserverGreeted>().WithEntityAccess())
+            {
+                ecb.AddComponent<Session.ObserverGreeted>(connection);
+                SendScoreboard(ref state, ecb, connection, match);
             }
             ecb.Playback(state.EntityManager);
+        }
+
+        /// <summary>Everything a new connection missed: each player's score, the match state, the team scores.</summary>
+        private void SendScoreboard(ref SystemState state, EntityCommandBuffer ecb, Entity connection, in MatchState match)
+        {
+            foreach (var (score, id, player) in SystemAPI.Query<RefRO<PlayerScore>, RefRO<PlayerId>>().WithEntityAccess())
+            {
+                Send(ecb, connection, new ScoreRpc
+                {
+                    NetworkId = id.ValueRO.Value,
+                    Kills = score.ValueRO.Kills,
+                    Deaths = score.ValueRO.Deaths,
+                    Team = TeamOf(ref state, player),
+                });
+            }
+            Send(ecb, connection, ToRpc(match));
+            for (var team = 0; team < match.TeamScores.Length; team++)
+                Send(ecb, connection, new TeamScoreRpc { Team = (byte)(team + 1), Score = match.TeamScores[team] });
         }
 
         private void RemoveLeftPlayers(ref SystemState state)

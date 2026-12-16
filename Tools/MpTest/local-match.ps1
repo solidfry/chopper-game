@@ -6,6 +6,8 @@
 # The tick error at the join ("Large serverTick prediction error"): the clients must wait for the server to start.
 #   ./Tools/MpTest/local-match.ps1 -ClientsFirst -Hidden -DelayMs 25 -Minutes 0.5 -Server 0.1.10   # before the fix
 #   ./Tools/MpTest/local-match.ps1 -ClientsFirst -Hidden -DelayMs 25 -Minutes 0.5                  # Builds/LinuxServer
+# A spectator window that watches the AA trucks (Docs/SpectatorDesign.md); its log is spectator.log:
+#   ./Tools/MpTest/local-match.ps1 -Clients 1 -Hidden -Spectate vehicles
 # Logs: Logs/mptest/<time>/. The server's log is read with Tools/MatchLogs/summarize.py.
 param(
     [ValidateRange(1, 8)][int]$Clients = 2,
@@ -21,6 +23,8 @@ param(
     [int]$ClientLead = 40,
     # Clients without a window (-batchmode): nothing opens on the desktop.
     [switch]$Hidden,
+    # One more window that only watches: "all" or "vehicles".
+    [ValidateSet('', 'all', 'vehicles')][string]$Spectate = '',
     # Wait in the lobby first, as online (2 min); else the match starts at once.
     [switch]$Lobby,
     # Extra round trip, ms (udp-delay.py): 25 makes it about as far as Edgegap (40 ms).
@@ -51,7 +55,7 @@ if ($LASTEXITCODE -ne 0) { $problems += 'Docker does not answer (start Docker De
 elseif (docker ps -aq --filter "name=^$name$") { $problems += "a container '$name' exists: an other test runs, or: docker rm -f $name" }
 if (Get-NetUDPEndpoint -LocalPort $port -ErrorAction SilentlyContinue) { $problems += "UDP port $port is in use (the editor in play?)" }
 $freeGB = (Get-CimInstance Win32_OperatingSystem).FreeVirtualMemory / 1MB
-$needGB = $Clients * $ClientGB + $SpareGB
+$needGB = $Clients * $ClientGB + $SpareGB + $(if ($Spectate) { 4 } else { 0 })
 if ($freeGB -lt $needGB) { $problems += ('not enough memory: {0:0} GB free, {1:0} GB needed (close the Unity editor, or use fewer clients)' -f $freeGB, $needGB) }
 if ($problems) { $problems | ForEach-Object { Write-Warning $_ }; exit 1 }
 Write-Host ('Ready: {0:0} GB free, {1:0} GB needed.' -f $freeGB, $needGB)
@@ -83,6 +87,10 @@ function Start-Clients {
     foreach ($i in 1..$Clients) {
         $lines += "start /b `"`" `"$exe`" -join 127.0.0.1:$joinPort -bot -loadLog -profile p$i $window -logFile `"$logs\c$i.log`""
         $lines += 'timeout /t 3 /nobreak >nul'
+    }
+    if ($Spectate) {
+        $lines += "start /b `"`" `"$exe`" -join 127.0.0.1:$joinPort -spectate -watch $Spectate -loadLog -profile spectator " +
+            "-screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile `"$logs\spectator.log`""
     }
     [IO.File]::WriteAllLines($bat, $lines)
     $user = (Get-CimInstance Win32_ComputerSystem).UserName
@@ -141,4 +149,5 @@ foreach ($i in 1..$Clients) {
     $rtt = (Select-String $log -Pattern 'RTT (\d+) ms' | Select-Object -Last 1).Matches.Groups[1].Value
     Write-Host "client ${i}: RTT $rtt ms, tick errors $(@(Select-String $log -Pattern 'Large serverTick').Count), exceptions $(@(Select-String $log -Pattern $exception).Count)"
 }
+if ($Spectate) { Write-Host "spectator: exceptions $(@(Select-String (Join-Path $logs 'spectator.log') -Pattern $exception).Count)" }
 Write-Host "logs: $logs"

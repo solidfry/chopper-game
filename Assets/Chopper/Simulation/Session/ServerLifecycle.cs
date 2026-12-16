@@ -94,7 +94,7 @@ namespace Chopper.Simulation.Session
                 return;
             }
 
-            var players = SystemAPI.QueryBuilder().WithAll<NetworkId>().Build().CalculateEntityCount();
+            var players = SystemAPI.QueryBuilder().WithAll<NetworkId>().WithNone<Observer>().Build().CalculateEntityCount();
             if (!_policy.ShouldStop(players, now)) return;
 
             _stopStarted = now;
