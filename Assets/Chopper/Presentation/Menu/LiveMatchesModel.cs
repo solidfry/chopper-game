@@ -12,7 +12,7 @@ namespace Chopper.Presentation.Menu
     /// <summary>
     /// The home screen's LIVE NOW list: asks for the public matches while the main page shows, and joins one as a
     /// spectator (Docs/SpectatorDesign.md, step 3). A list that cannot be read is an empty list: the panel hides, with no
-    /// notice, because the player did not ask for anything.
+    /// notice, because the player did not ask for anything. Test windows: <c>-watchLive</c> presses the first WATCH.
     /// </summary>
     public sealed class LiveMatchesModel : IDisposable
     {
@@ -82,6 +82,7 @@ namespace Chopper.Presentation.Menu
                     // A map that this build does not have: a newer server.
                     if (_matches.Count < MaxShown && HasMap(match.map)) _matches.Add(match);
                 Changed?.Invoke();
+                if (_matches.Count > 0 && ServerArgs.Flag("-watchLive")) Watch(0);
             }
             catch (OperationCanceledException)
             {
@@ -118,8 +119,7 @@ namespace Chopper.Presentation.Menu
                 }
                 if (!LocalSession.Join(address.Substring(0, colon), port, displayName: _context.Identity?.DisplayName, observe: true))
                     throw new InvalidOperationException("A match is already running.");
-                // The load screen's briefing shows the mode.
-                _context.LoadMatch(match.map, false, label: "LIVE // " + _context.MapName(match.map));
+                _context.LoadMatch(match.map, false, label: "LIVE // " + _context.MapName(match.map), modeId: match.mode);
             }
             catch (OperationCanceledException)
             {

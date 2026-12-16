@@ -73,7 +73,8 @@ namespace Chopper.Simulation.Session
             _done = true;
 
             var choppers = SystemAPI.QueryBuilder().WithAll<GhostOwner, Flight.ChopperFlightConfig>().Build().CalculateEntityCount();
-            if (choppers > 0) return;
+            // A spectator has no chopper, and may come when nobody flies.
+            if (choppers > 0 || SystemAPI.HasSingleton<ObserveMatch>()) return;
 
             var connections = SystemAPI.QueryBuilder().WithAll<NetworkId>().Build().CalculateEntityCount();
             var spawners = SystemAPI.QueryBuilder().WithAll<ChopperSpawner>().Build().CalculateEntityCount();

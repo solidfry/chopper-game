@@ -120,7 +120,8 @@ namespace Chopper.Presentation.Camera
             foreach (var (pose, turret, health, entity) in SystemAPI
                          .Query<RefRO<LocalToWorld>, RefRO<TurretState>, RefRO<Health>>()
                          .WithAll<GroundVehicleRig>().WithEntityAccess())
-                Add(entity, ObserverSubjectKind.GroundVehicle, pose.ValueRO.Position, turret.ValueRO.ShotCount, health.ValueRO.Current);
+                if (health.ValueRO.Current > 0f)
+                    Add(entity, ObserverSubjectKind.GroundVehicle, pose.ValueRO.Position, turret.ValueRO.ShotCount, health.ValueRO.Current);
             if (_activity.Count > _subjects.Count * 4 + 16) _activity.Clear();
 
             carrier = Entity.Null;

@@ -249,7 +249,9 @@ namespace Chopper.Presentation.Bridge
         /// otherwise the mode saved in <see cref="LoadoutChoices"/>.
         /// </summary>
         /// <param name="prepare">Set-up split over frames under the cover (<see cref="SceneFlow.Load"/>).</param>
-        public bool LoadMatch(string scene, bool training, Action whenCovered = null, string label = null, Func<bool> prepare = null)
+        /// <param name="modeId">The mode for the briefing when it is not the saved one (a match to watch).</param>
+        public bool LoadMatch(string scene, bool training, Action whenCovered = null, string label = null, Func<bool> prepare = null,
+            string modeId = null)
         {
             if (_flow == null || _flow.IsDisposed)
             {
@@ -257,7 +259,7 @@ namespace Chopper.Presentation.Bridge
                 return LoadScene(scene, () => { whenCovered?.Invoke(); RunAll(prepare); }, label);
             }
             if (_flow.Busy) return false;
-            if (_flow.Load(scene, whenCovered, label, MakeBriefing(scene, training), prepare)) return true;
+            if (_flow.Load(scene, whenCovered, label, MakeBriefing(scene, training, modeId), prepare)) return true;
             whenCovered?.Invoke();
             RunAll(prepare);
             UnityEngine.SceneManagement.SceneManager.LoadScene(scene);
@@ -297,7 +299,7 @@ namespace Chopper.Presentation.Bridge
             return map != null && !string.IsNullOrEmpty(map.DisplayName) ? map.DisplayName.ToUpperInvariant() : SceneFlow.Pretty(scene);
         }
 
-        private MatchBriefing MakeBriefing(string scene, bool training)
+        private MatchBriefing MakeBriefing(string scene, bool training, string modeId)
         {
             var briefing = new MatchBriefing { Map = MapName(scene), Training = training };
             if (training)
@@ -307,7 +309,7 @@ namespace Chopper.Presentation.Bridge
                 briefing.Rules = "TARGETS AND BOTS ON THE RANGE\nOPEN THE MENU TO LEAVE";
                 return briefing;
             }
-            var mode = Config != null && Config.Modes != null ? Config.Modes.Resolve(LoadoutChoices.MatchMode) : null;
+            var mode = Config != null && Config.Modes != null ? Config.Modes.Resolve(string.IsNullOrEmpty(modeId) ? LoadoutChoices.MatchMode : modeId) : null;
             briefing.Mode = mode != null && !string.IsNullOrEmpty(mode.DisplayName) ? mode.DisplayName.ToUpperInvariant() : "MATCH";
             briefing.Tagline = mode?.Tagline?.ToUpperInvariant() ?? "";
             briefing.Rules = mode?.Rules?.ToUpperInvariant() ?? "";
