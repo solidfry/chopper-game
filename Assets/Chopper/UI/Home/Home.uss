@@ -239,7 +239,7 @@
   translate: 0 0;
 }
 
-/* Terminal menu (owner, 27 Nov): small mono rows, "[01] LABEL"; focus is a flat block cursor with a ">" caret, no slide. */
+/* Terminal menu (owner, 27 Nov): small rows, icon and label (no numbers: owner, 16 Dec); focus is a flat block cursor with a ">" caret, no slide. */
 .home-nav__item {
   flex-direction: row;
   align-items: center;
@@ -258,17 +258,12 @@
   background-color: var(--chopper-yellow);
 }
 
-/* Karnivore Bold for the words (owner, 26 Nov), Karnivore SV for the numbers. */
+/* Karnivore Bold for the words (owner, 26 Nov). */
 .home-nav__caret,
-.home-nav__index,
 .home-nav__label {
   -unity-font-definition: url("/Assets/Chopper/UI/Fonts/KARNIVOB Centred.asset");
   padding: 0;
   margin: 0;
-}
-
-.home-nav__index {
-  -unity-font-definition: url("/Assets/Chopper/UI/Fonts/KARNIVSV Centred.asset");
 }
 
 .home-nav__caret {
@@ -276,12 +271,6 @@
   width: 16px;
   color: var(--chopper-yellow-dark);
   opacity: 0;
-}
-
-.home-nav__index {
-  font-size: 14px;
-  width: 44px;
-  color: var(--chopper-green-dim);
 }
 
 .home-nav__icon {
@@ -336,9 +325,7 @@
 }
 
 .home-nav__item:hover .home-nav__label,
-.home-nav__item:focus .home-nav__label,
-.home-nav__item:hover .home-nav__index,
-.home-nav__item:focus .home-nav__index {
+.home-nav__item:focus .home-nav__label {
   color: var(--chopper-yellow-dark);
 }
 
@@ -353,8 +340,6 @@
 
 .home-nav__item--quit:hover .home-nav__label,
 .home-nav__item--quit:focus .home-nav__label,
-.home-nav__item--quit:hover .home-nav__index,
-.home-nav__item--quit:focus .home-nav__index,
 .home-nav__item--quit:hover .home-nav__caret,
 .home-nav__item--quit:focus .home-nav__caret {
   color: var(--chopper-red-dark);
