@@ -54,7 +54,7 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 
 **Open work, no date:**
 - **Nuke light on the buildings** (owner, 16 Dec): the blast lights the city round it.
-- **Building destruction** (owner, 16 Dec): from the nuke, and from gun fire and rockets. Needs a design first: what the server decides
+- **Building destruction** (owner, 16 Dec): design written, nothing built: `Docs/BuildingDestructionDesign.md`. Start with step 1 (one physics body per building). Three decisions wait for the owner (section 10).
   (a wall that is gone changes flight, bot paths and line of fire) and what is only looks. Collapse sounds: `Docs/KhronSoundsManifest.md`.
 - **Spectator views** (owner, 16 Dec): free camera, cockpit view of the pilot in view, free rotation round the subject (`Docs/SpectatorDesign.md`).
 - **Ground units:** the tank; ground targets for Ground Seeker and Cluster Missiles; a ground role for bots.
