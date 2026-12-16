@@ -12,9 +12,12 @@ namespace Chopper.Presentation.Hangar
         public readonly string Label;
         public readonly string Module;
         public readonly bool Empty;
+        /// <summary>The module's white picture; null when the slot is empty.</summary>
+        public readonly UnityEngine.Texture2D Icon;
 
-        public HangarSlotRow(string label, string module, bool empty)
+        public HangarSlotRow(string label, string module, bool empty, UnityEngine.Texture2D icon = null)
         {
+            Icon = icon;
             Label = label;
             Module = module;
             Empty = empty;
@@ -34,9 +37,13 @@ namespace Chopper.Presentation.Hangar
         public readonly bool Fitted;
         /// <summary>The "no module" choice.</summary>
         public readonly bool Empty;
+        /// <summary>The module's white picture; null for "empty".</summary>
+        public readonly UnityEngine.Texture2D Icon;
 
-        public HangarOptionRow(string name, string description, string cost, string detail, bool locked, bool fitted, bool empty)
+        public HangarOptionRow(string name, string description, string cost, string detail, bool locked, bool fitted, bool empty,
+            UnityEngine.Texture2D icon = null)
         {
+            Icon = icon;
             Name = name;
             Description = description;
             Cost = cost;
@@ -762,7 +769,8 @@ namespace Chopper.Presentation.Hangar
                 }
                 var label = count > 1 ? $"{type.Label()} {ordinal + 1}" : type.Label();
                 var module = fitted[slot];
-                _slotRows.Add(new HangarSlotRow(label, module != null ? module.DisplayName.ToUpperInvariant() : "EMPTY", module == null));
+                _slotRows.Add(new HangarSlotRow(label, module != null ? module.DisplayName.ToUpperInvariant() : "EMPTY", module == null,
+                    module != null ? module.Icon : null));
             }
         }
 
@@ -807,7 +815,7 @@ namespace Chopper.Presentation.Hangar
                 if (summary.Length > 0) description = description.Length > 0 ? $"{description}\n{summary}" : summary;
                 _options.Add(module);
                 _optionRows.Add(new HangarOptionRow(module.DisplayName.ToUpperInvariant(), description,
-                    $"{spec.Stats.Weight:0}", detail, locked, module == current, false));
+                    $"{spec.Stats.Weight:0}", detail, locked, module == current, false, module.Icon));
             }
         }
 

@@ -698,3 +698,179 @@
   /* Gaps in the palette dark (owner, 26 Nov); the mask is white so the token sets the colour. */
   -unity-background-image-tint-color: var(--chopper-green-dark);
 }
+
+/* ---- Icons: white pictures in UI/Icons, tinted by the screen ---- */
+
+.ui-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  -unity-background-scale-mode: scale-to-fit;
+  -unity-background-image-tint-color: var(--chopper-green);
+}
+
+/* The arrow picture points left. */
+.ui-icon--flip {
+  scale: -1 1;
+}
+
+/* A button that holds only an icon. */
+.ui-icon-button {
+  align-items: center;
+  justify-content: center;
+}
+
+/* Arrow beside text. It is the element's background: a text element with a child no longer sizes to its text.
+   Each screen's own sheet sets the space for it (its padding rules win over the theme). */
+.chopper-title.ui-icon-back {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/arrow.png");
+  background-size: 14px 14px;
+  background-position: left 10px center;
+  background-repeat: no-repeat;
+  -unity-background-image-tint-color: var(--chopper-green);
+}
+
+/* These buttons fill with green on hover, so the arrow goes dark like the text. */
+.chopper-title.ui-icon-back:hover,
+.chopper-title.ui-icon-back:focus,
+.home__button:hover > .ui-icon,
+.home__button:focus > .ui-icon {
+  -unity-background-image-tint-color: var(--chopper-green-dark);
+}
+
+/* Text that opens another screen: a small yellow arrow after it. */
+.chopper-title.ui-icon-link {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/arrow_right.png");
+  background-size: 10px 10px;
+  background-position: right 8px center;
+  background-repeat: no-repeat;
+  -unity-background-image-tint-color: var(--chopper-yellow);
+}
+
+.ui-icon--arrow {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/arrow.png");
+}
+
+.ui-icon--audio {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/audio.png");
+}
+
+.ui-icon--controls {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/controls.png");
+}
+
+.ui-icon--custom-games {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/custom_games.png");
+}
+
+.ui-icon--delete {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/delete.png");
+}
+
+.ui-icon--display {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/display.png");
+}
+
+.ui-icon--error {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/error.png");
+}
+
+.ui-icon--hangar {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/hangar.png");
+}
+
+.ui-icon--hud {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/hud.png");
+}
+
+.ui-icon--info {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/info.png");
+}
+
+.ui-icon--invite {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/invite.png");
+}
+
+.ui-icon--join {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/join.png");
+}
+
+.ui-icon--locked {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/locked.png");
+}
+
+.ui-icon--mode-capture-the-nuke {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/mode_capture_the_nuke.png");
+}
+
+.ui-icon--mode-free-for-all {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/mode_free_for_all.png");
+}
+
+.ui-icon--mode-team-deathmatch {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/mode_team_deathmatch.png");
+}
+
+.ui-icon--options {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/options.png");
+}
+
+.ui-icon--party-leader {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/party_leader.png");
+}
+
+.ui-icon--pilots {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/pilots.png");
+}
+
+.ui-icon--play {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/play.png");
+}
+
+.ui-icon--plus {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/plus.png");
+}
+
+.ui-icon--quit {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/quit.png");
+}
+
+.ui-icon--refresh {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/refresh.png");
+}
+
+.ui-icon--rename {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/rename.png");
+}
+
+.ui-icon--reward {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/reward.png");
+}
+
+.ui-icon--save {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/save.png");
+}
+
+.ui-icon--send {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/send.png");
+}
+
+.ui-icon--tick {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/tick.png");
+}
+
+.ui-icon--training {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/training.png");
+}
+
+.ui-icon--unlocks {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/unlocks.png");
+}
+
+.ui-icon--warning {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/warning.png");
+}
+
+.ui-icon--wireframe {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/wireframe.png");
+}

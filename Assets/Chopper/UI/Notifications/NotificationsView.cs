@@ -101,7 +101,11 @@ namespace Chopper.UI.Notifications
 
             var head = new VisualElement { pickingMode = PickingMode.Ignore };
             head.AddToClassList("notice__head");
-            head.Add(Text(Mark(notice.Kind), "notice__mark chopper-title"));
+            var mark = new VisualElement { pickingMode = PickingMode.Ignore };
+            mark.AddToClassList("ui-icon");
+            mark.AddToClassList(MarkClass(notice.Kind));
+            mark.AddToClassList("notice__mark");
+            head.Add(mark);
             head.Add(Text(notice.Title, "notice__title chopper-title"));
             var count = Text("", "notice__count chopper-title");
             count.style.display = DisplayStyle.None;
@@ -128,13 +132,13 @@ namespace Chopper.UI.Notifications
             root.schedule.Execute(() => root.RemoveFromClassList(EnterClass)).StartingIn(16);
         }
 
-        private static string Mark(NoticeKind kind) => kind switch
+        private static string MarkClass(NoticeKind kind) => kind switch
         {
-            NoticeKind.Success => "[+]",
-            NoticeKind.Warning => "[!]",
-            NoticeKind.Error => "[X]",
-            NoticeKind.Reward => "[*]",
-            _ => "[>]",
+            NoticeKind.Success => "ui-icon--tick",
+            NoticeKind.Warning => "ui-icon--warning",
+            NoticeKind.Error => "ui-icon--error",
+            NoticeKind.Reward => "ui-icon--reward",
+            _ => "ui-icon--info",
         };
 
         private static Label Text(string text, string classNames)

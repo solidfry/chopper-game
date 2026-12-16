@@ -103,7 +103,7 @@ namespace Chopper.UI.Home
                 else DrawRecent();
             }
             if (_games != null)
-                _games.text = _model.OpenGames > 0 ? $"{_model.OpenGames} OPEN CUSTOM GAMES  ›" : "CUSTOM GAMES  ›";
+                _games.text = _model.OpenGames > 0 ? $"{_model.OpenGames} OPEN CUSTOM GAMES" : "CUSTOM GAMES";
         }
 
         private void DrawParty()
@@ -152,7 +152,14 @@ namespace Chopper.UI.Home
             var seat = new VisualElement { pickingMode = PickingMode.Ignore };
             seat.AddToClassList("home-social__member");
             seat.AddToClassList("home-social__member--open");
-            seat.Add(Picture(0, "+", null));
+            var box = new VisualElement { pickingMode = PickingMode.Ignore };
+            box.AddToClassList(AvatarClass);
+            box.AddToClassList("ui-icon-button");
+            var plus = new VisualElement { pickingMode = PickingMode.Ignore };
+            plus.AddToClassList("ui-icon");
+            plus.AddToClassList("ui-icon--plus");
+            box.Add(plus);
+            seat.Add(box);
             seat.Add(Text("OPEN", "home-social__member-name", "chopper-body"));
             seat.Add(Text(" ", "home-social__member-tag", "chopper-title"));
             return seat;
@@ -308,7 +315,6 @@ namespace Chopper.UI.Home
         private static string Monogram(string name)
         {
             if (string.IsNullOrEmpty(name)) return "?";
-            if (name == "+") return "+";
             foreach (var c in name)
                 if (char.IsLetterOrDigit(c)) return char.ToUpperInvariant(c).ToString();
             return "?";

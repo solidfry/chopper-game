@@ -283,7 +283,13 @@ namespace Chopper.UI.Lobby
         {
             if (!_model.IsCustom) return EmptyCard("SEARCHING…", "OPEN SLOT");
             if (!_shownEditable) return EmptyCard("EMPTY", "OPEN SLOT");
-            var card = EmptyCard("+ ADD BOT", "CLICK TO FILL");
+            var card = EmptyCard("ADD BOT", "CLICK TO FILL");
+            var plus = new VisualElement { pickingMode = PickingMode.Ignore };
+            plus.AddToClassList("ui-icon");
+            plus.AddToClassList("ui-icon--plus");
+            var box = card.Q(className: "lobby-card__avatar");
+            box.AddToClassList("ui-icon-button");
+            box.Add(plus);
             MakeClickable(card, "lobby-card--add", () => _model.RequestBot(team));
             return card;
         }

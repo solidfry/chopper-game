@@ -61,13 +61,11 @@
 
 .notice__mark {
   margin: 0 8px 0 0;
-  padding: 0;
-  font-size: 13px;
-  color: var(--notice-accent);
+  -unity-background-image-tint-color: var(--notice-accent);
 }
 
 .notice--success .notice__mark {
-  color: var(--notice-dark);
+  -unity-background-image-tint-color: var(--notice-dark);
   background-color: var(--notice-accent);
 }
 

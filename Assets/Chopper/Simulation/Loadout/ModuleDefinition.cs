@@ -25,6 +25,8 @@ namespace Chopper.Simulation.Loadout
         private ModuleDefinition parent;
         [SerializeField, Tooltip("Empty = fits every chassis.")]
         private ChassisDefinition[] allowedChassis = System.Array.Empty<ChassisDefinition>();
+        [SerializeField, Tooltip("White picture for the UI, tinted there (Assets/Chopper/UI/Icons/Modules). Setup step 1 fills it.")]
+        private Texture2D icon;
         [SerializeField, Tooltip("Mesh shown on the chassis socket (hangar and in game).")]
         private GameObject visual;
         [SerializeField, Tooltip("Degrees per second on the visual's local axes (rotor blades). Odd sockets turn the other way.")]
@@ -45,6 +47,7 @@ namespace Chopper.Simulation.Loadout
         public string DisplayName => displayName;
         public string Description => description;
         public SlotType Slot => slot;
+        public Texture2D Icon => icon;
         public GameObject Visual => visual;
         public Vector3 VisualSpin => visualSpin;
         public Vector3 Muzzle => muzzle;
@@ -102,6 +105,9 @@ namespace Chopper.Simulation.Loadout
 
         /// <summary>Editor setup: new stats on an existing module (a stat added after the asset was made).</summary>
         public void SetStats(ModuleStats moduleStats) => stats = moduleStats;
+
+        /// <summary>Editor only: used by the setup tool.</summary>
+        public void SetIcon(Texture2D texture) => icon = texture;
 
         /// <summary>Editor only: used by the setup tool.</summary>
         public void SetVisual(GameObject prefab) => visual = prefab;

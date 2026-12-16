@@ -34,6 +34,7 @@ namespace Chopper.Editor.Setup
             GuidedWeaponAssets.Ensure(catalog);
             WeaponRosterAssets.Ensure(catalog);
             PartChainAssets.Ensure(catalog);
+            IconAssets.Ensure(catalog);
             PilotAssets.Ensure(catalog);
             SocketAssets.EnsureModuleVisuals(catalog);
             var library = AudioAssets.Ensure(mixer);

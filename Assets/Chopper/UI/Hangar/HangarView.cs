@@ -34,7 +34,6 @@ namespace Chopper.UI.Hangar
         private const string LockedClass = "hangar-tile--locked";
         private const string MarkEquippedClass = "hangar-tile__mark--equipped";
         private const string MarkLockedClass = "hangar-tile__mark--locked";
-        private const string MarkEmptyClass = "hangar-tile__mark--empty";
         /// <summary>No state: the tag keeps its space (names stay at the same height) but does not show.</summary>
         private const string HiddenMarkClass = "hangar-tile__mark--none";
         private const string ActiveCardClass = "hangar-chassis--active";
@@ -454,7 +453,10 @@ namespace Chopper.UI.Hangar
             text.Add(Text(brand.Maker, "hangar-brand__maker"));
             text.Add(Text(brand.Name, "hangar-brand__name", title: true));
             strip.Add(text);
-            strip.Add(Text("CHANGE ›", "hangar-brand__shop"));
+            strip.Add(Text("CHANGE", "hangar-brand__shop"));
+            var arrow = Icon("hangar-brand__arrow", "ui-icon--arrow");
+            arrow.AddToClassList("ui-icon--flip");
+            strip.Add(arrow);
             return strip;
         }
         /// <summary>Training map list (online matches get a random map from the server). Hidden with no maps.</summary>
@@ -539,7 +541,8 @@ namespace Chopper.UI.Hangar
                 card.AddToClassList("hangar-callout");
                 card.EnableInClassList(CalloutEmptyClass, row.Empty);
                 card.Add(Text(row.Label, "hangar-callout__slot"));
-                card.Add(Text(row.Empty ? "+" : row.Module, "hangar-callout__module", title: row.Empty));
+                if (row.Empty) card.Add(Icon("hangar-callout__icon", "ui-icon--plus"));
+                else card.Add(Text(row.Module, "hangar-callout__module"));
                 card.style.position = Position.Absolute;
                 card.style.visibility = Visibility.Hidden;
                 _callouts.Add(card);
@@ -680,8 +683,8 @@ namespace Chopper.UI.Hangar
                     var slot = i;
                     var row = _model.Slots[i];
                     var tile = row.Empty
-                        ? Tile(i, row.Label, "EMPTY", MarkEmptyClass, "SELECT MODULE", () => _model.FocusSlot(slot))
-                        : Tile(i, row.Label, "", null, row.Module, () => _model.FocusSlot(slot));
+                        ? Tile(i, row.Label, null, null, "SELECT MODULE", () => _model.FocusSlot(slot))
+                        : Tile(i, row.Label, row.Icon, null, row.Module, () => _model.FocusSlot(slot));
                     tile.EnableInClassList(EmptyClass, row.Empty);
                     _tiles.Add(tile);
                     _slotTiles.Add(tile);
@@ -695,10 +698,9 @@ namespace Chopper.UI.Hangar
             {
                 var option = i;
                 var row = _model.Options[i];
-                // One mark per tile, the same tag style for every state (the tile type never changes it).
-                var mark = row.Locked ? "LOCKED" : row.Fitted ? "EQUIPPED" : "";
-                var markClass = row.Locked ? MarkLockedClass : row.Fitted ? MarkEquippedClass : null;
-                var tile = Tile(i, $"{row.Cost} KG", mark, markClass, row.Name, () => _model.Fit(option));
+                // One state picture per tile: a padlock or a tick. The detail panel says it in words.
+                var state = row.Locked ? "ui-icon--locked" : row.Fitted ? "ui-icon--tick" : null;
+                var tile = Tile(i, $"{row.Cost} KG", row.Icon, state, row.Name, () => _model.Fit(option), "ui-icon--error");
                 tile.EnableInClassList(FittedClass, row.Fitted);
                 tile.EnableInClassList(LockedClass, row.Locked);
                 tile.EnableInClassList(EmptyClass, row.Empty);
@@ -710,11 +712,12 @@ namespace Chopper.UI.Hangar
         }
 
         /// <summary>
-        /// A square tile: corner text, a state tag in the middle (EQUIPPED, LOCKED, EMPTY; none when
-        /// <paramref name="markClass"/> is null), the name at the bottom. Top right: the tile number in the dot font
-        /// (decoration only).
+        /// A square tile: corner text, the module's picture in the middle (without one: <paramref name="emptyClass"/>), the name at the
+        /// bottom. <paramref name="stateClass"/>: a small tick or padlock beside the picture (null = none). Top right: the
+        /// tile number in the dot font (decoration only).
         /// </summary>
-        private static Button Tile(int index, string corner, string mark, string markClass, string name, System.Action onClick)
+        private static Button Tile(int index, string corner, Texture2D icon, string stateClass, string name, System.Action onClick,
+            string emptyClass = "ui-icon--plus")
         {
             var tile = new Button(onClick);
             tile.AddToClassList("hangar-tile");
@@ -722,12 +725,22 @@ namespace Chopper.UI.Hangar
             serial.AddToClassList("hangar-tile__serial");
             tile.Add(serial);
             tile.Add(Text(corner, "hangar-tile__corner"));
-            var tag = Text(mark, "hangar-tile__mark");
-            if (markClass != null) tag.AddToClassList(markClass);
-            else tag.AddToClassList(HiddenMarkClass);
-            tile.Add(tag);
+            var picture = Icon("hangar-tile__icon", icon == null ? emptyClass : null);
+            if (icon != null) picture.style.backgroundImage = new StyleBackground(icon);
+            tile.Add(picture);
+            if (stateClass != null) tile.Add(Icon("hangar-tile__state", stateClass));
             tile.Add(Text(name, "hangar-tile__name"));
             return tile;
+        }
+
+        /// <summary>A tinted picture (theme class ui-icon). <paramref name="iconClass"/> picks the symbol; null = set in code.</summary>
+        private static VisualElement Icon(string className, string iconClass)
+        {
+            var icon = new VisualElement { pickingMode = PickingMode.Ignore };
+            icon.AddToClassList("ui-icon");
+            icon.AddToClassList(className);
+            if (iconClass != null) icon.AddToClassList(iconClass);
+            return icon;
         }
 
         // ---- Detail of the hovered (else fitted) module ----

@@ -131,7 +131,7 @@
           <ui:Button name="social-tab-recent" class="home-social__tab chopper-title" />
         </ui:VisualElement>
         <ui:ScrollView name="social-list" mode="Vertical" horizontal-scroller-visibility="Hidden" class="home-social__list" />
-        <ui:Button name="social-games" class="home-social__games chopper-title" />
+        <ui:Button name="social-games" class="ui-icon-link home-social__games chopper-title" />
       </ui:VisualElement>
 
       <ui:VisualElement class="home__footer" picking-mode="Ignore">
@@ -143,7 +143,7 @@
          click or DEPLOY saves it and opens the hangar, whose FIND MATCH joins its queue. -->
     <ui:VisualElement name="page-modes" class="home__page home__page--modes chopper-safe-frame home--hidden">
       <ui:VisualElement class="codex__head" picking-mode="Ignore">
-        <ui:Button name="modes-back" text="&lt; BACK" class="home__button home__button--small chopper-title" />
+        <ui:Button name="modes-back" text="BACK" class="ui-icon-back home__button home__button--small chopper-title" />
         <ui:Label text="SELECT MODE" class="codex__title chopper-title" picking-mode="Ignore" />
         <ui:Label name="modes-queue" class="codex__count chopper-title" picking-mode="Ignore" />
       </ui:VisualElement>
@@ -167,7 +167,7 @@
          Filled by CustomGamesPage from CustomGamesModel. -->
     <ui:VisualElement name="page-custom" class="home__page home__page--custom chopper-safe-frame home--hidden">
       <ui:VisualElement class="codex__head" picking-mode="Ignore">
-        <ui:Button name="custom-back" text="&lt; BACK" class="home__button home__button--small chopper-title" />
+        <ui:Button name="custom-back" text="BACK" class="ui-icon-back home__button home__button--small chopper-title" />
         <ui:Label text="CUSTOM GAMES" class="codex__title chopper-title" picking-mode="Ignore" />
         <ui:Label name="custom-status" class="codex__count chopper-title" picking-mode="Ignore" />
       </ui:VisualElement>
@@ -203,7 +203,7 @@
     <!-- Pilot codex -->
     <ui:VisualElement name="page-pilots" class="home__page home__page--pilots chopper-safe-frame home--hidden">
       <ui:VisualElement class="codex__head" picking-mode="Ignore">
-        <ui:Button name="codex-back" text="&lt; BACK" class="home__button home__button--small chopper-title" />
+        <ui:Button name="codex-back" text="BACK" class="ui-icon-back home__button home__button--small chopper-title" />
         <ui:Label text="PILOT CODEX" class="codex__title chopper-title" picking-mode="Ignore" />
         <ui:Label name="codex-count" class="codex__count chopper-title" picking-mode="Ignore" />
       </ui:VisualElement>
@@ -227,9 +227,13 @@
             <ui:Label text="// TRAITS" class="home__section chopper-title" picking-mode="Ignore" />
             <ui:VisualElement name="codex-effects" class="codex-feature__effects" picking-mode="Ignore" />
             <ui:VisualElement class="codex-feature__actions" picking-mode="Ignore">
-              <ui:Button name="codex-prev" text="&lt;" class="home__button home__button--small chopper-title" />
+              <ui:Button name="codex-prev" class="ui-icon-button home__button home__button--small chopper-title">
+                <ui:VisualElement class="ui-icon ui-icon--arrow" picking-mode="Ignore" />
+              </ui:Button>
               <ui:Button name="codex-select" text="[ SET AS PILOT ]" class="home__button chopper-title" />
-              <ui:Button name="codex-next" text="&gt;" class="home__button home__button--small chopper-title" />
+              <ui:Button name="codex-next" class="ui-icon-button home__button home__button--small chopper-title">
+                <ui:VisualElement class="ui-icon ui-icon--arrow ui-icon--flip" picking-mode="Ignore" />
+              </ui:Button>
               <ui:Label name="codex-state" class="codex-feature__state chopper-title" picking-mode="Ignore" />
             </ui:VisualElement>
           </ui:VisualElement>
@@ -243,7 +247,7 @@
          Lists are filled from code. -->
     <ui:VisualElement name="page-unlocks" class="home__page home__page--unlocks chopper-safe-frame home--hidden">
       <ui:VisualElement class="codex__head" picking-mode="Ignore">
-        <ui:Button name="unlocks-back" text="&lt; BACK" class="home__button home__button--small chopper-title" />
+        <ui:Button name="unlocks-back" text="BACK" class="ui-icon-back home__button home__button--small chopper-title" />
         <ui:Label text="UNLOCKS" class="codex__title chopper-title" picking-mode="Ignore" />
         <ui:Label name="ul-level" class="codex__count chopper-title" picking-mode="Ignore" />
       </ui:VisualElement>
@@ -260,7 +264,7 @@
          device in use is lit. Rows are made in code (InputPrompts.ControlRows). -->
     <ui:VisualElement name="page-controls" class="home__page home__page--controls chopper-safe-frame home--hidden">
       <ui:VisualElement class="codex__head" picking-mode="Ignore">
-        <ui:Button name="controls-back" text="&lt; BACK" class="home__button home__button--small chopper-title" />
+        <ui:Button name="controls-back" text="BACK" class="ui-icon-back home__button home__button--small chopper-title" />
         <ui:Label text="CONTROLS" class="codex__title chopper-title" picking-mode="Ignore" />
         <ui:Label name="ctl-device" class="codex__count chopper-title" picking-mode="Ignore" />
       </ui:VisualElement>
@@ -280,7 +284,7 @@
          Lists are filled from code. The data is local now; the server writes it later (plan section 6). -->
     <ui:VisualElement name="page-profile" class="home__page home__page--profile chopper-safe-frame home--hidden">
       <ui:VisualElement class="codex__head" picking-mode="Ignore">
-        <ui:Button name="profile-back" text="&lt; BACK" class="home__button home__button--small chopper-title" />
+        <ui:Button name="profile-back" text="BACK" class="ui-icon-back home__button home__button--small chopper-title" />
         <ui:Label text="PILOT PROFILE" class="codex__title chopper-title" picking-mode="Ignore" />
         <ui:Label name="pf-source" class="codex__count chopper-title" picking-mode="Ignore" />
       </ui:VisualElement>

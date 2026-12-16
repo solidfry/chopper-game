@@ -11,7 +11,7 @@
 
     <ui:VisualElement class="hangar__bar chopper-safe-frame">
       <!-- Back to the main menu (home screen); hidden when the home scene is not in the build -->
-      <ui:Button name="home" text="&lt; HOME" class="hangar__bar-home chopper-title" />
+      <ui:Button name="home" text="HOME" class="ui-icon-back hangar__bar-home chopper-title" />
       <ui:Label text="HANGAR//SYS" class="hangar__bar-text chopper-title" />
       <!-- Decoration only (segment readout): no information. -->
       <ui:Label text="0451-K7" class="chopper-deco-seven hangar__bar-deco" picking-mode="Ignore" />
@@ -46,7 +46,7 @@
               <ui:Label name="pilot-card-role" class="hangar-pilot__role" picking-mode="Ignore" />
             </ui:VisualElement>
           </ui:VisualElement>
-          <ui:Label text="CHANGE PILOT &gt;" class="hangar-pilot__change chopper-title" picking-mode="Ignore" />
+          <ui:Label text="CHANGE PILOT" class="ui-icon-link hangar-pilot__change chopper-title" picking-mode="Ignore" />
         </ui:Button>
       </ui:VisualElement>
       <ui:VisualElement class="hangar__header-group hangar__header-group--builds">
@@ -65,7 +65,9 @@
       <ui:VisualElement class="hangar__column hangar__column--left" picking-mode="Ignore">
         <ui:VisualElement name="focus-panel" class="hangar__focus">
           <ui:VisualElement class="hangar__focus-header">
-            <ui:Button name="back" text="&lt;" class="hangar__back chopper-title" />
+            <ui:Button name="back" class="ui-icon-button hangar__back chopper-title">
+              <ui:VisualElement class="ui-icon ui-icon--arrow" picking-mode="Ignore" />
+            </ui:Button>
             <ui:Label name="focus-title" text="SELECT" class="hangar__focus-title chopper-title" />
           </ui:VisualElement>
           <ui:VisualElement class="hangar__detail">
@@ -166,7 +168,9 @@
     <ui:VisualElement name="chassis-shop" class="chassis-shop chopper-safe-frame hangar--hidden" picking-mode="Ignore">
       <ui:VisualElement class="chassis-shop__header" picking-mode="Ignore">
         <!-- Close: back to the hangar overview (owner, 2 Dec 2026: "a close button < up near CHASSIS BAY"). -->
-        <ui:Button name="shop-close" text="&lt;" tooltip="Close the chassis bay" class="hangar__button chassis-shop__close chopper-title" />
+        <ui:Button name="shop-close" tooltip="Close the chassis bay" class="ui-icon-button hangar__button chassis-shop__close chopper-title">
+          <ui:VisualElement class="ui-icon ui-icon--arrow" picking-mode="Ignore" />
+        </ui:Button>
         <ui:Label text="// CHASSIS BAY" class="chassis-shop__title chopper-title" />
         <ui:Label name="shop-class" class="chassis-shop__class" />
         <ui:VisualElement class="chassis-shop__header-gap" picking-mode="Ignore" />

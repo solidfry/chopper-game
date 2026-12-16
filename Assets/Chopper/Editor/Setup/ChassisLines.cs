@@ -242,7 +242,7 @@ namespace Chopper.Editor.Setup
         /// A logo for UI: kept at its own size (a 1200x400 logo scaled to a power of two read squashed), no mipmaps,
         /// clamped, uncompressed so the thin lines stay clean.
         /// </summary>
-        private static Texture2D UiTexture(string path)
+        internal static Texture2D UiTexture(string path)
         {
             if (AssetImporter.GetAtPath(path) is TextureImporter importer &&
                 (importer.npotScale != TextureImporterNPOTScale.None || importer.mipmapEnabled ||

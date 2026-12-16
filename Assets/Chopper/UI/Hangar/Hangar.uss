@@ -306,6 +306,13 @@
   flex-shrink: 0;
 }
 
+.hangar-brand__arrow {
+  width: 10px;
+  height: 10px;
+  margin: 0 0 0 4px;
+  -unity-background-image-tint-color: var(--chopper-yellow);
+}
+
 /* ---- Saved builds ---- */
 
 .hangar__preset-buttons {
@@ -469,11 +476,6 @@
 
 .hangar-callout--empty {
   border-color: var(--chopper-yellow);
-}
-
-.hangar-callout--empty .hangar-callout__module {
-  font-size: 18px;
-  color: var(--chopper-yellow);
 }
 
 /* ---- Stats: floating next to the chopper (big numbers, then bars) ---- */
@@ -708,6 +710,35 @@
   -unity-text-align: upper-left;
 }
 
+/* The module's picture (white, tinted here). */
+.hangar-tile__icon {
+  width: 52px;
+  height: 52px;
+  align-self: center;
+}
+
+.hangar-tile--empty .hangar-tile__icon {
+  width: 28px;
+  height: 28px;
+  -unity-background-image-tint-color: var(--chopper-yellow);
+}
+
+/* Fitted (tick) or locked (padlock), beside the picture. */
+.hangar-tile__state {
+  position: absolute;
+  right: 8px;
+  top: 44px;
+}
+
+.hangar-tile--locked .hangar-tile__state {
+  -unity-background-image-tint-color: var(--chopper-red);
+}
+
+.hangar-callout__icon {
+  margin: 3px 0;
+  -unity-background-image-tint-color: var(--chopper-yellow);
+}
+
 /* State tag: one size and shape for every state (same look as the detail tags); only the colour changes. */
 .hangar-tile__mark {
   align-self: center;
@@ -735,11 +766,6 @@
 .hangar-tile__mark--locked {
   color: var(--chopper-red);
   border-color: var(--chopper-red);
-}
-
-.hangar-tile__mark--empty {
-  color: var(--chopper-yellow);
-  border-color: var(--chopper-yellow);
 }
 
 .hangar-tile__name {
@@ -1360,6 +1386,15 @@
   color: var(--chopper-yellow-dark);
 }
 
+.chassis-shop__close > .ui-icon {
+  -unity-background-image-tint-color: var(--chopper-yellow);
+}
+
+.chassis-shop__close:hover > .ui-icon,
+.chassis-shop__close:focus > .ui-icon {
+  -unity-background-image-tint-color: var(--chopper-yellow-dark);
+}
+
 .chassis-shop__header-gap {
   flex-grow: 1;
 }
@@ -1649,4 +1684,14 @@
   color: var(--chopper-yellow-dark);
   background-color: var(--chopper-yellow);
   border-color: var(--chopper-yellow);
+}
+
+/* ---- Space for the arrow beside the text (theme classes ui-icon-back, ui-icon-link) ---- */
+
+.hangar__bar-home.ui-icon-back {
+  padding-left: 30px;
+}
+
+.chopper-title.ui-icon-link {
+  padding-right: 24px;
 }
