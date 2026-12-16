@@ -167,7 +167,10 @@ namespace Chopper.Editor.Setup
                     Debug.LogWarning($"Setup: {SourceCityPath} has no Buildings root.");
                     return;
                 }
-                CopyChildren(buildings, target, _ => true, EnsureWireMaterial(WirePath, ground: false), keepColliders: false);
+                var wire = EnsureWireMaterial(WirePath, ground: false);
+                CopyChildren(buildings, target, _ => true, wire, keepColliders: false);
+                var props = source.GetRootGameObjects().FirstOrDefault(g => g.name == "Props");
+                if (props != null) CopyChildren(props, target, _ => true, wire, keepColliders: false);
 
                 // No crater: one flat wire-grid floor at the buildings' base height, wide enough for the sprawl copies
                 // HomeFlyover adds round the core at run time.

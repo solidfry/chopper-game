@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Chopper.Presentation.Effects;
+using Chopper.Simulation.City;
 using Chopper.Simulation.Visuals;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -768,7 +769,9 @@ namespace Chopper.Editor.Setup
 
         /// <summary>
         /// The city scene (made anew every time): "Terrain" (chunks, mesh collider from each chunk's LOD0), "Backdrop" (no
-        /// colliders), "Buildings" (prefab instances at the layout spots) and "Markers" (MesaTop). Meant to be a SubScene.
+        /// colliders), "Buildings" and "Props" (prefab instances at the layout spots) and "Markers" (MesaTop). Meant to be a
+        /// SubScene. Unity Physics joins all colliders below the topmost static object into one body: "Buildings" is not
+        /// static, so each building has its own body (Docs/BuildingDestructionDesign.md); the props share one.
         /// </summary>
         private static void BuildScene(string folder, Manifest manifest, TerrainData terrain, Dictionary<string, GameObject> prefabs,
             Material buildingMaterial)
@@ -810,15 +813,21 @@ namespace Chopper.Editor.Setup
                         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
 
-                var buildingRoot = new GameObject("Buildings") { isStatic = true };
+                var buildingRoot = new GameObject("Buildings");
                 SceneManager.MoveGameObjectToScene(buildingRoot, scene);
+                var propRoot = new GameObject("Props") { isStatic = true };
+                SceneManager.MoveGameObjectToScene(propRoot, scene);
+                var layout = terrain.layout ?? Array.Empty<Placement>();
                 var missing = new HashSet<string>();
-                foreach (var placement in terrain.layout ?? Array.Empty<Placement>())
+                for (var i = 0; i < layout.Length; i++)
                 {
+                    var placement = layout[i];
                     if (!prefabs.TryGetValue(placement.building, out var prefab)) { missing.Add(placement.building); continue; }
                     var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-                    instance.transform.SetParent(buildingRoot.transform, false);
+                    var kind = KindOf(manifest.buildings.First(b => b.name == placement.building).type);
+                    instance.transform.SetParent(kind == null ? propRoot.transform : buildingRoot.transform, false);
                     instance.transform.SetLocalPositionAndRotation(Vector(placement.position), Quaternion.Euler(0f, placement.yaw, 0f));
+                    if (kind != null) instance.AddComponent<CityBuildingAuthoring>().Set(i, kind.Value);
                 }
                 if (missing.Count > 0)
                     Debug.LogWarning($"Setup: city {manifest.kit} layout names buildings with no prefab: {string.Join(", ", missing)}.");
@@ -849,6 +858,15 @@ namespace Chopper.Editor.Setup
                           $"{1f / terrain.atmosphere.fogScale:0.#####}; camera far clip 20000 m for the backdrop. " +
                           "Add the scene as a SubScene of the match scene.");
         }
+
+        /// <summary>How a CityForge building type breaks; null = a street prop.</summary>
+        internal static CityBuildingKind? KindOf(string type) => type switch
+        {
+            "props" or "traffic" => null,
+            "tower" or "twist" => CityBuildingKind.Tower,
+            "mega" or "halo" or "orb" or "twins" => CityBuildingKind.Landmark,
+            _ => CityBuildingKind.Small,
+        };
 
         /// <summary>Light budget per kind. Tune here by eye. Most = cap for the kind; Merge = lights of the kind closer than
         /// this (m) are one; Range and Brightness = x the CityForge range and intensity. The sum of Most stays under the Forward+ limit (256 visible).</summary>

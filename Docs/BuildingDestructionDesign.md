@@ -22,8 +22,9 @@ Owner, 16 Dec 2026. State: **design agreed 16 Dec, step 1 started.** Numbers mar
 - Street props, bases, roads and terrain do not change in this work.
 - Towers do not fall to weapons: one pilot must not be able to remove the cover of half the map.
 - Landmarks never fall: pilots use them to find their way.
-- **Towers and landmarks hit by weapons get damage spots**, not one state for the whole building: a black mark with
-  broken, dark windows, 10-15 m wide, where the rocket hit. More hits there make it grow, then start a fire with smoke.
+- **Towers and landmarks hit by weapons get damage spots**, not one state for the whole building: a rough bite cut out
+  of the tower by the same shader that cuts a ruin, 10-15 m wide, with dark floors inside and black edges, and pieces
+  that fall down. More hits there make it grow, then start a fire with smoke.
   A few spots a building (first value 4; the oldest goes). Picture only: the collision does not change.
   To decide in step 4: how a late player gets the spots (the 2-bit state does not hold them).
 - Later, if wanted: the top of a tower breaks off after very heavy damage.
