@@ -160,7 +160,7 @@ namespace Chopper.Presentation.Effects
         private float nukeBlastShakeRange = 1200f;
         [SerializeField, ColorUsage(false, true), Tooltip("The flash: a point light at the blast that fades out.")]
         private Color nukeFlashColour = new(1f, 0.82f, 0.6f, 1f);
-        [SerializeField, Min(0f)] private float nukeFlashIntensity = 60f;
+        [SerializeField, Min(0f), Tooltip("Light gets weaker with the square of the distance: 60000 gives a building at 250 m about the light of a lamp of strength 1.")] private float nukeFlashIntensity = 60000f;
         [SerializeField, Min(1f), Tooltip("Flash light range (m).")] private float nukeFlashRange = 900f;
         [SerializeField, Min(0.05f), Tooltip("Seconds the flash takes to fade.")] private float nukeFlashSeconds = 3f;
 

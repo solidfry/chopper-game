@@ -18,7 +18,7 @@ namespace Chopper.Presentation.Effects
         private const float MinBurst = 18f, MaxBurst = 120f;
         private const float FlashFarDistance = 3000f;
         /// <summary>Fire light inside the cap, as a share of the flash light.</summary>
-        private const float FireLightShare = 0.12f;
+        private const float FireLightShare = 0.7f;
         /// <summary>Lens flare of the fire in the cap, as a share of the flash's flare.</summary>
         private const float FireFlareShare = 0.45f;
         /// <summary>Below this heat the fire light is switched off (perf 6).</summary>

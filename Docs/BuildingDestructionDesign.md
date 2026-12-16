@@ -1,6 +1,6 @@
 # Building destruction: from the nuke, and from guns and rockets
 
-Owner, 16 Dec 2026. State: **steps 1 to 4 built, not released.** Numbers marked (measured) come from the project on
+Owner, 16 Dec 2026. State: **steps 1 to 5 built, not released.** Numbers marked (measured) come from the project on
 16 Dec; the other numbers are first values to tune.
 
 ## 1. What the player sees
@@ -154,6 +154,11 @@ Client build, worst frame in the 30 s with the blast: 20 ms (New Wreck City), 24
   (0.6 to 1.2 s) hurts nobody. The kill feed shows FALLING BUILDING and the pilot's name. Falls by the nuke hurt nobody: the
   round is over.
 - Bots fight in the open: in 3 minutes on each map they damaged no building to half. Server 1.1 to 1.5 ms per tick, as before.
+
+**Step 5, built 17 Dec 2026, waits for the owner's eye:** the blast had a light already, but too weak to see at 250 m (a light loses
+strength with the square of the distance). `nukeFlashIntensity` is now 60000 (was 60) and the fire in the cloud has 0.7 of it
+(was 0.12). Towers that face the blast glow for about 8 s. The light has no shadows, so it also reaches buildings behind others.
+Worst client frame in the 30 s with the blast: 17 and 27 ms.
 
 ## 9. Risks
 
