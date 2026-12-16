@@ -38,6 +38,19 @@ namespace Chopper.Tests
         }
 
         [Test]
+        public void Tilt_IsWeak_AndStopsAtTheLimit()
+        {
+            float3 Nose(float down) => math.mul(quaternion.RotateX(down), math.forward());
+            Assert.That(Landed.Tilt(1f, Nose(0f), Landed.MaxNose), Is.EqualTo(Landed.TiltShare).Within(1e-4f), "level");
+            Assert.That(Landed.Tilt(1f, Nose(Landed.MaxNose), Landed.MaxNose), Is.EqualTo(0f).Within(1e-3f), "at the limit");
+            Assert.That(Landed.Tilt(1f, Nose(Landed.MaxNose * 2f), Landed.MaxNose), Is.EqualTo(0f), "past it, on a slope");
+            Assert.That(Landed.Tilt(-1f, Nose(Landed.MaxNose), Landed.MaxNose), Is.EqualTo(-Landed.TiltShare).Within(1e-4f), "back to level");
+
+            var rightDown = math.mul(quaternion.RotateZ(-Landed.MaxBank), math.right());
+            Assert.That(Landed.Tilt(1f, rightDown, Landed.MaxBank), Is.EqualTo(0f).Within(1e-3f), "right roll, right side down");
+        }
+
+        [Test]
         public void Brake_StopsTheSlide_NotTheFall()
         {
             var velocity = new float3(1f, -2f, 1f);

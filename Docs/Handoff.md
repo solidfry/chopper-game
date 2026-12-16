@@ -47,6 +47,8 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 **Committed, not released (needs server and client 0.1.18 together: new match phase and round number):**
 - **Capture the Nuke rounds:** blast → `MatchPhase.RoundOver` (16 s = the whole explosion, `NukeRounds.OverSeconds`; `NukeCameraSystem` shows it from 620 m, "ROUND 1 LOST • 0 - 1") → round 2 countdown → play with the clock that was left. `MatchState.Underway` = match on, also between rounds (stats, live list). Test: `local-match.ps1 -TestBlast 50`. Seen in the editor, both rounds to the end screen (16 Dec); not yet in a build.
 - **End screen:** result and team score on top, tabs SUMMARY / SCOREBOARD / AWARDS (Q / E, shoulder buttons), all colours from the key colour. A spectator starts on SCOREBOARD.
+- **On the ground (16 Dec):** pitch and roll 25 %, turn 40 %, no lean into a turn (`Landed.cs`).
+- **Test without enemies:** Chopper → Play Without Enemies, or `-noEnemies` on a server: no bots, turrets or trucks. In the editor, the variable `CHOPPER_ARGS` takes every server switch (`-testBlast 20`).
 - **Fixes:** a team win was saved as a draw without win XP (`MatchGrant.WinnerFor`); a landed chopper at street level was "out of the combat area" (`ArenaBounds.BelowFloor`); "·" looked like a 5 in the display font (use "•"; a test checks it).
 - **Map scene names** are still `Map_City01` / `Map_City04`: only the shown names changed on 14 Dec. Owner asked why (16 Dec); rename with a release, as server and client must agree.
 

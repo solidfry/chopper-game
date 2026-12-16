@@ -120,12 +120,27 @@ namespace Chopper.Simulation.Session
     public static class ServerArgs
     {
         /// <summary>True when <paramref name="name"/> is on the command line.</summary>
-        public static bool Flag(string name) => Array.IndexOf(Environment.GetCommandLineArgs(), name) >= 0;
+        public static bool Flag(string name) => Array.IndexOf(All(), name) >= 0;
+
+        /// <summary>Editor only: more switches for play mode, with spaces between (the editor has no command line for them).</summary>
+        public const string EditorVariable = "CHOPPER_ARGS";
+
+        private static string[] All()
+        {
+            var args = Environment.GetCommandLineArgs();
+#if UNITY_EDITOR
+            var more = (Environment.GetEnvironmentVariable(EditorVariable) ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            var first = args.Length;
+            Array.Resize(ref args, first + more.Length);
+            more.CopyTo(args, first);
+#endif
+            return args;
+        }
 
         /// <summary>The value after <paramref name="name"/> on the command line, else <paramref name="fallback"/>.</summary>
         public static string String(string name, string fallback = null)
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = All();
             for (var i = 0; i + 1 < args.Length; i++)
                 if (args[i] == name) return args[i + 1];
             return fallback;

@@ -27,7 +27,7 @@ namespace Chopper.Simulation.Bots
         {
             state.RequireForUpdate<ChopperSpawner>();
             state.RequireForUpdate<BotFillRules>();
-            var forced = ServerArgs.Float("-bots", -1f);
+            var forced = ServerArgs.Flag(NoEnemiesSystem.Switch) ? 0f : ServerArgs.Float("-bots", -1f);
             _forced = forced < 0f ? -1 : System.Math.Min((int)forced, BotSettings.HardMaxBots);
         }
 

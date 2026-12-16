@@ -100,6 +100,13 @@ namespace Chopper.Simulation.Flight
                 {
                     var gear = state.Altitude + collider.Value.Value.CalculateAabb().Min.y;
                     state.Landed = Landed.Step(state.Landed, gear, math.dot(up, worldUp), math.length(velocity.Linear), thrust, input.Boost);
+                    // The gear holds it (owner, 16 Dec 2026): little pitch and roll, a slow turn, and no lean into it (below).
+                    if (state.Landed)
+                    {
+                        pitch = Landed.Tilt(pitch, math.mul(rotation, math.forward()), Landed.MaxNose);
+                        roll = Landed.Tilt(roll, math.mul(rotation, math.right()), Landed.MaxBank);
+                        yaw *= Landed.TurnShare;
+                    }
                 }
 
                 // Extra weight on top of physics gravity.
@@ -182,7 +189,7 @@ namespace Chopper.Simulation.Flight
                 // Coordinated turn: yawing (A/D) without rolling leans the chopper into the turn (up to MaxBank), so the
                 // tilted lift pulls it round. Blended in smoothly (no on/off switch, which made the mouse erratic), and
                 // off when there is no yaw: then the chopper keeps the bank the pilot set, like Battlefield.
-                desiredRate.z += FlightAssists.BankAssistRollRate(rotation, yaw, roll, config);
+                if (!state.Landed) desiredRate.z += FlightAssists.BankAssistRollRate(rotation, yaw, roll, config);
 
                 // Weathervane: at speed, yaw the nose into the horizontal direction of travel.
                 var horizontalVelocity = new float3(velocity.Linear.x, 0f, velocity.Linear.z);
