@@ -26,7 +26,7 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 | Server | Image `0.1.19` on Edgegap version `0.1.3`, code as in `4f685aae` |
 | Client zip | `Builds/AirwingNitro_Windows_c1e83a1d.zip`. Older clients do not work with this server. |
 | New in it | Building destruction, steps 1 to 5 (`Docs/BuildingDestructionDesign.md`) |
-| Checked | EditMode 679/679. Local nuke match on both city maps (1 client, 8 bots): 0 exceptions, 0 tick errors, worst client frame 27 ms. **Not checked: an online match.** |
+| Checked | EditMode 679/679. Local nuke match on both city maps (1 client, 8 bots): 0 exceptions, 0 tick errors, worst client frame 27 ms. Online match 17 Dec (`b510e3bec6f5`, New Wreck City, 2 test clients and bots, 2 natural nukes): server, first client and a client that joined after the nuke had the same city check numbers; the next match started with a whole city; 0 exceptions, server 60 ticks/s. Not seen online: holes in towers, a death by a falling building. |
 
 - **Rebuild server and client together** after a change to a ghost field, an RPC or the input. Build both from one commit.
 - Release: `Tools/Edgegap/release.ps1 -Version <new> -InPlace 0.1.3`. The plan allows 2 app versions and 1 running server.
@@ -54,7 +54,7 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 
 **Open work, no date:**
 - **Nuke light on the buildings** (owner, 16 Dec): the blast lights the city round it.
-- **Building destruction** (owner, 16 Dec): steps 1-5 are released (0.1.19, 17 Dec): the nuke brings buildings down, weapons bring down small ones and make holes in towers (`Docs/BuildingDestructionDesign.md`, section 8). Next: one online match; the owner judges the look, the crash sound and the balance. Decisions agreed 16 Dec (section 11).
+- **Building destruction** (owner, 16 Dec): steps 1-5 are released (0.1.19, 17 Dec): the nuke brings buildings down, weapons bring down small ones and make holes in towers (`Docs/BuildingDestructionDesign.md`, section 8). Next: the owner judges the look, the crash sound and the balance. Decisions agreed 16 Dec (section 11).
   (a wall that is gone changes flight, bot paths and line of fire) and what is only looks. Collapse sounds: `Docs/KhronSoundsManifest.md`.
 - **Spectator views** (owner, 16 Dec): free camera, cockpit view of the pilot in view, free rotation round the subject (`Docs/SpectatorDesign.md`).
 - **Ground units:** the tank; ground targets for Ground Seeker and Cluster Missiles; a ground role for bots.
