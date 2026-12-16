@@ -74,7 +74,7 @@ namespace Chopper.Presentation.Bridge
             HudLook = new HudLook(config != null ? config.HudLook : null, Hud, Events, ScreenGrid);
             PilotPortrait = new Pilots.PilotPortraitRig(config != null && config.HudLook != null ? config.HudLook.PilotPortrait : null);
             var progression = config != null ? config.Progression : null;
-            Profile = new ProfileService(new PrefsProfileStore(new PlayerPrefsHangarPrefs()), progression);
+            Profile = new ProfileService(PrefsProfileStore.ForThisWindow(), progression);
             Results = new MatchResultsModel(Match, Profile, progression, LocalFlight);
             Lobby = new Lobby.LobbyModel(Match, LobbyCardLook);
             LobbyLoadout = new Lobby.LobbyLoadout(config != null ? config.LoadoutCatalog : null, LoadoutChoices, HangarUnlocks);

@@ -34,7 +34,7 @@ namespace Chopper.App
                 if (string.IsNullOrEmpty(json)) return;
                 var profile = JsonUtility.FromJson<Chopper.Presentation.Profile.PlayerProfile>(json);
                 if (profile == null) return;
-                new Chopper.Presentation.Profile.PrefsProfileStore(new Chopper.Presentation.Hangar.PlayerPrefsHangarPrefs()).Save(profile);
+                Chopper.Presentation.Profile.PrefsProfileStore.ForThisWindow().Save(profile);
                 Debug.Log($"Profile read from the server: {profile.totalXp} XP, {profile.matches} matches.");
             }
             catch (OperationCanceledException)

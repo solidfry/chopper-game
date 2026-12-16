@@ -106,6 +106,29 @@ namespace Chopper.Tests
         }
 
         [Test]
+        public void Store_OfATestAccount_LeavesThePlayersSaveAlone()
+        {
+            var prefs = new MemoryPrefs();
+            prefs.Ints["Chopper.Profile.Xp"] = 1234;
+            var own = new PrefsProfileStore(prefs);
+            own.Save(new PlayerProfile { totalXp = 100 });
+            var test = new PrefsProfileStore(prefs, "p1");
+            Assert.That(test.Load().totalXp, Is.Zero, "A test account starts empty.");
+
+            test.Save(new PlayerProfile { totalXp = 5000 });
+            Assert.That(own.Load().totalXp, Is.EqualTo(100));
+            Assert.That(new PrefsProfileStore(prefs, "p1").Load().totalXp, Is.EqualTo(5000));
+            Assert.That(new PrefsProfileStore(prefs, "p2").Load().totalXp, Is.Zero);
+        }
+
+        [Test]
+        public void LocalAccount_ReadsTheProfileName()
+        {
+            Assert.That(Chopper.Services.Auth.LocalAccount.NameIn(new[] { "game.exe", "-bot", "-profile", "p1" }), Is.EqualTo("p1"));
+            Assert.That(Chopper.Services.Auth.LocalAccount.NameIn(new[] { "game.exe", "-profile" }), Is.Null);
+        }
+
+        [Test]
         public void Catalogue_HasEveryAwardOnce()
         {
             var titles = new HashSet<string>();

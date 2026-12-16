@@ -184,16 +184,26 @@ namespace Chopper.Presentation.Profile
     /// <summary>The profile as JSON in PlayerPrefs (through <see cref="IHangarPrefs"/>, so tests use a dictionary).</summary>
     public sealed class PrefsProfileStore : IProfileStore
     {
-        private const string Key = "Chopper.Profile";
+        private const string DefaultKey = "Chopper.Profile";
         /// <summary>The first results screen kept only an XP total here: read once into the profile.</summary>
         private const string OldXpKey = "Chopper.Profile.Xp";
         private readonly IHangarPrefs _prefs;
+        private readonly string _key;
 
-        public PrefsProfileStore(IHangarPrefs prefs) => _prefs = prefs;
+        /// <param name="account">A <c>-profile</c> name with its own save; null or empty is the player's own save.</param>
+        public PrefsProfileStore(IHangarPrefs prefs, string account = null)
+        {
+            _prefs = prefs;
+            _key = string.IsNullOrEmpty(account) ? DefaultKey : $"{DefaultKey}.{account}";
+        }
+
+        /// <summary>The save of the account that this window plays as.</summary>
+        public static PrefsProfileStore ForThisWindow() =>
+            new(new PlayerPrefsHangarPrefs(), Chopper.Services.Auth.LocalAccount.Name);
 
         public PlayerProfile Load()
         {
-            var json = _prefs.GetString(Key, "");
+            var json = _prefs.GetString(_key, "");
             PlayerProfile profile = null;
             if (!string.IsNullOrEmpty(json))
             {
@@ -209,12 +219,15 @@ namespace Chopper.Presentation.Profile
                 profile.version = PlayerProfile.CurrentVersion;
                 return profile;
             }
-            return new PlayerProfile { totalXp = Math.Max(0, _prefs.GetInt(OldXpKey, 0)) };
+            // The old XP total is from before test accounts had a save: it is the player's own.
+            return _key == DefaultKey
+                ? new PlayerProfile { totalXp = Math.Max(0, _prefs.GetInt(OldXpKey, 0)) }
+                : new PlayerProfile();
         }
 
         public void Save(PlayerProfile profile)
         {
-            _prefs.SetString(Key, JsonUtility.ToJson(profile));
+            _prefs.SetString(_key, JsonUtility.ToJson(profile));
             _prefs.Save();
         }
     }

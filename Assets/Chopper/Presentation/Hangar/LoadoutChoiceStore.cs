@@ -284,7 +284,7 @@ namespace Chopper.Presentation.Hangar
             var store = new LoadoutChoiceStore();
             if (!store.TryLoad(out var selection, out var skinId)) return;
             // The progress claim for this choice (the server does not trust it; Cloud Save replaces it later).
-            var profile = new Profile.PrefsProfileStore(new PlayerPrefsHangarPrefs()).Load();
+            var profile = Profile.PrefsProfileStore.ForThisWindow().Load();
             EntityManager.CreateSingleton(new LoadoutChoice
             {
                 Code = LoadoutCode.From(selection, store.Pilot),
