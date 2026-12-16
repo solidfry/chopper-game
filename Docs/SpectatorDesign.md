@@ -2,7 +2,7 @@
 
 Owner, 16 Dec 2026: show matches on the home screen that people can watch. It also helps with tests.
 
-**Status:** steps 1 and 2 done (16 Dec, test window only). Steps 3 and 4 not started.
+**Status:** steps 1 and 2 done (16 Dec, test window only). Step 3: the Cloud Code part is written and compiles, not deployed. Step 4 not started.
 
 ## How it works
 
@@ -33,4 +33,14 @@ A bot match needs at least one player connection: bots fill only for players.
 - **What they see:** everything, live, for the playtest. They can tell a friend where the enemies are, so look at it again before launch
   (a delay of about 30 s needs a second data path).
 - **Who can be watched:** all public matches; custom games only when the creator allows it.
+  Custom games run on a player's PC through Unity Relay, not on our servers, so the list below cannot show them. They need their
+  own path (a spectator joins the session), after the public list works.
 - **No live match:** the list stays hidden. No bot show match: the plan allows 1 active server, so it would block real matches.
+
+## Live list (step 3)
+
+- `CloudCode/ChopperAllocator/Project/LiveMatches.cs`: `Live_Report` and `Live_End` (game server only), `Live_List` and
+  `Live_Watch` (signed-in player). Private shared data in Cloud Save, id `live-matches`, one item per match.
+- The list has no addresses: `Live_Watch` gives the address of one match. A match with no report for 50 s leaves the list.
+- Left: the server's report every 15 s (`CloudProgressClient` already has the sign-in), its public address from Edgegap's
+  environment values (check the names on a real deployment), the Home panel, the deploy, and a live test.
