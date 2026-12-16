@@ -274,8 +274,11 @@ namespace Chopper.Simulation.Match
     public static class NukeRounds
     {
         public const int RoundsToWin = 2;
-        /// <summary>Seconds of <see cref="MatchPhase.RoundOver"/>: time to watch the blast.</summary>
-        public const float OverSeconds = 8f;
+        /// <summary>
+        /// Seconds of <see cref="MatchPhase.RoundOver"/>: the whole explosion, until its cloud is gone (owner, 16 Dec 2026).
+        /// The effect's own times are in CombatEffectsSettings (test: NukeRoundTests.TheBlast_IsOverBeforeTheNextRound).
+        /// </summary>
+        public const float OverSeconds = 16f;
 
         /// <summary>The match winner, or 0 while no team has <see cref="RoundsToWin"/> round wins.</summary>
         public static byte Winner(in Unity.Collections.FixedList64Bytes<int> roundWins)

@@ -173,6 +173,13 @@ namespace Chopper.Presentation.Effects
             _screen ??= new NukeScreenFx();
         }
 
+        /// <summary>Ends every blast now, with its burn mark (a new round); their objects stay ready for the next one.</summary>
+        public void EndAll()
+        {
+            foreach (var blast in _blasts) End(blast);
+            _blasts.Clear();
+        }
+
         public void Clear()
         {
             // Shutdown or scene change: destroy, do not move objects back under the pool (moving them while Unity tears

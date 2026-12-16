@@ -22,10 +22,13 @@ namespace Chopper.Presentation.Effects
     /// </summary>
     [WorldSystemFilter(WorldSystemFilterFlags.ClientSimulation)]
     [UpdateInGroup(typeof(PresentationSystemGroup))]
+    // The flash, the heat and the EMP take their strength from the camera's distance: after the cut to the far view.
+    [UpdateAfter(typeof(Camera.NukeCameraSystem))]
     public partial class NukeBlastSystem : PresentationSystemBase
     {
         private const float GroundSearch = 400f;
         private const float EmpSeconds = 1.8f;
+        private bool _roundOver;
 
         private readonly List<NukeDetonated> _incoming = new();
         private readonly List<(float At, Vector3 Position, int Layer)> _pending = new();
@@ -61,6 +64,14 @@ namespace Chopper.Presentation.Effects
                 _player.Prewarm(settings);
                 _prewarmed = true;
             }
+
+            // A new round starts clean: nothing of the last blast is left when the view cuts back to the choppers.
+            if (_roundOver && !context.Match.RoundOver)
+            {
+                _player.EndAll();
+                _pending.Clear();
+            }
+            _roundOver = context.Match.RoundOver;
 
             foreach (var detonation in _incoming) Begin(context, settings, detonation, now);
             _incoming.Clear();

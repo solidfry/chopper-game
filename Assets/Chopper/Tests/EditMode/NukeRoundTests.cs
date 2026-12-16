@@ -41,6 +41,16 @@ namespace Chopper.Tests
         }
 
         [Test]
+        public void TheBlast_IsOverBeforeTheNextRound()
+        {
+            var settings = UnityEditor.AssetDatabase.LoadAssetAtPath<Chopper.Presentation.Effects.CombatEffectsSettings>(
+                "Assets/Chopper/Data/Effects/CombatEffectsSettings.asset");
+            Assert.LessOrEqual(settings.NukeBlastSeconds + settings.NukeFadeSeconds, NukeRounds.OverSeconds, "cloud");
+            foreach (var layer in settings.NukeBlastLayers)
+                Assert.LessOrEqual(layer.Delay + layer.LifeSeconds, NukeRounds.OverSeconds, "fire and smoke");
+        }
+
+        [Test]
         public void NextRound_IsNamed()
         {
             var model = new MatchHudModel();

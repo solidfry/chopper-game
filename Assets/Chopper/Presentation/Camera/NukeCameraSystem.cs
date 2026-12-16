@@ -73,7 +73,7 @@ namespace Chopper.Presentation.Camera
             var deltaTime = UnityEngine.Time.deltaTime;
             _left -= deltaTime;
             _yaw += math.radians(Drift) * deltaTime;
-            context.CameraRig.Watch(_blast + new float3(0f, AimHeight, 0f), Eye(_blast, _yaw), _cut, deltaTime);
+            context.CameraRig.Watch(_blast + new float3(0f, AimHeight, 0f), Eye(_blast, _yaw), _cut, deltaTime, shake: 1f);
             _cut = false;
         }
 
