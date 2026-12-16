@@ -11,6 +11,9 @@ Old tickets live here, word for word. The current state is in [Handoff.md](Hando
 
 (Add new ones here, newest first.)
 
+**16 Dec 2026: AA truck look seen in a built client.** With the spectator window on City04: wheels, dust and red team lights show
+as in the editor. Server 60 ticks/s, 0 exceptions. Blue lights and the engine sound were not checked in the build.
+
 **16 Dec 2026: test accounts have their own local profile save (`021c127f`).** Test windows (`-profile NAME`) wrote their XP
 over the player's own save on the same PC (`PlayerPrefs` key `Chopper.Profile`). Now the key is `Chopper.Profile.NAME` for them;
 the player's key did not change. `LocalAccount.Name` reads `-profile` for the sign-in and the save. Checked in the built client.
