@@ -21,7 +21,7 @@ namespace Chopper.Simulation.Definitions
         [Header("Aim")]
         [SerializeField, Tooltip("How fast the barrel turns, degrees per second.")] private float turnRate = 90f;
         [SerializeField, Tooltip("Fires when the barrel is this close to the aim point, degrees.")] private float fireCone = 4f;
-        [SerializeField, Tooltip("Random aim error per shot, degrees.")] private float spread = 1.5f;
+        [SerializeField, Tooltip("Random aim error per shot, degrees.")] private float spread = 3f;
         [SerializeField, Range(0f, 90f), Tooltip("How far up it can aim, degrees above level: more would hit its own hull.")]
         private float maxUp = 10f;
 

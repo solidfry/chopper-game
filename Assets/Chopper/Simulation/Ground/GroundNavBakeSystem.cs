@@ -28,6 +28,11 @@ namespace Chopper.Simulation.Ground
         private const float LavaMargin = 6f;
         /// <summary>The static colliders must stay the same this long (s) before the bake starts (subscene streaming).</summary>
         private const double SettleSeconds = 1.0;
+        /// <summary>
+        /// Cells measured per tick. The Edgegap server has one job worker, so a long job blocks every other job: the whole
+        /// map at once stopped the match for 1.3 s at the first join (16 Dec 2026). This is about 6 ms a tick there.
+        /// </summary>
+        private const int CellsPerTick = 800;
 
         private EntityQuery _vehicles;
         private Entity _entity;
@@ -36,6 +41,9 @@ namespace Chopper.Simulation.Ground
 
         private bool _baking;
         private JobHandle _bake;
+        /// <summary>The first cell not measured yet; past the last one while the clearance is made.</summary>
+        private int _nextCell;
+        private bool _clearing;
         private CollisionWorld _world;
         private NativeArray<float> _low;
         private NativeArray<float> _high;
@@ -74,6 +82,12 @@ namespace Chopper.Simulation.Ground
             if (_baking)
             {
                 if (!_bake.IsCompleted) return;
+                if (!_clearing)
+                {
+                    _bake.Complete();
+                    Continue();
+                    return;
+                }
                 DisposeBake();
                 _entity = state.EntityManager.CreateEntity();
                 state.EntityManager.AddComponentData(_entity, new GroundNav { Grid = _grid, Clearance = _clearance });
@@ -127,16 +141,31 @@ namespace Chopper.Simulation.Ground
             _queue = new NativeArray<int>(count, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
             _clearance = new NativeArray<byte>(count, Allocator.Persistent);
             _baking = true;
+            _clearing = false;
+            _nextCell = 0;
+            Continue();
+        }
 
-            var heights = new HeightJob
+        /// <summary>Starts the next part: some cells, or the clearance when every cell is measured.</summary>
+        private void Continue()
+        {
+            var cells = math.min(CellsPerTick, _grid.Count - _nextCell);
+            if (cells > 0)
             {
-                World = _world, Grid = _grid, Lava = _lava.AsArray(), LavaMargin = LavaMargin,
-                Low = _low, High = _high, Open = _open,
-            }.Schedule(count, 64);
+                _bake = new HeightJob
+                {
+                    World = _world, Grid = _grid, First = _nextCell, Lava = _lava.AsArray(), LavaMargin = LavaMargin,
+                    Low = _low.GetSubArray(_nextCell, cells), High = _high.GetSubArray(_nextCell, cells),
+                    Open = _open.GetSubArray(_nextCell, cells),
+                }.Schedule(cells, 64);
+                _nextCell += cells;
+                return;
+            }
+            _clearing = true;
             _bake = new ClearanceJob
             {
                 Grid = _grid, Low = _low, High = _high, Open = _open, Clearance = _clearance, Queue = _queue,
-            }.Schedule(heights);
+            }.Schedule();
         }
 
         private void DisposeBake()
@@ -158,6 +187,8 @@ namespace Chopper.Simulation.Ground
         {
             [ReadOnly] public CollisionWorld World;
             public GroundGrid Grid;
+            /// <summary>The cell of index 0 in this part.</summary>
+            public int First;
             [ReadOnly] public NativeArray<LavaSegment> Lava;
             public float LavaMargin;
             [WriteOnly] public NativeArray<float> Low;
@@ -166,7 +197,7 @@ namespace Chopper.Simulation.Ground
 
             public void Execute(int index)
             {
-                var centre = Grid.Centre(Grid.CellOf(index));
+                var centre = Grid.Centre(Grid.CellOf(First + index));
                 var open = true;
                 for (var i = 0; i < Lava.Length && open; i++) open = !Lava[i].Near(centre, LavaMargin);
                 Open[index] = open ? (byte)1 : (byte)0;
