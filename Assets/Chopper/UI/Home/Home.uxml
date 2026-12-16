@@ -43,46 +43,55 @@
           <ui:Button name="nav-play" class="home-nav__item">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
             <ui:Label text="[01]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:VisualElement class="ui-icon ui-icon--play home-nav__icon" picking-mode="Ignore" />
             <ui:Label text="PLAY" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
           <ui:Button name="nav-custom" class="home-nav__item">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
             <ui:Label text="[02]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:VisualElement class="ui-icon ui-icon--custom-games home-nav__icon" picking-mode="Ignore" />
             <ui:Label text="CUSTOM GAMES" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
           <ui:Button name="nav-training" class="home-nav__item">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
             <ui:Label text="[03]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:VisualElement class="ui-icon ui-icon--training home-nav__icon" picking-mode="Ignore" />
             <ui:Label text="TRAINING" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
           <ui:Button name="nav-hangar" class="home-nav__item">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
             <ui:Label text="[04]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:VisualElement class="ui-icon ui-icon--hangar home-nav__icon" picking-mode="Ignore" />
             <ui:Label text="HANGAR" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
           <ui:Button name="nav-pilots" class="home-nav__item">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
             <ui:Label text="[05]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:VisualElement class="ui-icon ui-icon--pilots home-nav__icon" picking-mode="Ignore" />
             <ui:Label text="PILOTS" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
           <ui:Button name="nav-unlocks" class="home-nav__item">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
             <ui:Label text="[06]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:VisualElement class="ui-icon ui-icon--unlocks home-nav__icon" picking-mode="Ignore" />
             <ui:Label text="UNLOCKS" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
           <ui:Button name="nav-controls" class="home-nav__item">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
             <ui:Label text="[07]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:VisualElement class="ui-icon ui-icon--controls home-nav__icon" picking-mode="Ignore" />
             <ui:Label text="CONTROLS" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
           <ui:Button name="nav-options" class="home-nav__item">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
             <ui:Label text="[08]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:VisualElement class="ui-icon ui-icon--options home-nav__icon" picking-mode="Ignore" />
             <ui:Label text="OPTIONS" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
           <ui:Button name="nav-quit" class="home-nav__item home-nav__item--quit">
             <ui:Label text="&gt;" class="home-nav__caret" picking-mode="Ignore" />
             <ui:Label text="[09]" class="home-nav__index" picking-mode="Ignore" />
+            <ui:VisualElement class="ui-icon ui-icon--quit home-nav__icon" picking-mode="Ignore" />
             <ui:Label text="QUIT" class="home-nav__label" picking-mode="Ignore" />
           </ui:Button>
         </ui:VisualElement>
@@ -252,9 +261,9 @@
         <ui:Label name="ul-level" class="codex__count chopper-title" picking-mode="Ignore" />
       </ui:VisualElement>
       <ui:VisualElement class="ul-tabs" picking-mode="Ignore">
-        <ui:Button name="ul-tab-account" text="ACCOUNT" class="ul-tab chopper-title" />
-        <ui:Button name="ul-tab-chassis" text="CHASSIS MASTERY" class="ul-tab chopper-title" />
-        <ui:Button name="ul-tab-pilots" text="PILOTS" class="ul-tab chopper-title" />
+        <ui:Button name="ul-tab-account" text="ACCOUNT" class="ui-icon-tab ui-icon--account ul-tab chopper-title" />
+        <ui:Button name="ul-tab-chassis" text="CHASSIS MASTERY" class="ui-icon-tab ui-icon--hangar ul-tab chopper-title" />
+        <ui:Button name="ul-tab-pilots" text="PILOTS" class="ui-icon-tab ui-icon--pilots ul-tab chopper-title" />
       </ui:VisualElement>
       <ui:VisualElement name="ul-classes" class="ul-classes" picking-mode="Ignore" />
       <ui:ScrollView name="ul-list" mode="Vertical" horizontal-scroller-visibility="Hidden" class="ul-list" />

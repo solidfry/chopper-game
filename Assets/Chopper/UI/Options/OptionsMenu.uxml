@@ -18,10 +18,10 @@
 
       <ui:VisualElement class="options__main">
         <ui:VisualElement class="options__tabs">
-          <ui:Button name="tab-controls" text="CONTROLS" class="options__tab chopper-title" />
-          <ui:Button name="tab-display" text="DISPLAY" class="options__tab chopper-title" />
-          <ui:Button name="tab-hud" text="HUD" class="options__tab chopper-title" />
-          <ui:Button name="tab-audio" text="AUDIO" class="options__tab chopper-title" />
+          <ui:Button name="tab-controls" text="CONTROLS" class="ui-icon-tab ui-icon--controls options__tab chopper-title" />
+          <ui:Button name="tab-display" text="DISPLAY" class="ui-icon-tab ui-icon--display options__tab chopper-title" />
+          <ui:Button name="tab-hud" text="HUD" class="ui-icon-tab ui-icon--hud options__tab chopper-title" />
+          <ui:Button name="tab-audio" text="AUDIO" class="ui-icon-tab ui-icon--audio options__tab chopper-title" />
         </ui:VisualElement>
         <ui:ScrollView class="options__scroll" mode="Vertical" horizontal-scroller-visibility="Hidden">
           <ui:VisualElement name="group-controls" class="options__group">

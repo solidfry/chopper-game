@@ -284,6 +284,28 @@
   color: var(--chopper-green-dim);
 }
 
+.home-nav__icon {
+  width: 18px;
+  height: 18px;
+  margin-right: 12px;
+}
+
+.home-nav__item:hover .home-nav__icon,
+.home-nav__item:focus .home-nav__icon {
+  width: 26px;
+  height: 26px;
+  -unity-background-image-tint-color: var(--chopper-yellow-dark);
+}
+
+.home-nav__item--quit .home-nav__icon {
+  -unity-background-image-tint-color: var(--chopper-red);
+}
+
+.home-nav__item--quit:hover .home-nav__icon,
+.home-nav__item--quit:focus .home-nav__icon {
+  -unity-background-image-tint-color: var(--chopper-red-dark);
+}
+
 .home-nav__label {
   font-size: 17px;
   letter-spacing: 3px;

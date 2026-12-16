@@ -738,6 +738,14 @@
   -unity-background-image-tint-color: var(--chopper-green-dark);
 }
 
+/* A tab with its icon before the text (add a ui-icon-- class for the picture). */
+.ui-icon-tab {
+  background-size: 16px 16px;
+  background-position: left 12px center;
+  background-repeat: no-repeat;
+  -unity-background-image-tint-color: var(--chopper-green);
+}
+
 /* Text that opens another screen: a small yellow arrow after it. */
 .chopper-title.ui-icon-link {
   background-image: url("/Assets/Chopper/UI/Icons/Symbols/arrow_right.png");
@@ -745,6 +753,10 @@
   background-position: right 8px center;
   background-repeat: no-repeat;
   -unity-background-image-tint-color: var(--chopper-yellow);
+}
+
+.ui-icon--account {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/account.png");
 }
 
 .ui-icon--arrow {
