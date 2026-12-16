@@ -1,6 +1,6 @@
 # Building destruction: from the nuke, and from guns and rockets
 
-Owner, 16 Dec 2026. State: **steps 1 to 5 built, not released.** Numbers marked (measured) come from the project on
+Owner, 16 Dec 2026. State: **steps 1 to 5 built and released (0.1.19, 17 Dec).** Numbers marked (measured) come from the project on
 16 Dec; the other numbers are first values to tune.
 
 ## 1. What the player sees

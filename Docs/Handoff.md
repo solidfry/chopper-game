@@ -19,14 +19,14 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 | Local path | `D:\Uni\Unity\AirwingNitrov2\chopper-game` (Windows; MCP for Unity connected on 6 Nov) |
 | Working with Claude | Cloud sessions cannot run Unity (the network blocks Unity downloads), so code is written without compiling. To compile and test with Claude, run Claude Code on your PC with MCP for Unity (`com.coplaydev.unity-mcp`, port 6400), or run the Unity CLI there. |
 
-## 2. Current release (16 Dec)
+## 2. Current release (17 Dec)
 
 | Item | Value |
 |---|---|
-| Server | Image `0.1.16` on Edgegap version `0.1.3`, commit `fff6b8fd` |
-| Client zip | `Builds/AirwingNitro_Windows_fff6b8fd.zip`. Older clients do not work with this server. |
-| New in it | AA truck wheels, dust, engine sound, team lights; UI icons (hangar tiles, home menu, options and unlocks tabs); own local save for test accounts |
-| Checked | EditMode 631/631. Local match on City04 (1 client, 8 bots): 60 ticks/s, worst frame 47 ms, 0 exceptions, 0 tick errors. Live Capture the Nuke, 2 clients (one through matchmaking, one with `-join`): 0 exceptions, 0 tick errors on the clients. The matchmaking account went from 3632 to 5139 XP and 4 to 6 matches after a restart. The live server log was not saved. |
+| Server | Image `0.1.19` on Edgegap version `0.1.3`, code as in `4f685aae` |
+| Client zip | `Builds/AirwingNitro_Windows_c1e83a1d.zip`. Older clients do not work with this server. |
+| New in it | Building destruction, steps 1 to 5 (`Docs/BuildingDestructionDesign.md`) |
+| Checked | EditMode 679/679. Local nuke match on both city maps (1 client, 8 bots): 0 exceptions, 0 tick errors, worst client frame 27 ms. **Not checked: an online match.** |
 
 - **Rebuild server and client together** after a change to a ghost field, an RPC or the input. Build both from one commit.
 - Release: `Tools/Edgegap/release.ps1 -Version <new> -InPlace 0.1.3`. The plan allows 2 app versions and 1 running server.
@@ -44,7 +44,7 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 3. **Owner checks** (section 4).
 4. **Before launch, not needed for the playtest:** production environment (the owner adds the secrets in the Unity Dashboard), leaderboards, Steam achievements, unlock locks on (`ProgressionSettings.locksOn` is 0 while the game is in test), the server checks the match id.
 
-**Released 16 Dec: server 0.1.18 on Edgegap, client `Builds/AirwingNitro_Windows_ed48f953.zip` (both needed: new match phase and round number). Local build test: two rounds to the end screen, 0 exceptions, 60 ticks/s. Still to do: one online match on 0.1.18.**
+**Released 16 Dec: server 0.1.18 on Edgegap, client `Builds/AirwingNitro_Windows_ed48f953.zip` (both needed: new match phase and round number). Local build test: two rounds to the end screen, 0 exceptions, 60 ticks/s. Replaced by 0.1.19.**
 - **Capture the Nuke rounds:** blast → `MatchPhase.RoundOver` (16 s = the whole explosion, `NukeRounds.OverSeconds`; `NukeCameraSystem` shows it from 620 m, "ROUND 1 LOST • 0 - 1") → round 2 countdown → play with the clock that was left. `MatchState.Underway` = match on, also between rounds (stats, live list). Test: `local-match.ps1 -TestBlast 50`. Seen in the editor and in a build, both rounds to the end screen (16 Dec).
 - **End screen:** result and team score on top, tabs SUMMARY / SCOREBOARD / AWARDS (Q / E, shoulder buttons), all colours from the key colour. A spectator starts on SCOREBOARD.
 - **On the ground (16 Dec):** pitch and roll 25 %, turn 40 %, no lean into a turn (`Landed.cs`).
@@ -54,7 +54,7 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 
 **Open work, no date:**
 - **Nuke light on the buildings** (owner, 16 Dec): the blast lights the city round it.
-- **Building destruction** (owner, 16 Dec): steps 1-5 are built, not released: the nuke brings buildings down, weapons bring down small ones and make holes in towers (`Docs/BuildingDestructionDesign.md`, section 8). Server and client must be released together. Next: the owner judges the look and plays it; then release. Decisions agreed 16 Dec (section 11).
+- **Building destruction** (owner, 16 Dec): steps 1-5 are released (0.1.19, 17 Dec): the nuke brings buildings down, weapons bring down small ones and make holes in towers (`Docs/BuildingDestructionDesign.md`, section 8). Next: one online match; the owner judges the look, the crash sound and the balance. Decisions agreed 16 Dec (section 11).
   (a wall that is gone changes flight, bot paths and line of fire) and what is only looks. Collapse sounds: `Docs/KhronSoundsManifest.md`.
 - **Spectator views** (owner, 16 Dec): free camera, cockpit view of the pilot in view, free rotation round the subject (`Docs/SpectatorDesign.md`).
 - **Ground units:** the tank; ground targets for Ground Seeker and Cluster Missiles; a ground role for bots.
