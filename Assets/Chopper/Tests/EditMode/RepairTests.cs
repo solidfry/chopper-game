@@ -114,6 +114,7 @@ namespace Chopper.Tests
             Assert.That(model.Repair, Is.EqualTo(HudRepair.Hint));
             Assert.That(model.RepairText, Is.EqualTo("HOLD R  REPAIR"));
             model.SetPromptKeys("X", "D-PAD UP");
+            Assert.That(model.RepairKeyText, Is.EqualTo("HOLD X  REPAIR"), "the tab on the hull card");
             model.UpdateRepair(RepairPhase.Idle, 0f, 0.5f);
             Assert.That(model.RepairText, Is.EqualTo("HOLD X  REPAIR"), "the key of the device in use");
             model.UpdateAbility("AEGIS", 0f, 0f, 0f);

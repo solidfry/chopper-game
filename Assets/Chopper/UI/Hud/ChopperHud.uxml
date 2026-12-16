@@ -86,12 +86,14 @@
            The view lifts it by the sphere look's cut, as the corner elements. -->
       <ui:VisualElement name="dock" class="hud-dock chopper-safe-frame" picking-mode="Ignore">
         <ui:VisualElement class="hud-dock__side hud-dock__side--left" picking-mode="Ignore">
-          <!-- Pilot ability (F / D-pad up): key, name, seconds; the bar is full when ready, empties while on, fills while it cools down -->
+          <!-- Pilot ability: icon, name, seconds; the bar is full when ready, empties while on, fills while it cools down -->
           <ui:VisualElement name="ability" class="hud-card hud-ability hud-ability--hidden" picking-mode="Ignore">
             <!-- Ready glow: a yellow halo just outside the card that breathes (ChopperHudView flips the glow class) -->
             <ui:VisualElement class="hud-ability__glow" picking-mode="Ignore" />
+            <!-- Key tab: on every HUD card that a key works, always on the top right corner (class hud-key) -->
+            <ui:Label name="ability-key" text="" class="hud-key" picking-mode="Ignore" />
             <ui:VisualElement class="hud-card__row" picking-mode="Ignore">
-              <ui:Label name="ability-key" text="F" class="hud-ability__key" />
+              <ui:VisualElement name="ability-icon" class="ui-icon hud-ability__icon" picking-mode="Ignore" />
               <ui:Label name="ability-name" text="" class="hud-ability__name" />
               <ui:Label name="ability-state" text="" class="hud-ability__state" />
             </ui:VisualElement>
@@ -101,6 +103,7 @@
           </ui:VisualElement>
           <!-- Utility: flares. One pip per flare in the magazine (made from code), the count, the next flare's refill -->
           <ui:VisualElement name="flares" class="hud-card hud-flares" picking-mode="Ignore">
+            <ui:Label name="flare-key" text="" class="hud-key" picking-mode="Ignore" />
             <ui:VisualElement class="hud-card__row" picking-mode="Ignore">
               <ui:VisualElement class="hud-card__side" picking-mode="Ignore">
                 <ui:Label name="flare-label" text="FLARES" class="hud-card__label" />
@@ -144,6 +147,7 @@
           </ui:VisualElement>
           <!-- Ammo: the selected pylon weapon, one pip per round in its magazine (owner 3 Dec: "like flares"), the count ("3/4" or RELOAD) -->
           <ui:VisualElement name="weapon" class="hud-card hud-weapon" picking-mode="Ignore">
+            <ui:Label name="pylon-key" text="" class="hud-key" picking-mode="Ignore" />
             <ui:VisualElement class="hud-card__row" picking-mode="Ignore">
               <ui:VisualElement class="hud-card__side" picking-mode="Ignore">
                 <ui:Label name="pylon" text="" class="hud-weapon__name" />
@@ -158,6 +162,8 @@
           <!-- Hull as on the cockpit SYS page (owner 3 Dec): the number and a 10-segment bar -->
           <ui:VisualElement class="hud-dock__hull" picking-mode="Ignore">
             <ui:VisualElement name="health" class="hud-readout hud-readout--hull" picking-mode="Ignore">
+              <!-- Only while damaged: "HOLD R  REPAIR" -->
+              <ui:Label name="repair-key" text="" class="hud-key hud-key--alert" picking-mode="Ignore" />
               <ui:VisualElement class="hud-readout__row" picking-mode="Ignore">
                 <ui:Label text="HULL" class="hud-readout__label" />
                 <!-- Shield (owner 3 Dec): blue points on top of the hull, in a fixed box that stays when empty -->
@@ -198,8 +204,15 @@
       <ui:VisualElement name="frame-layer" class="hud-layer hud-frame-layer" picking-mode="Ignore">
         <ui:VisualElement name="frame" class="hud-frame" picking-mode="Ignore">
           <ui:VisualElement name="left" class="hud-frame__side hud-frame__side--left" picking-mode="Ignore">
-            <!-- Optics module: "ZOOM 4x" while zoomed (Z / middle mouse / D-pad down) -->
-            <ui:Label name="zoom" text="" class="hud-zoom" />
+            <!-- Optics module: zoom ("ZOOM", "ZOOM 4x") and the special view. Dim = fitted but off, cyan = on -->
+            <ui:VisualElement name="zoom" class="hud-optic" picking-mode="Ignore">
+              <ui:Label name="zoom-text" text="" class="hud-optic__text" />
+              <ui:Label name="zoom-key" text="" class="hud-key" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="vision" class="hud-optic" picking-mode="Ignore">
+              <ui:Label name="vision-text" text="" class="hud-optic__text" />
+              <ui:Label name="vision-key" text="" class="hud-key" picking-mode="Ignore" />
+            </ui:VisualElement>
           </ui:VisualElement>
           <ui:VisualElement class="hud-frame__centre" picking-mode="Ignore">
           <!-- Same artificial horizon as the cockpit flight page, clipped to the circle. Beside the ring, not in it: each has its own opacity option. -->

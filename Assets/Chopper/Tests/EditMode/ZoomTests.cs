@@ -1,4 +1,5 @@
 using Chopper.Presentation.Camera;
+using Chopper.Presentation.Hud;
 using Chopper.Simulation.Combat;
 using NUnit.Framework;
 using Unity.Collections;
@@ -78,15 +79,18 @@ namespace Chopper.Tests
             zoom.Cycle();
             Assert.That(zoom.Zoomed, Is.False, "no optics: the key does nothing");
 
+            Assert.That(zoom.ZoomLabel, Is.EqualTo(""));
+
             zoom.SetSteps(Levels(2f, 4f));
+            Assert.That(zoom.ZoomLabel, Is.EqualTo("ZOOM"), "fitted, off");
             zoom.Cycle();
             Assert.That(zoom.Target, Is.EqualTo(2f));
-            Assert.That(zoom.Text, Is.EqualTo("ZOOM 2x"));
+            Assert.That(zoom.ZoomLabel, Is.EqualTo("ZOOM 2x"));
             zoom.Cycle();
             Assert.That(zoom.Target, Is.EqualTo(4f));
             zoom.Cycle();
             Assert.That(zoom.Zoomed, Is.False);
-            Assert.That(zoom.Text, Is.EqualTo(""));
+            Assert.That(zoom.ZoomLabel, Is.EqualTo("ZOOM"));
         }
 
         [Test]
@@ -129,7 +133,7 @@ namespace Chopper.Tests
         }
 
         [Test]
-        public void ZoomState_TheVisionKeyTogglesTheViewAndTheTextShowsBoth()
+        public void ZoomState_TheVisionKeyTogglesTheViewAndEachHasItsOwnLabel()
         {
             var zoom = new ZoomState();
             zoom.ToggleVision();
@@ -139,13 +143,14 @@ namespace Chopper.Tests
             Assert.That(zoom.VisionOn, Is.False);
             zoom.ToggleVision();
             Assert.That(zoom.VisionOn, Is.True);
-            Assert.That(zoom.Text, Is.EqualTo("THERMAL"));
+            Assert.That(zoom.VisionLabel, Is.EqualTo("THERMAL"));
             Assert.That(zoom.VisionRange, Is.EqualTo(1200f));
             zoom.Cycle();
-            Assert.That(zoom.Text, Is.EqualTo("THERMAL  ZOOM 2x"));
+            Assert.That((zoom.VisionLabel, zoom.ZoomLabel), Is.EqualTo(("THERMAL", "ZOOM 2x")));
 
             zoom.ToggleVision();
-            Assert.That(zoom.Text, Is.EqualTo("ZOOM 2x"));
+            Assert.That(zoom.VisionOn, Is.False);
+            Assert.That((zoom.VisionLabel, zoom.ZoomLabel), Is.EqualTo(("THERMAL", "ZOOM 2x")), "still fitted: the label stays");
         }
 
         [Test]
@@ -182,7 +187,7 @@ namespace Chopper.Tests
 
             zoom.SetOptics(new OpticsConfig { Vision = VisionMode.DeepScan, VisionRange = 250f });
             Assert.That(zoom.VisionOn, Is.False);
-            Assert.That(zoom.Text, Is.EqualTo(""));
+            Assert.That((zoom.VisionLabel, zoom.ZoomLabel), Is.EqualTo(("DEEP SCAN", "")));
         }
 
         [Test]
@@ -213,12 +218,16 @@ namespace Chopper.Tests
         }
 
         [Test]
-        public void Hint_NamesTheKeysOfTheFittedOptics()
+        public void Optics_EachSwitchHasItsOwnLabelAndKey()
         {
-            Assert.That(ZoomState.Hint(true, VisionMode.Thermal, "Z", "V"), Is.EqualTo("Z ZOOM  V THERMAL"));
-            Assert.That(ZoomState.Hint(true, VisionMode.None, "Z", "V"), Is.EqualTo("Z ZOOM"));
-            Assert.That(ZoomState.Hint(false, VisionMode.DeepScan, "Z", "D-PAD LEFT"), Is.EqualTo("D-PAD LEFT DEEP SCAN"));
-            Assert.That(ZoomState.Hint(false, VisionMode.None, "Z", "V"), Is.EqualTo(""));
+            var model = new ChopperHudModel();
+            model.SetPromptKeys("R", "F", "E", "H", "Z", "V");
+            Assert.That((model.FlaresKeyText, model.PylonKeyText, model.ZoomKeyText, model.VisionKeyText), Is.EqualTo(("E", "H", "Z", "V")));
+            model.SetOptics("ZOOM 4x", true, "THERMAL", false);
+            Assert.That((model.ZoomText, model.ZoomOn), Is.EqualTo(("ZOOM 4x", true)));
+            Assert.That((model.VisionText, model.VisionOn), Is.EqualTo(("THERMAL", false)));
+            model.SetOptics(null, false, null, false);
+            Assert.That(model.ZoomText + model.VisionText, Is.EqualTo(""));
         }
 
         [Test]

@@ -189,8 +189,34 @@ namespace Chopper.UI.Hud
             BindTree(root);
         }
 
-        /// <summary>Optics line (zoom, special view, or the key hint). Null in a layout without it.</summary>
-        private Label _zoom;
+        private const string KeyHiddenClass = "hud-key--hidden";
+        private const string OpticHiddenClass = "hud-optic--hidden";
+        private const string OpticOnClass = "hud-optic--on";
+
+        /// <summary>The two switches of the optics module. Null in a layout without them.</summary>
+        private VisualElement _zoom;
+        private VisualElement _vision;
+        private VisualElement _abilityIcon;
+        /// <summary>"HOLD R  REPAIR" on the hull card, only while damaged (<see cref="RefreshRepair"/>).</summary>
+        private Label _repairKey;
+
+        /// <summary>A key tab that always shows, unless the action has no key on this device.</summary>
+        private void BindKey(string name, string property)
+        {
+            var label = _chopper.Q<Label>(name);
+            if (label == null) return;
+            Bind(label, "text", property);
+            label.RegisterValueChangedCallback(evt => label.EnableInClassList(KeyHiddenClass, string.IsNullOrEmpty(evt.newValue)));
+            label.EnableInClassList(KeyHiddenClass, string.IsNullOrEmpty(label.text));
+        }
+
+        private void RefreshOptics()
+        {
+            _zoom?.EnableInClassList(OpticHiddenClass, _model.ZoomText.Length == 0);
+            _zoom?.EnableInClassList(OpticOnClass, _model.ZoomOn);
+            _vision?.EnableInClassList(OpticHiddenClass, _model.VisionText.Length == 0);
+            _vision?.EnableInClassList(OpticOnClass, _model.VisionOn);
+        }
 
         private void BindTree(VisualElement root)
         {
@@ -227,9 +253,6 @@ namespace Chopper.UI.Hud
             _flareReload = _chopper.Q("flare-reload");
             _flareReloadFill = _chopper.Q("flare-reload-fill");
             Bind(_chopper.Q<Label>("pylon"), "text", nameof(ChopperHudModel.PylonText));
-            // Empty text = no zoom: the label takes no room then.
-            _zoom = _chopper.Q<Label>("zoom");
-            if (_zoom != null) Bind(_zoom, "text", nameof(ChopperHudModel.ZoomText));
             // Plain text: fixed-width digits squeeze the letters of RELOAD and FLARES at this size.
             Bind(_chopper.Q<Label>("pylon-ammo"), "text", nameof(ChopperHudModel.PylonAmmoText));
             _flarePips = _chopper.Q("flare-pips");
@@ -247,7 +270,18 @@ namespace Chopper.UI.Hud
             _chopper.dataSource = _model;
             BindNumber(_chopper.Q<Label>("health-value"), nameof(ChopperHudModel.HealthText));
             BindLastNumber(_chopper.Q<Label>("repair"), nameof(ChopperHudModel.RepairText));
-            Bind(_chopper.Q<Label>("ability-key"), "text", nameof(ChopperHudModel.AbilityKeyText));
+            _abilityIcon = _chopper.Q("ability-icon");
+            BindKey("ability-key", nameof(ChopperHudModel.AbilityKeyText));
+            BindKey("flare-key", nameof(ChopperHudModel.FlaresKeyText));
+            BindKey("pylon-key", nameof(ChopperHudModel.PylonKeyText));
+            BindKey("zoom-key", nameof(ChopperHudModel.ZoomKeyText));
+            BindKey("vision-key", nameof(ChopperHudModel.VisionKeyText));
+            _repairKey = _chopper.Q<Label>("repair-key");
+            Bind(_repairKey, "text", nameof(ChopperHudModel.RepairKeyText));
+            Bind(_chopper.Q<Label>("zoom-text"), "text", nameof(ChopperHudModel.ZoomText));
+            Bind(_chopper.Q<Label>("vision-text"), "text", nameof(ChopperHudModel.VisionText));
+            _zoom = _chopper.Q("zoom");
+            _vision = _chopper.Q("vision");
             Bind(_chopper.Q<Label>("ability-name"), "text", nameof(ChopperHudModel.AbilityName));
             BindLastNumber(_chopper.Q<Label>("ability-state"), nameof(ChopperHudModel.AbilityStateText));
             _abilityBarFill = _chopper.Q("ability-bar-fill");
@@ -440,8 +474,9 @@ namespace Chopper.UI.Hud
             if (_chopper == null || _chopper.panel == null) return;
             // Respawned. This event fires only on a change, so a kill that arrives just before the chopper goes stays shown.
             if (args.propertyName == nameof(ChopperHudModel.HasChopper) && _model.HasChopper) _match.ClearDeathAlert();
-            if (args.propertyName == nameof(ChopperHudModel.ZoomIsHint))
-                _zoom?.EnableInClassList("hud-zoom--hint", _model.ZoomIsHint);
+            if (args.propertyName == nameof(ChopperHudModel.ZoomText) || args.propertyName == nameof(ChopperHudModel.ZoomOn) ||
+                args.propertyName == nameof(ChopperHudModel.VisionText) || args.propertyName == nameof(ChopperHudModel.VisionOn))
+                RefreshOptics();
             else if (args.propertyName == nameof(ChopperHudModel.AimViewport))
                 RefreshAim();
             else if (args.propertyName == nameof(ChopperHudModel.Reticle))
@@ -476,7 +511,7 @@ namespace Chopper.UI.Hud
             else if (args.propertyName == nameof(ChopperHudModel.RepairLockProgress))
                 RefreshRepairLock();
             else if (args.propertyName == nameof(ChopperHudModel.Ability) || args.propertyName == nameof(ChopperHudModel.Jammed) ||
-                     args.propertyName == nameof(ChopperHudModel.AbilityBar))
+                     args.propertyName == nameof(ChopperHudModel.AbilityBar) || args.propertyName == nameof(ChopperHudModel.AbilityName))
                 RefreshAbility();
             else if (args.propertyName == nameof(ChopperHudModel.FlareRounds) || args.propertyName == nameof(ChopperHudModel.FlareMagazine))
                 RefreshFlares();
@@ -500,7 +535,7 @@ namespace Chopper.UI.Hud
         private void RefreshClasses()
         {
             _chopper.EnableInClassList(HiddenClass, !_model.HasChopper);
-            _zoom?.EnableInClassList("hud-zoom--hint", _model.ZoomIsHint);
+            RefreshOptics();
             _boundsWarning.EnableInClassList(WarningHiddenClass, !_model.OutOfBounds);
             if (_model.OutOfBounds != _wasOutOfBounds)
             {
@@ -524,6 +559,7 @@ namespace Chopper.UI.Hud
             if (_ability == null) return;
             var state = _model.Ability;
             _ability.EnableInClassList(AbilityHiddenClass, state == HudAbility.Hidden);
+            UiIcon.Show(_abilityIcon, "ability-", _model.AbilityName);
             _ability.EnableInClassList(AbilityReadyClass, state == HudAbility.Ready);
             _ability.EnableInClassList(AbilityActiveClass, state == HudAbility.Active);
             if (state == HudAbility.Ready)
@@ -575,7 +611,9 @@ namespace Chopper.UI.Hud
         {
             if (_repair == null) return;
             var state = _model.Repair;
-            _repair.EnableInClassList(RepairHiddenClass, state == HudRepair.Hidden);
+            // The hint is the key tab on the hull card; the line is for progress and the lock.
+            _repair.EnableInClassList(RepairHiddenClass, state == HudRepair.Hidden || state == HudRepair.Hint);
+            _repairKey?.EnableInClassList(KeyHiddenClass, state != HudRepair.Hint);
             _repair.EnableInClassList(RepairActiveClass, state == HudRepair.Active);
             _repair.EnableInClassList(RepairLockedClass, state == HudRepair.Locked);
             _health.EnableInClassList(HullRepairingClass, state == HudRepair.Active);

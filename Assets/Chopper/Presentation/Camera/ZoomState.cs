@@ -42,8 +42,10 @@ namespace Chopper.Presentation.Camera
         /// <summary>The magnification on screen now (it glides to <see cref="Target"/>).</summary>
         public float Current => Mathf.Exp(_logCurrent);
         public bool Zoomed => Step > 0;
-        /// <summary>HUD text: "ZOOM 4x" while zoomed, "" without.</summary>
-        public string Text { get; private set; } = "";
+        /// <summary>HUD text: "ZOOM", "ZOOM 4x" while zoomed, "" without zoom steps.</summary>
+        public string ZoomLabel { get; private set; } = "";
+        /// <summary>HUD text: the special view of the optics, on or off ("THERMAL"), "" without one.</summary>
+        public string VisionLabel => VisionName(_mode);
 
         /// <summary>The optics of the chopper flown now. Other optics (a new loadout) switch zoom and view off.</summary>
         public void SetOptics(in OpticsConfig optics)
@@ -77,20 +79,13 @@ namespace Chopper.Presentation.Camera
             _ => "",
         };
 
-        /// <summary>The key hint for fitted optics that are off: "Z ZOOM  V THERMAL", one part, or "".</summary>
-        public static string Hint(bool hasZoom, VisionMode mode, string zoomKey, string visionKey)
-        {
-            var zoom = hasZoom ? $"{zoomKey} ZOOM" : "";
-            var vision = mode != VisionMode.None ? $"{visionKey} {VisionName(mode)}" : "";
-            return zoom.Length > 0 && vision.Length > 0 ? $"{zoom}  {vision}" : zoom + vision;
-        }
-
         /// <summary>The zoom steps alone (an optics module with no special view).</summary>
         public void SetSteps(in FixedList32Bytes<float> steps)
         {
             if (Same(_steps, steps)) return;
             _steps = steps;
             SetStep(0);
+            RefreshText();
         }
 
         /// <summary>No chopper (dead, not spawned): zoom off at once.</summary>
@@ -116,13 +111,8 @@ namespace Chopper.Presentation.Camera
             RefreshText();
         }
 
-        /// <summary>"THERMAL  ZOOM 4x", one part, or "". Made only on a change (no text work per frame).</summary>
-        private void RefreshText()
-        {
-            var vision = VisionOn ? VisionName(_mode) : "";
-            var zoom = Step > 0 ? $"ZOOM {Target:0.#}x" : "";
-            Text = vision.Length > 0 && zoom.Length > 0 ? $"{vision}  {zoom}" : vision + zoom;
-        }
+        /// <summary>Made only on a change (no text work per frame).</summary>
+        private void RefreshText() => ZoomLabel = StepCount == 0 ? "" : Step > 0 ? $"ZOOM {Target:0.#}x" : "ZOOM";
 
         public void Tick(float deltaTime)
         {

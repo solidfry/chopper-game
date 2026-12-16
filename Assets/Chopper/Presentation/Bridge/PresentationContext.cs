@@ -146,8 +146,8 @@ namespace Chopper.Presentation.Bridge
 
         private void ApplyPromptKeys()
         {
-            Hud.SetPromptKeys(Prompts.Key("Repair"), Prompts.Key("Ability"));
-            _opticsHintKey = -1;
+            Hud.SetPromptKeys(Prompts.Key("Repair"), Prompts.Key("Ability"), Prompts.Key("Flares"), Prompts.Key("Pylon"),
+                Prompts.Key("Zoom"), Prompts.Key("Vision"));
         }
 
         public GameConfig Config { get; }
@@ -208,8 +208,6 @@ namespace Chopper.Presentation.Bridge
         public ZoomState Zoom { get; } = new();
         /// <summary>Hot things the special views mark besides targets (rockets, blasts). Effect systems add, the vision system reads.</summary>
         public HeatMarks HeatMarks { get; } = new();
-        private int _opticsHintKey = -1;
-        private string _opticsHint = "";
 
         /// <summary>Player option: how solid each part of the HUD is. Saved.</summary>
         public HudOpacity HudOpacity { get; } = new();
@@ -605,8 +603,8 @@ namespace Chopper.Presentation.Bridge
             HudLook.Tick(unscaledDeltaTime);
         }
 
-        /// <summary>The Zoom and Vision keys (a click when they do something), and the HUD line: the state while zoom or
-        /// a view is on, else a dim key hint while the chopper has optics.</summary>
+        /// <summary>The Zoom and Vision keys (a click when they do something), and their two
+        /// switches on the HUD.</summary>
         private void UpdateOptics(float deltaTime)
         {
             if (!MenuOpen && Zoom.StepCount > 0 && _controls.Flight.Zoom.WasPressedThisFrame())
@@ -621,15 +619,7 @@ namespace Chopper.Presentation.Bridge
             }
             Zoom.Tick(deltaTime);
 
-            // The hint text is made again only when the optics or the device change.
-            var key = Zoom.StepCount * 100 + (int)Zoom.Mode * 10 + (int)Prompts.Device;
-            if (key != _opticsHintKey)
-            {
-                _opticsHintKey = key;
-                _opticsHint = ZoomState.Hint(Zoom.StepCount > 0, Zoom.Mode, Prompts.Key("Zoom"), Prompts.Key("Vision"));
-            }
-            var state = Zoom.Text;
-            Hud.SetZoom(state.Length > 0 ? state : _opticsHint, hint: state.Length == 0);
+            Hud.SetOptics(Zoom.ZoomLabel, Zoom.Zoomed, Zoom.VisionLabel, Zoom.VisionOn);
         }
 
         private void PlayUi()

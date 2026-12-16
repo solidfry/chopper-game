@@ -92,7 +92,6 @@ namespace Chopper.Presentation.Hud
         private bool _locked;
         private string _pylonText = "";
         private string _zoomText = "";
-        private bool _zoomIsHint;
         private bool _pylonNeedsLock;
         private bool _flaresReady;
         private float _pylonReload = 1f;
@@ -132,6 +131,14 @@ namespace Chopper.Presentation.Hud
         private int _repairShown = -1;
         private string _repairKey = "R";
         private string _abilityKey = "F";
+        private string _repairKeyText = "HOLD R  REPAIR";
+        private string _flaresKeyText = "";
+        private string _pylonKeyText = "";
+        private string _zoomKeyText = "";
+        private string _visionKeyText = "";
+        private string _visionText = "";
+        private bool _zoomOn;
+        private bool _visionOn;
         private float _repairLockProgress;
         private HudAbility _ability;
         private string _abilityText = "";
@@ -312,16 +319,22 @@ namespace Chopper.Presentation.Hud
         /// <summary>Selected pylon weapon, e.g. "ROCKET POD"; empty with no pylon weapons.</summary>
         [CreateProperty] public string PylonText { get => _pylonText; private set => Set(ref _pylonText, value, nameof(PylonText)); }
 
-        /// <summary>"ZOOM 4x" while the optics zoom is on; empty without.</summary>
+        /// <summary>"ZOOM", or "ZOOM 4x" while it is on; empty without zoom optics.</summary>
         [CreateProperty] public string ZoomText { get => _zoomText; private set => Set(ref _zoomText, value, nameof(ZoomText)); }
 
-        /// <summary>The zoom line is a key hint (optics fitted, nothing on): shown dim.</summary>
-        [CreateProperty] public bool ZoomIsHint { get => _zoomIsHint; private set => Set(ref _zoomIsHint, value, nameof(ZoomIsHint)); }
+        public bool ZoomOn { get => _zoomOn; private set => Set(ref _zoomOn, value, nameof(ZoomOn)); }
 
-        public void SetZoom(string text, bool hint = false)
+        /// <summary>The special view of the optics ("THERMAL"); empty without one.</summary>
+        [CreateProperty] public string VisionText { get => _visionText; private set => Set(ref _visionText, value, nameof(VisionText)); }
+
+        public bool VisionOn { get => _visionOn; private set => Set(ref _visionOn, value, nameof(VisionOn)); }
+
+        public void SetOptics(string zoom, bool zoomOn, string vision, bool visionOn)
         {
-            ZoomText = text ?? "";
-            ZoomIsHint = hint;
+            ZoomText = zoom ?? "";
+            ZoomOn = zoomOn;
+            VisionText = vision ?? "";
+            VisionOn = visionOn;
         }
 
         /// <summary>Centre reticle shape for the selected pylon weapon (<see cref="Reticles"/>).</summary>
@@ -615,14 +628,26 @@ namespace Chopper.Presentation.Hud
 
         [CreateProperty] public string RepairText { get => _repairText; private set => Set(ref _repairText, value, nameof(RepairText)); }
 
-        /// <summary>Key names in the repair hint and the ability line. The next update shows them.</summary>
-        public void SetPromptKeys(string repair, string ability)
+        /// <summary>Key names for the tabs on the HUD cards, for the device in use. Empty = no tab.</summary>
+        public void SetPromptKeys(string repair, string ability, string flares = "", string pylon = "", string zoom = "", string vision = "")
         {
             _repairKey = repair;
             _abilityKey = ability;
+            FlaresKeyText = flares;
+            PylonKeyText = pylon;
+            ZoomKeyText = zoom;
+            VisionKeyText = vision;
+            RepairKeyText = RepairHint;
             _repairShown = -1;
             _abilityShown = -1;
         }
+
+        /// <summary>The tab on the hull card while damaged: "HOLD R  REPAIR".</summary>
+        [CreateProperty] public string RepairKeyText { get => _repairKeyText; private set => Set(ref _repairKeyText, value, nameof(RepairKeyText)); }
+        [CreateProperty] public string FlaresKeyText { get => _flaresKeyText; private set => Set(ref _flaresKeyText, value, nameof(FlaresKeyText)); }
+        [CreateProperty] public string PylonKeyText { get => _pylonKeyText; private set => Set(ref _pylonKeyText, value, nameof(PylonKeyText)); }
+        [CreateProperty] public string ZoomKeyText { get => _zoomKeyText; private set => Set(ref _zoomKeyText, value, nameof(ZoomKeyText)); }
+        [CreateProperty] public string VisionKeyText { get => _visionKeyText; private set => Set(ref _visionKeyText, value, nameof(VisionKeyText)); }
 
         /// <summary>The lock after damage: 0 = it just started, 1 = repair is ready (a bar fills up).</summary>
         [CreateProperty] public float RepairLockProgress { get => _repairLockProgress; private set => Set(ref _repairLockProgress, value, nameof(RepairLockProgress)); }

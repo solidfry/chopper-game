@@ -1275,20 +1275,75 @@
   text-shadow: 0 0 6px var(--chopper-green-dim);
 }
 
-/* Zoom step of the optics module. Cyan: a view mode, not a weapon state. */
-.hud-zoom {
-  font-size: 22px;
-  color: var(--chopper-cyan);
+/* Key tab: the key of a HUD card, always on its top right corner and outside its layout, so a long name ("D-PAD RIGHT")
+   moves nothing. Outline = a reminder; filled = use it now, or it is on. Kode Mono: in Karnivore X reads as H and V as U. */
+.hud-key {
+  position: absolute;
+  top: -12px;
+  right: 8px;
+  min-width: 26px;
+  padding: 0 6px;
+  margin: 0;
+  -unity-font-definition: url("/Assets/Fonts/KodeMono/KodeMono-Medium.ttf");
+  font-size: 14px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  -unity-text-align: middle-center;
+  color: var(--chopper-green-dim);
+  background-color: var(--chopper-deep);
+  border-width: 1px;
+  border-color: var(--chopper-green-dim);
+  border-radius: 2px;
+}
+
+.hud-key--hidden {
+  display: none;
+}
+
+.hud-key--alert {
+  color: var(--chopper-deep);
+  background-color: var(--chopper-yellow);
+  border-color: var(--chopper-yellow);
+}
+
+/* One switch of the optics module. Cyan: a view mode, not a weapon state. */
+.hud-optic {
+  align-self: flex-end;
+  min-width: 116px;
+  margin: 18px 0 0 0;
+  /* The key tab reaches 8 px into the box. */
+  padding: 12px 12px 5px 12px;
+  background-color: var(--chopper-fill-60);
+  border-width: var(--chopper-border-width);
+  border-color: var(--chopper-green-25);
+  border-radius: var(--chopper-radius);
+}
+
+.hud-optic--hidden {
+  display: none;
+}
+
+.hud-optic__text {
   padding: 0;
-  -unity-text-align: middle-right;
+  margin: 0;
+  font-size: 16px;
+  color: var(--chopper-green-dim);
+  -unity-text-align: middle-center;
+}
+
+.hud-optic--on {
+  border-color: var(--chopper-cyan);
+}
+
+.hud-optic--on .hud-optic__text {
+  color: var(--chopper-cyan);
   text-shadow: 0 0 6px rgba(0, 229, 255, 0.4);
 }
 
-/* Optics fitted but off: the key hint, small and dim. */
-.hud-zoom--hint {
-  font-size: 16px;
-  opacity: 0.55;
-  text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+.hud-optic--on .hud-key {
+  color: var(--chopper-deep);
+  background-color: var(--chopper-cyan);
+  border-color: var(--chopper-cyan);
 }
 
 .hud-pylon-ammo--empty {
@@ -1342,7 +1397,8 @@
   position: absolute;
   left: 0;
   bottom: 100%;
-  margin-bottom: 8px;
+  /* Room for the key tabs on the cards below. */
+  margin-bottom: 18px;
   flex-direction: row;
   align-items: flex-end;
 }
@@ -1716,8 +1772,9 @@
   display: none;
 }
 
+/* Wide enough for the icon and the longest name (BATTERING RAM) beside the seconds. */
 .hud-ability {
-  width: 250px;
+  width: 336px;
   border-color: var(--chopper-green-25);
 }
 
@@ -1729,17 +1786,19 @@
   background-color: var(--chopper-green-25);
 }
 
-.hud-ability__key {
-  font-size: 15px;
-  width: 28px;
-  flex-shrink: 0;
-  padding: 1px 6px;
+.hud-ability__icon {
+  width: 26px;
+  height: 26px;
   margin: 0 8px 0 0;
-  -unity-text-align: middle-center;
-  color: var(--chopper-green-40);
-  border-width: 1px;
-  border-color: var(--chopper-green-25);
-  border-radius: 2px;
+  -unity-background-image-tint-color: var(--chopper-green-40);
+}
+
+.hud-ability--ready .hud-ability__icon {
+  -unity-background-image-tint-color: var(--chopper-yellow);
+}
+
+.hud-ability--active .hud-ability__icon {
+  -unity-background-image-tint-color: var(--chopper-pink);
 }
 
 .hud-ability__name {
@@ -1770,7 +1829,7 @@
   background-color: var(--chopper-yellow-dark);
 }
 
-.hud-ability--ready .hud-ability__key {
+.hud-ability--ready .hud-key {
   color: var(--chopper-deep);
   background-color: var(--chopper-yellow);
   border-color: var(--chopper-yellow);
@@ -1824,7 +1883,7 @@
   background-color: rgba(60, 10, 30, 0.65);
 }
 
-.hud-ability--active .hud-ability__key {
+.hud-ability--active .hud-key {
   color: var(--chopper-pink);
   border-color: var(--chopper-pink);
 }
