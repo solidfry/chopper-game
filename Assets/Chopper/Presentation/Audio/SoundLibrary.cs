@@ -87,6 +87,7 @@ namespace Chopper.Presentation.Audio
         [Header("Capture the Nuke (NukeAudioSystem)")]
         [SerializeField, Tooltip("2D. The blast close by: heard when the shock front arrives.")] private SoundCue nukeBlastNear;
         [SerializeField, Tooltip("2D. The blast far away: a dull, long rumble the whole map hears.")] private SoundCue nukeBlastFar;
+        [SerializeField, Tooltip("3D. A city building that falls: a deep, long crash.")] private SoundCue buildingCollapse;
         [SerializeField, Tooltip("Loop, 2D, while a nuke is armed. Louder for the team it threatens.")] private SoundCue nukeSiren;
         [SerializeField, Tooltip("3D at the nuke: one beep of the arm, defuse or hook bar (faster as it fills).")] private SoundCue nukeBeep;
         [SerializeField, Tooltip("2D. A chopper hooked the nuke.")] private SoundCue nukeHooked;
@@ -146,6 +147,7 @@ namespace Chopper.Presentation.Audio
         public SoundCue TruckEngine => truckEngine;
         public SoundCue NukeBlastNear => nukeBlastNear;
         public SoundCue NukeBlastFar => nukeBlastFar;
+        public SoundCue BuildingCollapse => buildingCollapse;
         public SoundCue NukeSiren => nukeSiren;
         public SoundCue NukeBeep => nukeBeep;
         public SoundCue NukeHooked => nukeHooked;
@@ -228,6 +230,7 @@ namespace Chopper.Presentation.Audio
             Check(truckEngine, nameof(truckEngine), problems);
             Check(nukeBlastNear, nameof(nukeBlastNear), problems);
             Check(nukeBlastFar, nameof(nukeBlastFar), problems);
+            Check(buildingCollapse, nameof(buildingCollapse), problems);
             Check(nukeSiren, nameof(nukeSiren), problems);
             Check(nukeBeep, nameof(nukeBeep), problems);
             Check(nukeHooked, nameof(nukeHooked), problems);

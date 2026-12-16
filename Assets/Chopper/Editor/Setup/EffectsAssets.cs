@@ -156,6 +156,7 @@ namespace Chopper.Editor.Setup
                 settings.FillNukeRope(EnsureRopeMaterial());
                 settings.FillDock(Kit("Prop_DockArm_Base"), Kit("Prop_DockArm_Upper"), Kit("Prop_DockArm_Fore"), Kit("Prop_DockDrone"));
                 settings.FillDownwash(EnsureDownwashMaterial());
+                settings.FillRuins(CityAssets.EnsureRuinMaterial(), CityAssets.EnsureRubbleMaterial());
                 settings.FillMissileSmoke(EnsureMissileSmokeMaterial());
                 settings.FillDamage(EnsureSparkMaterial(), EnsureSmokeMaterial(), EnsureFlameMaterial());
                 settings.FillExplosionLayers(ExplosionLayers()); settings.FillNukeBlast(NukeBlastLayers(), NukeBlastAssets.Ensure(), NukeBlastAssets.EnsureScreenFlash()); settings.FillNukeFlare(LensFlareAssets.EnsureNuke()); settings.FillBlastShock(NukeBlastAssets.EnsureShockBubble());
@@ -178,6 +179,7 @@ namespace Chopper.Editor.Setup
             settings.FillNukeRope(EnsureRopeMaterial());
             settings.FillDock(Kit("Prop_DockArm_Base"), Kit("Prop_DockArm_Upper"), Kit("Prop_DockArm_Fore"), Kit("Prop_DockDrone"));
             settings.FillDownwash(EnsureDownwashMaterial());
+            settings.FillRuins(CityAssets.EnsureRuinMaterial(), CityAssets.EnsureRubbleMaterial());
             settings.FillMissileSmoke(EnsureMissileSmokeMaterial());
             settings.FillDamage(EnsureSparkMaterial(), EnsureSmokeMaterial(), EnsureFlameMaterial());
             settings.FillExplosionLayers(ExplosionLayers()); settings.FillNukeBlast(NukeBlastLayers(), NukeBlastAssets.Ensure(), NukeBlastAssets.EnsureScreenFlash()); settings.FillNukeFlare(LensFlareAssets.EnsureNuke()); settings.FillBlastShock(NukeBlastAssets.EnsureShockBubble());

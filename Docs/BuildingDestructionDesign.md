@@ -138,6 +138,13 @@ During the falls the worst server frame was 30 ms, as without falls. The look is
 
 Steps 1 and 2 change the network data and both city scenes: **server and client must be released together.**
 
+**Step 3, built 17 Dec 2026, waits for the owner's eye** (`BuildingRuin` shader, `CityFallSystem`, `RuinRubble`): hit buildings get
+the ruin material (dark windows, soot). A fall leans and sinks into dust; then the model is back in its place, cut off raggedly,
+with dark floors inside, embers, smoke and a rubble heap made from the ruin's collision boxes. Lights and plumes on the part that
+fell go off; a new match puts all back. Broken walls stand up to 4.5 m over the ruin's collision and go up to about 7 m under it.
+The ruin material is drawn once while the city loads: without that the blast had a 323 ms frame (editor) and green buildings.
+Client build, worst frame in the 30 s with the blast: 20 ms (New Wreck City), 24 ms (Satan's Cauldron).
+
 ## 9. Risks
 
 - **Step 1 touches every ray and collision in the game.** It goes first and alone, so a fault is easy to find.

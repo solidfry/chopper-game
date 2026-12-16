@@ -5,6 +5,14 @@ using Unity.Physics;
 
 namespace Chopper.Simulation.City
 {
+    /// <summary>One upright box of a building's collision, in building space (m, degrees).</summary>
+    public struct RuinBox
+    {
+        public float3 Centre;
+        public float3 Size;
+        public float Yaw;
+    }
+
     /// <summary>Makes the collision of a ruin: the building's upright boxes, cut off at one height. Pure: tests.</summary>
     public static class CityRuinShape
     {
@@ -50,6 +58,25 @@ namespace Chopper.Simulation.City
             }
             parts.Dispose();
             return result;
+        }
+
+        /// <summary>The boxes of a ruin, for its rubble.</summary>
+        public static unsafe void Boxes(BlobAssetReference<Collider> ruin, System.Collections.Generic.List<RuinBox> into)
+        {
+            into.Clear();
+            if (!ruin.IsCreated) return;
+            var root = (Collider*)ruin.GetUnsafePtr();
+            if (root->Type != ColliderType.Compound) return;
+            var compound = (CompoundCollider*)root;
+            for (var i = 0; i < compound->NumChildren; i++)
+            {
+                ref var child = ref compound->Children[i];
+                if (child.Collider->Type != ColliderType.Box) continue;
+                var geometry = ((BoxCollider*)child.Collider)->Geometry;
+                var pose = math.mul(child.CompoundFromChild, new RigidTransform(geometry.Orientation, geometry.Center));
+                var forward = math.rotate(pose.rot, math.forward());
+                into.Add(new RuinBox { Centre = pose.pos, Size = geometry.Size, Yaw = math.degrees(math.atan2(forward.x, forward.z)) });
+            }
         }
 
         private static unsafe void Add(Collider* part, RigidTransform pose, float cut, ref NativeList<CompoundCollider.ColliderBlobInstance> parts)

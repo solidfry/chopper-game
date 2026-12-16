@@ -59,14 +59,20 @@ GRAPHS = {
                 ("ConcreteNormal", "tex", "_ConcreteNormal"), ("LightPools", "tex", "_LightPools"),
                 ("MapSize", "float", "_MapSize")]),
 }
+# A damaged or fallen building: BuildingWear plus one value per building (Entities Graphics writes it per instance),
+# alpha clip for the cut and both faces for the inside.
+GRAPHS["BuildingRuin"] = dict(
+    properties=GRAPHS["BuildingWear"]["properties"] + [("_Break", "Break", "vec4", (100000.0, 0.0, 0.0, 0.0))],
+    inputs=GRAPHS["BuildingWear"]["inputs"] + [("Break", "vec4", "_Break")], clip=True)
 
 
 def main():
     for name, spec in GRAPHS.items():
-        write_graph(name, spec["properties"], spec["inputs"])
+        if len(sys.argv) < 2 or name in sys.argv[1:]:
+            write_graph(name, spec["properties"], spec["inputs"], spec.get("clip", False))
 
 
-def write_graph(name, PROPERTIES, INPUTS):
+def write_graph(name, PROPERTIES, INPUTS, clip=False):
     HLSL_META = os.path.join(FOLDER, f"{name}.hlsl.meta")
     OUT = os.path.join(FOLDER, f"{name}.shadergraph")
     OUT_META = OUT + ".meta"
@@ -88,6 +94,11 @@ def write_graph(name, PROPERTIES, INPUTS):
                          "m_Value": {"m_SerializedTexture": "{\"texture\":{\"instanceID\":0}}", "m_Guid": ""},
                          "isMainTexture": False, "useTilingAndOffset": False, "m_Modifiable": True,
                          "m_DefaultType": default})
+        elif kind == "vec4":
+            # 3 = HLSLDeclaration.HybridPerInstance.
+            base.update({"m_SGVersion": 1, "m_Type": "UnityEditor.ShaderGraph.Internal.Vector4ShaderProperty",
+                         "overrideHLSLDeclaration": True, "hlslDeclarationOverride": 3,
+                         "m_Value": dict(zip("xyzw", default))})
         else:
             base.update({"m_SGVersion": 1, "m_Type": "UnityEditor.ShaderGraph.Internal.Vector1ShaderProperty",
                          "m_Value": default, "m_FloatType": 0, "m_RangeValues": {"x": 0.0, "y": 1.0},
@@ -97,7 +108,7 @@ def write_graph(name, PROPERTIES, INPUTS):
 
     property_nodes = {}
     for index, (reference, (property_id, kind, display)) in enumerate(properties.items()):
-        slot_kind = "Texture2DMaterialSlot" if kind in ("tex", "normal") else "Vector1MaterialSlot"
+        slot_kind = "Texture2DMaterialSlot" if kind in ("tex", "normal") else "Vector4MaterialSlot" if kind == "vec4" else "Vector1MaterialSlot"
         extra = {"m_BareResource": False} if kind in ("tex", "normal") else {}
         out = sg.slot(slot_kind, 0, display, 1, output_name="Out", **extra)
         property_nodes[reference] = sg.node("PropertyNode", "Property", [out], -1100, -200 + index * 60,
@@ -121,6 +132,8 @@ def write_graph(name, PROPERTIES, INPUTS):
             function_slots.append(sg.slot(KIND[kind], slot_id, slot_name, 0))
     for offset, (slot_name, kind, _block) in enumerate(OUTPUTS):
         function_slots.append(sg.slot(KIND[kind], len(INPUTS) + offset, slot_name, 1))
+    if clip:
+        function_slots.append(sg.slot(KIND["float"], len(INPUTS) + len(OUTPUTS), "Alpha", 1))
     function = sg.node("CustomFunctionNode", f"{name} (Custom Function)", function_slots, -600, -300,
                        m_SGVersion=1, synonyms=["code", "HLSL"], m_SourceType=0, m_FunctionName=name,
                        m_FunctionSource=hlsl_guid, m_FunctionBody="")
@@ -161,7 +174,15 @@ def write_graph(name, PROPERTIES, INPUTS):
     for obj in sg.objects:
         if obj["m_ObjectId"] == alpha_slot:
             obj["m_Value"] = obj["m_DefaultValue"] = 1.0
-    fragment_blocks.append(block("SurfaceDescription.Alpha", alpha_slot))
+    alpha_block = block("SurfaceDescription.Alpha", alpha_slot)
+    fragment_blocks.append(alpha_block)
+    if clip:
+        sg.connect(function, len(INPUTS) + len(OUTPUTS), alpha_block, 0)
+        threshold = sg.slot("Vector1MaterialSlot", 0, "Alpha Clip Threshold", 0, 2, output_name="AlphaClipThreshold")
+        for obj in sg.objects:
+            if obj["m_ObjectId"] == threshold:
+                obj["m_Value"] = obj["m_DefaultValue"] = 0.5
+        fragment_blocks.append(block("SurfaceDescription.AlphaClipThreshold", threshold))
 
     sub_target = sg.add({"m_SGVersion": 2, "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalLitSubTarget",
                          "m_ObjectId": sg.new_id(), "m_WorkflowMode": 1, "m_NormalDropOffSpace": 2, "m_ClearCoat": False,
@@ -169,7 +190,7 @@ def write_graph(name, PROPERTIES, INPUTS):
     target = sg.add({"m_SGVersion": 1, "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalTarget",
                      "m_ObjectId": sg.new_id(), "m_Datas": [], "m_ActiveSubTarget": sg.ref(sub_target),
                      "m_AllowMaterialOverride": False, "m_SurfaceType": 0, "m_ZTestMode": 4, "m_ZWriteControl": 0,
-                     "m_AlphaMode": 0, "m_RenderFace": 2, "m_AlphaClip": False, "m_CastShadows": True,
+                     "m_AlphaMode": 0, "m_RenderFace": 0 if clip else 2, "m_AlphaClip": clip, "m_CastShadows": True,
                      "m_ReceiveShadows": True, "m_DisableTint": False, "m_AdditionalMotionVectorMode": 0,
                      "m_AlembicMotionVectors": False, "m_SupportsLODCrossFade": False, "m_CustomEditorGUI": "",
                      "m_SupportVFX": False})

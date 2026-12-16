@@ -174,6 +174,12 @@ namespace Chopper.Presentation.Effects
         [SerializeField, Tooltip("Brightness of the team lights.")]
         private float vehicleLightGlow = 2.5f;
 
+        [Header("Broken city buildings")]
+        [SerializeField, Tooltip("Material with the BuildingRuin shader. The textures come from each city's own building material.")]
+        private Material buildingRuinMaterial;
+        [SerializeField, Tooltip("Concrete of the rubble on and round a ruin.")]
+        private Material rubbleMaterial;
+
         [Header("Rotor downwash (dust blown up under low choppers)")]
         [SerializeField, Tooltip("Particle material for the dust (URP Particles Unlit, transparent, soft round texture). " +
                                  "Empty: no downwash.")]
@@ -419,6 +425,8 @@ namespace Chopper.Presentation.Effects
         public Color FriendLight => friendLight;
         public Color EnemyLight => enemyLight;
         public float VehicleLightGlow => vehicleLightGlow;
+        public Material BuildingRuinMaterial => buildingRuinMaterial;
+        public Material RubbleMaterial => rubbleMaterial;
         public Material DownwashMaterial => downwashMaterial;
         public float DownwashHeight => downwashHeight;
         public Vector2 DownwashRadius => downwashRadius;
@@ -483,6 +491,7 @@ namespace Chopper.Presentation.Effects
             if (nukeZone == null) problems.Add($"{name}: no nuke zone prefab, so Capture the Nuke shows no pick-up range.");
             if (dockArmBase == null || dockDrone == null) problems.Add($"{name}: no dock arm or drone model, so the nuke dock has no robots.");
             if (nukeRopeMaterial == null) problems.Add($"{name}: no nuke rope material, so a carried nuke hangs with no cable.");
+            if (buildingRuinMaterial == null || rubbleMaterial == null) problems.Add($"{name}: no ruin or rubble material, so fallen buildings look whole.");
             if (downwashMaterial == null) problems.Add($"{name}: no downwash material, so low choppers blow up no dust.");
             if (damageSparkMaterial == null) problems.Add($"{name}: no damage spark material, so hits show no sparks and damaged choppers no fire.");
             if (damageSmokeMaterial == null) problems.Add($"{name}: no damage smoke material, so damaged choppers do not smoke.");
@@ -541,6 +550,13 @@ namespace Chopper.Presentation.Effects
         public void FillMissileSmoke(Material material)
         {
             if (missileSmokeMaterial == null) missileSmokeMaterial = material;
+        }
+
+        /// <summary>Editor only: fills empty broken-building slots.</summary>
+        public void FillRuins(Material ruin, Material rubble)
+        {
+            if (buildingRuinMaterial == null) buildingRuinMaterial = ruin;
+            if (rubbleMaterial == null) rubbleMaterial = rubble;
         }
 
         public void FillDownwash(Material material)

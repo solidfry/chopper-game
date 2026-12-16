@@ -614,6 +614,35 @@ namespace Chopper.Editor.Setup
             return material;
         }
 
+        /// <summary>The template of the broken buildings (CityFallSystem fills in each city's textures).</summary>
+        internal static Material EnsureRuinMaterial()
+        {
+            var shader = Shader.Find("Shader Graphs/BuildingRuin");
+            if (shader == null)
+            {
+                Debug.LogWarning("Setup: no BuildingRuin shader; fallen buildings will look whole (run Tools/CityForge/make_city_graphs.py).");
+                return null;
+            }
+            var material = EnsureMaterialAsset("Assets/Chopper/Data/Effects/BuildingRuin.mat", shader);
+            material.SetVector("_Break", new Vector4(100000f, 0f, 0f, 0f));
+            material.enableInstancing = true;
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        internal static Material EnsureRubbleMaterial()
+        {
+            var material = EnsureMaterialAsset("Assets/Chopper/Data/Effects/RuinRubble.mat", Shader.Find("Universal Render Pipeline/Lit"));
+            material.SetTexture("_BaseMap", DetailTexture("ConcreteWall", false));
+            material.SetTexture("_BumpMap", DetailTexture("ConcreteWall", true));
+            material.EnableKeyword("_NORMALMAP");
+            material.SetColor("_BaseColor", new Color(0.42f, 0.39f, 0.36f));
+            material.SetFloat("_Smoothness", 0.08f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         /// <summary>Terrain chunks and the backdrop: the TerrainBiome graph (URP Lit in sand colour until it exists).</summary>
         private static Material EnsureTerrainMaterial(string folder, string kit, Texture2D table, int biomeIndex, SurfaceInfo surface)
         {

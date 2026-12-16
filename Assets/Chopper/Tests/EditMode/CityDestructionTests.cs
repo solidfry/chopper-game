@@ -72,6 +72,12 @@ namespace Chopper.Tests.EditMode
                 Assert.AreEqual(0f, after.Min.y, 0.05f);
                 Assert.AreEqual(before.Min.x, after.Min.x, 0.05f, "same footprint");
                 Assert.AreEqual(before.Max.z, after.Max.z, 0.05f, "same footprint");
+                var boxes = new System.Collections.Generic.List<RuinBox>();
+                CityRuinShape.Boxes(ruin, boxes);
+                Assert.AreEqual(1, boxes.Count, "the roof box is gone");
+                Assert.AreEqual(10f, boxes[0].Size.y, 0.05f);
+                Assert.AreEqual(5f, boxes[0].Centre.y, 0.05f);
+                Assert.AreEqual(math.degrees(0.4f), boxes[0].Yaw, 0.1f, "the rubble turns with the building");
                 Assert.AreEqual(4u, ruin.Value.GetCollisionFilter().BelongsTo);
             }
             finally

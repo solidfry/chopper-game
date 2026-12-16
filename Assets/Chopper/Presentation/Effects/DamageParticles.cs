@@ -91,6 +91,23 @@ namespace Chopper.Presentation.Effects
             }
         }
 
+        /// <summary>One puff of the smoke column of a ruin, about <paramref name="size"/> m wide; it grows as it goes up.</summary>
+        public void EmitRuinSmoke(Vector3 point, float size, Color colour)
+        {
+            if (Collapse == null) return;
+            var emit = new ParticleSystem.EmitParams
+            {
+                applyShapeToPosition = false,
+                position = point + Random.insideUnitSphere * (size * 0.3f),
+                velocity = new Vector3(Random.Range(0.5f, 2f), Random.Range(5f, 8f), Random.Range(-0.6f, 0.6f)),
+                startLifetime = Random.Range(6f, 10f),
+                startSize = size * Random.Range(0.8f, 1.3f),
+                rotation = Random.Range(0f, 360f),
+                startColor = new Color(colour.r, colour.g, colour.b, colour.a * 0.6f),
+            };
+            Collapse.Emit(emit, 1);
+        }
+
         /// <summary>A hit: sparks in a cone round <paramref name="normal"/>, some skimming along the hull.</summary>
         public void EmitSparks(Vector3 point, Vector3 normal, int count)
         {
