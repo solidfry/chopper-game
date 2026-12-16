@@ -106,7 +106,7 @@ namespace Chopper.Editor.Tools
             EditorGUILayout.EndScrollView();
         }
 
-        /// <summary>A scene inside a folder named after another scene next to it (Map_City04/Map_City04_Gameplay).</summary>
+        /// <summary>A scene inside a folder named after another scene next to it (Map_SatansCauldron/Map_SatansCauldron_Gameplay).</summary>
         private bool IsSubscene(string path)
         {
             var folder = Path.GetDirectoryName(path)?.Replace('\\', '/');

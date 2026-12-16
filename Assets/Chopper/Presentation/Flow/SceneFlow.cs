@@ -17,7 +17,7 @@ namespace Chopper.Presentation.Flow
         public int Seed { get; internal set; }
         /// <summary>Unscaled seconds since the transition started (flicker, scan lines).</summary>
         public float Time { get; internal set; }
-        /// <summary>Where we go, e.g. "MAP CITY04".</summary>
+        /// <summary>Where we go, e.g. "MAP SATANS CAULDRON".</summary>
         public string Label { get; internal set; } = "";
         /// <summary>What happens now, e.g. "LOADING", "SYNCING".</summary>
         public string Status { get; internal set; } = "";
@@ -433,7 +433,7 @@ namespace Chopper.Presentation.Flow
             return t * t * (3f - 2f * t);
         }
 
-        /// <summary>"Map_City04" → "MAP CITY04", "TrainingRange" → "TRAINING RANGE".</summary>
+        /// <summary>"Map_SatansCauldron" → "MAP SATANS CAULDRON", "TrainingRange" → "TRAINING RANGE".</summary>
         public static string Pretty(string scene)
         {
             if (string.IsNullOrEmpty(scene)) return "";

@@ -8,13 +8,13 @@ namespace Chopper.Tests
     public sealed class LiveMatchTests
     {
         // As LiveMatches.cs (Cloud Code) writes it.
-        private const string Json = "[{\"id\":\"m-1\",\"map\":\"Map_City04\",\"mode\":\"ctn\",\"scoreA\":12,\"scoreB\":9,\"secondsLeft\":301,\"players\":2,\"at\":1797390000}]";
+        private const string Json = "[{\"id\":\"m-1\",\"map\":\"Map_SatansCauldron\",\"mode\":\"ctn\",\"scoreA\":12,\"scoreB\":9,\"secondsLeft\":301,\"players\":2,\"at\":1797390000}]";
 
         [Test]
         public void List_ReadsTheModulesJson()
         {
             var match = UnityLiveMatchService.Parse(Json)[0];
-            Assert.AreEqual(("m-1", "Map_City04", "ctn", 12, 9, 301, 2),
+            Assert.AreEqual(("m-1", "Map_SatansCauldron", "ctn", 12, 9, 301, 2),
                 (match.id, match.map, match.mode, match.scoreA, match.scoreB, match.secondsLeft, match.players));
             Assert.AreEqual("ALPHA 12 - 9 BRAVO  •  6 MIN LEFT", LiveMatchesModel.DetailOf(match));
             Assert.AreEqual("2 PILOTS", LiveMatchesModel.PlayersOf(match));

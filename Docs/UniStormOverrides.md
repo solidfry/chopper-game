@@ -11,7 +11,7 @@ after, check each item. Updated 27 Nov 2026 after the UniStorm update (base pack
 2. Import `URP Support/UniStorm URP Support.unitypackage` by hand (not the May "Render Graph" or
    "Compatibility Mode" ones). Untick `URP Support/Scene`.
 3. Delete `PostProcessing/` if it comes back (PostProcessing v1, nothing uses it).
-4. Check the list below, then: compile, play Map_City01 at Night in Rain (EnvironmentSettings editor preview).
+4. Check the list below, then: compile, play Map_NewWreckCity at Night in Rain (EnvironmentSettings editor preview).
 
 ## Must keep (the game breaks or warns without them)
 

@@ -211,7 +211,7 @@ namespace Chopper.Editor.Setup
         {
             if (mapScene == ChopperBootstrap.TrainingRangeScene) return MapSceneSetup.TrainingGameplayScene;
             return mapScene.StartsWith(ChopperBootstrap.MapScenePrefix)
-                ? MapSceneSetup.GameplayScenePath(mapScene.Substring(ChopperBootstrap.MapScenePrefix.Length))
+                ? MapSceneSetup.GameplayScenePath(mapScene)
                 : null;
         }
 

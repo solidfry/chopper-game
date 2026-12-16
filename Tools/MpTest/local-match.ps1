@@ -13,7 +13,7 @@ param(
     [ValidateRange(1, 8)][int]$Clients = 2,
     [int]$Bots = 8,
     [string]$Mode = 'ctn',
-    [string]$Map = 'Map_City04',
+    [string]$Map = 'Map_SatansCauldron',
     [double]$Minutes = 5,
     # "build" = Builds/LinuxServer, else a released image tag.
     [string]$Server = 'build',

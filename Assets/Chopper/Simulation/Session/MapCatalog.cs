@@ -19,7 +19,7 @@ namespace Chopper.Simulation.Session
         {
             [Tooltip("Network id: never change it once a build is out.")] public byte Id;
             public string DisplayName;
-            [Tooltip("Scene name (in the build settings), e.g. Map_City04.")] public string Scene;
+            [Tooltip("Scene name (in the build settings), e.g. Map_SatansCauldron.")] public string Scene;
             [Tooltip("The player can pick it for training.")] public bool InTraining = true;
             [Tooltip("Matchmaking can pick it for an online match.")] public bool InMatchPool = true;
             [Tooltip("Times of day the server picks from (random per match). Empty = Night. Press Setup 10 after a change.")]

@@ -202,7 +202,7 @@ namespace Chopper.Tests
         [Test]
         public void SceneLabels_ReadAsWords()
         {
-            Assert.That(SceneFlow.Pretty("Map_City04"), Is.EqualTo("MAP CITY04"));
+            Assert.That(SceneFlow.Pretty("Map_SatansCauldron"), Is.EqualTo("MAP SATANS CAULDRON"));
             Assert.That(SceneFlow.Pretty("TrainingRange"), Is.EqualTo("TRAINING RANGE"));
             Assert.That(SceneFlow.Pretty("Hangar"), Is.EqualTo("HANGAR"));
         }

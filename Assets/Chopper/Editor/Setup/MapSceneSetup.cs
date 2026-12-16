@@ -39,9 +39,18 @@ namespace Chopper.Editor.Setup
         private const float SpawnHeight = 30f;
         private const float CameraFarClip = 20000f;
 
-        public static string ScenePath(string kit) => $"{CityAssets.SceneFolder}/{ChopperBootstrap.MapScenePrefix}{kit}.unity";
-        public static string GameplayScenePath(string kit) =>
-            $"{CityAssets.SceneFolder}/{ChopperBootstrap.MapScenePrefix}{kit}/{ChopperBootstrap.MapScenePrefix}{kit}_Gameplay.unity";
+        /// <summary>City kits whose map has its own name (owner, 16 Dec 2026). A kit that is not here names its map.</summary>
+        private static readonly Dictionary<string, string> MapNames = new()
+        {
+            ["City01"] = "NewWreckCity",
+            ["City04"] = "SatansCauldron",
+        };
+
+        /// <summary>The match scene made from city kit <paramref name="kit"/>.</summary>
+        public static string SceneName(string kit) => ChopperBootstrap.MapScenePrefix + MapNames.GetValueOrDefault(kit, kit);
+        public static string ScenePath(string kit) => $"{CityAssets.SceneFolder}/{SceneName(kit)}.unity";
+        /// <summary>The gameplay subscene of match scene <paramref name="scene"/>.</summary>
+        public static string GameplayScenePath(string scene) => $"{CityAssets.SceneFolder}/{scene}/{scene}_Gameplay.unity";
         public static string ProbePath(string kit, TimeOfDay time, string probe) =>
             $"Assets/Chopper/Art/City/{kit}/Probes/{time}/{probe}.exr";
 
@@ -213,7 +222,7 @@ namespace Chopper.Editor.Setup
         /// <summary>The map's gameplay subscene: rebuilt each time (only generated content).</summary>
         private static string BuildGameplayScene(string kit, CityAssets.TerrainData terrain, byte mapId, byte times, byte weathers)
         {
-            var path = GameplayScenePath(kit);
+            var path = GameplayScenePath(SceneName(kit));
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             try

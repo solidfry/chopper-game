@@ -57,7 +57,7 @@ namespace Chopper.Tests
             var maps = ScriptableObject.CreateInstance<MapCatalog>();
             _created.Add(maps);
             maps.Add("TrainingRange", "Training Range", inTraining: true, inMatchPool: false);
-            maps.Add("Map_City04", "City04", inTraining: true, inMatchPool: true);
+            maps.Add("Map_SatansCauldron", "City04", inTraining: true, inMatchPool: true);
             maps.Add("Map_Hidden", "Hidden", inTraining: false, inMatchPool: true);
             return maps;
         }
@@ -71,7 +71,7 @@ namespace Chopper.Tests
             Assert.AreEqual("TrainingRange", model.TrainingScene);
 
             model.SetTrainingMap(1);
-            Assert.AreEqual("Map_City04", model.TrainingScene);
+            Assert.AreEqual("Map_SatansCauldron", model.TrainingScene);
             var again = new HangarModel(_catalog, null, store, null, Maps());
             Assert.AreEqual(1, again.TrainingMapIndex, "the pick is saved");
         }

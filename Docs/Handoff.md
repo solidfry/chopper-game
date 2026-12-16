@@ -12,7 +12,7 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 | Branch | `v2` (all new work). `main` is the old 2023 game. |
 | Engine | Unity 6.6 (6000.6.7f1), URP (Render Graph, Forward+) |
 | Netcode | Netcode for Entities + Unity Physics. Server-authoritative, owner-predicted choppers. |
-| Map names (owner, 14 Dec) | `Map_City04` (volcano, lava) = **Satan's Cauldron**; `Map_City01` (desert basin) = **New Wreck City**. Set in `Data/Maps/MapCatalog.asset`; screens use `PresentationContext.MapName`. Scene and asset names stay City01 / City04. |
+| Map names (owner, 14 Dec) | `Map_SatansCauldron` (volcano, lava) = **Satan's Cauldron**; `Map_NewWreckCity` (desert basin) = **New Wreck City**. Set in `Data/Maps/MapCatalog.asset`; screens use `PresentationContext.MapName`. Scene and asset names stay City01 / City04. |
 | Code | `Assets/Chopper` (assemblies in `Assets/Chopper/README.md`). The old game code (`Assets/Scripts`) and the 5 old scenes were deleted 14 Dec; git has them. Left from the old game, still read by the setup tools: scenes `City01` and `City04` (sources of the maps and HomeCity), `Assets/Prefabs` (`ChopperNetworked` and its parts, bullet and rocket prefabs), `Assets/Legacy/NGO/Data`. |
 | Play scene | **`Assets/Scenes/TrainingRange.unity`**. Its subscene `TrainingRange_Gameplay` holds the gameplay content. Other scenes start only a local world (no server, no chopper). |
 | Setup | **Chopper → Setup** window: *Do all*, then *Validate*. Fix what it lists. |
@@ -50,7 +50,7 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 - **On the ground (16 Dec):** pitch and roll 25 %, turn 40 %, no lean into a turn (`Landed.cs`).
 - **Test without enemies:** Chopper → Play Without Enemies, or `-noEnemies` on a server: no bots, turrets or trucks. In the editor, the variable `CHOPPER_ARGS` takes every server switch (`-testBlast 20`).
 - **Fixes:** a team win was saved as a draw without win XP (`MatchGrant.WinnerFor`); a landed chopper at street level was "out of the combat area" (`ArenaBounds.BelowFloor`); "·" looked like a 5 in the display font (use "•"; a test checks it).
-- **Map scene names** are still `Map_City01` / `Map_City04`: only the shown names changed on 14 Dec. Owner asked why (16 Dec); rename with a release, as server and client must agree.
+- **Map scenes renamed (16 Dec)** to match the shown names. The art kits stay City01 / City04; the link is `MapSceneSetup.MapNames`.
 
 **Open work, no date:**
 - **Nuke light on the buildings** (owner, 16 Dec): the blast lights the city round it.

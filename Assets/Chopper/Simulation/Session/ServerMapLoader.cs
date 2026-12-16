@@ -5,7 +5,7 @@ namespace Chopper.Simulation.Session
 {
     /// <summary>
     /// The dedicated server's first scene (<c>Assets/Scenes/ServerBoot.unity</c>, made by "Build Linux server"):
-    /// picks the match map and loads it. <c>-map NAME</c> (scene name, e.g. Map_City04, or map id) on the command line
+    /// picks the match map and loads it. <c>-map NAME</c> (scene name, e.g. Map_SatansCauldron, or map id) on the command line
     /// picks one; else a random map from the <see cref="MapCatalog"/> match pool. Each client hears the map on connect
     /// (<see cref="MatchMapAnnounceSystem"/>) and loads the same scene.
     /// Planned: the matchmaker decides the map (a match property) and passes it as <c>-map</c>; random is the fallback.
