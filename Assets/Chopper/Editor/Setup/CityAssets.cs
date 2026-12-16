@@ -841,6 +841,7 @@ namespace Chopper.Editor.Setup
                     marker.transform.localPosition = Vector(info.position);
                 }
 
+                EnsureCityState(scene);
                 PlaceLights(scene, terrain.lights);
                 PlaceEmitters(scene, terrain.emitters);
                 PlaceAtmosphere(scene, terrain.heightFog);
@@ -857,6 +858,47 @@ namespace Chopper.Editor.Setup
                 Debug.Log($"Setup: city {manifest.kit} scene saved to {path}. Suggested fog: exponential, density " +
                           $"{1f / terrain.atmosphere.fogScale:0.#####}; camera far clip 20000 m for the backdrop. " +
                           "Add the scene as a SubScene of the match scene.");
+        }
+
+        public const string CityStatePrefabPath = "Assets/Chopper/Prefabs/CityState.prefab";
+        public const string CityDamageSettingsPath = "Assets/Chopper/Data/CityDamageSettings.asset";
+
+        /// <summary>The ghost with the state of every building, once per city scene (Docs/BuildingDestructionDesign.md).</summary>
+        internal static void EnsureCityState(Scene scene)
+        {
+            if (scene.GetRootGameObjects().Any(r => r.GetComponentInChildren<CityStateAuthoring>(true) != null)) return;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CityStatePrefabPath);
+            if (prefab == null) prefab = MakeCityStatePrefab();
+            if (prefab == null) return;
+            PrefabUtility.InstantiatePrefab(prefab, scene);
+        }
+
+        private static GameObject MakeCityStatePrefab()
+        {
+            var ghostType = TypeCache.GetTypesDerivedFrom<MonoBehaviour>().FirstOrDefault(t => t.Name == "GhostAuthoringComponent");
+            if (ghostType == null) return null;
+            var settings = AssetDatabase.LoadAssetAtPath<CityDamageSettings>(CityDamageSettingsPath);
+            if (settings == null)
+            {
+                settings = ScriptableObject.CreateInstance<CityDamageSettings>();
+                AssetDatabase.CreateAsset(settings, CityDamageSettingsPath);
+            }
+            var root = new GameObject("CityState");
+            try
+            {
+                root.AddComponent<CityStateAuthoring>().Settings = settings;
+                var ghost = new SerializedObject(root.AddComponent(ghostType));
+                // Interpolated only, and static: it changes a few times in a match, so it costs nothing in between.
+                ghost.FindProperty("DefaultGhostMode").intValue = 0;
+                ghost.FindProperty("SupportedGhostModes").intValue = 1;
+                ghost.FindProperty("OptimizationMode").intValue = 1;
+                ghost.ApplyModifiedPropertiesWithoutUndo();
+                return PrefabUtility.SaveAsPrefabAsset(root, CityStatePrefabPath);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
         }
 
         /// <summary>How a CityForge building type breaks; null = a street prop.</summary>

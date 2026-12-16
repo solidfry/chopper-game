@@ -2,6 +2,7 @@ using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.NetCode;
+using Unity.Scenes;
 using Chopper.Simulation.Loadout;
 
 namespace Chopper.Simulation.Session
@@ -28,11 +29,28 @@ namespace Chopper.Simulation.Session
         public bool Observe;
     }
 
-    /// <summary>Client: once connected, mark the connection in game and ask the server for a chopper.</summary>
+    /// <summary>
+    /// Client: once connected and every subscene of the map is loaded, mark the connection in game and ask the server for a
+    /// chopper. All subscenes, because the city scene has a ghost too: netcode cuts the link when a ghost prefab is missing.
+    /// </summary>
     [BurstCompile]
     [WorldSystemFilter(WorldSystemFilterFlags.ClientSimulation | WorldSystemFilterFlags.ThinClientSimulation)]
     public partial struct GoInGameClientSystem : ISystem
     {
+        /// <summary>A subscene is still on its way. One that failed to load does not hold the player back.</summary>
+        private bool MapLoading(ref SystemState state)
+        {
+            foreach (var (_, scene) in SystemAPI.Query<RefRO<SceneReference>>()
+                         .WithAll<RequestSceneLoaded>().WithNone<DisableSceneResolveAndLoad>().WithEntityAccess())
+            {
+                if (SceneSystem.IsSceneLoaded(state.WorldUnmanaged, scene)) continue;
+                var streaming = SceneSystem.GetSceneStreamingState(state.WorldUnmanaged, scene);
+                if (streaming != SceneSystem.SceneStreamingState.FailedLoadingSceneHeader &&
+                    streaming != SceneSystem.SceneStreamingState.LoadedWithSectionErrors) return true;
+            }
+            return false;
+        }
+
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
@@ -43,6 +61,7 @@ namespace Chopper.Simulation.Session
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
+            if (MapLoading(ref state)) return;
             var hasChoice = SystemAPI.TryGetSingleton<LoadoutChoice>(out var chosen);
             var choice = hasChoice ? chosen.Code : default;
             var skin = hasChoice ? chosen.SkinId : (ushort)0;

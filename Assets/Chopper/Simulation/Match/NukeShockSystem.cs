@@ -17,6 +17,8 @@ namespace Chopper.Simulation.Match
         public double Start;
         /// <summary>Radius the front has already passed (m): each chopper is pushed once.</summary>
         public float Reached;
+        /// <summary>The same for buildings, which break in groups (<see cref="City.CityBlastSystem"/>).</summary>
+        public float BuildingsReached;
     }
 
     /// <summary>

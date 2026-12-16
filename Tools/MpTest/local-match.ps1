@@ -8,6 +8,9 @@
 #   ./Tools/MpTest/local-match.ps1 -ClientsFirst -Hidden -DelayMs 25 -Minutes 0.5                  # Builds/LinuxServer
 # A spectator window that watches the AA trucks (Docs/SpectatorDesign.md); its log is spectator.log:
 #   ./Tools/MpTest/local-match.ps1 -Clients 1 -Hidden -Spectate vehicles
+# The broken city is the same for everyone: client 2 joins 60 s after client 1 (after the first blast), and a spectator watches.
+# Compare the check numbers of the [City] lines it prints:
+#   ./Tools/MpTest/local-match.ps1 -Clients 2 -Hidden -TestBlast 50 -LateSeconds 60 -Spectate all -HideSpectator -Minutes 2
 # Logs: Logs/mptest/<time>/. The server's log is read with Tools/MatchLogs/summarize.py.
 param(
     [ValidateRange(1, 8)][int]$Clients = 2,
@@ -17,6 +20,8 @@ param(
     [double]$Minutes = 5,
     # "build" = Builds/LinuxServer, else a released image tag.
     [string]$Server = 'build',
+    # Another game build (the .exe), to test a released server with its own client.
+    [string]$Client = '',
     [double]$Cpus = 0.5,
     # Start the clients first and the server after ClientLead seconds.
     [switch]$ClientsFirst,
@@ -25,14 +30,18 @@ param(
     [switch]$Hidden,
     # One more window that only watches: "all" or "vehicles".
     [ValidateSet('', 'all', 'vehicles')][string]$Spectate = '',
+    # The spectator has no window either.
+    [switch]$HideSpectator,
+    # The last client starts this many seconds after the others (0 = together).
+    [int]$LateSeconds = 0,
     # Wait in the lobby first, as online (2 min); else the match starts at once.
     [switch]$Lobby,
     # Sets a nuke off this many seconds into every round (0 = never): two rounds, then the results.
     [int]$TestBlast = 0,
     # Extra round trip, ms (udp-delay.py): 25 makes it about as far as Edgegap (40 ms).
     [int]$DelayMs = 0,
-    # Memory one client commits (measured 3-4 GB; hidden 1.6 GB) and what must stay free for the rest of the PC.
-    [double]$ClientGB = $(if ($Hidden) { 2.5 } else { 4 }),
+    # Memory one client commits (measured 3-4 GB, 17 Dec: hidden 3.7 GB) and what must stay free for the rest of the PC.
+    [double]$ClientGB = 4,
     [double]$SpareGB = 4,
     # Only check that everything is there; start nothing.
     [switch]$Check,
@@ -41,7 +50,7 @@ param(
 # Not 'Stop': docker writes to stderr, which Windows PowerShell 5.1 treats as an error.
 $ErrorActionPreference = 'Continue'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-$exe = Join-Path $root 'Builds\Windows\AirwingNitro.exe'
+$exe = if ($Client) { $Client } else { Join-Path $root 'Builds\Windows\AirwingNitro.exe' }
 $linux = Join-Path $root 'Builds\LinuxServer'
 $name = 'airwing-mptest'
 $port = 7979
@@ -86,20 +95,21 @@ function Start-Clients {
     $bat = Join-Path $logs 'clients.bat'
     $lines = @('@echo off')
     $window = if ($Hidden) { '-batchmode' } else { '-screen-fullscreen 0 -screen-width 960 -screen-height 540' }
-    foreach ($i in 1..$Clients) {
-        $lines += "start /b `"`" `"$exe`" -join 127.0.0.1:$joinPort -bot -loadLog -profile p$i $window -logFile `"$logs\c$i.log`""
-        $lines += 'timeout /t 3 /nobreak >nul'
-    }
     if ($Spectate) {
         $lines += "start /b `"`" `"$exe`" -join 127.0.0.1:$joinPort -spectate -watch $Spectate -loadLog -profile spectator " +
-            "-screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile `"$logs\spectator.log`""
+            "$(if ($HideSpectator) { '-batchmode' } else { '-screen-fullscreen 0 -screen-width 1280 -screen-height 720' }) -logFile `"$logs\spectator.log`""
+    }
+    foreach ($i in 1..$Clients) {
+        if ($LateSeconds -gt 0 -and $i -eq $Clients) { $lines += "timeout /t $LateSeconds /nobreak >nul" }
+        $lines += "start /b `"`" `"$exe`" -join 127.0.0.1:$joinPort -bot -loadLog -profile p$i $window -logFile `"$logs\c$i.log`""
+        $lines += 'timeout /t 3 /nobreak >nul'
     }
     [IO.File]::WriteAllLines($bat, $lines)
     $user = (Get-CimInstance Win32_ComputerSystem).UserName
     $task = 'AirwingMpTest'
     Register-ScheduledTask -TaskName $task -Action (New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c `"$bat`"") `
         -Principal (New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited) -Force | Out-Null
-    try { Start-ScheduledTask -TaskName $task; Start-Sleep (5 + 3 * $Clients) }
+    try { Start-ScheduledTask -TaskName $task; Start-Sleep (5 + 3 * $Clients + $LateSeconds) }
     finally { Unregister-ScheduledTask -TaskName $task -Confirm:$false }
     Write-Host "$(Get-Date -Format T) clients running: $(@(Get-MyClients).Count) of $Clients"
 }
@@ -148,8 +158,12 @@ if (Test-Path $serverLog) {
 foreach ($i in 1..$Clients) {
     $log = Join-Path $logs "c$i.log"
     if (-not (Test-Path $log)) { Write-Warning "client $i wrote no log"; continue }
-    $rtt = (Select-String $log -Pattern 'RTT (\d+) ms' | Select-Object -Last 1).Matches.Groups[1].Value
+    $found = Select-String $log -Pattern 'RTT (\d+) ms' | Select-Object -Last 1
+    $rtt = if ($found) { $found.Matches.Groups[1].Value } else { '?' }
     Write-Host "client ${i}: RTT $rtt ms, tick errors $(@(Select-String $log -Pattern 'Large serverTick').Count), exceptions $(@(Select-String $log -Pattern $exception).Count)"
 }
 if ($Spectate) { Write-Host "spectator: exceptions $(@(Select-String (Join-Path $logs 'spectator.log') -Pattern $exception).Count)" }
+foreach ($log in Get-ChildItem $logs -Filter *.log) {
+    Select-String $log.FullName -Pattern '^\[City\].*check' | ForEach-Object { Write-Host "$($log.BaseName): $($_.Line)" }
+}
 Write-Host "logs: $logs"

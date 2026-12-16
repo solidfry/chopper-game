@@ -51,6 +51,8 @@ namespace Chopper.Presentation.Effects
             {
                 Dust = Create("Crash Dust", settings.DownwashMaterial, 400, ParticleSystemRenderMode.Billboard, gravity: 0.05f,
                     Fade(Color.white, Color.white, 0.5f), grow: 2f, drag: 0.12f, sheet: true);
+                Collapse = Create("Collapse Dust", settings.DownwashMaterial, 1200, ParticleSystemRenderMode.Billboard, gravity: 0.02f,
+                    Fade(Color.white, Color.white, 0.45f), grow: 1.8f, drag: 0.06f, sheet: true);
                 // Heavy bits a blast throws up: clods, chips, water. They arc and fall (full gravity), and spread a little.
                 Spray = Create("Blast Spray", settings.DownwashMaterial, 900, ParticleSystemRenderMode.Billboard, gravity: 1f,
                     Fade(Color.white, Color.white, 0.75f), grow: 1.5f, drag: 0.04f, sheet: true);
@@ -62,8 +64,32 @@ namespace Chopper.Presentation.Effects
         public ParticleSystem Flames { get; }
         public ParticleSystem Smoke { get; }
         public ParticleSystem Dust { get; }
+        /// <summary>Big dust clouds of a falling building. Null without the downwash material.</summary>
+        public ParticleSystem Collapse { get; }
         /// <summary>Falling blast throw-up (clods, chips, water spray). Null without the downwash material.</summary>
         public ParticleSystem Spray { get; }
+
+        /// <summary>
+        /// Dust of a falling building: clouds that roll out from its foot. <paramref name="radius"/> = half its width,
+        /// <paramref name="height"/> = how far up the clouds start (m).
+        /// </summary>
+        public void EmitCollapse(Vector3 foot, float radius, float height, Color colour, int count)
+        {
+            if (Collapse == null || count <= 0) return;
+            var emit = new ParticleSystem.EmitParams { applyShapeToPosition = false };
+            for (var i = 0; i < count; i++)
+            {
+                var angle = Random.Range(0f, Mathf.PI * 2f);
+                var outwards = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                emit.position = foot + outwards * (radius * Random.Range(0.4f, 1.1f)) + Vector3.up * (height * Random.value);
+                emit.velocity = outwards * (radius * Random.Range(0.3f, 0.9f)) + Vector3.up * Random.Range(1f, 6f);
+                emit.startLifetime = Random.Range(4f, 8f);
+                emit.startSize = radius * Random.Range(0.7f, 1.3f);
+                emit.rotation = Random.Range(0f, 360f);
+                emit.startColor = Shade(colour, 0.12f);
+                Collapse.Emit(emit, 1);
+            }
+        }
 
         /// <summary>A hit: sparks in a cone round <paramref name="normal"/>, some skimming along the hull.</summary>
         public void EmitSparks(Vector3 point, Vector3 normal, int count)

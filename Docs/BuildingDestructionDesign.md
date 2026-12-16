@@ -61,7 +61,7 @@ A ruin always fits inside the space of the old building. So:
 - Fix in `CityAssets.BuildScene`: every building becomes its own body, with its own number (its place in the layout list).
 - Cost of a change in the static tree (measured in the editor, without Burst): 1.5 ms for 630 bodies, 7.3 ms for 2,600.
   So **only real buildings get their own body** (621 and 359). The 2,233 props of City04 stay together.
-- Copies of one building can share one collider, so memory should go down. To check in step 1.
+- Copies of one building do not share a collider, and memory stayed the same (measured in step 1: 19.5 MB in New Wreck City).
 
 ## 5. Who decides what
 
@@ -122,6 +122,19 @@ Each step works alone and can be released.
 | 4 | Guns and rockets: health, damaged state, choppers under a fall | A block falls to about one load of bombs; bots still fly well |
 | 5 | Nuke light on the buildings (separate todo, same blast) | |
 | 6 | If needed: special ruin models from CityForge for buildings that look poor | |
+
+**Step 1, done 16 Dec 2026:** 621 and 359 buildings, each with its own body. The static tree was rebuilt in 0 of 300 frames
+when nothing changed. Server load with 8 bots as before: 60 ticks/s, 0.9 to 2.3 ms per tick.
+
+**Step 2, done 17 Dec 2026** (`Simulation/City`, `CityFallSystem`): the nuke leaves 19 ruins in New Wreck City and 21 in
+Satan's Cauldron (base 2). Server, player, late player and spectator show the same check number in the `[City]` log line.
+During the falls the worst server frame was 30 ms, as without falls. The look is simple: the model sinks in dust.
+- The values are in `Data/CityDamageSettings.asset`, linked from the `CityState` prefab, which is in each city scene. A change
+  needs a new server and client build.
+- The client now goes in game only when **all** subscenes are loaded: the city scene has a ghost, and netcode cuts the link
+  when a ghost prefab is missing (`GoInGameClientSystem`).
+- A building with a spawn point, turret or nuke dock on it does not fall.
+- Test: `./Tools/MpTest/local-match.ps1 -Clients 2 -Hidden -TestBlast 50 -LateSeconds 60 -Minutes 1.6`.
 
 Steps 1 and 2 change the network data and both city scenes: **server and client must be released together.**
 
