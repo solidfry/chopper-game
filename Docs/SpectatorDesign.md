@@ -28,10 +28,9 @@ A bot match needs at least one player connection: bots fill only for players.
 | 3. Live list on the home screen | "LIVE NOW" panel: map, mode, score, time, players, WATCH button. Each server writes its state to the cloud every 15 s; a Cloud Code function gives the list (and only then the address) | Cloud Code deploy, new server release |
 | 4. Live picture behind the home menu | The home screen's background shows a real match when there is one, else the present flyover | Steps 2 and 3 |
 
-## Decisions for the owner
+## Decisions (owner, 16 Dec 2026)
 
-- **Cheating:** a spectator sees both teams and can tell a friend. Choices: (a) no limit for now, (b) custom games only, (c) a delay of
-  about 30 s. A delay needs a second data path and is much more work. Recommended: (a) for the playtest; look at it again before launch.
-- **Who can be watched:** recommended: public matches always; custom games only when the creator allows it.
-- **Empty list:** with few players there is often no live match. The panel then stays hidden. A server only for a bot show match costs
-  hosting time, and the plan allows 1 active server, so it would block real matches.
+- **What they see:** everything, live, for the playtest. They can tell a friend where the enemies are, so look at it again before launch
+  (a delay of about 30 s needs a second data path).
+- **Who can be watched:** all public matches; custom games only when the creator allows it.
+- **No live match:** the list stays hidden. No bot show match: the plan allows 1 active server, so it would block real matches.
