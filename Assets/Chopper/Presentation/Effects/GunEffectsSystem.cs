@@ -168,7 +168,7 @@ namespace Chopper.Presentation.Effects
             if (!fromCockpit &&
                 (!_lastFlashTime.TryGetValue(key, out var lastFlash) || now - lastFlash >= settings.GunMuzzleFlashInterval))
             {
-                _effects.SpawnOneShot(settings.GunMuzzleFlashFor(look), muzzle, rotation);
+                _effects.SpawnGunFlash(settings.GunMuzzleFlashFor(look), muzzle, rotation);
                 _lastFlashTime[key] = now;
             }
 

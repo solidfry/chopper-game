@@ -266,7 +266,7 @@ namespace Chopper.Presentation.Effects
             }
             else if (Time.time - _lastFlash >= settings.GunMuzzleFlashInterval)
             {
-                _effects.SpawnOneShot(settings.GunMuzzleFlashFor(entry.Look), muzzle, rotation);
+                _effects.SpawnGunFlash(settings.GunMuzzleFlashFor(entry.Look), muzzle, rotation);
                 _lastFlash = Time.time;
             }
             var cue = entry.Look != null && entry.Look.FireCue != null ? entry.Look.FireCue : sounds != null ? sounds.GunFire : null;

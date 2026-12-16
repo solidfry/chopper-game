@@ -54,6 +54,13 @@ namespace Chopper.Presentation.Effects
             Object.Destroy(instance, Settings.OneShotLifetime);
         }
 
+        /// <summary>The effects pack's muzzle flashes burn along their own -z.</summary>
+        private static readonly Quaternion FlashTurn = Quaternion.Euler(0f, 180f, 0f);
+
+        /// <summary>A gun's muzzle flash: the fire goes out along <paramref name="rotation"/>'s forward (the barrel).</summary>
+        public void SpawnGunFlash(GameObject prefab, Vector3 muzzle, Quaternion rotation) =>
+            SpawnOneShot(prefab, muzzle, rotation * FlashTurn);
+
         /// <summary>
         /// One explosion layer: scaled (particle sizes and speeds follow the transform), emits for its seconds, then is
         /// destroyed after its life. Not pooled (rare: one per chopper death).

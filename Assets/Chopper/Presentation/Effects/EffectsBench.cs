@@ -426,7 +426,7 @@ namespace Chopper.Presentation.Effects
                 var aim = Point + Vector3.up * 0.2f + Random.insideUnitSphere * 0.6f;
                 var direction = (aim - muzzle).normalized;
                 var rotation = Quaternion.LookRotation(direction);
-                _effects.SpawnOneShot(settings.GunMuzzleFlashFor(_burstLook), muzzle, rotation);
+                _effects.SpawnGunFlash(settings.GunMuzzleFlashFor(_burstLook), muzzle, rotation);
                 var cue = _burstLook != null && _burstLook.FireCue != null ? _burstLook.FireCue : sounds != null ? sounds.GunFire : null;
                 if (cue != null) _audio.Play(cue, muzzle);
                 if (_burstLook != null && _burstLook.TailCue != null) _audio.Play(_burstLook.TailCue, muzzle);
