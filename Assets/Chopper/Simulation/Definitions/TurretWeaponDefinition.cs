@@ -12,7 +12,7 @@ namespace Chopper.Simulation.Definitions
     {
         [Header("Gun")]
         [SerializeField] private float roundsPerMinute = 300f;
-        [SerializeField] private float damagePerShot = 4f;
+        [SerializeField] private float damagePerShot = 2f;
         [SerializeField] private float range = 180f;
         [SerializeField, Tooltip("Damage starts to fall here, metres (0 = no falloff).")] private float falloffStart = 100f;
         [SerializeField, Range(0f, 1f)] private float falloffFloor = 0.5f;
