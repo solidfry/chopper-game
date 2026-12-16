@@ -2,6 +2,10 @@
 
 2–4 people, Windows client builds, Edgegap server, city map. Fill in one sheet per session.
 
+Planned for 2027 (owner, 16 Dec 2026). Ready now: server `0.1.15` (Edgegap version `0.1.3`) and client zip
+`Builds/AirwingNitro_Windows_5c4bf0dd.zip`. Older clients do not work with this server. If the network code changes
+before the playtest, build and release both again from one commit.
+
 ## Before
 
 - [ ] Client built from current code (Setup window → "Build Windows client (test)"), zipped, sent.
@@ -11,6 +15,12 @@
 - [ ] Each tester: `AirwingNitro.exe -loadLog -logFile playtest.log`. Collect the logs after.
 - [ ] Note the commit, map and number of players.
 
+**Try before the session (needs a second PC, a gamepad or a slower PC):**
+
+- [ ] Second PC: join a custom game, INVITE and JOIN PARTY, a party on one team in Team Deathmatch.
+- [ ] A real gamepad: menus, chassis bay, flight, key settings.
+- [ ] A slower PC: frames per second in a city fight (the development PC tells you nothing here).
+
 ## Judge (score 1–5, plus one line why)
 
 **Balance**
@@ -18,6 +28,8 @@
 - Missiles, flares and locks against people (not bots): fair? Too strong? Do flares pull locks and missiles?
 - Repair drone: 40 % in 6 s, 30 s reload. Too strong in a duel?
 - Chassis: is one clearly best?
+- Flak Turret (Assault class, fires by itself): is it fair to be shot by it? It hits far more often than aimed guns, so its accuracy and damage were cut on 16 Dec.
+- Mobile AA trucks (Capture the Nuke): do people see them, and can they get past them?
 
 **Feel**
 - Turn weight per chassis; hover and speed control.
@@ -42,5 +54,5 @@
 
 - [ ] Top 3 problems, top 3 good things.
 - [ ] Server log has `[Progress] Match end: N player record(s) sent to Cloud Save`.
-- [ ] Decide: open Capture the Nuke to players, or not yet (owner).
+- [ ] Capture the Nuke (open to players since 13 Dec): did people understand it without help?
 - [ ] Check the Edgegap dashboard: no deployment left running (stop it by hand if one is).

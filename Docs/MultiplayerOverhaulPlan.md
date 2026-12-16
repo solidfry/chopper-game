@@ -793,7 +793,7 @@ Bot AI with proper path finding and a needs-based decision system, for **air and
 
 ### 7a-1. Server bots that fill empty slots (design agreed 13 Nov — built 13 Nov, written without the editor)
 
-State: built as designed below; not compiled or played. Editor steps: `Docs/Handoff.md` 4a.
+State: built as designed below; not compiled or played. Editor steps: `Docs/HandoffHistory.md` 4a.
 
 **Decisions (owner, 13 Nov):** target 4 players, max 4 bots; names marked (`[BOT] RAZOR`); ground units: only a hook now.
 

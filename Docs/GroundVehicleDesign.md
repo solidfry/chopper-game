@@ -67,4 +67,4 @@ map on the Edgegap server, and the balance.
 1. **Tank:** the same drive code, a slower hull, and a gun that shoots ground targets. It needs targets on the ground first (the
    enemy truck and base).
 2. **Look:** wheels that turn, dust, an engine sound, team colours.
-3. **Flak Turret (module 121):** written 15 Dec, see `Docs/Handoff.md` section 6, entry -7.
+3. **Flak Turret (module 121):** written 15 Dec, see `Docs/HandoffArchive.md`, "Flak Turret (module 121)".
