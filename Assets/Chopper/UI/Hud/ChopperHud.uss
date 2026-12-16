@@ -1279,13 +1279,14 @@
    moves nothing. Outline = a reminder; filled = use it now, or it is on. Kode Mono: in Karnivore X reads as H and V as U. */
 .hud-key {
   position: absolute;
-  top: -12px;
+  top: -14px;
+  height: 24px;
   right: 8px;
-  min-width: 26px;
-  padding: 0 6px;
+  min-width: 28px;
+  padding: 0 5px;
   margin: 0;
   -unity-font-definition: url("/Assets/Fonts/KodeMono/KodeMono-Medium.ttf");
-  font-size: 14px;
+  font-size: 15px;
   letter-spacing: 0;
   white-space: nowrap;
   -unity-text-align: middle-center;
@@ -1311,8 +1312,8 @@
   align-self: flex-end;
   min-width: 116px;
   margin: 18px 0 0 0;
-  /* The key tab reaches 8 px into the box. */
-  padding: 12px 12px 5px 12px;
+  /* The key tab reaches 10 px into the box. */
+  padding: 14px 12px 5px 12px;
   background-color: var(--chopper-fill-60);
   border-width: var(--chopper-border-width);
   border-color: var(--chopper-green-25);

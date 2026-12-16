@@ -41,6 +41,7 @@ namespace Chopper.Editor.Setup
             var effects = EffectsAssets.Ensure(mixer);
             var panel = EnsurePanelSettings();
             FontAssets.EnsureAll();
+            FontAssets.EnsureTextSettings(panel);
             var look = HudLookAssets.Ensure();
             var cameraSettings = EnsureCameraSettings();
             var hud = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(HudLayoutPath);

@@ -14,8 +14,8 @@ namespace Chopper.Presentation.Hud
     }
 
     /// <summary>
-    /// Key names for on-screen prompts, for the device the player used last: "HOLD R" on the keyboard, "HOLD X" on an Xbox
-    /// pad, "HOLD SQUARE" on a DualSense. Flight keys come from the input actions, so later rebinding works here too.
+    /// Key names for on-screen prompts, for the device the player used last: "HOLD R" on the keyboard, "HOLD" and the
+    /// picture of the button on a pad or the mouse (<see cref="KeyIcons"/>). Flight keys come from the input actions, so later rebinding works here too.
     /// One per <see cref="Bridge.PresentationContext"/>; the last device is saved, so it carries across scenes.
     /// In UXML, a label with the class <c>input-prompt</c> holds a template such as "{Back} = BACK" (UI: InputPromptLabels).
     /// </summary>
@@ -67,7 +67,12 @@ namespace Chopper.Presentation.Hud
             if (string.IsNullOrEmpty(template)) return template;
             var text = template;
             foreach (var name in new[] { "Repair", "Ability", "Zoom", "Vision", "Flares", "Pylon", "Back", "Menu", "Submit", "Prev", "Next" })
-                text = text.Replace("{" + name + "}", Key(name));
+            {
+                var key = Key(name);
+                // A picture needs no "=" after it.
+                if (key.Length == 1 && KeyIcons.IsIcon(key[0])) text = text.Replace("{" + name + "} = ", key + " ");
+                text = text.Replace("{" + name + "}", key);
+            }
             return text;
         }
 
@@ -163,7 +168,7 @@ namespace Chopper.Presentation.Hud
             Row("SYSTEMS", "VISION MODE", f.Vision);
             Row("SYSTEMS", "SCOREBOARD (HOLD)", f.Scoreboard);
             into.Add(new ControlRow("VIEW", "CAMERA VIEW", "C", PadKey("<Gamepad>/buttonNorth")));
-            into.Add(new ControlRow("VIEW", "HEAD LOOK (HOLD)", "ALT + MOUSE", PadKey("<Gamepad>/rightStickPress") + " + RIGHT STICK"));
+            into.Add(new ControlRow("VIEW", "HEAD LOOK (HOLD)", "ALT + MOUSE", PadKey("<Gamepad>/rightStickPress") + " + " + PadKey("<Gamepad>/rightStick")));
             into.Add(new ControlRow("MENUS", "MENU", "ESC", PadKey("<Gamepad>/start")));
             into.Add(new ControlRow("MENUS", "SELECT", "ENTER", PadKey("<Gamepad>/buttonSouth")));
             into.Add(new ControlRow("MENUS", "BACK", "ESC", PadKey("<Gamepad>/buttonEast")));
@@ -204,7 +209,7 @@ namespace Chopper.Presentation.Hud
                     }
                     if (names.Count == 0) continue;
                     parts.Add(stick != null && oneStick
-                        ? (stick.EndsWith("leftStick", StringComparison.OrdinalIgnoreCase) ? "LEFT STICK " : "RIGHT STICK ") + string.Join("/", directions)
+                        ? PadKey(stick) + " " + string.Join("/", directions)
                         : string.Join(" / ", names));
                     continue;
                 }
@@ -212,32 +217,27 @@ namespace Chopper.Presentation.Hud
                 var name = KeyName(binding, device);
                 if (name.Length > 0 && !parts.Contains(name)) parts.Add(name);
             }
-            return string.Join("  ·  ", parts);
+            return string.Join(" OR ", parts);
         }
 
-        /// <summary>Name of one binding's key, upper case.</summary>
+        /// <summary>Name of one binding's key, upper case, or its picture.</summary>
         public string KeyName(InputBinding binding, PromptDevice device)
         {
             var path = binding.effectivePath ?? "";
             if (device == PromptDevice.Gamepad) return PadKey(path);
-            switch (path)
-            {
-                case "<Mouse>/leftButton": return "LMB";
-                case "<Mouse>/rightButton": return "RMB";
-                case "<Mouse>/middleButton": return "MMB";
-                case "<Mouse>/scroll/up": return "WHEEL UP";
-                case "<Mouse>/scroll/down": return "WHEEL DOWN";
-                case "<Mouse>/delta": return "MOUSE";
-            }
+            var mouse = KeyIcons.ForMouse(path);
+            if (mouse.Length > 0) return mouse;
             return binding.ToDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions).ToUpperInvariant();
         }
 
 
         private string MenuKey(string keyboard, string padPath) => Device == PromptDevice.Gamepad ? PadKey(padPath) : keyboard;
 
-        /// <summary>The connected pad's own name for the button (X or SQUARE); without a pad, the binding's.</summary>
+        /// <summary>The picture of the button on the connected pad. Without one: the pad's own name for it, or the binding's.</summary>
         private string PadKey(string path)
         {
+            var icon = KeyIcons.ForPad(path, KeyIcons.FamilyOf(_pad));
+            if (icon.Length > 0) return icon;
             var control = _pad != null ? InputControlPath.TryFindControl(_pad, path) : null;
             var name = control != null ? control.displayName.ToUpperInvariant() : "";
             // A generic pad has only layout names ("Button West"): the binding's name reads better ("X").

@@ -183,8 +183,20 @@ namespace Chopper.Tests
             Assert.That(changes, Is.EqualTo(1));
             Assert.That(prompts.Key("Repair"), Is.Not.EqualTo("R").And.Not.Empty);
             Assert.That(prompts.Key("Back"), Is.Not.EqualTo("ESC").And.Not.Empty);
-            Assert.That(prompts.Key("Ability"), Does.Contain("UP"));
+            Assert.That(prompts.Key("Ability"), Is.EqualTo(KeyIcons.ForPad("<Gamepad>/dpad/up", PadFamily.Xbox)));
+            Assert.That(prompts.Fill("{Back} = BACK"), Is.EqualTo(prompts.Key("Back") + " BACK"), "no = after a picture");
             UnityEngine.Object.DestroyImmediate(controls.asset);
+        }
+
+        [Test]
+        public void KeyIcons_FollowThePlaceOfTheButtonOnEachPad()
+        {
+            string Icon(string control, PadFamily family) => KeyIcons.ForPad("<Gamepad>/" + control, family);
+            Assert.That(Icon("buttonSouth", PadFamily.Nintendo), Is.Not.EqualTo(Icon("buttonEast", PadFamily.Nintendo)));
+            Assert.That(Icon("buttonWest", PadFamily.Xbox), Is.Not.EqualTo(Icon("buttonWest", PadFamily.PlayStation)));
+            Assert.That(Icon("notAButton", PadFamily.Xbox), Is.Empty);
+            Assert.That(KeyIcons.IsIcon(KeyIcons.ForMouse("<Mouse>/scroll/up")[0]), Is.True);
+            Assert.That(KeyIcons.FamilyOf(null), Is.EqualTo(PadFamily.Xbox));
         }
 
         [Test]

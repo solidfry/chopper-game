@@ -48,7 +48,7 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 - **Ground units:** the tank; ground targets for Ground Seeker and Cluster Missiles; a ground role for bots.
 - **Weapons:** owner review per family (`Docs/WeaponFeelPlan.md`, step 6), then tune. Loop sound for fast guns other than the minigun. Bots do not use Guided Rockets.
 - **Balance to watch:** missile share of kills; Flak Turret; no overtime when a nuke is planted at the end of the time (owner's call).
-- **Icons** (`UI/Icons`, set by `IconAssets` in setup step 1): in all menus, hangar and lobby. `UiIcon.Show` picks a symbol by name. `IconGlitchBinding` flickers one or two icons every few seconds (off with REDUCE FLICKER / EFFECTS). HUD keys: a tab (`hud-key`) on the top right corner of the card the key works, outside its layout.
+- **Icons** (`UI/Icons`, set by `IconAssets` in setup step 1): in all menus, hangar and lobby. `UiIcon.Show` picks a symbol by name. `IconGlitchBinding` flickers one or two icons every few seconds (off with REDUCE FLICKER / EFFECTS). HUD keys: a tab (`hud-key`) on the top right corner of the card the key works, outside its layout. Pad and mouse buttons are characters of our font `Assets/Fonts/ChopperKeys` (`KeyIcons` picks Xbox, PlayStation or Nintendo), so they work in any label.
 - **Hangar:** show it while matchmaking searches. Repair Drone has no model (Validate lists it).
 - **HUD:** more weapon markers; tune the look in play.
 - **Sound:** sounds inside effect-pack prefabs (e.g. `explosion_fire`) have full echo and no air dulling. Move them to cues.

@@ -1,3 +1,5 @@
+using UnityEngine.UIElements;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TextCore.Text;
@@ -16,6 +18,11 @@ namespace Chopper.Editor.Setup
         private const string SourceFolder = "Assets/Fonts/Karnivore/";
         private const string TargetFolder = "Assets/Chopper/UI/Fonts/";
 
+        /// <summary>Our own font of button pictures.</summary>
+        private const string KeysFolder = "Assets/Fonts/ChopperKeys/";
+        private const string KeysFont = "ChopperKeys";
+        private const string TextSettingsPath = "Assets/Chopper/UI/Settings/ChopperTextSettings.asset";
+
         /// <summary>The fonts the UI uses: file name and capital height per em (measured from the 'H' glyph).</summary>
         private static readonly (string File, float CapPerEm)[] Fonts =
         {
@@ -31,18 +38,46 @@ namespace Chopper.Editor.Setup
 
         public static void EnsureAll()
         {
-            foreach (var (file, capPerEm) in Fonts) Ensure(file, capPerEm);
+            foreach (var (file, capPerEm) in Fonts) Ensure(SourceFolder, file, capPerEm);
+            Ensure(KeysFolder, KeysFont, 0.7f);
             AssetDatabase.SaveAssets();
         }
 
-        private static void Ensure(string file, float capPerEm)
+        /// <summary>Text settings of the UI panel: every label finds the key pictures (KeyIcons) in the fallback font.</summary>
+        public static void EnsureTextSettings(PanelSettings panel)
+        {
+            var keys = AssetDatabase.LoadAssetAtPath<FontAsset>(PathOf(KeysFont));
+            if (panel == null || keys == null) return;
+            var settings = panel.textSettings;
+            if (settings == null)
+            {
+                settings = AssetDatabase.LoadAssetAtPath<PanelTextSettings>(TextSettingsPath);
+                if (settings == null)
+                {
+                    settings = ScriptableObject.CreateInstance<PanelTextSettings>();
+                    AssetDatabase.CreateAsset(settings, TextSettingsPath);
+                }
+                panel.textSettings = settings;
+                EditorUtility.SetDirty(panel);
+            }
+            var fallbacks = settings.fallbackFontAssets ?? new List<FontAsset>();
+            if (!fallbacks.Contains(keys))
+            {
+                fallbacks.Add(keys);
+                settings.fallbackFontAssets = fallbacks;
+                EditorUtility.SetDirty(settings);
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void Ensure(string folder, string file, float capPerEm)
         {
             var path = PathOf(file);
             if (AssetDatabase.LoadAssetAtPath<FontAsset>(path) != null) return;
-            var font = AssetDatabase.LoadAssetAtPath<Font>(SourceFolder + file + ".ttf");
+            var font = AssetDatabase.LoadAssetAtPath<Font>(folder + file + ".ttf");
             if (font == null)
             {
-                Debug.LogWarning($"[Setup] Font {file}.ttf not found in {SourceFolder}; centred font asset not made.");
+                Debug.LogWarning($"[Setup] Font {file}.ttf not found in {folder}; centred font asset not made.");
                 return;
             }
 

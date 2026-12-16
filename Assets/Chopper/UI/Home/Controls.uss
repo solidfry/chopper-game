@@ -51,6 +51,12 @@
   color: var(--chopper-green);
 }
 
+/* Kode Mono for the keys: single letters of the title font look alike (Z / 2, V / U, X / H). */
+.ctl-cell--key {
+  -unity-font-definition: url("/Assets/Fonts/KodeMono/KodeMono-Medium.ttf");
+  letter-spacing: 0;
+}
+
 .ctl-cell--active {
   color: var(--chopper-pink);
 }
