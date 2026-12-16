@@ -11,6 +11,18 @@ Old tickets live here, word for word. The current state is in [Handoff.md](Hando
 
 (Add new ones here, newest first.)
 
+**16 Dec 2026: Flak Turret damage measured.** Full Capture the Nuke bot matches on City01, 2 clients and 8 bots, local server, 0.5 CPU.
+
+| | Damage 4 (`6ec78bcd`) | Damage 2 (`5c4bf0dd`) |
+|---|---|---|
+| Flak Turret kills, of all deaths | 16 of 48 | 5 of 47 |
+| Flak Turret damage dealt | 2684 | 1065 |
+| Hit rate | 59 % | 43 % |
+
+Most kills in the second match: M134 Minigun 13, Rotary Cannon 7. Server: 60 ticks/s, worst frame 32 ms, 0 exceptions, 0 tick errors
+on the clients. Result 0:0; three nukes were armed, none was delivered. The turret aim did not change between the two matches, so the hit rate shows
+how much one match can differ from another. Log: `Logs/mptest/20261216-120956` (second), `20261216-111109` (first).
+
 ## Moved from Handoff.md on 16 Dec 2026
 
 The text below is the handoff as it was. "Now", "live" and "next" in it are from that time. Items that were still open on

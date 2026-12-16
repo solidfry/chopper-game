@@ -30,14 +30,14 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 
 - **Rebuild server and client together** after a change to a ghost field, an RPC or the input. Build both from one commit.
 - Release: `Tools/Edgegap/release.ps1 -Version <new> -InPlace 0.1.3`. The plan allows 2 app versions and 1 running server.
-- Local match: `Tools/MpTest/local-match.ps1`. Logs: `Tools/Edgegap/fetch-logs.ps1`, then `Tools/MatchLogs/summarize.py`.
-- Flak Turret damage 2 (was 4) is not measured in a match yet: no bot carried it in the live match.
+- Local match: `Tools/MpTest/local-match.ps1`. Add `-Hidden` when Unity or ComfyUI is open: the test stops when less than 2 GB of memory is free, and the script still exits with code 0. Logs: `Tools/Edgegap/fetch-logs.ps1`, then `Tools/MatchLogs/summarize.py`.
+- Flak Turret damage 2 (was 4), full bot match on City01: 5 of 47 deaths (before: 16 of 48). One match, so keep watching it.
 
 ## 3. What to do next
 
 **Goal: the first real playtest, 2 to 4 people, planned for 2027 (owner, 16 Dec).** Checklist: `Docs/PlaytestChecklist.md`.
 
-1. **Flak Turret and AA truck:** measure the new turret damage in a full bot match (it was 16 of 48 kills before the cut). Owner judges the look, sound and balance. Details: `Docs/GroundVehicleDesign.md`.
+1. **Flak Turret and AA truck:** owner judges the look, sound and balance. Details: `Docs/GroundVehicleDesign.md`.
 2. **Owner tests that need other hardware:** a second PC (custom game, invite, party on one team), a real gamepad, a slower PC.
 3. **Owner checks** (section 4).
 4. **Before launch, not needed for the playtest:** production environment (the owner adds the secrets in the Unity Dashboard), leaderboards, Steam achievements, unlock locks on (`ProgressionSettings.locksOn` is 0 while the game is in test), the server checks the match id.
