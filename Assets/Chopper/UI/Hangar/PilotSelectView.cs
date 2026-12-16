@@ -252,6 +252,7 @@ namespace Chopper.UI.Hangar
             _callSign.style.color = card.Accent;
             _passive.text = card.Passive;
             _abilityName.text = card.AbilityName;
+            UiIcon.Show(_abilityName, "ability-", card.AbilityName);
             _abilityText.text = card.AbilityText;
             if (_abilityMeta != null) _abilityMeta.text = card.AbilityMeta;
 

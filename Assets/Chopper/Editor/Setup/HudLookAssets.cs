@@ -34,8 +34,50 @@ namespace Chopper.Editor.Setup
                 settings.SetPilotPortraitShader(AssetDatabase.LoadAssetAtPath<Shader>(PilotShaderPath));
                 EditorUtility.SetDirty(settings);
             }
+            if (settings.IconGlitch == null)
+            {
+                settings.SetIconGlitch(EnsureIconGlitch());
+                EditorUtility.SetDirty(settings);
+            }
             AssetDatabase.SaveAssets();
             return settings;
+        }
+
+        private const string IconGlitchShaderPath = "Assets/Chopper/UI/Theme/IconGlitch.shader";
+        private const string IconGlitchPath = "Assets/Chopper/Data/Hud/IconGlitch.asset";
+
+        /// <summary>The menu icons' glitch: a UI filter (parameters: strength 0-1, seed) with its material inside the asset.</summary>
+        private static UnityEngine.UIElements.FilterFunctionDefinition EnsureIconGlitch()
+        {
+            var filter = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.FilterFunctionDefinition>(IconGlitchPath);
+            if (filter != null) return filter;
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(IconGlitchShaderPath);
+            if (shader == null) return null;
+            var material = new Material(shader) { name = "IconGlitch" };
+            filter = ScriptableObject.CreateInstance<UnityEngine.UIElements.FilterFunctionDefinition>();
+            filter.filterName = "icon-glitch";
+            filter.parameters = new[]
+            {
+                new UnityEngine.UIElements.FilterParameterDeclaration { name = "Strength", interpolationDefaultValue = new UnityEngine.UIElements.FilterParameter(0f) },
+                new UnityEngine.UIElements.FilterParameterDeclaration { name = "Seed", interpolationDefaultValue = new UnityEngine.UIElements.FilterParameter(0f) },
+            };
+            var pass = new UnityEngine.UIElements.PostProcessingPass
+            {
+                material = material,
+                passIndex = 0,
+                parameterBindings = new[]
+                {
+                    new UnityEngine.UIElements.ParameterBinding { index = 0, name = "_Strength" },
+                    new UnityEngine.UIElements.ParameterBinding { index = 1, name = "_Seed" },
+                },
+                // Room beside the icon for the slices and the ghosts.
+                writeMargins = new UnityEngine.UIElements.PostProcessingMargins { left = 10f, right = 10f },
+            };
+            AssetDatabase.CreateAsset(filter, IconGlitchPath);
+            AssetDatabase.AddObjectToAsset(material, filter);
+            filter.passes = new[] { pass };
+            EditorUtility.SetDirty(filter);
+            return filter;
         }
 
         private const string PilotShaderPath = "Assets/Chopper/Presentation/Pilots/PilotPortrait.shader";

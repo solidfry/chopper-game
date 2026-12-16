@@ -117,6 +117,14 @@ namespace Chopper.Presentation.Hud
         /// <summary>Editor only: used by the setup tool.</summary>
         public void SetPilotPortraitShader(Shader shader) => PilotPortrait.Shader = shader;
 
+        [SerializeField, Tooltip("UI filter for the short glitch on menu icons. Empty = no glitch. Setup step 1 makes it.")]
+        private UnityEngine.UIElements.FilterFunctionDefinition iconGlitch;
+
+        public UnityEngine.UIElements.FilterFunctionDefinition IconGlitch => iconGlitch;
+
+        /// <summary>Editor only: used by the setup tool.</summary>
+        public void SetIconGlitch(UnityEngine.UIElements.FilterFunctionDefinition filter) => iconGlitch = filter;
+
         public HudLookPreset DefaultPreset => defaultPreset;
         public float RenderScale => renderScale;
         public float FeedCockpitDepth => feedCockpitDepth;

@@ -60,6 +60,7 @@ namespace Chopper.UI.Home
         private VisualElement _root;
         private InputPromptLabels _prompts;
         private TerminalColourBinding _terminal;
+        private IconGlitchBinding _iconGlitch;
         /// <summary>Keeps the content in a centred 16:9 frame on wide screens.</summary>
         private SafeFrameBinding _safeFrame;
         /// <summary>Every list on the screen can be grabbed and dragged (owner, 9 Dec).</summary>
@@ -192,6 +193,7 @@ namespace Chopper.UI.Home
             if (_root == null) return;
             _prompts = new InputPromptLabels(_root, _context.Prompts);
             _terminal = new TerminalColourBinding(_root, _context.TerminalColour);
+            _iconGlitch = new IconGlitchBinding(_root, _context.HudLook);
             _safeFrame = new SafeFrameBinding(_root);
             _dragScroll = new DragScrollBinding(_root);
             _screenGrid = new ScreenGridBinding(_root.Q(className: "home__grid"), _context.ScreenGrid);
@@ -320,6 +322,8 @@ namespace Chopper.UI.Home
             _prompts?.Dispose();
             _terminal?.Dispose();
             _terminal = null;
+            _iconGlitch?.Dispose();
+            _iconGlitch = null;
             _safeFrame?.Dispose();
             _dragScroll?.Dispose();
             _dragScroll = null;
@@ -776,6 +780,7 @@ namespace Chopper.UI.Home
             }
             if (_codexPassive != null) _codexPassive.text = card.Passive;
             if (_codexAbilityName != null) _codexAbilityName.text = card.AbilityName;
+            UiIcon.Show(_codexAbilityName, "ability-", card.AbilityName);
             if (_codexAbilityText != null) _codexAbilityText.text = card.AbilityText;
             if (_codexAbilityMeta != null) _codexAbilityMeta.text = card.AbilityMeta;
             if (_codexEffects != null)

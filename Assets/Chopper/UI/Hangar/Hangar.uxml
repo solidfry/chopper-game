@@ -54,9 +54,9 @@
         <ui:DropdownField name="preset" label="BUILD" class="hangar__row" />
         <ui:TextField name="preset-name" label="NAME" max-length="24" class="hangar__row hangar__name-field" />
         <ui:VisualElement class="hangar__preset-buttons">
-          <ui:Button name="preset-save" text="SAVE" class="hangar__small-button" />
-          <ui:Button name="preset-rename" text="RENAME" class="hangar__small-button" />
-          <ui:Button name="preset-delete" text="DELETE" class="hangar__small-button" />
+          <ui:Button name="preset-save" text="SAVE" class="ui-icon-action ui-icon--save hangar__small-button" />
+          <ui:Button name="preset-rename" text="RENAME" class="ui-icon-action ui-icon--rename hangar__small-button" />
+          <ui:Button name="preset-delete" text="DELETE" class="ui-icon-action ui-icon--delete hangar__small-button" />
         </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>
@@ -103,7 +103,7 @@
           <ui:Label text="// PAINT" class="hangar__section chopper-title" />
           <ui:VisualElement name="skins" class="hangar__skins" />
           <!-- Wireframe over the paint on or off, to see the skin clearly (owner, 27 Nov) -->
-          <ui:Button name="wireframe" text="WIREFRAME: ON" class="hangar__small-button hangar__wire-toggle" />
+          <ui:Button name="wireframe" text="WIREFRAME: ON" class="ui-icon-action ui-icon--wireframe hangar__small-button hangar__wire-toggle" />
         </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>
@@ -148,7 +148,7 @@
             <ui:VisualElement name="pilot-effects" class="pilot-feature__effects" picking-mode="Ignore" />
             <ui:VisualElement class="pilot-ability" picking-mode="Ignore">
               <ui:Label text="ABILITY // {Ability}" class="pilot-ability__label input-prompt" />
-              <ui:Label name="pilot-ability-name" class="pilot-ability__name chopper-title" />
+              <ui:Label name="pilot-ability-name" class="ui-icon-ability pilot-ability__name chopper-title" />
               <ui:Label name="pilot-ability-text" class="pilot-ability__text chopper-body" />
               <ui:Label name="pilot-ability-meta" text="" class="pilot-ability__soon" />
             </ui:VisualElement>

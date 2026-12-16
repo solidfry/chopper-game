@@ -370,3 +370,25 @@
   border-width: 0;
   background-color: var(--chopper-green-40);
 }
+
+/* ---- Icons on the actions, and the leader's crown ---- */
+
+.home-social__action.ui-icon-action {
+  padding-left: 25px;
+  -unity-background-image-tint-color: var(--chopper-yellow);
+}
+
+.home-social__action--strong.ui-icon-action {
+  -unity-background-image-tint-color: var(--chopper-green);
+}
+
+.home-social__action--quiet.ui-icon-action {
+  -unity-background-image-tint-color: var(--chopper-green-dim);
+}
+
+.home-social__member-tag.ui-icon-action {
+  padding-left: 14px;
+  background-size: 10px 10px;
+  background-position: left center;
+  -unity-background-image-tint-color: var(--chopper-yellow);
+}

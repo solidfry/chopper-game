@@ -143,7 +143,13 @@ namespace Chopper.UI.Home
             seat.AddToClassList("home-social__member");
             seat.Add(Picture(member.SteamId, member.Name, "online"));
             seat.Add(Text(member.IsLocal ? "YOU" : Name(member.Name), "home-social__member-name", "chopper-body"));
-            seat.Add(Text(member.IsLeader ? "LEADER" : " ", "home-social__member-tag", "chopper-title"));
+            var tag = Text(member.IsLeader ? "LEADER" : " ", "home-social__member-tag", "chopper-title");
+            if (member.IsLeader)
+            {
+                tag.AddToClassList("ui-icon-action");
+                UiIcon.Show(tag, "", "party-leader");
+            }
+            seat.Add(tag);
             return seat;
         }
 
@@ -191,10 +197,10 @@ namespace Chopper.UI.Home
                 var (status, kind) = Describe(friend);
                 var row = Row(friend.SteamId, friend.Name, status, kind);
                 if (friend.CanJoin)
-                    Action(row, friend.Join.Kind == JoinKind.Party ? "JOIN PARTY" : "JOIN GAME", () => _model.JoinFriend(index),
+                    Action(row, friend.Join.Kind == JoinKind.Party ? "JOIN PARTY" : "JOIN GAME", "join", () => _model.JoinFriend(index),
                         _model.CanJoin, true);
                 if (_model.IsMember(friend.SteamId)) Tag(row, "IN PARTY");
-                else Action(row, "INVITE", () => _model.InviteFriend(index), _model.CanInvite, false);
+                else Action(row, "INVITE", "invite", () => _model.InviteFriend(index), _model.CanInvite, false);
                 _list.Add(row);
             }
         }
@@ -214,7 +220,7 @@ namespace Chopper.UI.Home
                 var index = i;
                 var row = Row(player.SteamId, player.Name, "FLEW WITH YOU " + RecentPlayers.Ago(player.LastSeen, now), null);
                 if (_model.IsFriend(player.SteamId)) Tag(row, "FRIEND");
-                else if (_model.OnPlatform) Action(row, "ADD", () => _model.AddFriend(index), true, false);
+                else if (_model.OnPlatform) Action(row, "ADD", "invite", () => _model.AddFriend(index), true, false);
                 _list.Add(row);
             }
         }
@@ -252,10 +258,12 @@ namespace Chopper.UI.Home
             return row;
         }
 
-        private void Action(VisualElement row, string text, Action action, bool enabled, bool strong)
+        private void Action(VisualElement row, string text, string icon, Action action, bool enabled, bool strong)
         {
             var button = new Button { text = text };
             button.AddToClassList("home-social__action");
+            button.AddToClassList("ui-icon-action");
+            UiIcon.Show(button, "", icon);
             if (strong) button.AddToClassList("home-social__action--strong");
             button.AddToClassList("chopper-title");
             button.SetEnabled(enabled);

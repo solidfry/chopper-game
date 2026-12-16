@@ -78,6 +78,11 @@ namespace Chopper.UI.Home
                 var top = Row(card, "mode-card__top");
                 Text(top, HomeModel.Serial(i), "mode-card__serial chopper-title");
                 Text(top, StatusText(mode, selected), "mode-card__status chopper-title");
+                var icon = new VisualElement { pickingMode = PickingMode.Ignore };
+                icon.AddToClassList("ui-icon");
+                icon.AddToClassList("mode-card__icon");
+                UiIcon.Show(icon, "mode-", mode.DisplayName);
+                card.Add(icon);
                 Text(card, Upper(mode.DisplayName), "mode-card__name chopper-title");
                 Text(card, Upper(mode.Tagline), "mode-card__tagline chopper-title");
                 var rule = new VisualElement { pickingMode = PickingMode.Ignore };

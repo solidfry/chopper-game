@@ -148,6 +148,7 @@ namespace Chopper.UI.Hangar
         private PilotSelectView _pilots;
         private InputPromptLabels _prompts;
         private TerminalColourBinding _terminal;
+        private IconGlitchBinding _iconGlitch;
         /// <summary>Keeps the content in a centred 16:9 frame on wide screens.</summary>
         private SafeFrameBinding _safeFrame;
         /// <summary>Every list on the screen can be grabbed and dragged (owner, 9 Dec).</summary>
@@ -249,6 +250,7 @@ namespace Chopper.UI.Hangar
             _shop = new ChassisShopView(_root, _model, bridge.Context, Hologram, () => (_model.Searching ? _findMatch : _launch)?.Focus());
             _prompts = new InputPromptLabels(_root, bridge.Context.Prompts);
             _terminal = new TerminalColourBinding(_root, bridge.Context.TerminalColour);
+            _iconGlitch = new IconGlitchBinding(_root, bridge.Context.HudLook);
             _safeFrame = new SafeFrameBinding(_root);
             _dragScroll = new DragScrollBinding(_root);
             Refresh();
@@ -276,6 +278,8 @@ namespace Chopper.UI.Hangar
             _prompts?.Dispose();
             _terminal?.Dispose();
             _terminal = null;
+            _iconGlitch?.Dispose();
+            _iconGlitch = null;
             _safeFrame?.Dispose();
             _dragScroll?.Dispose();
             _dragScroll = null;
@@ -729,6 +733,9 @@ namespace Chopper.UI.Hangar
             if (icon != null) picture.style.backgroundImage = new StyleBackground(icon);
             tile.Add(picture);
             if (stateClass != null) tile.Add(Icon("hangar-tile__state", stateClass));
+            // A part chain tier shares its first tier's picture: the bars tell them apart.
+            if (name.EndsWith(" MK III")) tile.Add(Icon("hangar-tile__tier", "ui-icon--mk3"));
+            else if (name.EndsWith(" MK II")) tile.Add(Icon("hangar-tile__tier", "ui-icon--mk2"));
             tile.Add(Text(name, "hangar-tile__name"));
             return tile;
         }

@@ -733,6 +733,8 @@
 /* These buttons fill with green on hover, so the arrow goes dark like the text. */
 .chopper-title.ui-icon-back:hover,
 .chopper-title.ui-icon-back:focus,
+.home__button.ui-icon-action:hover,
+.home__button.ui-icon-action:focus,
 .home__button:hover > .ui-icon,
 .home__button:focus > .ui-icon {
   -unity-background-image-tint-color: var(--chopper-green-dark);
@@ -742,6 +744,22 @@
 .ui-icon-tab {
   background-size: 16px 16px;
   background-position: left 12px center;
+  background-repeat: no-repeat;
+  -unity-background-image-tint-color: var(--chopper-green);
+}
+
+/* An ability's name with its icon before it (UiIcon.Show sets the picture). The screen's sheet sets the space. */
+.ui-icon-ability {
+  background-size: 24px 24px;
+  background-position: left center;
+  background-repeat: no-repeat;
+  -unity-background-image-tint-color: var(--chopper-yellow);
+}
+
+/* A small button with its icon before the text (add a ui-icon-- class). The screen's sheet sets the space. */
+.ui-icon-action {
+  background-size: 12px 12px;
+  background-position: left 8px center;
   background-repeat: no-repeat;
   -unity-background-image-tint-color: var(--chopper-green);
 }
@@ -839,6 +857,11 @@
   background-image: url("/Assets/Chopper/UI/Icons/Symbols/play.png");
 }
 
+/* Quick Play has no picture of its own. */
+.ui-icon--mode-quick-play {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/play.png");
+}
+
 .ui-icon--plus {
   background-image: url("/Assets/Chopper/UI/Icons/Symbols/plus.png");
 }
@@ -885,4 +908,52 @@
 
 .ui-icon--wireframe {
   background-image: url("/Assets/Chopper/UI/Icons/Symbols/wireframe.png");
+}
+
+.ui-icon--ability-aegis {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/ability_aegis.png");
+}
+
+.ui-icon--ability-battering-ram {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/ability_battering_ram.png");
+}
+
+.ui-icon--ability-blackout {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/ability_blackout.png");
+}
+
+.ui-icon--ability-ghost {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/ability_ghost.png");
+}
+
+.ui-icon--ability-nanite-cloud {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/ability_nanite_cloud.png");
+}
+
+.ui-icon--ability-napalm-salvo {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/ability_napalm_salvo.png");
+}
+
+.ui-icon--ability-overclock {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/ability_overclock.png");
+}
+
+.ui-icon--ability-ping {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/ability_ping.png");
+}
+
+.ui-icon--ability-strip-down {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/ability_strip_down.png");
+}
+
+.ui-icon--ability-venom-belt {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/ability_venom_belt.png");
+}
+
+.ui-icon--mk2 {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/mk2.png");
+}
+
+.ui-icon--mk3 {
+  background-image: url("/Assets/Chopper/UI/Icons/Symbols/mk3.png");
 }

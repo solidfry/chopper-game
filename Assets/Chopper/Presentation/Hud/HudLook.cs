@@ -82,6 +82,9 @@ namespace Chopper.Presentation.Hud
             }
         }
 
+        /// <summary>The UI filter for the short glitch on menu icons; null = none.</summary>
+        public UnityEngine.UIElements.FilterFunctionDefinition IconGlitch => _settings != null ? _settings.IconGlitch : null;
+
         /// <summary>Player option (accessibility, photosensitivity): no flicker, weaker glitches and pulses. Saved.</summary>
         public bool ReduceEffects
         {
