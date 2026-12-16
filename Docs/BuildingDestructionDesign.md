@@ -1,6 +1,6 @@
 # Building destruction: from the nuke, and from guns and rockets
 
-Owner, 16 Dec 2026. State: **design only, nothing is built.** Numbers marked (measured) come from the project on
+Owner, 16 Dec 2026. State: **design agreed 16 Dec, step 1 started.** Numbers marked (measured) come from the project on
 16 Dec; the other numbers are first values to tune.
 
 ## 1. What the player sees
@@ -22,6 +22,11 @@ Owner, 16 Dec 2026. State: **design only, nothing is built.** Numbers marked (me
 - Street props, bases, roads and terrain do not change in this work.
 - Towers do not fall to weapons: one pilot must not be able to remove the cover of half the map.
 - Landmarks never fall: pilots use them to find their way.
+- **Towers and landmarks hit by weapons get damage spots**, not one state for the whole building: a black mark with
+  broken, dark windows, 10-15 m wide, where the rocket hit. More hits there make it grow, then start a fire with smoke.
+  A few spots a building (first value 4; the oldest goes). Picture only: the collision does not change.
+  To decide in step 4: how a late player gets the spots (the 2-bit state does not hold them).
+- Later, if wanted: the top of a tower breaks off after very heavy damage.
 
 Buildings round each nuke base (measured):
 
@@ -129,9 +134,26 @@ Steps 1 and 2 change the network data and both city scenes: **server and client 
   section 7 is there for this.
 - Baked light on the street and reflections do not change when a building falls. Accepted.
 
-## 10. Decisions for the owner
+## 10. Speed rules
 
-| | Question | Recommended |
+A whole building costs nothing extra. Measure each step before and after, with the same match and `-testBlast`.
+
+| | Limit (first values) |
+|---|---|
+| Nothing falls | No measurable change on server or client |
+| Server during a blast | 60 ticks/s with 8 bots |
+| Client during a blast | No frame more than 5 ms longer than now |
+
+- Falls are collected and the colliders changed in groups, about 10 times a second: 25 falls = about 9 tree rebuilds.
+- Cut colliders are made by the setup step, never in a match.
+- The shader values are on every building from the start: a hit changes a number, it does not change the entity's layout.
+- Ruins draw a simpler LOD. Rubble and dust are pooled effects, not physics bodies.
+- **Check in step 1:** the client predicts some ticks again; the static tree must not be rebuilt for each of them.
+- If step 1 is too slow: one body for each small group of buildings.
+
+## 11. Decisions (owner agreed, 16 Dec)
+
+| | Question | Answer |
 |---|---|---|
 | A | After the nuke, do the ruins stay in round 2? | Yes, until the match ends: the city shows what happened. The blast effects still clear |
 | B | Can weapons bring down towers? | No, only the nuke |
