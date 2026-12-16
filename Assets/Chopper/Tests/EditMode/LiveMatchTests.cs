@@ -16,7 +16,7 @@ namespace Chopper.Tests
             var match = UnityLiveMatchService.Parse(Json)[0];
             Assert.AreEqual(("m-1", "Map_City04", "ctn", 12, 9, 301, 2),
                 (match.id, match.map, match.mode, match.scoreA, match.scoreB, match.secondsLeft, match.players));
-            Assert.AreEqual("ALPHA 12 - 9 BRAVO  ·  6 MIN LEFT", LiveMatchesModel.DetailOf(match));
+            Assert.AreEqual("ALPHA 12 - 9 BRAVO  •  6 MIN LEFT", LiveMatchesModel.DetailOf(match));
             Assert.AreEqual("2 PILOTS", LiveMatchesModel.PlayersOf(match));
         }
 

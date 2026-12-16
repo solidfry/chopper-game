@@ -189,6 +189,15 @@ namespace Chopper.Presentation.Profile
                 pilot, new[] { flown });
         }
 
+        /// <summary>
+        /// The winner's id as <paramref name="playerId"/> sees it. In team modes the match has a winning team and no winning
+        /// player: every player of that team won. 0 = a draw, -1 = somebody else.
+        /// </summary>
+        public static int WinnerFor(int playerId, byte team, in MatchState match) =>
+            !TeamRules.IsTeamMode(match.Mode) ? match.WinnerNetworkId
+            : match.WinnerTeam == TeamRules.None ? 0
+            : match.WinnerTeam == team ? playerId : -1;
+
         /// <summary>1 = first. Players with the same kills and deaths share a place.</summary>
         public static int Place(int playerId, IReadOnlyDictionary<int, PlayerMatchStats> all)
         {
@@ -260,7 +269,7 @@ namespace Chopper.Presentation.Profile
             if (_grantAt >= 0.0 && now >= _grantAt)
             {
                 _grantAt = -1.0;
-                Grant(match.WinnerNetworkId);
+                Grant(match);
             }
         }
 
@@ -304,7 +313,7 @@ namespace Chopper.Presentation.Profile
             }
         }
 
-        private void Grant(int winnerId)
+        private void Grant(in MatchState match)
         {
             var all = new Dictionary<int, PlayerMatchStats>();
             var connections = _players.ToEntityArray(Allocator.Temp);
@@ -328,7 +337,8 @@ namespace Chopper.Presentation.Profile
                 }
                 var id = EntityManager.GetComponentData<PlayerId>(connection).Value;
                 var flown = Flown(connection, out var pilotName);
-                ProfileRules.Record(profile, MatchGrant.Outcome(id, all, winnerId, rates, pilotName, flown), time);
+                var team = EntityManager.HasComponent<Team>(connection) ? EntityManager.GetComponentData<Team>(connection).Value : TeamRules.None;
+                ProfileRules.Record(profile, MatchGrant.Outcome(id, all, MatchGrant.WinnerFor(id, team, match), rates, pilotName, flown), time);
                 Write(account, JsonUtility.ToJson(profile)).Forget();
                 granted++;
             }

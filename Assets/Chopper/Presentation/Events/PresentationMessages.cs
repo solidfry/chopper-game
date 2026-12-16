@@ -149,9 +149,13 @@ namespace Chopper.Presentation.Events
         /// <summary>A custom lobby (the creator starts it, <see cref="CreatorNetworkId"/>).</summary>
         public readonly bool Custom;
         public readonly int CreatorNetworkId;
+        /// <summary>Capture the Nuke: the round, from 1; 0 = no rounds.</summary>
+        public readonly int Round;
         public MatchStateChanged(MatchPhase phase, float timeRemaining, int winner, MatchMode mode = MatchMode.FreeForAll,
-            int teamCount = 0, byte winnerTeam = 0, int lobbySize = 0, bool custom = false, int creatorNetworkId = 0)
+            int teamCount = 0, byte winnerTeam = 0, int lobbySize = 0, bool custom = false, int creatorNetworkId = 0,
+            int round = 0)
         {
+            Round = round;
             Custom = custom;
             CreatorNetworkId = creatorNetworkId;
             LobbySize = lobbySize;

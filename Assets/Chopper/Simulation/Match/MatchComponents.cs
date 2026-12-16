@@ -15,6 +15,11 @@ namespace Chopper.Simulation.Match
         /// wait, and the match clock has not started. <see cref="MatchState.TimeRemaining"/> = seconds to the take-off.
         /// </summary>
         Countdown = 3,
+        /// <summary>
+        /// Capture the Nuke: the nuke went off and the round is over. Everyone watches the blast; no damage, no respawns, and
+        /// the match clock stands still. Then the next round's <see cref="Countdown"/>, or the results.
+        /// </summary>
+        RoundOver = 4,
     }
 
     /// <summary>Match rules (both modes). Singleton from <see cref="MatchRulesAuthoring"/>, or <see cref="Default"/>.</summary>
@@ -77,6 +82,14 @@ namespace Chopper.Simulation.Match
         public bool Custom;
         /// <summary>Custom lobby: the creator's network id (0 = not known yet).</summary>
         public int CreatorNetworkId;
+        /// <summary>Capture the Nuke: the round, from 1. 0 = a mode without rounds.</summary>
+        public byte Round;
+        /// <summary>The match clock while a round change stops it (<see cref="TimeRemaining"/> then counts the change).</summary>
+        public float ClockLeft;
+
+        /// <summary>A match is on, also between two rounds: its scores and stats still count.</summary>
+        public readonly bool Underway => Phase == MatchPhase.InProgress || Phase == MatchPhase.RoundOver ||
+                                         (Phase == MatchPhase.Countdown && Round > 1);
     }
 
     /// <summary>Server only, on a player entity (a connection or a server bot).</summary>
@@ -154,6 +167,8 @@ namespace Chopper.Simulation.Match
         /// <summary>1 = custom lobby (<see cref="MatchState.Custom"/>).</summary>
         public byte Custom;
         public int CreatorNetworkId;
+        /// <summary>As <see cref="MatchState.Round"/>.</summary>
+        public byte Round;
     }
 
     /// <summary>One team's kills: sent when it changes, and all of them to a player who joins.</summary>

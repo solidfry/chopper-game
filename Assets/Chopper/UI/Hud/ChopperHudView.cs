@@ -211,6 +211,12 @@ namespace Chopper.UI.Hud
             label.EnableInClassList(KeyHiddenClass, string.IsNullOrEmpty(label.text));
         }
 
+        private VisualElement _hud;
+
+        /// <summary>The end screen covers everything: no HUD text shows through it (owner, 16 Dec 2026).</summary>
+        private void RefreshUnderResults() =>
+            _hud.style.display = bridge.Context.Results.Visible ? DisplayStyle.None : DisplayStyle.Flex;
+
         private void RefreshOptics()
         {
             _zoom?.EnableInClassList(OpticHiddenClass, _model.ZoomText.Length == 0);
@@ -343,6 +349,9 @@ namespace Chopper.UI.Hud
 
             _model.propertyChanged += OnModelChanged;
             _match.propertyChanged += OnMatchChanged;
+            _hud = root;
+            bridge.Context.Results.VisibleChanged += RefreshUnderResults;
+            RefreshUnderResults();
             bridge.Context.HudOpacity.Changed += RefreshOpacity;
             bridge.Context.HudColours.Changed += RefreshColours;
             bridge.Context.Markers.Changed += OnRadarMarkers;
@@ -383,6 +392,7 @@ namespace Chopper.UI.Hud
             {
                 _model.propertyChanged -= OnModelChanged;
                 _match.propertyChanged -= OnMatchChanged;
+                bridge.Context.Results.VisibleChanged -= RefreshUnderResults;
                 _spectator?.Dispose();
                 _spectator = null;
                 bridge.Context.HudOpacity.Changed -= RefreshOpacity;
@@ -538,7 +548,7 @@ namespace Chopper.UI.Hud
 
         private void RefreshClasses()
         {
-            _chopper.EnableInClassList(HiddenClass, !_model.HasChopper);
+            _chopper.EnableInClassList(HiddenClass, !_model.HasChopper || _match.RoundOver);
             RefreshOptics();
             _boundsWarning.EnableInClassList(WarningHiddenClass, !_model.OutOfBounds);
             if (_model.OutOfBounds != _wasOutOfBounds)
@@ -737,6 +747,8 @@ namespace Chopper.UI.Hud
             else if (args.propertyName == nameof(MatchHudModel.NukeTimerText) || args.propertyName == nameof(MatchHudModel.NukeTimerTone) ||
                      args.propertyName == nameof(MatchHudModel.NukeTimerFinal))
                 RefreshNukeTimer();
+            else if (args.propertyName == nameof(MatchHudModel.RoundOver))
+                RefreshClasses();
         }
 
         /// <summary>The nuke countdown pill at the top (every player sees it).</summary>
@@ -785,6 +797,8 @@ namespace Chopper.UI.Hud
         private void RefreshBanner()
         {
             _banner.EnableInClassList(BannerHiddenClass, !_match.BannerVisible);
+            _banner.EnableInClassList("hud-match__banner--round", _match.RoundOver);
+            _banner.EnableInClassList("hud-match__banner--lost", _match.BannerLost);
             Reveal(_bannerReveal, _match.BannerVisible, _match.BannerText);
         }
 

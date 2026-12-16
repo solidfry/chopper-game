@@ -52,7 +52,7 @@ namespace Chopper.Presentation.Profile
             // One call at a time, so an end never arrives before the last report.
             if (_sending || !_match.TryGetSingleton(out MatchState match)) return;
             var players = _players.CalculateEntityCount();
-            if (match.Phase != MatchPhase.InProgress || players == 0)
+            if (!match.Underway || players == 0)
             {
                 if (!_listed) return;
                 _listed = false;
@@ -66,7 +66,7 @@ namespace Chopper.Presentation.Profile
             _listed = true;
             var scores = match.TeamScores;
             Send(_client.ReportLiveAsync(SceneManager.GetActiveScene().name, TeamRules.ModeId(match.Mode),
-                scores.Length > 0 ? scores[0] : 0, scores.Length > 1 ? scores[1] : 0, (int)match.TimeRemaining, players, _address)).Forget();
+                scores.Length > 0 ? scores[0] : 0, scores.Length > 1 ? scores[1] : 0, (int)(match.Phase == MatchPhase.InProgress ? match.TimeRemaining : match.ClockLeft), players, _address)).Forget();
         }
 
         private async UniTaskVoid Send(UniTask<string> call)

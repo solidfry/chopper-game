@@ -23,6 +23,10 @@ namespace Chopper.Presentation.Results
         /// <summary>For the UI assembly, which does not reference the simulation.</summary>
         public int Kills => Stats.Kills;
         public int Deaths => Stats.Deaths;
+        public int Damage => Mathf.RoundToInt(Stats.DamageDealt);
+        public int Score => MatchResultsModel.ScoreOf(Stats);
+        /// <summary>Team modes: the player's team (0 in Free For All, or when they left).</summary>
+        public byte Team;
     }
 
     /// <summary>What one mastery track (the chassis class, or the pilot) gained in the match.</summary>
@@ -121,7 +125,8 @@ namespace Chopper.Presentation.Results
         public void SetMatch(MatchPhase phase, int winnerNetworkId)
         {
             var was = Visible;
-            if (phase is MatchPhase.InProgress or MatchPhase.Countdown && _phase is not (MatchPhase.InProgress or MatchPhase.Countdown))
+            if (phase is MatchPhase.InProgress or MatchPhase.Countdown &&
+                _phase is not (MatchPhase.InProgress or MatchPhase.Countdown or MatchPhase.RoundOver))
             {
                 // A new match: the old results go.
                 _stats.Clear();
@@ -150,6 +155,7 @@ namespace Chopper.Presentation.Results
             if (_dismissed) return;
             var was = Visible;
             _dismissed = true;
+            _match.ShowEndBoard();
             if (Visible != was) VisibleChanged?.Invoke();
         }
 
@@ -174,6 +180,7 @@ namespace Chopper.Presentation.Results
                 if (!_stats.TryGetValue(row.NetworkId, out var stats)) continue;
                 var player = NewPlayer(row.NetworkId, row.Name, row.Chassis, row.IsLocal, stats);
                 player.Mark = row.Mark;
+                player.Team = row.Team;
                 _players.Add(player);
             }
             // Stats for a player the scoreboard does not know (left in the last moment): still shown, last.
@@ -196,8 +203,8 @@ namespace Chopper.Presentation.Results
                 if (player.IsLocal) Local = player;
             }
 
-            Won = Local != null && _winner == Local.NetworkId;
-            Draw = _winner == 0;
+            Won = Local != null && _match.LocalWon;
+            Draw = _match.NobodyWon;
             Banner = _match.BannerText;
             if (string.IsNullOrEmpty(Banner)) Banner = Draw ? "DRAW" : Won ? "VICTORY" : "MATCH OVER";
 

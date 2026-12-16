@@ -36,6 +36,7 @@ namespace Chopper.Simulation.Match
                 Phase = lobby ? MatchPhase.Lobby : MatchPhase.InProgress,
                 TimeRemaining = lobby ? rules.Lobby.WaitSeconds : rules.TimeLimit,
                 Mode = mode,
+                Round = FirstRound(mode),
             });
             if (mode != MatchMode.FreeForAll) UnityEngine.Debug.Log($"[Match] Mode: {mode}.");
             if (lobby) UnityEngine.Debug.Log("[Match] Lobby open: the match starts when it is full or its wait time ends.");
@@ -108,7 +109,12 @@ namespace Chopper.Simulation.Match
                 if (match.Phase != MatchPhase.InProgress || team == TeamRules.None || team > match.TeamScores.Length) continue;
                 var rounds = ++match.TeamScores[team - 1];
                 Broadcast(ecb, new TeamScoreRpc { Team = team, Score = rounds });
-                if (NukeRounds.Winner(match.TeamScores) != TeamRules.None) EndMatch(ref match, rules, 0, team);
+                // The blast first; then the next round or the results (below).
+                match.Phase = MatchPhase.RoundOver;
+                match.WinnerTeam = team;
+                match.ClockLeft = match.TimeRemaining;
+                match.TimeRemaining = NukeRounds.OverSeconds;
+                break;
             }
 
             if (match.Phase == MatchPhase.Lobby)
@@ -140,9 +146,24 @@ namespace Chopper.Simulation.Match
                     }
                     else if (match.Phase == MatchPhase.Countdown)
                     {
-                        // Take-off: the match clock starts now.
+                        // Take-off: the match clock starts now, or goes on in a later round.
                         match.Phase = MatchPhase.InProgress;
-                        match.TimeRemaining = rules.TimeLimit;
+                        match.TimeRemaining = match.Round > 1 ? match.ClockLeft : rules.TimeLimit;
+                    }
+                    else if (match.Phase == MatchPhase.RoundOver)
+                    {
+                        var winner = NukeRounds.Winner(match.TeamScores);
+                        if (winner != TeamRules.None) EndMatch(ref match, rules, 0, winner);
+                        else
+                        {
+                            // The next round starts as a match does: everyone on the ground at their base, then take-off.
+                            match.Round++;
+                            match.WinnerTeam = TeamRules.None;
+                            match.Phase = rules.StartCountdown > 0f ? MatchPhase.Countdown : MatchPhase.InProgress;
+                            match.TimeRemaining = rules.StartCountdown > 0f ? rules.StartCountdown : match.ClockLeft;
+                            ecb.AddComponent(ecb.CreateEntity(), new RoundStart());
+                            UnityEngine.Debug.Log($"[Match] Round {match.Round}.");
+                        }
                     }
                     else
                     {
@@ -281,6 +302,7 @@ namespace Chopper.Simulation.Match
                 // Stays a custom game after START: else the automatic bot fill changes the bots the creator chose.
                 Custom = match.Custom,
                 CreatorNetworkId = match.CreatorNetworkId,
+                Round = FirstRound(match.Mode),
             };
             for (var team = 1; team <= teamCount; team++)
                 Broadcast(ecb, new TeamScoreRpc { Team = (byte)team, Score = 0 });
@@ -290,6 +312,8 @@ namespace Chopper.Simulation.Match
                 Broadcast(ecb, new ScoreRpc { NetworkId = networkId.ValueRO.Value, Team = TeamOf(ref state, player) });
             }
         }
+
+        private static byte FirstRound(MatchMode mode) => (byte)(mode == MatchMode.CaptureTheNuke ? 1 : 0);
 
         private static void EndMatch(ref MatchState match, in MatchRules rules, int winner, byte winnerTeam)
         {
@@ -310,6 +334,7 @@ namespace Chopper.Simulation.Match
             LobbySize = match.LobbySize,
             Custom = (byte)(match.Custom ? 1 : 0),
             CreatorNetworkId = match.CreatorNetworkId,
+            Round = match.Round,
         };
 
         /// <summary>

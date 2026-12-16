@@ -58,8 +58,10 @@ namespace Chopper.Simulation.Session
             var countdown = matchState.Phase == Match.MatchPhase.Countdown ? matchState.TimeRemaining : 0f;
             var respawnRule = rules.Respawn(mode);
 
-            // Lobby: nobody flies yet. Join timers wait, so every player spawns together when the match starts.
-            if (SystemAPI.TryGetSingleton<Match.MatchState>(out var phase) && phase.Phase == Match.MatchPhase.Lobby)
+            // Lobby: nobody flies yet. Join timers wait, so every player spawns together when the match starts. The same while
+            // everyone watches the blast at the end of a round.
+            if (SystemAPI.TryGetSingleton<Match.MatchState>(out var phase) &&
+                phase.Phase is Match.MatchPhase.Lobby or Match.MatchPhase.RoundOver)
             {
                 ecb.Dispose();
                 return;

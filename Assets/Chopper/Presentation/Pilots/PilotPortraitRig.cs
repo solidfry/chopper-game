@@ -114,6 +114,9 @@ namespace Chopper.Presentation.Pilots
         /// screen): the pilot's own accent.</summary>
         public bool UiColour { get; set; }
 
+        /// <summary>With <see cref="UiColour"/>: the player's key colour. Null = <see cref="PilotPortraitLook.HudColour"/>.</summary>
+        public Color? UiAccent { get; set; }
+
         /// <summary>The pilot's accent colour (white with no pilot).</summary>
         public Color Accent => _pilot != null ? _pilot.Accent : Color.white;
 
@@ -223,7 +226,7 @@ namespace Chopper.Presentation.Pilots
 
             _material.SetVector(Pose0Id, new Vector4(offset.x, offset.y, _lean.x, _lean.y));
             _material.SetVector(Pose1Id, new Vector4(breath, jaw, blink, Mathf.Clamp01(Mathf.Max(_glitch, input.Glitch))));
-            _material.SetColor(AccentId, (UiColour ? look.HudColour : _pilot.Accent).linear);
+            _material.SetColor(AccentId, (UiColour ? UiAccent ?? look.HudColour : _pilot.Accent).linear);
             _material.SetVector(StyleId, new Vector4(UiColour ? look.Tint : look.SelectTint, look.Scanlines, look.ScanlineCount, look.LightAmount));
             _material.SetVector(LightShapeId, new Vector4(look.SunBoost, look.LightContrast, 0f, 0f));
             _material.SetVector(FxId, new Vector4(_time, _flash, look.Rim, 1f));
@@ -272,7 +275,7 @@ namespace Chopper.Presentation.Pilots
 
             // The cockpit screens: accent light from below and in front.
             _material.SetVector(FillDirId, new Vector4(0f, -0.45f, 1f, 0f));
-            _material.SetColor(FillColorId, (UiColour ? _look.HudColour : _pilot.Accent).linear * _look.ScreenGlow);
+            _material.SetColor(FillColorId, (UiColour ? UiAccent ?? _look.HudColour : _pilot.Accent).linear * _look.ScreenGlow);
         }
 
         /// <summary>The scene's sun, else its brightest directional light.</summary>

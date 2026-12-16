@@ -20,172 +20,201 @@
 .results__shade {
   position: absolute;
   left: 0;
-  top: 0;
   right: 0;
+  top: 0;
   bottom: 0;
-  background-color: rgba(2, 10, 4, 0.94);
+  /* The player's key colour, almost black (TerminalColours.uss). */
+  background-color: var(--chopper-deep);
 }
 
 .results__scan {
   position: absolute;
   left: 0;
-  top: 0;
   right: 0;
+  top: 0;
   bottom: 0;
-  opacity: 0.6;
+  opacity: 0.06;
+  --scan-tint: var(--chopper-green);
 }
 
 .results__frame {
   flex-grow: 1;
-  padding: 56px 180px 48px 180px;
+  height: 100%;
+  padding: 44px 120px 40px 120px;
 }
 
-/* ---- Title ---- */
+/* ---- Head: result, team score, next match ---- */
 .results__head {
+  flex-direction: row;
   align-items: center;
-  margin-bottom: 26px;
+  flex-shrink: 0;
+  height: 128px;
+}
+
+.results__outcome {
+  width: 34%;
 }
 
 .results__kicker {
-  font-size: 15px;
-  color: var(--chopper-green-dim);
-  letter-spacing: 6px;
-  padding: 0;
-}
-
-.results__title {
-  font-size: 96px;
-  color: var(--chopper-green);
-  letter-spacing: 8px;
-  padding: 0;
-  -unity-text-align: middle-center;
-  translate: 0 -20px;
-  opacity: 0;
-  transition-property: opacity, translate, letter-spacing;
-  transition-duration: 0.45s;
-  transition-timing-function: ease-out-cubic;
-}
-
-.results--step-1 .results__title {
-  opacity: 1;
-  translate: 0 0;
-  letter-spacing: 6px;
+  font-size: 16px;
+  color: var(--chopper-green-55);
+  white-space: nowrap;
 }
 
 .results__banner {
-  font-size: 28px;
+  font-size: 72px;
   color: var(--chopper-yellow);
-  letter-spacing: 6px;
+  white-space: nowrap;
+  margin: 0;
   padding: 0;
   opacity: 0;
-  transition-property: opacity;
-  transition-duration: 0.3s;
-  transition-delay: 0.25s;
-}
-
-.results--step-1 .results__banner {
-  opacity: 1;
-}
-
-.results__banner--won {
-  color: var(--chopper-green);
-}
-
-.results__banner--lost {
-  color: var(--chopper-red);
-}
-
-.results__next {
-  position: absolute;
-  right: 0;
-  top: 4px;
-  font-size: 14px;
-  color: var(--chopper-green-dim);
-  letter-spacing: 3px;
-}
-
-/* ---- Cards ---- */
-.results__cards {
-  flex-direction: row;
-  height: 270px;
-  margin-bottom: 28px;
-}
-
-.results-card {
-  width: 270px;
-  margin-left: 24px;
-  border-width: 1px;
-  opacity: 0;
-  translate: 0 24px;
+  translate: -24px 0;
   transition-property: opacity, translate;
   transition-duration: 0.35s;
   transition-timing-function: ease-out-cubic;
 }
 
-.results--step-2 .results-card {
+.results--step-1 .results__banner {
   opacity: 1;
   translate: 0 0;
 }
 
-.results-card--deaths {
-  transition-delay: 0.08s;
-}
+.results__banner--won { color: var(--chopper-green); }
+.results__banner--lost { color: var(--chopper-red); }
+/* "ALPHA WINS" (a spectator) is longer than VICTORY. */
+.results__banner--long { font-size: 52px; }
 
-.results-card--score {
+.results-teams {
   flex-grow: 1;
-  transition-delay: 0.16s;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
 }
 
-.results-card__value {
-  flex-grow: 1;
-  font-size: 110px;
-  -unity-text-align: middle-center;
-  padding: 0;
+.results-teams__team { align-items: center; min-width: 150px; }
+.results-teams__name { font-size: 18px; color: var(--team-colour); }
+.results-teams__score { font-size: 76px; color: var(--team-colour); margin-top: -8px; }
+.results-teams__dash { font-size: 44px; color: var(--chopper-green-40); margin: 18px 20px 0 20px; }
+
+.results__next {
+  width: 34%;
+  font-size: 16px;
+  color: var(--chopper-green-55);
+  -unity-text-align: middle-right;
 }
 
-.results-card__label {
-  height: 52px;
-  border-top-width: 1px;
+/* Team colours, as on the HUD's scoreboard (ChopperHud.uss). */
+.results-team--1 { --team-colour: var(--chopper-cyan); }
+.results-team--2 { --team-colour: var(--chopper-yellow); }
+.results-team--3 { --team-colour: var(--chopper-red); }
+.results-team--4 { --team-colour: var(--chopper-pink); }
+.results-team--5 { --team-colour: var(--chopper-green); }
+.results-team--6 { --team-colour: var(--chopper-cyan); }
+.results-team--7 { --team-colour: var(--chopper-yellow); }
+.results-team--8 { --team-colour: var(--chopper-red); }
+
+/* ---- Tabs ---- */
+.results__tabs {
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+  height: 54px;
+  margin: 14px 0 22px 0;
+  border-bottom-width: 1px;
+  border-bottom-color: var(--chopper-green-25);
+}
+
+.results__tab {
+  height: 53px;
+  min-width: 230px;
+  margin: 0;
+  padding: 0 26px;
   font-size: 20px;
-  letter-spacing: 4px;
+  color: var(--chopper-green-55);
+  background-color: rgba(0, 0, 0, 0);
+  border-width: 0;
+  border-bottom-width: 4px;
+  border-bottom-color: rgba(0, 0, 0, 0);
+  border-radius: 0;
   -unity-text-align: middle-center;
-  padding: 0;
 }
 
-.results-card--kills {
-  background-color: var(--chopper-green-dark);
-  border-color: var(--chopper-green);
-}
-
-.results-card--kills .results-card__value,
-.results-card--kills .results-card__label {
-  color: var(--chopper-green);
-  border-color: var(--chopper-green);
-}
-
-.results-card--deaths {
-  background-color: var(--chopper-red-dark);
-  border-color: var(--chopper-red);
-}
-
-.results-card--deaths .results-card__value,
-.results-card--deaths .results-card__label {
-  color: var(--chopper-red);
-  border-color: var(--chopper-red);
-}
-
-.results-card--score {
-  background-color: var(--chopper-yellow-dark);
-  border-color: var(--chopper-yellow);
-}
-
-.results-card--score .results-card__value,
-.results-card--score .results-card__label {
+.results__tab:hover,
+.results__tab:focus {
   color: var(--chopper-yellow);
-  border-color: var(--chopper-yellow);
 }
 
-/* ---- Pilot (2:3, the live portrait) ---- */
+.results__tab--active,
+.results__tab--active:hover,
+.results__tab--active:focus {
+  color: var(--chopper-green);
+  background-color: var(--chopper-green-10);
+  border-bottom-color: var(--chopper-green);
+}
+
+.results__tab-key {
+  font-size: 22px;
+  color: var(--chopper-green-90);
+  margin: 0 18px;
+}
+
+/* ---- One view at a time ---- */
+.results__body {
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+}
+
+.results__view {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: none;
+}
+
+.results__view--active { display: flex; }
+.results__view--row { flex-direction: row; }
+
+/* ---- SUMMARY ---- */
+.results__own {
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+}
+
+.results__cards {
+  flex-direction: row;
+  flex-shrink: 0;
+  height: 190px;
+  margin-bottom: 20px;
+}
+
+.results-card {
+  flex-grow: 1;
+  flex-basis: 0;
+  padding: 16px 22px;
+  justify-content: space-between;
+  border-width: 1px;
+  opacity: 0;
+  translate: 0 18px;
+  transition-property: opacity, translate;
+  transition-duration: 0.3s;
+  transition-timing-function: ease-out-cubic;
+}
+
+.results--step-2 .results-card { opacity: 1; translate: 0 0; }
+.results-card--deaths { margin-left: 20px; transition-delay: 0.08s; }
+.results-card--score { margin-left: 20px; flex-grow: 1.6; transition-delay: 0.16s; }
+
+.results-card__label { font-size: 18px; margin: 0; padding: 0; }
+.results-card__value { font-size: 92px; margin: 0; padding: 0; -unity-text-align: lower-right; }
+
+.results-card--kills { border-color: var(--chopper-green); background-color: var(--chopper-green-dark); color: var(--chopper-green); }
+.results-card--deaths { border-color: var(--chopper-red); background-color: var(--chopper-red-dark); color: var(--chopper-red); }
+.results-card--score { border-color: var(--chopper-yellow); background-color: var(--chopper-yellow-dark); color: var(--chopper-yellow); }
+
 .results-pilot {
   width: 180px;
   height: 270px;
@@ -211,6 +240,7 @@
 }
 
 .results-pilot__scan {
+  --scan-tint: var(--chopper-green);
   position: absolute;
   left: 0;
   top: 0;
@@ -235,11 +265,11 @@
   padding: 0;
 }
 
-/* ---- XP and awards ---- */
-.results__lower {
-  flex-direction: row;
-  flex-grow: 1;
-  min-height: 0;
+.results-pilot {
+  width: 360px;
+  height: 540px;
+  flex-shrink: 0;
+  margin-right: 24px;
 }
 
 .results__section {
@@ -251,19 +281,21 @@
 }
 
 .results-xp {
-  width: 474px;
-  padding: 16px 20px;
+  flex-grow: 1;
+  flex-direction: row;
+  padding: 20px 24px;
   border-width: 1px;
-  border-color: var(--chopper-green-dim);
-  background-color: var(--chopper-panel);
+  border-color: var(--chopper-green-25);
+  background-color: var(--chopper-green-02);
   opacity: 0;
   transition-property: opacity;
   transition-duration: 0.3s;
 }
 
-.results--step-3 .results-xp {
-  opacity: 1;
-}
+.results--step-3 .results-xp { opacity: 1; }
+
+.results-xp__side { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.results-xp__side--right { margin-left: 24px; padding-left: 24px; border-left-width: 1px; border-left-color: var(--chopper-green-25); }
 
 .results-xp__lines {
   flex-grow: 1;
@@ -425,19 +457,55 @@
   --bar-track: var(--chopper-green-faint);
 }
 
-/* Awards: one card per pilot, own card first */
-.results-awards {
+/* ---- SCOREBOARD: a column for each team ---- */
+.results-board { flex-grow: 1; }
+
+.results-board > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container {
+  flex-direction: row;
+}
+
+.results-board__column {
   flex-grow: 1;
-  margin-left: 24px;
-  opacity: 0;
-  transition-property: opacity;
-  transition-duration: 0.3s;
+  flex-shrink: 1;
+  flex-basis: 0;
+  margin: 0 10px;
+  border-width: 1px;
+  border-top-width: 4px;
+  border-color: var(--team-colour);
+  background-color: var(--chopper-green-02);
 }
 
-.results--step-4 .results-awards {
-  opacity: 1;
+/* Free For All: one column, no team. */
+.results-team--0 { --team-colour: var(--chopper-green); }
+
+.results-board__head {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  height: 62px;
+  padding: 0 18px;
 }
 
+.results-board__title { font-size: 28px; color: var(--team-colour); }
+.results-board__score { font-size: 38px; color: var(--team-colour); }
+
+.results-board__line { flex-direction: row; align-items: center; padding: 0 18px; }
+.results-board__names { height: 34px; border-bottom-width: 1px; border-bottom-color: var(--chopper-green-25); }
+.results-board__row { height: 46px; }
+.results-board__row--odd { background-color: var(--chopper-green-04); }
+.results-board__row--local { background-color: var(--chopper-green-14); border-left-width: 4px; border-left-color: var(--chopper-you); padding-left: 14px; }
+
+.results-board__line > Label { margin: 0; padding: 0; font-size: 18px; color: var(--chopper-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.results-board__names > Label { font-size: 13px; color: var(--chopper-green-55); }
+.results-board__row--local > Label { color: var(--chopper-you); }
+
+.results-board__place { width: 36px; }
+.results-board__name { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.results-board__chassis { width: 150px; }
+.results-board__number { width: 46px; -unity-text-align: middle-right; }
+.results-board__number--wide { width: 96px; }
+
+/* ---- AWARDS: one card per pilot, own card first ---- */
 .results-awards__list {
   flex-grow: 1;
 }

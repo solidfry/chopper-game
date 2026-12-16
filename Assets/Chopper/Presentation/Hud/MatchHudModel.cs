@@ -153,6 +153,11 @@ namespace Chopper.Presentation.Hud
         public bool IsTeamMode => TeamRules.IsTeamMode(_mode);
         public MatchMode Mode => _mode;
         public byte LocalTeam => _teams.TryGetValue(_localNetworkId, out var team) ? team : TeamRules.None;
+        public int TeamCount => IsTeamMode ? _teamCount : 0;
+        /// <summary>The match (or the round) was won by the local player or their team.</summary>
+        public bool LocalWon => IsTeamMode ? _winnerTeam != TeamRules.None && _winnerTeam == LocalTeam
+            : _winnerNetworkId != 0 && _winnerNetworkId == _localNetworkId;
+        public bool NobodyWon => IsTeamMode ? _winnerTeam == TeamRules.None : _winnerNetworkId == 0;
         public int TeamScore(byte team) => team < _teamScores.Length ? _teamScores[team] : 0;
 
         private string _timerText = "00:00";
@@ -363,7 +368,8 @@ namespace Chopper.Presentation.Hud
                 _shownLine = text;
                 _shownFor = 0f;
             }
-            var expired = _shownFor >= ObjectiveShowSeconds;
+            // At the end of a round the banner says it all; the old orders are over.
+            var expired = RoundOver || _shownFor >= ObjectiveShowSeconds;
             ObjectiveText = expired ? "" : text;
             ObjectiveProgress = _flashLeft > 0f || expired ? -1f : line.Progress;
             ObjectiveTone = line.Tone;
@@ -411,14 +417,14 @@ namespace Chopper.Presentation.Hud
         {
             _takeOffLeft = 0f;
             StartCount = seconds > 0 ? seconds.ToString() : "";
-            StartCaption = seconds > 0 ? "TAKE OFF IN" : "";
+            StartCaption = seconds > 0 ? RoundPrefix + "TAKE OFF IN" : "";
         }
 
         /// <summary>The countdown is over: "TAKE OFF" for a moment.</summary>
         public void StartTakeOff()
         {
             StartCount = "";
-            StartCaption = "TAKE OFF";
+            StartCaption = RoundPrefix + "TAKE OFF";
             _takeOffLeft = TakeOffShowSeconds;
         }
 
@@ -624,6 +630,7 @@ namespace Chopper.Presentation.Hud
             if (team == TeamRules.None || team >= _teamScores.Length) return;
             _teamScores[team] = score;
             RefreshScores();
+            RefreshBanner();
         }
 
         public void RemovePlayer(int networkId)
@@ -708,9 +715,13 @@ namespace Chopper.Presentation.Hud
             IsTeamMode && TeamRules.AreAllies(LocalTeam, team) ? KillFeedSide.Ally : KillFeedSide.Enemy;
 
         public void SetMatch(MatchPhase phase, float timeRemaining, int winnerNetworkId, MatchMode mode = MatchMode.FreeForAll,
-            int teamCount = 0, byte winnerTeam = 0)
+            int teamCount = 0, byte winnerTeam = 0, int round = 0)
         {
             _phase = phase;
+            _round = round;
+            RoundOver = phase == MatchPhase.RoundOver;
+            if (phase != MatchPhase.PostGame) _endBoard = false;
+            MatchOver = phase == MatchPhase.PostGame;
             _timeRemaining = timeRemaining;
             _winnerNetworkId = winnerNetworkId;
             _mode = mode;
@@ -719,6 +730,7 @@ namespace Chopper.Presentation.Hud
             RefreshScores();
             RefreshTimer();
             RefreshBanner();
+            RefreshObjective();
         }
 
         /// <summary>Counts down the timer and the kill feed. Call once per frame.</summary>
@@ -850,6 +862,7 @@ namespace Chopper.Presentation.Hud
                 if (_builder.Length > 0) _builder.Append("  ");
                 _builder.Append(TeamName(team)).Append(' ').Append(_teamScores[team]);
             }
+            if (_round > 0) _builder.Append("  //  ROUND ").Append(_round);
             return _builder.ToString();
         }
 
@@ -895,7 +908,17 @@ namespace Chopper.Presentation.Hud
             return first;
         }
 
-        private void RefreshScoreboardVisible() => ScoreboardVisible = _scoreboardHeld || _phase == MatchPhase.PostGame;
+        private void RefreshScoreboardVisible() =>
+            ScoreboardVisible = _scoreboardHeld || (_endBoard && _phase == MatchPhase.PostGame);
+
+        private bool _endBoard;
+
+        /// <summary>The player closed the end screen: the board stays up until the next match.</summary>
+        public void ShowEndBoard()
+        {
+            _endBoard = true;
+            RefreshScoreboardVisible();
+        }
 
         private void RefreshKillFeed()
         {
@@ -910,12 +933,55 @@ namespace Chopper.Presentation.Hud
             KillFeedVersion++;
         }
 
+        private int _round;
+        private bool _roundOver, _matchOver;
+
+        /// <summary>The results of the match show. (<see cref="BannerVisible"/> is also true at the end of a round.)</summary>
+        [CreateProperty]
+        public bool MatchOver
+        {
+            get => _matchOver;
+            private set => Set(ref _matchOver, value, nameof(MatchOver));
+        }
+
+        /// <summary>The nuke went off: everyone watches the blast (<see cref="Camera.NukeCameraSystem"/>), so the cockpit HUD hides.</summary>
+        [CreateProperty]
+        public bool RoundOver
+        {
+            get => _roundOver;
+            private set => Set(ref _roundOver, value, nameof(RoundOver));
+        }
+
+        /// <summary>Seconds to the take-off from the match state, for a spectator (no chopper to read it from); 0 = no countdown.</summary>
+        public float CountdownLeft => _phase == MatchPhase.Countdown ? _timeRemaining : 0f;
+
+        private string RoundPrefix => _round > 0 ? $"ROUND {_round}  •  " : "";
+
+        /// <summary>"ROUND 1 WON  •  1 - 0": your team's score first (a spectator: the winner's).</summary>
+        private string RoundOverText()
+        {
+            var own = LocalTeam == TeamRules.None ? _winnerTeam : LocalTeam;
+            var score = 0;
+            var others = 0;
+            for (byte team = 1; team <= _teamCount; team++)
+                if (team == own) score = _teamScores[team];
+                else others = Math.Max(others, _teamScores[team]);
+            var text = LocalTeam == TeamRules.None ? $"{TeamName(_winnerTeam)} WINS ROUND {_round}"
+                : _winnerTeam == LocalTeam ? $"ROUND {_round} WON"
+                : $"ROUND {_round} LOST";
+            return $"{text}  •  {score} - {others}";
+        }
+
+        /// <summary>The banner is bad news for the local team (red).</summary>
+        public bool BannerLost => RoundOver && LocalTeam != TeamRules.None && _winnerTeam != LocalTeam;
+
         private void RefreshBanner()
         {
             RefreshScoreboardVisible();
-            BannerVisible = _phase == MatchPhase.PostGame;
+            BannerVisible = _phase is MatchPhase.PostGame or MatchPhase.RoundOver;
             if (BannerVisible) DeathAlertVisible = false;
             BannerText = !BannerVisible ? ""
+                : RoundOver ? RoundOverText()
                 : IsTeamMode ? (_winnerTeam == TeamRules.None ? "DRAW"
                     : _winnerTeam == LocalTeam ? "VICTORY"
                     : $"{TeamName(_winnerTeam)} WINS")

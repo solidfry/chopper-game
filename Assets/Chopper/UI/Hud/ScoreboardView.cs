@@ -84,7 +84,7 @@ namespace Chopper.UI.Hud
         private void OnModelChanged(object sender, BindablePropertyChangedEventArgs args)
         {
             if (args.propertyName == nameof(MatchHudModel.ScoreboardVisible) ||
-                args.propertyName == nameof(MatchHudModel.BannerVisible))
+                args.propertyName == nameof(MatchHudModel.MatchOver))
                 RefreshVisible();
         }
 
@@ -98,7 +98,7 @@ namespace Chopper.UI.Hud
         {
             var visible = _model.ScoreboardVisible;
             _root.EnableInClassList(HiddenClass, !visible);
-            _matchLayer.EnableInClassList(ResultsClass, _model.BannerVisible);
+            _matchLayer.EnableInClassList(ResultsClass, _model.MatchOver);
             _matchLayer.parent?.EnableInClassList(OverHudClass, visible);
             if (visible && _dirty) Fill();
         }

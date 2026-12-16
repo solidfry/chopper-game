@@ -389,6 +389,15 @@ namespace Chopper.Tests
             Assert.That(MatchGrant.Outcome(2, all, winnerId: 0, rates, "", default).Draw, Is.True);
         }
 
+        [TestCase(MatchMode.FreeForAll, 7, 0, 7)]
+        [TestCase(MatchMode.FreeForAll, 8, 0, 8)]
+        [TestCase(MatchMode.CaptureTheNuke, 0, 1, 7)]
+        [TestCase(MatchMode.CaptureTheNuke, 0, 2, -1)]
+        [TestCase(MatchMode.TeamDeathmatch, 0, 0, 0)]
+        public void MatchGrant_ATeamWinIsEveryTeamMembersWin(MatchMode mode, int winner, int winnerTeam, int expected) =>
+            Assert.That(MatchGrant.WinnerFor(7, 1, new MatchState { Mode = mode, WinnerNetworkId = winner, WinnerTeam = (byte)winnerTeam }),
+                Is.EqualTo(expected));
+
         [Test]
         public void TrackProgress_ShowsLevelFillAndTheCap()
         {

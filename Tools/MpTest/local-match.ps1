@@ -27,6 +27,8 @@ param(
     [ValidateSet('', 'all', 'vehicles')][string]$Spectate = '',
     # Wait in the lobby first, as online (2 min); else the match starts at once.
     [switch]$Lobby,
+    # Sets a nuke off this many seconds into every round (0 = never): two rounds, then the results.
+    [int]$TestBlast = 0,
     # Extra round trip, ms (udp-delay.py): 25 makes it about as far as Edgegap (40 ms).
     [int]$DelayMs = 0,
     # Memory one client commits (measured 3-4 GB; hidden 1.6 GB) and what must stay free for the rest of the PC.
@@ -74,7 +76,7 @@ function Start-Server {
     }
     # The worker count is also in the image since 0.1.9; given twice it does no harm.
     docker run -d --name $name --cpus $Cpus -p "${port}:7979/udp" @mount "${Registry}:$tag" -mode $Mode -map $Map -bots $Bots `
-        -lobby $(if ($Lobby) { 1 } else { 0 }) -idleStart 300 -idleEmpty 60 -job-worker-count 1 | Out-Null
+        -lobby $(if ($Lobby) { 1 } else { 0 }) -idleStart 300 -idleEmpty 60 -job-worker-count 1 -testBlast $TestBlast | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'the server did not start' }
     Write-Host "$(Get-Date -Format T) server started ($Server)"
 }

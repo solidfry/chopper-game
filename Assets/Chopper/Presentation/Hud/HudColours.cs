@@ -18,6 +18,10 @@ namespace Chopper.Presentation.Hud
         /// <summary>TERMINAL, the terminal presets, then CUSTOM.</summary>
         public static int ChoiceCount => TerminalColourOption.Presets.Count + 2;
 
+        /// <summary>The colour this group shows: its own, or the terminal colour when none is chosen.</summary>
+        public TerminalColour Resolve(TerminalColourOption terminal) =>
+            Index == 0 ? terminal.Current : IsCustom ? Custom : TerminalColourOption.Presets[Index - 1];
+
         public static int CustomIndex => ChoiceCount - 1;
 
         public static string ChoiceName(int index) =>

@@ -141,7 +141,7 @@ namespace Chopper.Presentation.Events
             foreach (var rpc in SystemAPI.Query<RefRO<MatchStateRpc>>().WithAll<ReceiveRpcCommandRequest>())
                 events.Publish(new MatchStateChanged((MatchPhase)rpc.ValueRO.Phase, rpc.ValueRO.TimeRemaining, rpc.ValueRO.WinnerNetworkId,
                     (MatchMode)rpc.ValueRO.Mode, rpc.ValueRO.TeamCount, rpc.ValueRO.WinnerTeam, rpc.ValueRO.LobbySize,
-                    rpc.ValueRO.Custom != 0, rpc.ValueRO.CreatorNetworkId));
+                    rpc.ValueRO.Custom != 0, rpc.ValueRO.CreatorNetworkId, rpc.ValueRO.Round));
             foreach (var rpc in SystemAPI.Query<RefRO<TeamScoreRpc>>().WithAll<ReceiveRpcCommandRequest>())
                 events.Publish(new TeamScoreChanged(rpc.ValueRO.Team, rpc.ValueRO.Score));
             foreach (var rpc in SystemAPI.Query<RefRO<MatchStatsRpc>>().WithAll<ReceiveRpcCommandRequest>())

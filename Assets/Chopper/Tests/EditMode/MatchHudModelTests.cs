@@ -268,7 +268,9 @@ namespace Chopper.Tests
             Assert.That(model.ScoreboardVisible, Is.False);
 
             model.SetMatch(MatchPhase.PostGame, 10f, winnerNetworkId: 0);
-            Assert.That(model.ScoreboardVisible, Is.True, "always on the results");
+            Assert.That(model.ScoreboardVisible, Is.False, "the end screen has its own board");
+            model.ShowEndBoard();
+            Assert.That(model.ScoreboardVisible, Is.True, "after the end screen closes");
             model.SetMatch(MatchPhase.InProgress, 600f, winnerNetworkId: 0);
             Assert.That(model.ScoreboardVisible, Is.False);
 

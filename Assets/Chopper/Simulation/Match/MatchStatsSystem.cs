@@ -18,7 +18,7 @@ namespace Chopper.Simulation.Match
     [UpdateAfter(typeof(MatchLogSystem))]
     public partial struct MatchStatsSystem : ISystem
     {
-        private MatchPhase _phase;
+        private bool _underway;
         private bool _firstBloodTaken;
         /// <summary>Damage per attacker on each victim's current life, for assists and the kill's damage line.</summary>
         private NativeList<DamageShare> _shares;
@@ -45,23 +45,24 @@ namespace Chopper.Simulation.Match
             ecb.Playback(state.EntityManager);
             ecb.Dispose();
 
-            var phase = SystemAPI.TryGetSingleton<MatchState>(out var match) ? match.Phase : MatchPhase.InProgress;
+            var underway = !SystemAPI.TryGetSingleton<MatchState>(out var match) || match.Underway;
             var buffer = SystemAPI.GetSingletonBuffer<MatchLogEntry>();
 
-            if (phase == MatchPhase.InProgress && _phase != MatchPhase.InProgress)
+            // One set of stats for the whole match: a new round does not clear them.
+            if (underway && !_underway)
                 Reset(ref state);
 
             // Counted while the match runs; the end frame's events are counted before the stats are sent.
-            if (phase == MatchPhase.InProgress || _phase == MatchPhase.InProgress)
+            if (underway || _underway)
                 Count(ref state, buffer);
             // Count plays back structural changes (XP RPC entities), which invalidates the buffer handle: fetch it again.
             // Clearing through the stale handle threw, the log was never cleared, and every entry was counted again
             // each tick (endless "MISSILE EVADED" XP).
             SystemAPI.GetSingletonBuffer<MatchLogEntry>().Clear();
 
-            if (phase != MatchPhase.InProgress && _phase == MatchPhase.InProgress)
+            if (!underway && _underway)
                 SendAll(ref state);
-            _phase = phase;
+            _underway = underway;
         }
 
         private void Count(ref SystemState state, DynamicBuffer<MatchLogEntry> buffer)

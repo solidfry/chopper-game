@@ -53,12 +53,12 @@ namespace Chopper.Presentation.Menu
         /// <summary>"DOWNTOWN // CTN"</summary>
         public string TitleOf(LiveMatchListing match) => $"{_context.MapName(match.map)} // {match.mode.ToUpperInvariant()}";
 
-        /// <summary>"ALPHA 12 - 9 BRAVO  ·  6 MIN LEFT"; no score in Free For All. Minutes, because the state is up to 15 s old.</summary>
+        /// <summary>"ALPHA 12 - 9 BRAVO  •  6 MIN LEFT"; no score in Free For All. Minutes, because the state is up to 15 s old.</summary>
         public static string DetailOf(LiveMatchListing match)
         {
             var time = $"{Mathf.Max(1, Mathf.CeilToInt(match.secondsLeft / 60f))} MIN LEFT";
             return match.mode == "ffa" ? time
-                : $"{MatchHudModel.TeamName(1)} {match.scoreA} - {match.scoreB} {MatchHudModel.TeamName(2)}  ·  {time}";
+                : $"{MatchHudModel.TeamName(1)} {match.scoreA} - {match.scoreB} {MatchHudModel.TeamName(2)}  •  {time}";
         }
 
         public static string PlayersOf(LiveMatchListing match) => match.players == 1 ? "1 PILOT" : $"{match.players} PILOTS";

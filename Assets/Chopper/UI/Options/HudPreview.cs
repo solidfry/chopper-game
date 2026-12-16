@@ -138,11 +138,7 @@ namespace Chopper.UI.Options
         {
             HudGroups.ApplyColours(_groups, _context.HudColours);
             if (_portrait == null) return;
-            var pilot = _context.HudColours.Get(HudGroup.Pilot);
-            var pick = pilot.Index == 0 ? _context.TerminalColour.Current.Pick
-                : pilot.IsCustom ? pilot.Custom.Pick
-                : TerminalColourOption.Presets[pilot.Index - 1].Pick;
-            _portrait.Set(1, TerminalPalette.Derive(pick).Mid);
+            _portrait.Set(1, _context.HudColours.Get(HudGroup.Pilot).Resolve(_context.TerminalColour).Shades.Mid);
         }
 
         private static WorldMarker Sample(WorldMarkerKind kind, Vector2 viewport, int distance, float health, bool locked) => new()

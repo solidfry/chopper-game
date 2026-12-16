@@ -46,6 +46,9 @@ namespace Chopper.Presentation.Hud
                 var pilot = catalog != null ? catalog.FindPilot(loadout.ValueRO.PilotId) : null;
                 rig.SetPilot(pilot);
                 rig.UiColour = true;
+                // The end screen has no HUD groups: it takes the terminal colour.
+                rig.UiAccent = (context.Results.Visible ? context.TerminalColour.Current
+                    : context.HudColours.Get(HudGroup.Pilot).Resolve(context.TerminalColour)).Shades.Mid;
                 if (!rig.HasPilot) return;
 
                 // A new chopper (spawn): no hit and no turn from the old one.

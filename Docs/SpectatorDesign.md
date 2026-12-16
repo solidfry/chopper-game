@@ -26,6 +26,7 @@ A bot match needs at least one player connection: bots fill only for players.
 | 1. Test window | Done. Local server, City04: 60 ticks/s, 0 exceptions | - |
 | 2. Good to watch | Done. Bar with team, name, health, "has the nuke" and keys; follow view; the camera goes to the nuke carrier, then hits, then shots (5 s minimum, 12 s maximum); it climbs over walls. City04, 4 min: 60 ticks/s, 0 exceptions. Left: bigger score, dark choppers at night | - |
 | 3. Live list on the home screen | "LIVE NOW" panel: map, mode, score, time, players, WATCH button. Each server writes its state to the cloud every 15 s; a Cloud Code function gives the list (and only then the address) | Cloud Code deploy, new server release |
+| 5. More views (owner, 16 Dec) | Free camera, cockpit view of the pilot in view, free rotation round the subject with the mouse or stick | Step 2 |
 | 4. Live picture behind the home menu | The home screen's background shows a real match when there is one, else the present flyover | Steps 2 and 3 |
 
 ## Decisions (owner, 16 Dec 2026)

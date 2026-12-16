@@ -144,7 +144,7 @@ namespace Chopper.UI.Hud
             if (slot.ShownDistance == key) return;
             slot.ShownDistance = key;
             slot.Distance.text = marker.Kind != WorldMarkerKind.Nuke ? TabularText.Wrap(marker.Distance.ToString())
-                : marker.InRange ? "IN RANGE · HOLD"
+                : marker.InRange ? "IN RANGE • HOLD"
                 : "NUKE " + TabularText.Wrap(marker.Distance.ToString());
         }
     }

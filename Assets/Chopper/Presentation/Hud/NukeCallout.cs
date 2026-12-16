@@ -105,9 +105,9 @@ namespace Chopper.Presentation.Hud
                     if (inRange) return new Callout("HOLD POSITION TO HOOK", CalloutTone.Good);
                     if (s.Phase == NukePhase.AtSpawn) return new Callout("HOOK THE NUKE", CalloutTone.Neutral);
                     var reset = (int)math.ceil(math.max(0f, dropResetSeconds - s.DroppedFor));
-                    return s.ArmedBy == TeamRules.None ? new Callout($"NUKE DROPPED · RESET IN {reset}", CalloutTone.Neutral)
-                        : s.ArmedBy == self ? new Callout($"ARMED NUKE DROPPED · RECOVER IT · {reset}", CalloutTone.Alert)
-                        : new Callout($"ENEMY ARMED NUKE DROPPED · HOOK IT · {reset}", CalloutTone.Good);
+                    return s.ArmedBy == TeamRules.None ? new Callout($"NUKE DROPPED • RESET IN {reset}", CalloutTone.Neutral)
+                        : s.ArmedBy == self ? new Callout($"ARMED NUKE DROPPED • RECOVER IT • {reset}", CalloutTone.Alert)
+                        : new Callout($"ENEMY ARMED NUKE DROPPED • HOOK IT • {reset}", CalloutTone.Good);
                 }
 
                 case NukePhase.Docked:
@@ -118,17 +118,17 @@ namespace Chopper.Presentation.Hud
                         if (s.HookTeam == self)
                             return new Callout(ourDock ? $"LIFTING  {Percent(s.HookProgress)}" : $"STEALING  {Percent(s.HookProgress)}", CalloutTone.Good, s.HookProgress);
                         return ourDock
-                            ? new Callout("ENEMY STEALING YOUR NUKE · STOP THEM", CalloutTone.Alert, s.HookProgress)
+                            ? new Callout("ENEMY STEALING YOUR NUKE • STOP THEM", CalloutTone.Alert, s.HookProgress)
                             : new Callout("ENEMY LIFTING THEIR NUKE", CalloutTone.Alert, s.HookProgress);
                     }
                     if (s.ArmedBy == TeamRules.None)
                         return ourDock
-                            ? new Callout($"ARMING  {Percent(s.ArmProgress)} · DEFEND THE DOCK", CalloutTone.Good, s.ArmProgress)
-                            : new Callout(inRange ? "HOLD POSITION TO STEAL" : $"ENEMY ARMING  {Percent(s.ArmProgress)} · STEAL THE NUKE", CalloutTone.Alert, s.ArmProgress);
+                            ? new Callout($"ARMING  {Percent(s.ArmProgress)} • DEFEND THE DOCK", CalloutTone.Good, s.ArmProgress)
+                            : new Callout(inRange ? "HOLD POSITION TO STEAL" : $"ENEMY ARMING  {Percent(s.ArmProgress)} • STEAL THE NUKE", CalloutTone.Alert, s.ArmProgress);
                     if (inRange) return new Callout(ourDock ? "HOLD POSITION TO HOOK" : "HOLD POSITION TO STEAL", CalloutTone.Good);
                     return ourDock
-                        ? new Callout("NUKE ARMED · HOOK IT FROM THE DOCK", CalloutTone.Good)
-                        : new Callout("ENEMY NUKE ARMED · STEAL IT", CalloutTone.Alert);
+                        ? new Callout("NUKE ARMED • HOOK IT FROM THE DOCK", CalloutTone.Good)
+                        : new Callout("ENEMY NUKE ARMED • STEAL IT", CalloutTone.Alert);
                 }
 
                 case NukePhase.Planted:
@@ -138,11 +138,11 @@ namespace Chopper.Presentation.Hud
                     if (defending)
                     {
                         if (disarming) return new Callout($"DISARMING  {Percent(s.DefuseProgress)}", CalloutTone.Good, s.DefuseProgress);
-                        return new Callout(inRange ? "HOLD POSITION TO DISARM" : "NUKE PLANTED IN YOUR BASE · DISARM IT", CalloutTone.Alert);
+                        return new Callout(inRange ? "HOLD POSITION TO DISARM" : "NUKE PLANTED IN YOUR BASE • DISARM IT", CalloutTone.Alert);
                     }
                     return disarming
-                        ? new Callout($"ENEMY DISARMING  {Percent(s.DefuseProgress)} · STOP THEM", CalloutTone.Alert, s.DefuseProgress)
-                        : new Callout("NUKE PLANTED · DEFEND IT", CalloutTone.Good);
+                        ? new Callout($"ENEMY DISARMING  {Percent(s.DefuseProgress)} • STOP THEM", CalloutTone.Alert, s.DefuseProgress)
+                        : new Callout("NUKE PLANTED • DEFEND IT", CalloutTone.Good);
                 }
             }
 
@@ -150,13 +150,13 @@ namespace Chopper.Presentation.Hud
             var ours = s.CarrierTeam == self;
             if (s.ArmedBy == TeamRules.None)
             {
-                if (!ours) return new Callout("ENEMY HAS THE NUKE · SHOOT THE CARRIER", CalloutTone.Alert);
+                if (!ours) return new Callout("ENEMY HAS THE NUKE • SHOOT THE CARRIER", CalloutTone.Alert);
                 return carrying ? new Callout("SET THE NUKE DOWN IN YOUR BASE DOCK", CalloutTone.Good)
                     : new Callout("ESCORT YOUR CARRIER HOME", CalloutTone.Good);
             }
             if (ours)
-                return new Callout(carrying ? "NUKE ARMED · PLANT IT IN THE ENEMY DOCK" : "NUKE ARMED · ESCORT YOUR CARRIER", CalloutTone.Good);
-            return new Callout("ARMED NUKE INBOUND · SHOOT THE CARRIER", CalloutTone.Alert);
+                return new Callout(carrying ? "NUKE ARMED • PLANT IT IN THE ENEMY DOCK" : "NUKE ARMED • ESCORT YOUR CARRIER", CalloutTone.Good);
+            return new Callout("ARMED NUKE INBOUND • SHOOT THE CARRIER", CalloutTone.Alert);
         }
 
         /// <summary>
@@ -245,14 +245,14 @@ namespace Chopper.Presentation.Hud
             {
                 NukeChange.PickedUp => ours ? new Callout("NUKE HOOKED", CalloutTone.Good) : new Callout("ENEMY HOOKED THE NUKE", CalloutTone.Alert),
                 NukeChange.Dropped => ours ? new Callout("NUKE LOST", CalloutTone.Alert) : new Callout("ENEMY DROPPED THE NUKE", CalloutTone.Good),
-                NukeChange.Docked => ours ? new Callout("NUKE DOCKED · ARMING", CalloutTone.Good) : new Callout("ENEMY DOCKED THE NUKE · ARMING", CalloutTone.Alert),
+                NukeChange.Docked => ours ? new Callout("NUKE DOCKED • ARMING", CalloutTone.Good) : new Callout("ENEMY DOCKED THE NUKE • ARMING", CalloutTone.Alert),
                 NukeChange.Stolen => ours ? new Callout("NUKE STOLEN", CalloutTone.Good) : new Callout("ENEMY STOLE YOUR NUKE", CalloutTone.Alert),
                 NukeChange.Armed => ours ? new Callout("NUKE ARMED", CalloutTone.Good) : new Callout("ENEMY ARMED THE NUKE", CalloutTone.Alert),
-                NukeChange.Planted => ours ? new Callout("NUKE PLANTED · DEFEND IT", CalloutTone.Good) : new Callout("NUKE PLANTED IN YOUR BASE · DISARM IT", CalloutTone.Alert),
+                NukeChange.Planted => ours ? new Callout("NUKE PLANTED • DEFEND IT", CalloutTone.Good) : new Callout("NUKE PLANTED IN YOUR BASE • DISARM IT", CalloutTone.Alert),
                 NukeChange.Defused => ours ? new Callout("NUKE DISARMED", CalloutTone.Good) : new Callout("ENEMY DISARMED YOUR NUKE", CalloutTone.Alert),
                 NukeChange.Reset => new Callout("NUKE BACK ON THE PAD", CalloutTone.Neutral),
-                NukeChange.Detonated => ours ? new Callout("ENEMY BASE DESTROYED · ROUND WON", CalloutTone.Good)
-                    : new Callout("BASE DESTROYED · ROUND LOST", CalloutTone.Alert),
+                NukeChange.Detonated => ours ? new Callout("ENEMY BASE DESTROYED • ROUND WON", CalloutTone.Good)
+                    : new Callout("BASE DESTROYED • ROUND LOST", CalloutTone.Alert),
                 _ => Callout.Empty,
             };
         }
@@ -264,7 +264,7 @@ namespace Chopper.Presentation.Hud
             {
                 NukeChange.PickedUp => "HOOKED THE NUKE",
                 NukeChange.Dropped => "LOST THE NUKE",
-                NukeChange.Docked => "DOCKED THE NUKE · ARMING",
+                NukeChange.Docked => "DOCKED THE NUKE • ARMING",
                 NukeChange.Stolen => "STOLE THE NUKE",
                 NukeChange.Armed => "ARMED THE NUKE",
                 NukeChange.Planted => "PLANTED THE NUKE",

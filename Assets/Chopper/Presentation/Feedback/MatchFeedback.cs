@@ -62,14 +62,15 @@ namespace Chopper.Presentation.Feedback
 
         private void OnMatchState(MatchStateChanged state)
         {
-            var wasOver = _context.Match.BannerVisible;
-            _context.Match.SetMatch(state.Phase, state.TimeRemaining, state.WinnerNetworkId, state.Mode, state.TeamCount, state.WinnerTeam);
+            var wasOver = _context.Match.MatchOver;
+            _context.Match.SetMatch(state.Phase, state.TimeRemaining, state.WinnerNetworkId, state.Mode, state.TeamCount, state.WinnerTeam,
+                state.Round);
             _context.Results.SetMatch(state.Phase, state.WinnerNetworkId);
             _context.Lobby.SetMatch(state.Phase, state.TimeRemaining, state.Mode, state.TeamCount, state.LobbySize, state.Custom,
                 state.CreatorNetworkId);
 
             var sounds = _context.Sounds;
-            if (!wasOver && _context.Match.BannerVisible && sounds != null)
+            if (!wasOver && _context.Match.MatchOver && sounds != null)
                 _context.Audio.Play(sounds.MatchEnd);
         }
     }

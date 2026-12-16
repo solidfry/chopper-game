@@ -213,7 +213,7 @@ namespace Chopper.UI.Lobby
             _status.text = waiting
                 ? _model.IsCreator ? "PRESS START WHEN READY" + count : "WAITING FOR THE HOST" + count
                 : _model.IsCustom ? "MATCH STARTS IN"
-                : _model.Full ? "LOBBY FULL · MATCH STARTS IN"
+                : _model.Full ? "LOBBY FULL • MATCH STARTS IN"
                 : "WAITING FOR PILOTS" + count;
             var seconds = Mathf.Max(0, Mathf.CeilToInt(_model.SecondsLeft));
             _timer.text = $"{seconds / 60}:{seconds % 60:00}";
@@ -346,7 +346,7 @@ namespace Chopper.UI.Lobby
                 letter.AddToClassList("chopper-title");
                 avatar.Add(letter);
             }
-            var sub = look.Pilot.Length > 0 && look.Chassis.Length > 0 ? $"PILOT {look.Pilot} · {look.Chassis}"
+            var sub = look.Pilot.Length > 0 && look.Chassis.Length > 0 ? $"PILOT {look.Pilot} • {look.Chassis}"
                 : look.Pilot.Length > 0 ? $"PILOT {look.Pilot}"
                 : look.Chassis.Length > 0 ? look.Chassis
                 : "PILOT";

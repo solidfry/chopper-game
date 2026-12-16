@@ -274,6 +274,8 @@ namespace Chopper.Simulation.Match
     public static class NukeRounds
     {
         public const int RoundsToWin = 2;
+        /// <summary>Seconds of <see cref="MatchPhase.RoundOver"/>: time to watch the blast.</summary>
+        public const float OverSeconds = 8f;
 
         /// <summary>The match winner, or 0 while no team has <see cref="RoundsToWin"/> round wins.</summary>
         public static byte Winner(in Unity.Collections.FixedList64Bytes<int> roundWins)

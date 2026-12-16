@@ -192,7 +192,17 @@ namespace Chopper.Simulation.Combat
         public float3 HalfExtents;
         public float DamagePerSecond;
 
-        public bool Contains(float3 position) => math.all(math.abs(position - Center) <= HalfExtents);
+        /// <summary>
+        /// How far below the box still counts as inside. The city boxes start at street level (y = 0), and a landed chopper's
+        /// origin is a little under that: it was "out of the combat area" when it touched down at the nuke pad.
+        /// </summary>
+        public const float BelowFloor = 50f;
+
+        public bool Contains(float3 position)
+        {
+            var offset = position - Center;
+            return math.all(math.abs(offset.xz) <= HalfExtents.xz) && offset.y <= HalfExtents.y && offset.y >= -HalfExtents.y - BelowFloor;
+        }
     }
 
     /// <summary>

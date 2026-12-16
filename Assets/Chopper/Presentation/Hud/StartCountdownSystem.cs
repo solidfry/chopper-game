@@ -38,6 +38,8 @@ namespace Chopper.Presentation.Hud
                 left = hold.ValueRO.SecondsLeft(now, tickSeconds);
             }
 
+            if (!hasChopper && context.Observing) left = context.Match.CountdownLeft;
+
             var seconds = (int)math.ceil(left);
             if (seconds == _shown) return;
             _shown = seconds;

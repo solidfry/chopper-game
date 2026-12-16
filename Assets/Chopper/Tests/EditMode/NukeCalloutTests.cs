@@ -53,7 +53,7 @@ namespace Chopper.Tests
         public void Dropped_CountsDownToReset()
         {
             var s = new NukeState { Phase = NukePhase.Dropped, DroppedFor = 12f };
-            Assert.AreEqual("NUKE DROPPED · RESET IN 18", NukeCallout.Status(s, Us, false, false, Reset).Text);
+            Assert.AreEqual("NUKE DROPPED • RESET IN 18", NukeCallout.Status(s, Us, false, false, Reset).Text);
         }
 
         [Test]
@@ -62,32 +62,32 @@ namespace Chopper.Tests
             Assert.AreEqual("SET THE NUKE DOWN IN YOUR BASE DOCK", NukeCallout.Status(Carried(Us), Us, true, false, Reset).Text);
             Assert.AreEqual("ESCORT YOUR CARRIER HOME", NukeCallout.Status(Carried(Us), Us, false, false, Reset).Text);
             Assert.AreEqual(CalloutTone.Alert, NukeCallout.Status(Carried(Them), Us, false, false, Reset).Tone);
-            Assert.AreEqual("NUKE ARMED · PLANT IT IN THE ENEMY DOCK", NukeCallout.Status(Carried(Us, Us), Us, true, false, Reset).Text);
-            Assert.AreEqual("ARMED NUKE INBOUND · SHOOT THE CARRIER", NukeCallout.Status(Carried(Them, Them), Us, false, false, Reset).Text);
+            Assert.AreEqual("NUKE ARMED • PLANT IT IN THE ENEMY DOCK", NukeCallout.Status(Carried(Us, Us), Us, true, false, Reset).Text);
+            Assert.AreEqual("ARMED NUKE INBOUND • SHOOT THE CARRIER", NukeCallout.Status(Carried(Them, Them), Us, false, false, Reset).Text);
         }
 
         [Test]
         public void Docked_OwnersDefend_EnemiesSteal()
         {
             var ours = NukeCallout.Status(Docked(Us), Us, false, false, Reset);
-            Assert.AreEqual("ARMING  50% · DEFEND THE DOCK", ours.Text);
+            Assert.AreEqual("ARMING  50% • DEFEND THE DOCK", ours.Text);
             Assert.AreEqual(0.5f, ours.Progress, 1e-5f);
-            Assert.AreEqual("ENEMY ARMING  50% · STEAL THE NUKE", NukeCallout.Status(Docked(Them), Us, false, false, Reset).Text);
+            Assert.AreEqual("ENEMY ARMING  50% • STEAL THE NUKE", NukeCallout.Status(Docked(Them), Us, false, false, Reset).Text);
             Assert.AreEqual("HOLD POSITION TO STEAL", NukeCallout.Status(Docked(Them), Us, false, true, Reset).Text);
-            Assert.AreEqual("NUKE ARMED · HOOK IT FROM THE DOCK", NukeCallout.Status(Docked(Us, 1f, Us), Us, false, false, Reset).Text);
+            Assert.AreEqual("NUKE ARMED • HOOK IT FROM THE DOCK", NukeCallout.Status(Docked(Us, 1f, Us), Us, false, false, Reset).Text);
             var stealing = Docked(Us);
             stealing.HookTeam = Them;
             stealing.HookProgress = 0.3f;
-            Assert.AreEqual("ENEMY STEALING YOUR NUKE · STOP THEM", NukeCallout.Status(stealing, Us, false, false, Reset).Text);
+            Assert.AreEqual("ENEMY STEALING YOUR NUKE • STOP THEM", NukeCallout.Status(stealing, Us, false, false, Reset).Text);
         }
 
         [Test]
         public void Planted_DefendersDisarm_AttackersDefend()
         {
-            Assert.AreEqual("NUKE PLANTED IN YOUR BASE · DISARM IT", NukeCallout.Status(Planted(Us), Us, false, false, Reset).Text);
+            Assert.AreEqual("NUKE PLANTED IN YOUR BASE • DISARM IT", NukeCallout.Status(Planted(Us), Us, false, false, Reset).Text);
             Assert.AreEqual("HOLD POSITION TO DISARM", NukeCallout.Status(Planted(Us), Us, false, true, Reset).Text);
             Assert.AreEqual("DISARMING  60%", NukeCallout.Status(Planted(Us, disarm: 0.6f), Us, false, true, Reset).Text);
-            Assert.AreEqual("NUKE PLANTED · DEFEND IT", NukeCallout.Status(Planted(Them), Us, false, false, Reset).Text);
+            Assert.AreEqual("NUKE PLANTED • DEFEND IT", NukeCallout.Status(Planted(Them), Us, false, false, Reset).Text);
             Assert.AreEqual(CalloutTone.Alert, NukeCallout.Status(Planted(Them, disarm: 0.2f), Us, false, false, Reset).Tone);
         }
 
@@ -150,8 +150,8 @@ namespace Chopper.Tests
             Assert.AreEqual("ALPHA STOLE THE NUKE", NukeCallout.Flash(NukeChange.Stolen, 1, TeamRules.None).Text);
             Assert.AreEqual(CalloutTone.Neutral, NukeCallout.Flash(NukeChange.Stolen, 1, TeamRules.None).Tone);
             Assert.IsFalse(string.IsNullOrEmpty(NukeCallout.Flash(NukeChange.Reset, TeamRules.None, TeamRules.None).Text));
-            Assert.AreEqual("NUKE PLANTED IN YOUR BASE · DISARM IT", NukeCallout.Flash(NukeChange.Planted, Them, Us).Text);
-            Assert.AreEqual("ENEMY BASE DESTROYED · ROUND WON", NukeCallout.Flash(NukeChange.Detonated, Us, Us).Text);
+            Assert.AreEqual("NUKE PLANTED IN YOUR BASE • DISARM IT", NukeCallout.Flash(NukeChange.Planted, Them, Us).Text);
+            Assert.AreEqual("ENEMY BASE DESTROYED • ROUND WON", NukeCallout.Flash(NukeChange.Detonated, Us, Us).Text);
             Assert.AreEqual(CalloutTone.Alert, NukeCallout.Flash(NukeChange.Detonated, Them, Us).Tone);
             Assert.AreEqual("", NukeCallout.Flash(NukeChange.None, Us, Us).Text);
         }

@@ -197,7 +197,9 @@ namespace Chopper.Simulation.Session
             if (!SystemAPI.TryGetSingleton<MatchState>(out var match) || match.Phase == _phase) return;
             _phase = match.Phase;
             Begin(now, "match");
-            Field("phase", match.Phase == MatchPhase.InProgress ? "start" : match.Phase == MatchPhase.Lobby ? "lobby" : match.Phase == MatchPhase.Countdown ? "countdown" : "end");
+            Field("phase", match.Phase == MatchPhase.InProgress ? "start" : match.Phase == MatchPhase.Lobby ? "lobby" : match.Phase == MatchPhase.Countdown ? "countdown" :
+                match.Phase == MatchPhase.RoundOver ? "roundOver" : "end");
+            if (match.Round > 0) Field("round", match.Round);
             Field("timeLeft", match.TimeRemaining);
             if (match.Phase == MatchPhase.PostGame)
             {

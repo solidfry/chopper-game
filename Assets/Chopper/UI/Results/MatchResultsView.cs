@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using Chopper.Presentation.Audio;
 using Chopper.Presentation.Bridge;
+using Chopper.Presentation.Hud;
 using Chopper.Presentation.Results;
 using Chopper.UI.Cockpit;
 using Chopper.UI.Home;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Chopper.UI.Results
@@ -19,6 +21,10 @@ namespace Chopper.UI.Results
     public sealed class MatchResultsView : MonoBehaviour
     {
         private const string HiddenClass = "results--hidden";
+        private const int TeamColours = 8;
+        /// <summary>The UXML names: "tab-summary" opens "view-summary".</summary>
+        private static readonly string[] TabNames = { "summary", "board", "awards" };
+        private const int SummaryTab = 0, BoardTab = 1;
         private const string StepClass = "results--step-";
         private const float CardsAt = 0.55f;
         private const float CountSeconds = 1.2f;
@@ -40,6 +46,14 @@ namespace Chopper.UI.Results
         /// <summary>Every list on the screen can be grabbed and dragged (owner, 9 Dec).</summary>
         private DragScrollBinding _dragScroll;
         private Label _banner;
+        private Label _mode;
+        private VisualElement _teamScores;
+        private ScrollView _board;
+        private Button[] _tabs;
+        private VisualElement[] _views;
+        private int _tab;
+        private InputPromptLabels _prompts;
+        private TerminalColourBinding _terminal;
         private Label _next;
         private Label _kills;
         private Label _deaths;
@@ -109,6 +123,21 @@ namespace Chopper.UI.Results
             _safeFrame = new SafeFrameBinding(_root);
             _dragScroll = new DragScrollBinding(_root);
             _banner = _root.Q<Label>("banner");
+            _mode = _root.Q<Label>("mode");
+            _teamScores = _root.Q("team-scores");
+            _board = _root.Q<ScrollView>("board");
+            _tabs = new Button[TabNames.Length];
+            _views = new VisualElement[TabNames.Length];
+            for (var i = 0; i < TabNames.Length; i++)
+            {
+                var index = i;
+                _tabs[i] = _root.Q<Button>("tab-" + TabNames[i]);
+                _views[i] = _root.Q("view-" + TabNames[i]);
+                // The buttons go away with the tree, so this needs no removal.
+                _tabs[i].clicked += () => ShowTab(index);
+            }
+            _prompts = new InputPromptLabels(_root, _context.Prompts);
+            _terminal = new TerminalColourBinding(_root, _context.TerminalColour);
             _next = _root.Q<Label>("next");
             _kills = _root.Q<Label>("kills");
             _deaths = _root.Q<Label>("deaths");
@@ -140,6 +169,10 @@ namespace Chopper.UI.Results
             if (_home != null) _home.clicked -= OnHome;
             _playAgain = null;
             _home = null;
+            _terminal?.Dispose();
+            _terminal = null;
+            _prompts?.Dispose();
+            _prompts = null;
             _safeFrame?.Dispose();
             _dragScroll?.Dispose();
             _dragScroll = null;
@@ -179,7 +212,38 @@ namespace Chopper.UI.Results
             _ownsMenu = true;
             if (_context.CameraRig != null) _context.CameraRig.SetCursorFree(true);
             _home.style.display = _context.CanOpenHome || _context.CanOpenHangar ? DisplayStyle.Flex : DisplayStyle.None;
+            ShowTab(FirstTab, silent: true);
             _playAgain.Focus();
+        }
+
+        /// <summary>A spectator has no summary of their own.</summary>
+        private int FirstTab => _model.Local != null ? SummaryTab : BoardTab;
+
+        private void ShowTab(int tab, bool silent = false)
+        {
+            if (!silent && tab != _tab) Play(Sounds?.ResultsWindow);
+            _tab = tab;
+            for (var i = 0; i < _tabs.Length; i++)
+            {
+                _tabs[i].EnableInClassList("results__tab--active", i == tab);
+                _views[i].EnableInClassList("results__view--active", i == tab);
+            }
+        }
+
+        /// <summary>Q / E or the shoulder buttons, as in the hangar shop.</summary>
+        private void StepTab(int step)
+        {
+            var first = FirstTab;
+            var count = _tabs.Length - first;
+            ShowTab(first + (_tab - first + step + count) % count);
+        }
+
+        private void ReadTabKeys()
+        {
+            var keyboard = Keyboard.current;
+            var gamepad = Gamepad.current;
+            if ((keyboard != null && keyboard.qKey.wasPressedThisFrame) || (gamepad != null && gamepad.leftShoulder.wasPressedThisFrame)) StepTab(-1);
+            if ((keyboard != null && keyboard.eKey.wasPressedThisFrame) || (gamepad != null && gamepad.rightShoulder.wasPressedThisFrame)) StepTab(1);
         }
 
         private void ReleaseMenu()
@@ -193,9 +257,14 @@ namespace Chopper.UI.Results
         /// <summary>Fills the text and lists from the model; the animation sets the numbers.</summary>
         private void Fill()
         {
-            _banner.text = _model.Banner;
+            _banner.text = _model.Draw ? "DRAW" : _model.Won ? "VICTORY" : _model.Local != null ? "DEFEAT" : _model.Banner;
+            _banner.EnableInClassList("results__banner--long", _banner.text.Length > 8);
+            _mode.text = "// " + _context.Match.ScoreboardTitle;
+            _tabs[SummaryTab].style.display = _model.Local != null ? DisplayStyle.Flex : DisplayStyle.None;
+            FillTeamScores();
+            FillBoard();
             _banner.EnableInClassList("results__banner--won", _model.Won);
-            _banner.EnableInClassList("results__banner--lost", !_model.Won && !_model.Draw);
+            _banner.EnableInClassList("results__banner--lost", _model.Local != null && !_model.Won && !_model.Draw);
             _pilotName.text = string.IsNullOrEmpty(_context.Match.LocalPilotText) ? "PILOT" : _context.Match.LocalPilotText;
 
             _xpLines.Clear();
@@ -219,6 +288,84 @@ namespace Chopper.UI.Results
                 if (player != _model.Local) AddPlayer(player);
             _shownLevel = 0;
             _barStep = 0;
+        }
+
+        /// <summary>"ALPHA 2 - 0 BRAVO", your team first; empty in Free For All.</summary>
+        private void FillTeamScores()
+        {
+            _teamScores.Clear();
+            foreach (var team in TeamsOwnFirst())
+            {
+                if (_teamScores.childCount > 0) _teamScores.Add(NewLabel("-", "results-teams__dash", "chopper-title"));
+                var box = new VisualElement { pickingMode = PickingMode.Ignore };
+                box.AddToClassList("results-teams__team");
+                box.AddToClassList(TeamClassOf(team));
+                box.Add(NewLabel(MatchHudModel.TeamName(team), "results-teams__name", "chopper-title"));
+                box.Add(NewLabel(_context.Match.TeamScore(team).ToString(), "results-teams__score", "chopper-title"));
+                _teamScores.Add(box);
+            }
+        }
+
+        private static string TeamClassOf(byte team) => "results-team--" + (team == 0 ? 0 : (team - 1) % TeamColours + 1);
+
+        private IEnumerable<byte> TeamsOwnFirst()
+        {
+            var match = _context.Match;
+            var own = match.LocalTeam;
+            if (own > 0 && own <= match.TeamCount) yield return own;
+            for (byte team = 1; team <= match.TeamCount; team++)
+                if (team != own) yield return team;
+        }
+
+        /// <summary>The SCOREBOARD tab: one column per team, best first; one wide column in Free For All.</summary>
+        private void FillBoard()
+        {
+            _board.Clear();
+            if (_context.Match.TeamCount == 0) AddColumn("PILOTS", "", 0);
+            else
+                foreach (var team in TeamsOwnFirst())
+                    AddColumn(MatchHudModel.TeamName(team), _context.Match.TeamScore(team).ToString(), team);
+        }
+
+        private void AddColumn(string title, string score, byte team)
+        {
+            var column = new VisualElement { pickingMode = PickingMode.Ignore };
+            column.AddToClassList("results-board__column");
+            column.AddToClassList(TeamClassOf(team));
+            var head = new VisualElement { pickingMode = PickingMode.Ignore };
+            head.AddToClassList("results-board__head");
+            head.Add(NewLabel(title, "results-board__title", "chopper-title"));
+            head.Add(NewLabel(score, "results-board__score", "chopper-title"));
+            column.Add(head);
+            column.Add(BoardRow("results-board__names", "#", "PILOT", "CHOPPER", "K", "D", "DAMAGE", "SCORE"));
+            var odd = false;
+            foreach (var player in _model.Players)
+            {
+                if (team > 0 && player.Team != team) continue;
+                var row = BoardRow("results-board__row", player.Place.ToString(), player.IsLocal ? $"{player.Name} (YOU)" : player.Name,
+                    player.Chassis, player.Kills.ToString(), player.Deaths.ToString(), player.Damage.ToString(), player.Score.ToString());
+                row.EnableInClassList("results-board__row--odd", odd);
+                row.EnableInClassList("results-board__row--local", player.IsLocal);
+                odd = !odd;
+                column.Add(row);
+            }
+            _board.Add(column);
+        }
+
+        private static VisualElement BoardRow(string rowClass, string place, string name, string chassis, string kills, string deaths,
+            string damage, string score)
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.AddToClassList("results-board__line");
+            row.AddToClassList(rowClass);
+            row.Add(NewLabel(place, "results-board__place", "chopper-title"));
+            row.Add(NewLabel(name, "results-board__name", "chopper-title"));
+            row.Add(NewLabel(chassis, "results-board__chassis", "chopper-title"));
+            row.Add(NewLabel(kills, "results-board__number", "chopper-title"));
+            row.Add(NewLabel(deaths, "results-board__number", "chopper-title"));
+            row.Add(NewLabel(damage, "results-board__number", "results-board__number--wide", "chopper-title"));
+            row.Add(NewLabel(score, "results-board__number", "results-board__number--wide", "chopper-title"));
+            return row;
         }
 
         private void AddPlayer(ResultsPlayer player)
@@ -270,6 +417,7 @@ namespace Chopper.UI.Results
             if (_root == null || _root.panel == null) return;
             if (_model.Visible) _next.text = $"NEXT MATCH {_context.Match.TimerText}";
             if (!_shown) return;
+            ReadTabKeys();
             RefreshPilot();
             Animate(Time.unscaledTime - _shownAt);
         }
@@ -389,6 +537,7 @@ namespace Chopper.UI.Results
             // Shot down or no chopper at the end: nothing else draws the portrait, so it idles here.
             if (!_context.Hud.HasChopper)
             {
+                rig.UiAccent = _context.TerminalColour.Current.Shades.Mid;
                 var camera = UnityEngine.Camera.main;
                 rig.Tick(Time.unscaledDeltaTime, new Presentation.Pilots.PilotPortraitInput
                 {

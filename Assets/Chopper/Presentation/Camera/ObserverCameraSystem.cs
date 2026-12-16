@@ -64,6 +64,12 @@ namespace Chopper.Presentation.Camera
         protected override void OnUpdate()
         {
             if (!TryGetContext(out var context) || context.CameraRig == null || !context.CameraRig.enabled) return;
+            if (context.BlastShot)
+            {
+                // No pilot in view: their card would sit over the blast.
+                context.Spectator.Clear();
+                return;
+            }
 
             var step = ReadKeys(context.MenuOpen);
             Collect(out var carrier);

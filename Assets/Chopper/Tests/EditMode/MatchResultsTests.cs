@@ -155,6 +155,7 @@ namespace Chopper.Tests
             var progress = new ProfileService(new PrefsProfileStore(new MemoryPrefs()));
             var model = new MatchResultsModel(hud, progress);
 
+            hud.SetMatch(MatchPhase.PostGame, 20f, 1);
             model.SetMatch(MatchPhase.PostGame, 1);
             model.ApplyStats(1, new PlayerMatchStats { Kills = 2 });
             model.ApplyStats(2, new PlayerMatchStats { Deaths = 2 });

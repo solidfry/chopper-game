@@ -321,6 +321,9 @@ namespace Chopper.Presentation.Bridge
         /// <summary>This client watches the match and has something in view (<see cref="Camera.ObserverCameraSystem"/>).</summary>
         public bool Observing { get; set; }
 
+        /// <summary>The camera shows the nuke going off (<see cref="Camera.NukeCameraSystem"/>); no other camera moves it.</summary>
+        public bool BlastShot { get; set; }
+
         public bool CanOpenHangar => UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != HangarStage.SceneName &&
                                      Application.CanStreamedLevelBeLoaded(HangarStage.SceneName);
 
@@ -556,7 +559,7 @@ namespace Chopper.Presentation.Bridge
                 }
             }
             // Results: the music comes up to the menu level.
-            var level = _musicSet == MusicLibrary.Set.Menu || Match.BannerVisible ? music.MenuLevel
+            var level = _musicSet == MusicLibrary.Set.Menu || Match.MatchOver ? music.MenuLevel
                 : _musicFlying ? music.CombatLevel : music.IdleLevel;
             if (Mathf.Approximately(level, _musicLevel)) return;
             _musicLevel = level;
@@ -566,7 +569,7 @@ namespace Chopper.Presentation.Bridge
         /// <summary>The world sounds fade down while the results show, and back up when a match starts again.</summary>
         private void UpdateMatchFade(float deltaTime)
         {
-            var target = Match.BannerVisible ? EndWorldLevel : 1f;
+            var target = Match.MatchOver ? EndWorldLevel : 1f;
             _audio.MatchFade = Mathf.MoveTowards(_audio.MatchFade, target, (1f - EndWorldLevel) / EndFadeSeconds * deltaTime);
         }
 

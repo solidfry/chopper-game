@@ -44,7 +44,17 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 3. **Owner checks** (section 4).
 4. **Before launch, not needed for the playtest:** production environment (the owner adds the secrets in the Unity Dashboard), leaderboards, Steam achievements, unlock locks on (`ProgressionSettings.locksOn` is 0 while the game is in test), the server checks the match id.
 
+**Committed, not released (needs server and client 0.1.18 together: new match phase and round number):**
+- **Capture the Nuke rounds:** blast → `MatchPhase.RoundOver` (8 s, `NukeRounds.OverSeconds`; `NukeCameraSystem` shows it from 620 m, "ROUND 1 LOST • 0 - 1") → round 2 countdown → play with the clock that was left. `MatchState.Underway` = match on, also between rounds (stats, live list). Test: `local-match.ps1 -TestBlast 50`. **Still to see in a build:** the whole way to round 2 after the last fixes.
+- **End screen:** result and team score on top, tabs SUMMARY / SCOREBOARD / AWARDS (Q / E, shoulder buttons), all colours from the key colour. A spectator starts on SCOREBOARD.
+- **Fixes:** a team win was saved as a draw without win XP (`MatchGrant.WinnerFor`); a landed chopper at street level was "out of the combat area" (`ArenaBounds.BelowFloor`); "·" looked like a 5 in the display font (use "•"; a test checks it).
+- **Map scene names** are still `Map_City01` / `Map_City04`: only the shown names changed on 14 Dec. Owner asked why (16 Dec); rename with a release, as server and client must agree.
+
 **Open work, no date:**
+- **Nuke light on the buildings** (owner, 16 Dec): the blast lights the city round it.
+- **Building destruction** (owner, 16 Dec): from the nuke, and from gun fire and rockets. Needs a design first: what the server decides
+  (a wall that is gone changes flight, bot paths and line of fire) and what is only looks. Collapse sounds: `Docs/KhronSoundsManifest.md`.
+- **Spectator views** (owner, 16 Dec): free camera, cockpit view of the pilot in view, free rotation round the subject (`Docs/SpectatorDesign.md`).
 - **Ground units:** the tank; ground targets for Ground Seeker and Cluster Missiles; a ground role for bots.
 - **Weapons:** owner review per family (`Docs/WeaponFeelPlan.md`, step 6), then tune. Loop sound for fast guns other than the minigun. Bots do not use Guided Rockets.
 - **Balance to watch:** missile share of kills; Flak Turret; no overtime when a nuke is planted at the end of the time (owner's call).
