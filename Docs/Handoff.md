@@ -31,7 +31,7 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 - **Rebuild server and client together** after a change to a ghost field, an RPC or the input. Build both from one commit.
 - Release: `Tools/Edgegap/release.ps1 -Version <new> -InPlace 0.1.3`. The plan allows 2 app versions and 1 running server.
 - Local match: `Tools/MpTest/local-match.ps1`. Add `-Hidden` when Unity or ComfyUI is open: the test stops when less than 2 GB of memory is free, and the script still exits with code 0. Logs: `Tools/Edgegap/fetch-logs.ps1`, then `Tools/MatchLogs/summarize.py`.
-- **Spectators** (`Docs/SpectatorDesign.md`): step 1 done, a test window that watches a match (`local-match.ps1 -Spectate vehicles`). **Protocol change, not released:** the next release needs server and client together. Next: spectator HUD and action camera, then the live list on the home screen.
+- **Spectators** (`Docs/SpectatorDesign.md`): steps 1 and 2 done: a test window watches a match, with its own HUD and a camera that goes to the action (`local-match.ps1 -Spectate all`). **Protocol change, not released:** the next release needs server and client together. Next: the live list on the home screen.
 - **`-autoMatch` starts once, 2 s after the home screen opens** (`HomeView.OpenHangar`): when the PC still loads then, the test window stays on the home screen (seen 16 Dec, 1 of 2 windows). Test windows only. Fix: try again until the hangar opens. `-join` windows do not save XP: give them `-account ID`.
 - Flak Turret damage 2 (was 4), full bot match on City01: 5 of 47 deaths (before: 16 of 48). One match, so keep watching it.
 

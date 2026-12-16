@@ -146,6 +146,10 @@ namespace Chopper.Tests
             Assert.AreEqual("ENEMY ARMED THE NUKE", NukeCallout.Flash(NukeChange.Armed, Them, Us).Text);
             Assert.AreEqual(CalloutTone.Good, NukeCallout.Flash(NukeChange.Dropped, Them, Us).Tone);
             Assert.AreEqual("ENEMY STOLE YOUR NUKE", NukeCallout.Flash(NukeChange.Stolen, Them, Us).Text);
+            // A spectator has no team: the team's name, no "enemy".
+            Assert.AreEqual("ALPHA STOLE THE NUKE", NukeCallout.Flash(NukeChange.Stolen, 1, TeamRules.None).Text);
+            Assert.AreEqual(CalloutTone.Neutral, NukeCallout.Flash(NukeChange.Stolen, 1, TeamRules.None).Tone);
+            Assert.IsFalse(string.IsNullOrEmpty(NukeCallout.Flash(NukeChange.Reset, TeamRules.None, TeamRules.None).Text));
             Assert.AreEqual("NUKE PLANTED IN YOUR BASE · DISARM IT", NukeCallout.Flash(NukeChange.Planted, Them, Us).Text);
             Assert.AreEqual("ENEMY BASE DESTROYED · ROUND WON", NukeCallout.Flash(NukeChange.Detonated, Us, Us).Text);
             Assert.AreEqual(CalloutTone.Alert, NukeCallout.Flash(NukeChange.Detonated, Them, Us).Tone);

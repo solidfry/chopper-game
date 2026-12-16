@@ -239,6 +239,7 @@ namespace Chopper.Presentation.Hud
         /// <summary>The short flash for a change, from the local team's point of view.</summary>
         public static Callout Flash(NukeChange change, byte team, byte self)
         {
+            if (self == TeamRules.None && change != NukeChange.Reset) return NeutralFlash(change, MatchHudModel.TeamName(team));
             var ours = team != TeamRules.None && team == self;
             return change switch
             {
@@ -254,6 +255,24 @@ namespace Chopper.Presentation.Hud
                     : new Callout("BASE DESTROYED · ROUND LOST", CalloutTone.Alert),
                 _ => Callout.Empty,
             };
+        }
+
+        /// <summary>For a spectator: the team's name in place of "enemy" and "your".</summary>
+        private static Callout NeutralFlash(NukeChange change, string team)
+        {
+            var text = change switch
+            {
+                NukeChange.PickedUp => "HOOKED THE NUKE",
+                NukeChange.Dropped => "LOST THE NUKE",
+                NukeChange.Docked => "DOCKED THE NUKE · ARMING",
+                NukeChange.Stolen => "STOLE THE NUKE",
+                NukeChange.Armed => "ARMED THE NUKE",
+                NukeChange.Planted => "PLANTED THE NUKE",
+                NukeChange.Defused => "DISARMED THE NUKE",
+                NukeChange.Detonated => "WINS THE ROUND",
+                _ => "",
+            };
+            return text.Length == 0 ? Callout.Empty : new Callout($"{team} {text}", CalloutTone.Neutral);
         }
 
         private static string Percent(float progress) => $"{(int)math.round(math.saturate(progress) * 100f)}%";

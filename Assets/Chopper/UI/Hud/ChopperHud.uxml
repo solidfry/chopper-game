@@ -59,6 +59,26 @@
         <!-- One column per team (one column in Free For All); ScoreboardView makes them -->
         <ui:VisualElement name="scoreboard-rows" class="hud-scoreboard__columns" picking-mode="Ignore" />
       </ui:VisualElement>
+      <!-- Spectators: who is in view, and the keys (SpectatorView). Hidden for players -->
+      <ui:VisualElement name="spectator" class="hud-spectator chopper-safe-frame" picking-mode="Ignore">
+        <ui:VisualElement class="hud-spectator__card" picking-mode="Ignore">
+          <ui:Label name="spectator-team" text="" class="hud-spectator__team" />
+          <ui:Label name="spectator-name" text="" class="hud-spectator__name chopper-title" />
+          <ui:VisualElement class="hud-spectator__hull" picking-mode="Ignore">
+            <Chopper.UI.Cockpit.SegmentBar name="spectator-health-bar" class="hud-spectator__bar" segments="10" gap="3" />
+            <ui:Label name="spectator-health" text="0" class="hud-spectator__health" />
+          </ui:VisualElement>
+          <ui:Label name="spectator-nuke" text="HAS THE NUKE" class="hud-spectator__nuke hud-spectator__nuke--hidden" />
+        </ui:VisualElement>
+        <ui:VisualElement class="hud-spectator__keys" picking-mode="Ignore">
+          <ui:Label text="SPECTATING" class="hud-spectator__hint hud-spectator__hint--title" />
+          <ui:Label text="[LEFT / RIGHT] OTHER PILOT" class="hud-spectator__hint" />
+          <ui:Label text="[F] FOLLOW / CIRCLE" class="hud-spectator__hint" />
+          <ui:Label text="[V] TRUCKS ONLY" class="hud-spectator__hint" />
+          <ui:Label name="spectator-auto" text="AUTO CAMERA: ON" class="hud-spectator__hint" />
+          <ui:Label text="[SPACE] SWITCH" class="hud-spectator__hint" />
+        </ui:VisualElement>
+      </ui:VisualElement>
       <!-- The banner comes after the scoreboard, so it shows over its backdrop on the results -->
       <ui:Label name="banner" text="" class="hud-match__banner hud-match__banner--hidden chopper-title" />
     </ui:VisualElement>

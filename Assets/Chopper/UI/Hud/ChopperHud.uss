@@ -2046,3 +2046,87 @@
 .hud-radar--hidden {
   display: none;
 }
+
+/* ---- Spectator bar (SpectatorView) ---- */
+.hud-spectator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  align-items: center;
+  display: none;
+  --spectator-colour: var(--chopper-green);
+}
+
+.hud--spectating .hud-spectator { display: flex; }
+/* Your own numbers mean nothing to a spectator. */
+.hud--spectating .hud-kd { display: none; }
+
+.hud-spectator--team1 { --spectator-colour: var(--chopper-blue); }
+.hud-spectator--team2 { --spectator-colour: var(--chopper-red); }
+
+.hud-spectator__card {
+  width: 420px;
+  align-items: center;
+  padding: 8px 16px;
+  background-color: var(--chopper-terminal);
+  border-width: 1px;
+  border-top-width: 4px;
+  border-color: var(--spectator-colour);
+}
+
+.hud-spectator__team {
+  font-size: 14px;
+  letter-spacing: 3px;
+  color: var(--spectator-colour);
+}
+
+.hud-spectator__name {
+  font-size: 26px;
+  color: var(--chopper-text);
+  white-space: nowrap;
+}
+
+.hud-spectator__hull {
+  flex-direction: row;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.hud-spectator__bar {
+  width: 260px;
+  height: 10px;
+}
+
+.hud-spectator__health {
+  width: 56px;
+  font-size: 18px;
+  color: var(--chopper-green);
+  -unity-text-align: middle-right;
+}
+
+/* Keeps its place when hidden, so the card does not move. */
+.hud-spectator__nuke {
+  margin-top: 4px;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--chopper-yellow);
+}
+
+.hud-spectator__nuke--hidden { visibility: hidden; }
+
+.hud-spectator__keys {
+  flex-direction: row;
+  justify-content: center;
+  margin-top: 8px;
+  padding: 2px 8px;
+  background-color: rgba(4, 12, 6, 0.6);
+}
+
+.hud-spectator__hint {
+  margin: 0 10px;
+  font-size: 14px;
+  color: var(--chopper-green);
+}
+
+.hud-spectator__hint--title { color: var(--chopper-yellow); }

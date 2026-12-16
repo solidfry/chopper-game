@@ -2,7 +2,7 @@
 
 Owner, 16 Dec 2026: show matches on the home screen that people can watch. It also helps with tests.
 
-**Status:** step 1 done (`-spectate` test window, 16 Dec). Steps 2 to 4 not started.
+**Status:** steps 1 and 2 done (16 Dec, test window only). Steps 3 and 4 not started.
 
 ## How it works
 
@@ -11,12 +11,12 @@ Owner, 16 Dec 2026: show matches on the home screen that people can watch. It al
 - It takes no player slot, and it does not keep an empty server running. The server takes 4 spectators at most
   (`ObserverRules.MaxObservers`), because each one costs one more data stream.
 - The server already sends every object to every client, so a spectator can look at anything.
-- `ObserverDirector` picks the subject and changes it every 12 s. `ObserverCameraSystem` circles it.
+- `ObserverDirector` picks the subject. `ObserverCameraSystem` films it and fills `SpectatorHudModel`; `SpectatorView` shows it.
 
 ## Test window
 
 `./Tools/MpTest/local-match.ps1 -Clients 1 -Hidden -Spectate vehicles` (or `all`), or any client with
-`-join IP:PORT -spectate [-watch vehicles]`. Left and right arrow: other subject. Space: change by itself on or off. V: vehicles only.
+`-join IP:PORT -spectate [-watch vehicles]`. Left and right arrow: other subject. Space: change by itself on or off. V: vehicles only. F: follow or circle.
 A bot match needs at least one player connection: bots fill only for players.
 
 ## Steps
@@ -24,7 +24,7 @@ A bot match needs at least one player connection: bots fill only for players.
 | Step | Work | Needs |
 |---|---|---|
 | 1. Test window | Done. Local server, City04: 60 ticks/s, 0 exceptions | - |
-| 2. Good to watch | Spectator HUD (score, time, player name and health, key hints) in place of the cockpit HUD; follow view behind a chopper; a director that goes to the action (nuke carrier, fights, kills); other subject when a wall is in the way | HUD files free |
+| 2. Good to watch | Done. Bar with team, name, health, "has the nuke" and keys; follow view; the camera goes to the nuke carrier, then hits, then shots (5 s minimum, 12 s maximum); it climbs over walls. City04, 4 min: 60 ticks/s, 0 exceptions. Left: bigger score, dark choppers at night | - |
 | 3. Live list on the home screen | "LIVE NOW" panel: map, mode, score, time, players, WATCH button. Each server writes its state to the cloud every 15 s; a Cloud Code function gives the list (and only then the address) | Cloud Code deploy, new server release |
 | 4. Live picture behind the home menu | The home screen's background shows a real match when there is one, else the present flyover | Steps 2 and 3 |
 

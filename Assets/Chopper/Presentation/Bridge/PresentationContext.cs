@@ -161,6 +161,7 @@ namespace Chopper.Presentation.Bridge
         public EffectPool ModuleVisuals { get; }
         public ChopperHudModel Hud { get; } = new();
         public MatchHudModel Match { get; } = new();
+        public SpectatorHudModel Spectator { get; } = new();
         /// <summary>End-of-match screen: stats, awards, XP (<see cref="Feedback.MatchFeedback"/> fills it).</summary>
         public MatchResultsModel Results { get; }
         /// <summary>Pre-match lobby screen of a public server: players, time left, chat (<see cref="Feedback.MatchFeedback"/> fills it).</summary>

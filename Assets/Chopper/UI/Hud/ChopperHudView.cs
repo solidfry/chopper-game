@@ -124,6 +124,7 @@ namespace Chopper.UI.Hud
         private VisualElement _matchScores;
         private VisualElement _killFeed;
         private KillFeedView _killFeedView;
+        private SpectatorView _spectator;
         private VisualElement _deathTint;
         private VisualElement _deathAlert;
         private TerminalReveal _deathReveal;
@@ -330,6 +331,7 @@ namespace Chopper.UI.Hud
             Bind(match.Q<Label>("xp-total"), "text", nameof(MatchHudModel.XpTotalText));
             Bind(match.Q<Label>("xp-lines"), "text", nameof(MatchHudModel.XpLinesText));
             _scoreboard = new ScoreboardView(match, _match);
+            _spectator = new SpectatorView(root, bridge.Context.Spectator);
 
             // The same lists as the options menu's HUD preview.
             HudGroups.Collect(root, _opacityGroups);
@@ -381,6 +383,8 @@ namespace Chopper.UI.Hud
             {
                 _model.propertyChanged -= OnModelChanged;
                 _match.propertyChanged -= OnMatchChanged;
+                _spectator?.Dispose();
+                _spectator = null;
                 bridge.Context.HudOpacity.Changed -= RefreshOpacity;
                 bridge.Context.HudColours.Changed -= RefreshColours;
                 bridge.Context.Markers.Changed -= OnRadarMarkers;

@@ -70,6 +70,33 @@ namespace Chopper.Tests
         }
 
         [Test]
+        public void Director_GoesToTheAction_ButNotTooSoon()
+        {
+            var director = new ObserverDirector();
+            director.Pick(Scene(), 0, 0f, out _, out _);
+            var busy = Scene();
+            busy[0] = new ObserverSubject { Entity = E(3), Interest = ObserverInterest.CarriesNuke };
+            director.Pick(new List<ObserverSubject>(busy), 0, ObserverDirector.MinShotSeconds - 1f, out var subject, out _);
+            Assert.That(subject.Entity.Index, Is.EqualTo(1));
+            director.Pick(new List<ObserverSubject>(busy), 0, 1.5f, out subject, out var cut);
+            Assert.That((subject.Entity.Index, cut), Is.EqualTo((3, true)));
+        }
+
+        [Test]
+        public void SpectatorHud_RaisesChanged_OnlyWhenSomethingChanges()
+        {
+            var model = new Chopper.Presentation.Hud.SpectatorHudModel();
+            var count = 0;
+            model.Changed += () => count++;
+            model.Show("VIPER 3", 1, 49.6f, 100f, false, true);
+            model.Show("VIPER 3", 1, 49.7f, 100f, false, true);
+            Assert.That((count, model.Health, model.TeamText), Is.EqualTo((1, 50, "ALPHA")));
+            model.Clear();
+            model.Clear();
+            Assert.That((count, model.Active), Is.EqualTo((2, false)));
+        }
+
+        [Test]
         public void Server_HasRoomForAFewObservers()
         {
             Assert.That(ObserverRules.HasRoom(0), Is.True);
