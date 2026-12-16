@@ -6,6 +6,7 @@
   <Style src="Controls.uss" />
   <Style src="Custom.uss" />
   <Style src="Social.uss" />
+  <Style src="Live.uss" />
   <!-- Home screen (HomeView): the main menu over the live city (HomeFlyover), the profile card, and the pilot codex.
        Lists are filled from code. The ready class (HomeView.ReadyClass, added after the boot log) brings the menu in. -->
   <ui:VisualElement name="home" class="home">
@@ -132,6 +133,12 @@
         </ui:VisualElement>
         <ui:ScrollView name="social-list" mode="Vertical" horizontal-scroller-visibility="Hidden" class="home-social__list" />
         <ui:Button name="social-games" class="ui-icon-link home-social__games chopper-title" />
+      </ui:VisualElement>
+
+      <!-- Public matches to watch (LivePanel); hidden when there is none -->
+      <ui:VisualElement name="live" class="home-live home-live--hidden">
+        <ui:Label text="// LIVE NOW" class="home__section chopper-title" picking-mode="Ignore" />
+        <ui:VisualElement name="live-list" picking-mode="Ignore" />
       </ui:VisualElement>
 
       <ui:VisualElement class="home__footer" picking-mode="Ignore">

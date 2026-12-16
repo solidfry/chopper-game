@@ -46,6 +46,8 @@ namespace Chopper.App
             builder.Register<UnityMatchmakingService>(Lifetime.Singleton).As<IMatchmakingService>();
             // Custom games: a player hosts through Relay, others join from the server browser (lobby step 6).
             builder.Register<Services.Sessions.UnityCustomGameService>(Lifetime.Singleton).As<Services.Sessions.ICustomGameService>();
+            // Public matches that people can watch from the home screen.
+            builder.Register<Services.Sessions.UnityLiveMatchService>(Lifetime.Singleton).As<Services.Sessions.ILiveMatchService>();
             builder.Register<Services.Sessions.UnityPartyService>(Lifetime.Singleton).As<Services.Sessions.IPartyService>();
 
 #if !UNITY_SERVER

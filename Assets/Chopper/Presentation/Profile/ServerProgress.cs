@@ -75,6 +75,13 @@ namespace Chopper.Presentation.Profile
         [Serializable] private sealed class ReadParams { public string playerId; }
         [Serializable] private sealed class WriteParams { public string playerId; public string matchId; public string profile; }
 
+        [Serializable] private sealed class ReportParams
+        {
+            public string matchId, map, mode, address;
+            public int scoreA, scoreB, secondsLeft, players;
+        }
+        [Serializable] private sealed class EndParams { public string matchId; }
+
         private readonly ServerCloudConfig _config;
         private string _token;
         private double _tokenTime;
@@ -88,6 +95,17 @@ namespace Chopper.Presentation.Profile
         /// <summary>Replaces the player's record. Throws when the call fails.</summary>
         public UniTask<string> WriteAsync(string playerId, string profileJson) =>
             CallAsync("Progress_Write", JsonUtility.ToJson(new WriteParams { playerId = playerId, matchId = _config.MatchId, profile = profileJson }));
+
+        /// <summary>Puts this match in the list that spectators see (<see cref="ServerLiveReportSystem"/>). Throws when the call fails.</summary>
+        public UniTask<string> ReportLiveAsync(string map, string mode, int scoreA, int scoreB, int secondsLeft, int players, string address) =>
+            CallAsync("Live_Report", JsonUtility.ToJson(new ReportParams
+            {
+                matchId = _config.MatchId, map = map, mode = mode, scoreA = scoreA, scoreB = scoreB, secondsLeft = secondsLeft,
+                players = players, address = address,
+            }));
+
+        /// <summary>Takes this match out of the list. Throws when the call fails.</summary>
+        public UniTask<string> EndLiveAsync() => CallAsync("Live_End", JsonUtility.ToJson(new EndParams { matchId = _config.MatchId }));
 
         private async UniTask<string> CallAsync(string function, string parametersJson)
         {

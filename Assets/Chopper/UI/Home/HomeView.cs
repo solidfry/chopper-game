@@ -217,6 +217,9 @@ namespace Chopper.UI.Home
             var social = _root.Q("social");
             _socialPanel = social != null ? new SocialPanel(social, _socialModel, _context.Avatars, OpenCustomGames) : null;
             _socialModel.Open();
+            _liveModel = new LiveMatchesModel(_context);
+            var live = _root.Q("live");
+            _livePanel = live != null ? new LivePanel(live, _liveModel) : null;
             if (_customPage?.Back != null) _customPage.Back.clicked += Back;
             _unlocksPage = _pageUnlocks != null ? new UnlocksPage(_pageUnlocks) : null;
             if (_unlocksPage?.Back != null) _unlocksPage.Back.clicked += Back;
@@ -316,6 +319,9 @@ namespace Chopper.UI.Home
             if (_hint != null) _hint.text = "> " + hint();
         }
 
+        private LiveMatchesModel _liveModel;
+        private LivePanel _livePanel;
+
         private void Unbind()
         {
             if (_root == null) return;
@@ -338,6 +344,10 @@ namespace Chopper.UI.Home
             _profilePage = null;
             _socialPanel?.Dispose();
             _socialPanel = null;
+            _livePanel?.Dispose();
+            _livePanel = null;
+            _liveModel?.Dispose();
+            _liveModel = null;
             if (_socialModel != null)
             {
                 _socialModel.Joining -= OpenCustomGames;
@@ -383,6 +393,7 @@ namespace Chopper.UI.Home
             var time = Time.unscaledTime;
             TickBoot(Time.unscaledDeltaTime);
             _socialModel?.Tick(Time.unscaledDeltaTime);
+            _liveModel?.Tick(Time.unscaledDeltaTime, _model.Page == HomePage.Main);
             TickGlitch(time);
             TickClock();
             PlaceGlass();

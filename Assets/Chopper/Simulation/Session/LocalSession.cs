@@ -143,11 +143,13 @@ namespace Chopper.Simulation.Session
         /// <param name="accountId">The player's Unity account id, for server-side progress ("" or null = none).</param>
         /// <param name="displayName">Name shown to other players ("" = the pilot call sign).</param>
         /// <param name="steamId">Steam id for the avatar others see (0 = none).</param>
-        public static bool Join(string address, ushort port, string accountId = null, string displayName = null, ulong steamId = 0)
+        public static bool Join(string address, ushort port, string accountId = null, string displayName = null, ulong steamId = 0,
+            bool observe = false)
         {
             if (!NetworkEndpoint.TryParse(address, port, out var endpoint)) return false;
             if (!CreateClient(accountId, displayName, steamId)) return false;
             var client = ClientServerBootstrap.ClientWorld;
+            if (observe && !ServerArgs.Flag("-spectate")) client.EntityManager.CreateSingleton<ObserveMatch>("ObserveMatch");
             var connect = client.EntityManager.CreateEntity(typeof(NetworkStreamRequestConnect));
             client.EntityManager.SetComponentData(connect, new NetworkStreamRequestConnect { Endpoint = endpoint });
             return true;

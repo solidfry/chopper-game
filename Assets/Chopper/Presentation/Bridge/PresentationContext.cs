@@ -413,6 +413,12 @@ namespace Chopper.Presentation.Bridge
         /// <summary>The root scope's custom game service (it outlives this scene). Called when the scene loads.</summary>
         public void UseCustomGames(Services.Sessions.ICustomGameService service) => CustomGames = service;
 
+        /// <summary>Public matches to watch; from the root scope. Null without services.</summary>
+        public Services.Sessions.ILiveMatchService LiveMatches { get; private set; }
+
+        /// <summary>The root scope's live match service (it outlives this scene). Called when the scene loads.</summary>
+        public void UseLiveMatches(Services.Sessions.ILiveMatchService matches) => LiveMatches = matches;
+
         /// <summary>The party (friends who queue together); from the root scope. Null without services.</summary>
         public Services.Sessions.IPartyService Party { get; private set; }
 

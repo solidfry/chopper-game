@@ -32,11 +32,14 @@ namespace Chopper.App
         private readonly Services.Platform.IPlatformIdentity _platform;
         private readonly Services.Platform.IPlatformSocial _social;
         private readonly Services.Sessions.IPartyService _party;
+        private readonly Services.Sessions.ILiveMatchService _liveMatches;
 
         public SceneFlowEntryPoint(SceneTransitionSettings settings, NotificationFeed notices,
             Services.Sessions.ICustomGameService customGames = null, Services.Platform.IPlatformIdentity platform = null,
-            Services.Platform.IPlatformSocial social = null, Services.Sessions.IPartyService party = null)
+            Services.Platform.IPlatformSocial social = null, Services.Sessions.IPartyService party = null,
+            Services.Sessions.ILiveMatchService liveMatches = null)
         {
+            _liveMatches = liveMatches;
             _party = party;
             _platform = platform;
             _social = social;
@@ -76,6 +79,7 @@ namespace Chopper.App
                 bridge.UseCustomGames(_customGames);
                 bridge.UsePlatform(_platform);
                 bridge.UseParty(_party);
+                bridge.UseLiveMatches(_liveMatches);
                 bridge.UseSocial(_social);
             }
         }

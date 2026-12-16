@@ -87,6 +87,10 @@ namespace Chopper.Simulation.Match
         public static bool ScoresForTeam(MatchMode mode, byte killer, byte victim) =>
             mode == MatchMode.TeamDeathmatch && killer != None && killer != victim;
 
+        /// <summary>The text that <see cref="ParseMode"/> reads: "ffa", "tdm" or "ctn".</summary>
+        public static string ModeId(MatchMode mode) =>
+            mode == MatchMode.TeamDeathmatch ? "tdm" : mode == MatchMode.CaptureTheNuke ? "ctn" : "ffa";
+
         /// <summary>"tdm" / "teamdeathmatch", "ctn" / "capturethenuke" (case ignored); everything else is Free For All.</summary>
         public static MatchMode ParseMode(string text)
         {

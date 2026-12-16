@@ -2,7 +2,7 @@
 
 Owner, 16 Dec 2026: show matches on the home screen that people can watch. It also helps with tests.
 
-**Status:** steps 1 and 2 done (16 Dec, test window only). Step 3: the Cloud Code part is written and compiles, not deployed. Step 4 not started.
+**Status:** steps 1 and 2 done (16 Dec, test window only). Step 3: written, 648 tests pass, the panel was looked at with sample data; not deployed, no live test. Step 4 not started.
 
 ## How it works
 
@@ -42,5 +42,9 @@ A bot match needs at least one player connection: bots fill only for players.
 - `CloudCode/ChopperAllocator/Project/LiveMatches.cs`: `Live_Report` and `Live_End` (game server only), `Live_List` and
   `Live_Watch` (signed-in player). Private shared data in Cloud Save, id `live-matches`, one item per match.
 - The list has no addresses: `Live_Watch` gives the address of one match. A match with no report for 50 s leaves the list.
-- Left: the server's report every 15 s (`CloudProgressClient` already has the sign-in), its public address from Edgegap's
-  environment values (check the names on a real deployment), the Home panel, the deploy, and a live test.
+- Server: `Presentation/Profile/ServerLiveReport.cs` reports every 15 s while a match runs with at least one person, and ends the entry
+  after it. It needs the service account, the match id and Edgegap's `ARBITRIUM_PUBLIC_IP` and `ARBITRIUM_PORT_GAMEPORT_EXTERNAL`
+  (names not checked on a real deployment: the server log says `[Live]` either way).
+- Home screen: `LiveMatchService.cs`, `LiveMatchesModel.cs`, `LivePanel.cs`. It asks every 15 s while the main page shows, 3 rows at
+  most, hidden when empty. WATCH joins with `LocalSession.Join(observe: true)`.
+- Left: deploy the module, release server and client together, test with a real match (also WATCH on a match that just ended).
