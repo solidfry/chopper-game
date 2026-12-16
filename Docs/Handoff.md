@@ -23,16 +23,16 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 
 | Item | Value |
 |---|---|
-| Server | Image `0.1.15` on Edgegap version `0.1.3`, commit `5c4bf0dd` |
-| Client zip | `Builds/AirwingNitro_Windows_5c4bf0dd.zip`. Older clients do not work with this server. |
-| New in it | Flak Turret, mobile AA trucks, new cockpits, key settings, `Health.Max` as a ghost field |
-| Checked | EditMode 628/628. Full local matches on City04 and City01. One live Capture the Nuke match to its end (2 clients, 2 bots): 60 ticks/s after the start, 0 exceptions, 2 player records sent to Cloud Save. XP was still there after a client restart (2492 to 3632, 3 to 4 matches). |
+| Server | Image `0.1.16` on Edgegap version `0.1.3`, commit `fff6b8fd` |
+| Client zip | `Builds/AirwingNitro_Windows_fff6b8fd.zip`. Older clients do not work with this server. |
+| New in it | AA truck wheels, dust, engine sound, team lights; UI icons (hangar tiles, home menu, options and unlocks tabs); own local save for test accounts |
+| Checked | EditMode 631/631. Local match on City04 (1 client, 8 bots): 60 ticks/s, worst frame 47 ms, 0 exceptions, 0 tick errors. Live Capture the Nuke, 2 clients (one through matchmaking, one with `-join`): 0 exceptions, 0 tick errors on the clients. The matchmaking account went from 3632 to 5139 XP and 4 to 6 matches after a restart. The live server log was not saved. |
 
 - **Rebuild server and client together** after a change to a ghost field, an RPC or the input. Build both from one commit.
 - Release: `Tools/Edgegap/release.ps1 -Version <new> -InPlace 0.1.3`. The plan allows 2 app versions and 1 running server.
 - Local match: `Tools/MpTest/local-match.ps1`. Add `-Hidden` when Unity or ComfyUI is open: the test stops when less than 2 GB of memory is free, and the script still exits with code 0. Logs: `Tools/Edgegap/fetch-logs.ps1`, then `Tools/MatchLogs/summarize.py`.
-- **Not released yet (`e726109b`):** AA truck wheels, dust, engine sound, team lights. Played in the editor. Both builds made and one 3 min local match played: no errors, but no picture of a truck in the built client yet. Look at one at the next release (server and client together).
-- **Test windows share one local profile save with the owner's game** (`PlayerPrefs`, not divided by `-profile`): after a test, the save holds the test account's XP until the next online sign-in. Fix: put the profile name in the key.
+- **AA truck look in a built client:** a truck shot down a test client, so it works; no close picture of its wheels, lights and dust in a build yet (the editor shows them).
+- **`-autoMatch` starts once, 2 s after the home screen opens** (`HomeView.OpenHangar`): when the PC still loads then, the test window stays on the home screen (seen 16 Dec, 1 of 2 windows). Test windows only. Fix: try again until the hangar opens. `-join` windows do not save XP: give them `-account ID`.
 - Flak Turret damage 2 (was 4), full bot match on City01: 5 of 47 deaths (before: 16 of 48). One match, so keep watching it.
 
 ## 3. What to do next

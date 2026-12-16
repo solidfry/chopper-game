@@ -2,8 +2,8 @@
 
 2–4 people, Windows client builds, Edgegap server, city map. Fill in one sheet per session.
 
-Planned for 2027 (owner, 16 Dec 2026). Ready now: server `0.1.15` (Edgegap version `0.1.3`) and client zip
-`Builds/AirwingNitro_Windows_5c4bf0dd.zip`. Older clients do not work with this server. If the network code changes
+Planned for 2027 (owner, 16 Dec 2026). Ready now: server `0.1.16` (Edgegap version `0.1.3`) and client zip
+`Builds/AirwingNitro_Windows_fff6b8fd.zip`. Older clients do not work with this server. If the network code changes
 before the playtest, build and release both again from one commit.
 
 ## Before

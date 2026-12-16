@@ -11,6 +11,14 @@ Old tickets live here, word for word. The current state is in [Handoff.md](Hando
 
 (Add new ones here, newest first.)
 
+**16 Dec 2026: test accounts have their own local profile save (`021c127f`).** Test windows (`-profile NAME`) wrote their XP
+over the player's own save on the same PC (`PlayerPrefs` key `Chopper.Profile`). Now the key is `Chopper.Profile.NAME` for them;
+the player's key did not change. `LocalAccount.Name` reads `-profile` for the sign-in and the save. Checked in the built client.
+
+**16 Dec 2026: release 0.1.15 (replaced by 0.1.16 the same day).** Commit `5c4bf0dd`, zip `AirwingNitro_Windows_5c4bf0dd.zip`.
+Flak Turret, mobile AA trucks, new cockpits, key settings, `Health.Max` as a ghost field. One live Capture the Nuke match to its
+end (2 clients, 2 bots): 60 ticks/s, 0 exceptions, 2 player records in Cloud Save.
+
 **16 Dec 2026: Flak Turret damage measured.** Full Capture the Nuke bot matches on City01, 2 clients and 8 bots, local server, 0.5 CPU.
 
 | | Damage 4 (`6ec78bcd`) | Damage 2 (`5c4bf0dd`) |
