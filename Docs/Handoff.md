@@ -26,11 +26,13 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 | Server | Image `0.1.15` on Edgegap version `0.1.3`, commit `5c4bf0dd` |
 | Client zip | `Builds/AirwingNitro_Windows_5c4bf0dd.zip`. Older clients do not work with this server. |
 | New in it | Flak Turret, mobile AA trucks, new cockpits, key settings, `Health.Max` as a ghost field |
-| Checked | EditMode 628/628. Full local matches on City04 and City01. One live Capture the Nuke match to its end (2 clients, 2 bots): 60 ticks/s after the start, 0 exceptions, 2 player records sent to Cloud Save. |
+| Checked | EditMode 628/628. Full local matches on City04 and City01. One live Capture the Nuke match to its end (2 clients, 2 bots): 60 ticks/s after the start, 0 exceptions, 2 player records sent to Cloud Save. XP was still there after a client restart (2492 to 3632, 3 to 4 matches). |
 
 - **Rebuild server and client together** after a change to a ghost field, an RPC or the input. Build both from one commit.
 - Release: `Tools/Edgegap/release.ps1 -Version <new> -InPlace 0.1.3`. The plan allows 2 app versions and 1 running server.
 - Local match: `Tools/MpTest/local-match.ps1`. Add `-Hidden` when Unity or ComfyUI is open: the test stops when less than 2 GB of memory is free, and the script still exits with code 0. Logs: `Tools/Edgegap/fetch-logs.ps1`, then `Tools/MatchLogs/summarize.py`.
+- **Not released yet (`e726109b`):** AA truck wheels, dust, engine sound, team lights. Played in the editor. Both builds made and one 3 min local match played: no errors, but no picture of a truck in the built client yet. Look at one at the next release (server and client together).
+- **Test windows share one local profile save with the owner's game** (`PlayerPrefs`, not divided by `-profile`): after a test, the save holds the test account's XP until the next online sign-in. Fix: put the profile name in the key.
 - Flak Turret damage 2 (was 4), full bot match on City01: 5 of 47 deaths (before: 16 of 48). One match, so keep watching it.
 
 ## 3. What to do next
@@ -43,7 +45,7 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 4. **Before launch, not needed for the playtest:** production environment (the owner adds the secrets in the Unity Dashboard), leaderboards, Steam achievements, unlock locks on (`ProgressionSettings.locksOn` is 0 while the game is in test), the server checks the match id.
 
 **Open work, no date:**
-- **Ground units:** the tank; ground targets for Ground Seeker and Cluster Missiles; a ground role for bots. Truck: wheels that turn, dust, engine sound, team colours.
+- **Ground units:** the tank; ground targets for Ground Seeker and Cluster Missiles; a ground role for bots.
 - **Weapons:** owner review per family (`Docs/WeaponFeelPlan.md`, step 6), then tune. Loop sound for fast guns other than the minigun. Bots do not use Guided Rockets.
 - **Balance to watch:** missile share of kills; Flak Turret; no overtime when a nuke is planted at the end of the time (owner's call).
 - **Hangar:** module icons; show it while matchmaking searches. Repair Drone has no model (Validate lists it).

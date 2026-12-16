@@ -66,5 +66,5 @@ map on the Edgegap server, and the balance.
 
 1. **Tank:** the same drive code, a slower hull, and a gun that shoots ground targets. It needs targets on the ground first (the
    enemy truck and base).
-2. **Look:** wheels that turn, dust, an engine sound, team colours.
+2. **Look: done 16 Dec** (`GroundVehicleLookSystem`, client only): wheels, dust, engine loop (`Tools/Audio/truck_engine.py`), team lights (blue friend, red enemy; off when destroyed). Tune in `CombatEffectsSettings`, "Ground vehicles".
 3. **Flak Turret (module 121):** written 15 Dec, see `Docs/HandoffArchive.md`, "Flak Turret (module 121)".
