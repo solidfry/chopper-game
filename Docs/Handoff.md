@@ -54,7 +54,7 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 
 **Open work, no date:**
 - **Nuke light on the buildings** (owner, 16 Dec): the blast lights the city round it.
-- **Building destruction** (owner, 16 Dec): steps 1-3 are built, not released: the nuke brings buildings down (`Docs/BuildingDestructionDesign.md`, section 8). Server and client must be released together. Next: the owner judges the look, then step 4 (guns and rockets). Decisions agreed 16 Dec (section 11).
+- **Building destruction** (owner, 16 Dec): steps 1-4 are built, not released: the nuke brings buildings down, weapons bring down small ones and make holes in towers (`Docs/BuildingDestructionDesign.md`, section 8). Server and client must be released together. Next: the owner judges the look and plays it; then release, then step 5 (nuke light). Decisions agreed 16 Dec (section 11).
   (a wall that is gone changes flight, bot paths and line of fire) and what is only looks. Collapse sounds: `Docs/KhronSoundsManifest.md`.
 - **Spectator views** (owner, 16 Dec): free camera, cockpit view of the pilot in view, free rotation round the subject (`Docs/SpectatorDesign.md`).
 - **Ground units:** the tank; ground targets for Ground Seeker and Cluster Missiles; a ground role for bots.

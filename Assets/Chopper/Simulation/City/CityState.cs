@@ -43,6 +43,23 @@ namespace Chopper.Simulation.City
         public float RuinShare;
         public float RuinMinHeight;
         public float RuinMaxHeight;
+        /// <summary>Health of the lowest and of the highest building that weapons can bring down.</summary>
+        public float LowHealth;
+        public float HighHealth;
+        /// <summary>Bullets do this share of their damage to a building; explosions do all.</summary>
+        public float BulletScale;
+        /// <summary>Under this share of its health a building looks damaged.</summary>
+        public float DamagedShare;
+        /// <summary>Damage at one place of a tower that makes a hole, sets it on fire, and makes it full size.</summary>
+        public float BiteDamage;
+        public float BiteBurnDamage;
+        public float BiteFullDamage;
+        /// <summary>Radius (m) of a new and of a full hole.</summary>
+        public float BiteMinRadius;
+        public float BiteMaxRadius;
+        /// <summary>Damage to a chopper that a falling building hits, and how far beside the walls it still hits (m).</summary>
+        public float FallDamage;
+        public float FallMargin;
 
         public static CityDamageRules Default => new()
         {
@@ -52,6 +69,17 @@ namespace Chopper.Simulation.City
             RuinShare = 0.25f,
             RuinMinHeight = 6f,
             RuinMaxHeight = 25f,
+            LowHealth = 250f,
+            HighHealth = 400f,
+            BulletScale = 0.25f,
+            DamagedShare = 0.5f,
+            BiteDamage = 60f,
+            BiteBurnDamage = 240f,
+            BiteFullDamage = 360f,
+            BiteMinRadius = 5f,
+            BiteMaxRadius = 7.5f,
+            FallDamage = 90f,
+            FallMargin = 4f,
         };
 
         /// <summary>Height (m) at which a building <paramref name="top"/> m high is cut.</summary>

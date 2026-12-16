@@ -80,7 +80,7 @@ namespace Chopper.Simulation.City
         }
 
         /// <summary>One of the points stands on or in the building.</summary>
-        private static bool Holds(in CityRuin ruin, in LocalToWorld pose, in NativeList<float3> points)
+        internal static bool Holds(in CityRuin ruin, in LocalToWorld pose, in NativeList<float3> points)
         {
             if (!ruin.Whole.IsCreated) return false;
             var box = ruin.Whole.Value.CalculateAabb();

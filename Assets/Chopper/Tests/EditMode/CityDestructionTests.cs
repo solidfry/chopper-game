@@ -43,6 +43,46 @@ namespace Chopper.Tests.EditMode
         }
 
         [Test]
+        public void Weapons_AFullLoadOfBombsBringsDownABlock()
+        {
+            var block = BuildingHits.Health(30f, Rules);
+            Assert.That(block, Is.InRange(250f, 4 * 90f), "four direct bombs");
+            Assert.AreEqual(400f, BuildingHits.Health(53f, Rules));
+            Assert.AreEqual(250f, BuildingHits.Health(8f, Rules));
+            Assert.AreEqual(10f, BuildingHits.Amount(Chopper.Simulation.Combat.DamageKind.Bullet, 40f, Rules));
+            Assert.AreEqual(90f, BuildingHits.Amount(Chopper.Simulation.Combat.DamageKind.Explosion, 90f, Rules));
+            Assert.AreEqual(0f, BuildingHits.Amount(Chopper.Simulation.Combat.DamageKind.Impact, 90f, Rules), "a crash");
+        }
+
+        [Test]
+        public void Weapons_DamageThenFallButNotASpawnBuilding()
+        {
+            Assert.AreEqual(CityBuildingState.Whole, BuildingHits.After(CityBuildingState.Whole, 300f, 400f, false, Rules));
+            Assert.AreEqual(CityBuildingState.Damaged, BuildingHits.After(CityBuildingState.Whole, 150f, 400f, false, Rules));
+            Assert.AreEqual(CityBuildingState.Ruin, BuildingHits.After(CityBuildingState.Damaged, -5f, 400f, false, Rules));
+            Assert.AreEqual(CityBuildingState.Damaged, BuildingHits.After(CityBuildingState.Damaged, -5f, 400f, true, Rules));
+        }
+
+        [Test]
+        public void Bites_GrowWithDamage()
+        {
+            Assert.AreEqual(0f, BuildingHits.BiteRadius(59f, Rules));
+            Assert.AreEqual(5f, BuildingHits.BiteRadius(60f, Rules));
+            Assert.AreEqual(7.5f, BuildingHits.BiteRadius(900f, Rules));
+        }
+
+        [Test]
+        public void Fall_HitsBesideTheWallsAndUnderTheRoofOnly()
+        {
+            var min = new float3(-10f, 0f, -10f);
+            var max = new float3(10f, 40f, 10f);
+            Assert.IsTrue(BuildingHits.Struck(new float3(12f, 20f, 0f), min, max, 40f, 4f));
+            Assert.IsFalse(BuildingHits.Struck(new float3(15f, 20f, 0f), min, max, 40f, 4f), "too far beside");
+            Assert.IsFalse(BuildingHits.Struck(new float3(0f, 45f, 0f), min, max, 40f, 4f), "over the roof");
+            Assert.IsFalse(BuildingHits.Struck(new float3(12f, 20f, 0f), min, max, 15f, 4f), "the roof is already below it");
+        }
+
+        [Test]
         public void CutHeight_IsAShareWithinLimits()
         {
             Assert.AreEqual(6f, Rules.CutHeight(12f));

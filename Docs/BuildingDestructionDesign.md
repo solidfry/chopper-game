@@ -1,6 +1,6 @@
 # Building destruction: from the nuke, and from guns and rockets
 
-Owner, 16 Dec 2026. State: **design agreed 16 Dec, step 1 started.** Numbers marked (measured) come from the project on
+Owner, 16 Dec 2026. State: **steps 1 to 4 built, not released.** Numbers marked (measured) come from the project on
 16 Dec; the other numbers are first values to tune.
 
 ## 1. What the player sees
@@ -26,7 +26,7 @@ Owner, 16 Dec 2026. State: **design agreed 16 Dec, step 1 started.** Numbers mar
   of the tower by the same shader that cuts a ruin, 10-15 m wide, with dark floors inside and black edges, and pieces
   that fall down. More hits there make it grow, then start a fire with smoke.
   A few spots a building (first value 4; the oldest goes). Picture only: the collision does not change.
-  To decide in step 4: how a late player gets the spots (the 2-bit state does not hold them).
+  A late player gets the spots from the city ghost (step 4).
 - Later, if wanted: the top of a tower breaks off after very heavy damage.
 
 Buildings round each nuke base (measured):
@@ -144,6 +144,16 @@ with dark floors inside, embers, smoke and a rubble heap made from the ruin's co
 fell go off; a new match puts all back. Broken walls stand up to 4.5 m over the ruin's collision and go up to about 7 m under it.
 The ruin material is drawn once while the city loads: without that the blast had a 323 ms frame (editor) and green buildings.
 Client build, worst frame in the 30 s with the blast: 20 ms (New Wreck City), 24 ms (Satan's Cauldron).
+
+**Step 4, built 17 Dec 2026, waits for a play test** (`BuildingDamageSystem`, rules in `BuildingHits`, values in `CityDamageSettings`):
+- Each building gets the `DamageEvent` list on the server, so the weapons did not change. Health 250 to 400 **by height** (12 to
+  40 m), not by type: the city scenes do not hold the type. Four direct bombs brought down a 306 block (measured).
+- Towers and landmarks: 60 damage at one place makes a hole, 240 sets it on fire, 360 is full size. At most 4 per building and 64
+  per city; the one hit longest ago goes. The holes are a list in the city ghost (`CityBite`), so late players and spectators get them.
+- A fall by weapons does 90 damage, once, to a chopper up to 4 m beside the walls and under the roof. The first 30 % of the fall
+  (0.6 to 1.2 s) hurts nobody. The kill feed shows FALLING BUILDING and the pilot's name. Falls by the nuke hurt nobody: the
+  round is over.
+- Bots fight in the open: in 3 minutes on each map they damaged no building to half. Server 1.1 to 1.5 ms per tick, as before.
 
 ## 9. Risks
 

@@ -21,6 +21,7 @@ namespace Chopper.Simulation.City
                 AddComponent<CityState>(entity);
                 AddComponent(entity, authoring.settings != null ? authoring.settings.Rules : CityDamageRules.Default);
                 AddBuffer<CityStateBits>(entity).Resize(CityStates.Words, NativeArrayOptions.ClearMemory);
+                AddBuffer<CityBite>(entity).Resize(CityBite.Slots, NativeArrayOptions.ClearMemory);
             }
         }
     }

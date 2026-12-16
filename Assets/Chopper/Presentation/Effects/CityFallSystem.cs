@@ -19,6 +19,12 @@ namespace Chopper.Presentation.Effects
         public float4 Value;
     }
 
+    // The holes of a tower for the same shader: world position, radius (m), + 100 when it burns; 0 = none.
+    [MaterialProperty("_Bite0")] public struct CityBiteLook0 : IComponentData { public float4 Value; }
+    [MaterialProperty("_Bite1")] public struct CityBiteLook1 : IComponentData { public float4 Value; }
+    [MaterialProperty("_Bite2")] public struct CityBiteLook2 : IComponentData { public float4 Value; }
+    [MaterialProperty("_Bite3")] public struct CityBiteLook3 : IComponentData { public float4 Value; }
+
     /// <summary>
     /// Client only, looks only: damaged buildings, falls and ruins (<see cref="CityBuildingShown"/>,
     /// Docs/BuildingDestructionDesign.md section 7).
@@ -26,6 +32,7 @@ namespace Chopper.Presentation.Effects
     /// <item>Damaged: the building gets the ruin material (dark windows, soot).</item>
     /// <item>Falls: its lights and plumes go off, it leans and sinks into its dust, with a deep crash. Then the model is back
     /// in its place, cut off at the ruin height, with rubble on top (<see cref="RuinRubble"/>).</item>
+    /// <item>Holes in towers (<see cref="CityBite"/>): the ruin material with the holes; a new one throws dust, a bad one burns.</item>
     /// <item>A ruin that was there before we joined is put up at once. A new match puts everything back.</item>
     /// </list>
     /// Buildings that are not hit keep their material and cost nothing.
@@ -43,6 +50,7 @@ namespace Chopper.Presentation.Effects
         private const int Crashes = 3;
         /// <summary>Ruins that smoke at a time (the nearest) and how far away they still do (m).</summary>
         private const int SmokingRuins = 6;
+        private const int BurningHoles = 8;
         private const float SmokeRange = 1400f;
         private const float SmokeSeconds = 0.3f;
         private const float NoCut = 100000f;
@@ -64,6 +72,8 @@ namespace Chopper.Presentation.Effects
             public GameObject Rubble;
             public readonly List<Behaviour> Lights = new();
             public readonly List<ParticleSystem> Plumes = new();
+            public readonly List<CityBite> Bites = new();
+            public bool HadBites;
             // The fall; Seconds 0 = not falling.
             public float Start;
             public float Seconds;
@@ -78,6 +88,13 @@ namespace Chopper.Presentation.Effects
         private readonly List<Broken> _new = new();
         private readonly List<Broken> _smoking = new();
         private readonly List<(Entity Building, CityBuildingState State, bool Live)> _changes = new();
+        private readonly Dictionary<int, Entity> _byId = new();
+        private readonly CityBite[] _shownBites = new CityBite[CityBite.Slots];
+        private readonly List<CityBite> _burning = new();
+        private readonly List<Broken> _healed = new();
+        private bool _bitesKnown;
+        private bool _bitesStale;
+        private EntityQuery _buildingQuery;
         private readonly RuinRubble _rubble = new();
         private readonly List<RuinBox> _boxes = new();
         private EntityQuery _lightQuery;
@@ -95,6 +112,7 @@ namespace Chopper.Presentation.Effects
             RequireForUpdate<CityState>();
             RequireForUpdate<NetworkStreamInGame>();
             _lightQuery = GetEntityQuery(ComponentType.ReadOnly<Light>(), ComponentType.ReadOnly<LocalToWorld>());
+            _buildingQuery = GetEntityQuery(ComponentType.ReadOnly<CityBuilding>(), ComponentType.ReadOnly<CityRuin>());
             _plumeQuery = GetEntityQuery(ComponentType.ReadOnly<ParticleSystem>(), ComponentType.ReadOnly<LocalToWorld>());
         }
 
@@ -108,20 +126,14 @@ namespace Chopper.Presentation.Effects
             _broken.Clear();
             _falls.Clear();
             _smoking.Clear();
+            _burning.Clear();
+            _byId.Clear();
+            System.Array.Clear(_shownBites, 0, _shownBites.Length);
+            _bitesKnown = false;
             if (_material == null) return;
             World.GetExistingSystemManaged<EntitiesGraphicsSystem>()?.UnregisterMaterial(_materialId);
             Object.Destroy(_material);
             _material = null;
-        }
-
-        /// <summary>Seconds a fall takes: 2 s for a low block to 4 s for a tower.</summary>
-        public static float FallSeconds(float drop) => Mathf.Lerp(2f, 4f, Mathf.InverseLerp(15f, 200f, drop));
-
-        /// <summary>Share of the drop done after <paramref name="share"/> of the time: slow at first, then faster.</summary>
-        public static float FallCurve(float share)
-        {
-            share = Mathf.Clamp01(share);
-            return share * share;
         }
 
         /// <summary>Most lean (degrees): towers lean more, a wide block almost not.</summary>
@@ -144,6 +156,7 @@ namespace Chopper.Presentation.Effects
             _new.Clear();
             foreach (var (building, state, live) in _changes) Change(building, state, live, settings, now);
             if (_new.Count > 0) StartFalls(context);
+            ShowBites(context, settings);
 
             if (_falls.Count == 0 && _broken.Count == 0) return;
             var particles = context?.Effects?.Particles;
@@ -206,6 +219,7 @@ namespace Chopper.Presentation.Effects
             if (state == CityBuildingState.Whole)
             {
                 if (_broken.Remove(building, out var old)) Restore(old);
+                _bitesStale = true;   // holes that are still there are put on again
                 return;
             }
             if (!_broken.TryGetValue(building, out var broken))
@@ -222,6 +236,8 @@ namespace Chopper.Presentation.Effects
 
             var ruin = EntityManager.GetComponentData<CityRuin>(building);
             broken.Drop = ruin.Drop;
+            broken.Bites.Clear();
+            WriteBites(broken);
             LightsOff(broken);
             Look(broken, new float4(NoCut, 1f, 0f, 0f));
             if (!live)
@@ -230,7 +246,7 @@ namespace Chopper.Presentation.Effects
                 return;
             }
             broken.Start = now;
-            broken.Seconds = FallSeconds(ruin.Drop);
+            broken.Seconds = BuildingHits.FallSeconds(ruin.Drop);
             broken.Lean = LeanAngle(ruin.Drop, broken.Radius);
             broken.NextPuff = now;
             _new.Add(broken);
@@ -320,6 +336,8 @@ namespace Chopper.Presentation.Effects
 
         private void Restore(Broken broken)
         {
+            broken.Bites.Clear();
+            WriteBites(broken);
             for (var i = 0; i < broken.Parts.Length; i++)
             {
                 var part = broken.Parts[i];
@@ -334,6 +352,106 @@ namespace Chopper.Presentation.Effects
             DropRubble(broken);
             _falls.Remove(broken);
             _smoking.Remove(broken);
+        }
+
+        // -- holes -------------------------------------------------------------------------------------------------------
+
+        /// <summary>Puts the holes of the city's list on their buildings, when the list changed.</summary>
+        private void ShowBites(PresentationContext context, CombatEffectsSettings settings)
+        {
+            if (!SystemAPI.TryGetSingletonBuffer<CityBite>(out var bites, isReadOnly: true) || settings == null) return;
+            if (SystemAPI.GetSingleton<CityState>().Ready == 0) return;
+            var changed = _bitesStale;
+            _bitesStale = false;
+            var count = Mathf.Min(bites.Length, _shownBites.Length);
+            for (var i = 0; i < count && !changed; i++) changed = !Same(bites[i], _shownBites[i]);
+            if (!changed)
+            {
+                _bitesKnown = true;
+                return;
+            }
+
+            // Copy first: giving a building the ruin material changes entities, and then the list is not valid.
+            var before = (CityBite[])_shownBites.Clone();
+            for (var i = 0; i < count; i++) _shownBites[i] = bites[i];
+            if (_byId.Count != _buildingQuery.CalculateEntityCount())
+            {
+                _byId.Clear();
+                using var buildings = _buildingQuery.ToEntityArray(Unity.Collections.Allocator.Temp);
+                foreach (var building in buildings) _byId[EntityManager.GetComponentData<CityBuilding>(building).Id] = building;
+            }
+
+            foreach (var broken in _broken.Values)
+            {
+                broken.HadBites = broken.Bites.Count > 0;
+                broken.Bites.Clear();
+            }
+            _burning.Clear();
+            var particles = context?.Effects?.Particles;
+            var hasAtmosphere = SystemAPI.TryGetSingleton<CityAtmosphere>(out var atmosphere);
+            var dust = DamageParticles.MapDust(settings, hasAtmosphere, atmosphere.Colour);
+            for (var i = 0; i < count; i++)
+            {
+                var bite = _shownBites[i];
+                if (bite.Radius <= 0f || !_byId.TryGetValue(bite.Building, out var building)) continue;
+                if (!_broken.TryGetValue(building, out var broken))
+                {
+                    broken = Take(building, settings);
+                    _broken.Add(building, broken);
+                    Look(broken, new float4(NoCut, 0f, 0f, 0f));
+                }
+                if (broken.State == CityBuildingState.Ruin) continue;
+                broken.Bites.Add(bite);
+                if (bite.Burning != 0) _burning.Add(bite);
+                // New, or clearly larger: a burst of dust and pieces.
+                var isNew = before[i].Building != bite.Building || before[i].Radius <= 0f || math.distancesq(before[i].Position, bite.Position) > 1f;
+                if (!_bitesKnown || particles == null || (!isNew && bite.Radius < before[i].Radius + 0.4f)) continue;
+                particles.EmitCollapse((Vector3)bite.Position - Vector3.up * (bite.Radius * 1.5f), bite.Radius * 0.6f, bite.Radius * 2f, dust, isNew ? 10 : 4);
+                particles.EmitSparks(bite.Position, Vector3.up, 12);
+            }
+            _bitesKnown = true;
+
+            _healed.Clear();
+            foreach (var broken in _broken.Values)
+            {
+                if (broken.HadBites || broken.Bites.Count > 0) WriteBites(broken);
+                if (broken.State == CityBuildingState.Whole && broken.Bites.Count == 0) _healed.Add(broken);
+            }
+            foreach (var broken in _healed)
+            {
+                _broken.Remove(broken.Building);
+                Restore(broken);
+            }
+        }
+
+        private static bool Same(in CityBite a, in CityBite b) =>
+            a.Building == b.Building && a.Radius == b.Radius && a.Burning == b.Burning && math.all(a.Position == b.Position);
+
+        private static readonly ComponentTypeSet BiteLooks = new(ComponentType.ReadWrite<CityBiteLook0>(),
+            ComponentType.ReadWrite<CityBiteLook1>(), ComponentType.ReadWrite<CityBiteLook2>(), ComponentType.ReadWrite<CityBiteLook3>());
+
+        private void WriteBites(Broken broken)
+        {
+            foreach (var part in broken.Parts)
+            {
+                if (!EntityManager.Exists(part)) continue;
+                if (!EntityManager.HasComponent<CityBiteLook0>(part))
+                {
+                    if (broken.Bites.Count == 0) continue;
+                    EntityManager.AddComponent(part, BiteLooks);
+                }
+                EntityManager.SetComponentData(part, new CityBiteLook0 { Value = Hole(broken, 0) });
+                EntityManager.SetComponentData(part, new CityBiteLook1 { Value = Hole(broken, 1) });
+                EntityManager.SetComponentData(part, new CityBiteLook2 { Value = Hole(broken, 2) });
+                EntityManager.SetComponentData(part, new CityBiteLook3 { Value = Hole(broken, 3) });
+            }
+        }
+
+        private static float4 Hole(Broken broken, int index)
+        {
+            if (index >= broken.Bites.Count) return float4.zero;
+            var bite = broken.Bites[index];
+            return new float4(bite.Position, bite.Radius + (bite.Burning != 0 ? 100f : 0f));
         }
 
         private static void DropRubble(Broken broken)
@@ -418,7 +536,7 @@ namespace Chopper.Presentation.Effects
                 }
                 if (share < 1f)
                 {
-                    Pose(fall, FallCurve(share));
+                    Pose(fall, BuildingHits.FallCurve(share));
                     continue;
                 }
                 _falls.RemoveAt(i);
@@ -475,6 +593,14 @@ namespace Chopper.Presentation.Effects
                     if (broken.Rubble != null && (broken.Foot - eye).sqrMagnitude < SmokeRange * SmokeRange) _smoking.Add(broken);
                 _smoking.Sort((a, b) => (a.Foot - eye).sqrMagnitude.CompareTo((b.Foot - eye).sqrMagnitude));
                 if (_smoking.Count > SmokingRuins) _smoking.RemoveRange(SmokingRuins, _smoking.Count - SmokingRuins);
+                _burning.Sort((a, b) => ((Vector3)a.Position - eye).sqrMagnitude.CompareTo(((Vector3)b.Position - eye).sqrMagnitude));
+            }
+            for (var i = 0; i < _burning.Count && i < BurningHoles; i++)
+            {
+                var at = (Vector3)_burning[i].Position;
+                particles.EmitRuinSmoke(at + Vector3.up * (_burning[i].Radius * 0.6f), _burning[i].Radius * 0.7f, settings.HeavySmokeColour);
+                particles.EmitFlames(at - Vector3.up * (_burning[i].Radius * 0.4f) + UnityEngine.Random.insideUnitSphere * (_burning[i].Radius * 0.4f),
+                    Vector3.up, Vector3.up * 2f, 1f, 3);
             }
             foreach (var ruin in _smoking)
             {

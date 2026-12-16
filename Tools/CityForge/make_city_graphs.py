@@ -62,8 +62,10 @@ GRAPHS = {
 # A damaged or fallen building: BuildingWear plus one value per building (Entities Graphics writes it per instance),
 # alpha clip for the cut and both faces for the inside.
 GRAPHS["BuildingRuin"] = dict(
-    properties=GRAPHS["BuildingWear"]["properties"] + [("_Break", "Break", "vec4", (100000.0, 0.0, 0.0, 0.0))],
-    inputs=GRAPHS["BuildingWear"]["inputs"] + [("Break", "vec4", "_Break")], clip=True)
+    properties=GRAPHS["BuildingWear"]["properties"] + [("_Break", "Break", "vec4", (100000.0, 0.0, 0.0, 0.0))] +
+               [(f"_Bite{i}", f"Bite {i}", "vec4", (0.0, 0.0, 0.0, 0.0)) for i in range(4)],
+    inputs=GRAPHS["BuildingWear"]["inputs"] + [("Break", "vec4", "_Break")] +
+           [(f"Bite{i}", "vec4", f"_Bite{i}") for i in range(4)], clip=True)
 
 
 def main():
