@@ -31,7 +31,7 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 - **Rebuild server and client together** after a change to a ghost field, an RPC or the input. Build both from one commit.
 - Release: `Tools/Edgegap/release.ps1 -Version <new> -InPlace 0.1.3`. The plan allows 2 app versions and 1 running server.
 - Local match: `Tools/MpTest/local-match.ps1`. Add `-Hidden` when Unity or ComfyUI is open: the test stops when less than 2 GB of memory is free, and the script still exits with code 0. Logs: `Tools/Edgegap/fetch-logs.ps1`, then `Tools/MatchLogs/summarize.py`.
-- **Spectators** (`Docs/SpectatorDesign.md`): steps 1 and 2 done: a test window watches a match, with its own HUD and a camera that goes to the action (`local-match.ps1 -Spectate all`). **Protocol change, not released:** the next release needs server and client together. Next: the live list on the home screen.
+- **Spectators** (`Docs/SpectatorDesign.md`): steps 1 and 2 done: a test window watches a match, with its own HUD and a camera that goes to the action (`local-match.ps1 -Spectate all`). Released with 0.1.17. A later change needs server and client together. Next: the live list on the home screen.
 - **`-autoMatch` starts once, 2 s after the home screen opens** (`HomeView.OpenHangar`): when the PC still loads then, the test window stays on the home screen (seen 16 Dec, 1 of 2 windows). Test windows only. Fix: try again until the hangar opens. `-join` windows do not save XP: give them `-account ID`.
 - Flak Turret damage 2 (was 4), full bot match on City01: 5 of 47 deaths (before: 16 of 48). One match, so keep watching it.
 
@@ -44,8 +44,8 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 3. **Owner checks** (section 4).
 4. **Before launch, not needed for the playtest:** production environment (the owner adds the secrets in the Unity Dashboard), leaderboards, Steam achievements, unlock locks on (`ProgressionSettings.locksOn` is 0 while the game is in test), the server checks the match id.
 
-**Committed, not released (needs server and client 0.1.18 together: new match phase and round number):**
-- **Capture the Nuke rounds:** blast → `MatchPhase.RoundOver` (16 s = the whole explosion, `NukeRounds.OverSeconds`; `NukeCameraSystem` shows it from 620 m, "ROUND 1 LOST • 0 - 1") → round 2 countdown → play with the clock that was left. `MatchState.Underway` = match on, also between rounds (stats, live list). Test: `local-match.ps1 -TestBlast 50`. Seen in the editor, both rounds to the end screen (16 Dec); not yet in a build.
+**Released 16 Dec: server 0.1.18 on Edgegap, client `Builds/AirwingNitro_Windows_ed48f953.zip` (both needed: new match phase and round number). Local build test: two rounds to the end screen, 0 exceptions, 60 ticks/s. Still to do: one online match on 0.1.18.**
+- **Capture the Nuke rounds:** blast → `MatchPhase.RoundOver` (16 s = the whole explosion, `NukeRounds.OverSeconds`; `NukeCameraSystem` shows it from 620 m, "ROUND 1 LOST • 0 - 1") → round 2 countdown → play with the clock that was left. `MatchState.Underway` = match on, also between rounds (stats, live list). Test: `local-match.ps1 -TestBlast 50`. Seen in the editor and in a build, both rounds to the end screen (16 Dec).
 - **End screen:** result and team score on top, tabs SUMMARY / SCOREBOARD / AWARDS (Q / E, shoulder buttons), all colours from the key colour. A spectator starts on SCOREBOARD.
 - **On the ground (16 Dec):** pitch and roll 25 %, turn 40 %, no lean into a turn (`Landed.cs`).
 - **Test without enemies:** Chopper → Play Without Enemies, or `-noEnemies` on a server: no bots, turrets or trucks. In the editor, the variable `CHOPPER_ARGS` takes every server switch (`-testBlast 20`).
