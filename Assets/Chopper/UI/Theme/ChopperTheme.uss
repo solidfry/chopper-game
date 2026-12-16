@@ -714,6 +714,32 @@
   white-space: pre;
 }
 
+/* A prompt that is one key only: a key cap, as on the HUD cards (.hud-key). The picture of a pad button has its own
+   outline, so it takes no cap (InputPromptLabels sets --icon). */
+.key-cap {
+  -unity-font-definition: url("/Assets/Fonts/KodeMono/KodeMono-Medium.ttf");
+  min-width: 36px;
+  height: 34px;
+  padding: 0 8px;
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0;
+  -unity-text-align: middle-center;
+  color: var(--chopper-green);
+  background-color: var(--chopper-green-08);
+  border-width: 1px;
+  border-bottom-width: 3px;
+  border-color: var(--chopper-green-55);
+  border-radius: 4px;
+}
+
+.key-cap.input-prompt--icon {
+  font-size: 34px;
+  padding: 0;
+  background-color: rgba(0, 0, 0, 0);
+  border-width: 0;
+}
+
 /* The arrow picture points left. */
 .ui-icon--flip {
   scale: -1 1;

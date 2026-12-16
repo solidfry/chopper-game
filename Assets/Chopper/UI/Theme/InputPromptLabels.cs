@@ -11,6 +11,8 @@ namespace Chopper.UI
     public sealed class InputPromptLabels
     {
         private const string PromptClass = "input-prompt";
+        /// <summary>The whole label is one picture of a button.</summary>
+        private const string IconClass = "input-prompt--icon";
 
         private readonly InputPrompts _prompts;
         private readonly List<(Label Label, string Template)> _labels = new();
@@ -27,7 +29,11 @@ namespace Chopper.UI
 
         private void Refresh()
         {
-            foreach (var (label, template) in _labels) label.text = _prompts.Fill(template);
+            foreach (var (label, template) in _labels)
+            {
+                label.text = _prompts.Fill(template);
+                label.EnableInClassList(IconClass, label.text.Length == 1 && KeyIcons.IsIcon(label.text[0]));
+            }
         }
     }
 }
