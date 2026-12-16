@@ -94,6 +94,9 @@ namespace Chopper.Presentation.Audio
         [SerializeField, Tooltip("2D. The nuke is armed.")] private SoundCue nukeArmed;
         [SerializeField, Tooltip("2D. The nuke was defused.")] private SoundCue nukeDefused;
 
+        [Header("Ground vehicles (GroundVehicleLookSystem)")]
+        [SerializeField, Tooltip("Loop, 3D at the truck. Pitch and volume rise with its speed.")] private SoundCue truckEngine;
+
         [Header("UI")]
         [SerializeField] private SoundCue uiClick;
         [SerializeField] private SoundCue uiNavigate;
@@ -140,6 +143,7 @@ namespace Chopper.Presentation.Audio
         public SoundCue DamageTaken => damageTaken;
         public SoundCue OutOfBoundsAlarm => outOfBoundsAlarm;
         public SoundCue MatchEnd => matchEnd;
+        public SoundCue TruckEngine => truckEngine;
         public SoundCue NukeBlastNear => nukeBlastNear;
         public SoundCue NukeBlastFar => nukeBlastFar;
         public SoundCue NukeSiren => nukeSiren;
@@ -221,6 +225,7 @@ namespace Chopper.Presentation.Audio
             else openSpace.CollectProblems(problems);
             if (citySpace == null) problems.Add($"{name}: no city audio space (no reverb in cities).");
             else citySpace.CollectProblems(problems);
+            Check(truckEngine, nameof(truckEngine), problems);
             Check(nukeBlastNear, nameof(nukeBlastNear), problems);
             Check(nukeBlastFar, nameof(nukeBlastFar), problems);
             Check(nukeSiren, nameof(nukeSiren), problems);
@@ -326,6 +331,9 @@ namespace Chopper.Presentation.Audio
             missileBlast = blast;
             rocketBlast = rocket;
         }
+
+        /// <summary>Editor only: used by the audio setup tool.</summary>
+        public void InitialiseGround(SoundCue engine) => truckEngine = engine;
 
         /// <summary>Editor only: used by the audio setup tool.</summary>
         public void InitialiseNuke(SoundCue blastNear, SoundCue blastFar, SoundCue siren, SoundCue beep, SoundCue hooked,

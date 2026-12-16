@@ -590,6 +590,7 @@ AA_YAW_HEIGHT = 2.36
 AA_YAW_Z = -1.0
 AA_WHEELS_Z = (2.65, 1.05, -1.2, -2.8)
 AA_WHEEL_RADIUS = 0.74
+AA_WHEEL_X = 1.25
 
 
 def aa_hull():
@@ -629,17 +630,10 @@ def aa_hull():
             b.block((side * 1.56, 1.66, (z0 + z1) / 2), (0.26, 0.72, z1 - z0), h if k % 2 else l, taper=0.75, taper_depth=0.97)
             for z in (z0 + 0.18, z1 - 0.18):
                 b.cylinder((side * 1.66, 1.5, z), (side * 1.715, 1.5, z), 0.045, s, segments=6)
-        b.box((side * 1.47, 2.08, -0.9), (0.05, 0.05, 4.6), C("neon_green"))   # light strip along the deck edge
         b.box((side * 1.705, 1.62, 2.7), (0.02, 0.2, 0.8), C("hazard_faded"))
-        # Wheels: a wide tyre, a raised tread, a deep rim, a hub and its axle.
+        # The axles. The wheels (aa_wheel) and team lights (aa_lights) are their own parts.
         for z in AA_WHEELS_Z:
-            x0, x1 = side * 0.98, side * 1.52
-            b.cylinder((x0, R, z), (x1, R, z), R - 0.04, r, segments=20)
-            b.cylinder((side * 1.06, R, z), (side * 1.2, R, z), R, r, segments=20)
-            b.cylinder((side * 1.28, R, z), (side * 1.44, R, z), R, r, segments=20)
-            b.cylinder((x1, R, z), (side * 1.54, R, z), 0.44, g, segments=14)
-            b.cylinder((side * 1.54, R, z), (side * 1.62, R, z), 0.2, s, segments=8)
-            b.cylinder((side * 0.6, 0.85, z), (x0, R, z), 0.1, s, segments=6)
+            b.cylinder((side * 0.6, 0.85, z), (side * 0.98, R, z), 0.1, s, segments=6)
         # Ammunition lockers on the tail, smoke tubes by the cab, lamps.
         b.box((side * 1.0, 2.28, -3.05), (0.78, 0.4, 0.95), d)
         b.box((side * 1.0, 2.5, -3.05), (0.84, 0.06, 1.0), g)
@@ -662,6 +656,40 @@ def aa_hull():
         b.cylinder((side * 0.85, 2.05, 0.72), (side * 0.85, 3.15, 0.72), 0.1, g, segments=8)
         b.cylinder((side * 0.85, 3.15, 0.72), (side * 0.85, 3.4, 0.6), 0.1, s, segments=8, cap_end=C("soot"))
     return Part("Prop_AA_Hull", "module", b, slot="Prop")
+
+
+def aa_wheel():
+    """One wheel: origin in its middle, axle along x, outer face +x. Tread blocks and an open six-spoke rim, so you can see
+    it turn."""
+    b = Builder()
+    g, s, r = C("gunmetal"), C("steel"), C("rubber")
+    R = AA_WHEEL_RADIUS
+    b.cylinder((-0.27, 0, 0), (0.27, 0, 0), R - 0.05, r, segments=24)
+    for k in range(18):
+        for x, half in ((-0.135, 0.0), (0.135, 0.5)):
+            angle = (k + half) * 2 * math.pi / 18
+            b.box((x, math.cos(angle) * (R - 0.04), math.sin(angle) * (R - 0.04)), (0.23, 0.08, 0.15), r,
+                  rotation=rot_x(math.degrees(angle)))
+    b.cylinder((0.25, 0, 0), (0.285, 0, 0), 0.46, g, segments=18)
+    for k in range(6):
+        angle = k * math.pi / 3
+        b.box((0.3, math.cos(angle) * 0.28, math.sin(angle) * 0.28), (0.05, 0.3, 0.09), s, rotation=rot_x(math.degrees(angle)))
+    b.cylinder((0.28, 0, 0), (0.37, 0, 0), 0.17, s, segments=10)
+    return Part("Prop_AA_Wheel", "module", b, slot="Prop")
+
+
+def aa_lights():
+    """The truck's team lights, one part: the game gives it its own material and colours it for friend or enemy. Long bars on
+    the deck and the cab roof (choppers see it from above), strips on the flanks and the tail."""
+    b = Builder()
+    n = C("neon_green")
+    for side in (1, -1):
+        b.box((side * 1.47, 2.08, -0.9), (0.06, 0.07, 4.6), n)
+        b.box((side * 1.0, 2.535, -3.05), (0.16, 0.03, 0.84), n)
+        b.box((side * 0.92, 3.03, 1.9), (0.1, 0.03, 1.2), n)
+        b.box((side * 1.705, 1.62, -2.8), (0.025, 0.12, 1.1), n)
+        b.box((side * 0.5, 1.66, -3.93), (0.6, 0.07, 0.06), n)
+    return Part("Prop_AA_Lights", "module", b, slot="Prop")
 
 
 def nuke():
@@ -861,7 +889,7 @@ def all_modules():
         engine("Engine_Standard", [161], 2, "exhaust", 0.13),
         engine("Engine_Boost", [162], 2, "neon_pink", 0.15),
         engine("Engine_Turbine", [163], 1, "exhaust", 0.22),
-        turret_base(), turret_head(), turret_guns(), aa_hull(), nuke(),
+        turret_base(), turret_head(), turret_guns(), aa_hull(), aa_wheel(), aa_lights(), nuke(),
         team_base("Prop_Base_Team1", "neon_cyan"), team_base("Prop_Base_Team2", "warning"),
         dock_arm_base(), dock_arm_upper(), dock_arm_fore(), dock_drone(),
     ]

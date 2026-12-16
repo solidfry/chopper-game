@@ -164,6 +164,16 @@ namespace Chopper.Presentation.Effects
         [SerializeField, Min(1f), Tooltip("Flash light range (m).")] private float nukeFlashRange = 900f;
         [SerializeField, Min(0.05f), Tooltip("Seconds the flash takes to fade.")] private float nukeFlashSeconds = 3f;
 
+        [Header("Ground vehicles (the AA truck)")]
+        [SerializeField, Tooltip("Dust puffs a second at full speed (downwash material and map dust colour).")]
+        private float vehicleDustRate = 45f;
+        [SerializeField, Tooltip("Team lights of a friend: the HUD's ally blue, deeper, because the glow makes it paler.")]
+        private Color friendLight = new(0.05f, 0.3f, 1f);
+        [SerializeField, Tooltip("Team lights of an enemy.")]
+        private Color enemyLight = new(1f, 0.16f, 0.12f);
+        [SerializeField, Tooltip("Brightness of the team lights.")]
+        private float vehicleLightGlow = 2.5f;
+
         [Header("Rotor downwash (dust blown up under low choppers)")]
         [SerializeField, Tooltip("Particle material for the dust (URP Particles Unlit, transparent, soft round texture). " +
                                  "Empty: no downwash.")]
@@ -405,6 +415,10 @@ namespace Chopper.Presentation.Effects
         public float NukeRopeTrail => nukeRopeTrail;
         public float NukeRopeMaxTrail => nukeRopeMaxTrail;
         public int NukeRopePoints => Mathf.Max(2, nukeRopePoints);
+        public float VehicleDustRate => vehicleDustRate;
+        public Color FriendLight => friendLight;
+        public Color EnemyLight => enemyLight;
+        public float VehicleLightGlow => vehicleLightGlow;
         public Material DownwashMaterial => downwashMaterial;
         public float DownwashHeight => downwashHeight;
         public Vector2 DownwashRadius => downwashRadius;

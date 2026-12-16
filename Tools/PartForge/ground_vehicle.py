@@ -2,7 +2,7 @@
 Renders the ground vehicles (hull + the pad turret's head and guns) to previews/<kit>/ground_*.jpg, and can put one new
 part into the game's kit without a new bake of the kit.
     blender --background --python-exit-code 1 --python ground_vehicle.py -- [--style dystopia] [--samples 32] [--export 1]
---export 1: writes Prop_AA_Hull with the palette material (texture set "Palette") and its manifest entry; nothing else of the
+--export 1: writes the Prop_AA_ parts with the palette material (texture set "Palette") and its manifest entries; nothing else of the
 kit changes. A full kit export later bakes it into the module texture set like the other props.
 """
 import json
@@ -18,7 +18,7 @@ sys.path.insert(0, HERE)
 from partforge import build, modules, styles, texture  # noqa: E402
 from partforge.geo import to_blender  # noqa: E402
 
-NEW_PARTS = ("Prop_AA_Hull",)
+NEW_PARTS = ("Prop_AA_Hull", "Prop_AA_Wheel", "Prop_AA_Lights")
 
 
 def main():
@@ -79,11 +79,20 @@ def render(state, samples):
     pitch = Matrix.Rotation(math.radians(-28), 4, "X")
     ring = Matrix.Translation(to_blender((0, modules.AA_YAW_HEIGHT, modules.AA_YAW_Z)))
     cradle = Matrix.Translation(to_blender((0, modules.TURRET_PITCH_HEIGHT, 0)))
-    poses = {"Prop_AA_Hull": Matrix(), "Prop_Turret_Head": ring @ yaw, "Prop_Turret_Guns": ring @ yaw @ cradle @ pitch}
+    poses = {"Prop_AA_Hull": Matrix(), "Prop_Turret_Head": ring @ yaw, "Prop_AA_Lights": Matrix(),
+             "Prop_Turret_Guns": ring @ yaw @ cradle @ pitch}
     for name, pose in poses.items():
         obj = state.built[name][1]
         obj.hide_render = False
         obj.matrix_world = pose
+    wheel = state.built["Prop_AA_Wheel"][1]
+    for z in modules.AA_WHEELS_Z:
+        for side in (1, -1):
+            copy = wheel.copy()
+            export_collection.objects.link(copy)
+            copy.hide_render = False
+            turn = Matrix.Rotation(math.radians(0 if side > 0 else 180), 4, "Z")
+            copy.matrix_world = Matrix.Translation(to_blender((side * modules.AA_WHEEL_X, modules.AA_WHEEL_RADIUS, z))) @ turn
 
     camera = bpy.data.objects["PF Camera"]
     for constraint in list(camera.constraints):

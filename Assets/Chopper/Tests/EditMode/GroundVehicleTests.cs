@@ -176,6 +176,15 @@ namespace Chopper.Tests
         }
 
         [Test]
+        public void WheelSpeed_IsSlowerOnTheInsideOfATurn()
+        {
+            Assert.AreEqual(5f, GroundDrive.WheelSpeed(5f, 0f, 1.25f));
+            Assert.Less(GroundDrive.WheelSpeed(5f, 1f, 1.25f), GroundDrive.WheelSpeed(5f, 1f, -1.25f));
+            // On the spot the two sides go opposite ways.
+            Assert.AreEqual(-GroundDrive.WheelSpeed(0f, 1f, -1.25f), GroundDrive.WheelSpeed(0f, 1f, 1.25f));
+        }
+
+        [Test]
         public void RingPoints_AreOnTheRing()
         {
             var centre = new float2(100f, -50f);

@@ -26,6 +26,11 @@ namespace Chopper.Simulation.Ground
         [SerializeField, Range(3, 16)] private int ringPoints = 8;
         [SerializeField, Tooltip("Seconds it waits at each place.")] private float waitSeconds = 4f;
 
+        [Header("Model")]
+        [SerializeField, Tooltip("Wheel pivots: they turn about their x axis.")] private Transform[] wheels;
+        [SerializeField, Tooltip("Metres.")] private float wheelRadius = 0.74f;
+        [SerializeField, Tooltip("Blue for a friend, red for an enemy. Its material needs emission.")] private Renderer teamLights;
+
         private sealed class Baker : Baker<GroundVehicleAuthoring>
         {
             public override void Bake(GroundVehicleAuthoring a)
@@ -46,6 +51,15 @@ namespace Chopper.Simulation.Ground
                 AddComponent<GroundPost>(entity);
                 AddComponent(entity, new GroundDriveState { Yaw = math.radians(a.transform.eulerAngles.y), Up = math.up() });
                 AddBuffer<GroundWaypoint>(entity);
+                AddComponent(entity, new GroundVehicleRig
+                {
+                    Lights = a.teamLights != null ? GetEntity(a.teamLights, TransformUsageFlags.Dynamic) : Entity.Null,
+                    WheelRadius = math.max(a.wheelRadius, 0.05f),
+                });
+                var wheels = AddBuffer<GroundWheel>(entity);
+                if (a.wheels == null) return;
+                foreach (var wheel in a.wheels)
+                    if (wheel != null) wheels.Add(new GroundWheel { Value = GetEntity(wheel, TransformUsageFlags.Dynamic) });
             }
         }
     }

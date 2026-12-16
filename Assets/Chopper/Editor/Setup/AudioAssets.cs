@@ -246,6 +246,10 @@ namespace Chopper.Editor.Setup
                 Slot(library.NukeArmed, () => Cue("NukeArmed", Clips(Nuke + "/NukeArmed.wav"), ui, 0.7f, blend: 0f, voices: 1, cooldown: 0.5f)),
                 Slot(library.NukeDefused, () => Cue("NukeDefused", Clips(Nuke + "/NukeDefused.wav"), ui, 0.6f, blend: 0f, voices: 1, cooldown: 0.5f)));
 
+            // The AA truck's diesel, made by Tools/Audio/truck_engine.py.
+            library.InitialiseGround(Slot(library.TruckEngine, () => Cue("TruckEngine",
+                Clips("Assets/Chopper/Audio/SFX/Ground/TruckEngine_Loop.wav"), effects, 0.7f, blend: 1f, voices: 4, muffle: CueMuffle.Outside)));
+
             // Missiles and rockets (Assets/Chopper/Audio/SFX/Missiles, made with SoX; owner, 26 Nov: more real launch, better
             // blasts). Launch: a Khron firework launch burn (a real rocket motor) over a low thump from "Big Explosion
             // Distant 01". Missile blast: "Air Explosion 01-04" crack over "Big Explosion 05-08". Rocket blast: "Big

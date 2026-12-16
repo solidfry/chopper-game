@@ -65,6 +65,24 @@ namespace Chopper.Simulation.Ground
         public float2 Position;
     }
 
+    /// <summary>The model's moving parts. Only clients use it (<c>GroundVehicleLookSystem</c>).</summary>
+    [GhostComponent(PrefabType = GhostPrefabType.Client)]
+    public struct GroundVehicleRig : IComponentData
+    {
+        /// <summary>The team lights' renderer; null when the model has none.</summary>
+        public Entity Lights;
+        /// <summary>Metres.</summary>
+        public float WheelRadius;
+    }
+
+    /// <summary>One wheel: a child that turns about its x axis. Its x position says which side it is on.</summary>
+    [GhostComponent(PrefabType = GhostPrefabType.Client)]
+    [InternalBufferCapacity(8)]
+    public struct GroundWheel : IBufferElementData
+    {
+        public Entity Value;
+    }
+
     /// <summary>Pure driving rules, shared by the server system and the EditMode tests.</summary>
     public static class GroundDrive
     {
@@ -113,6 +131,12 @@ namespace Chopper.Simulation.Ground
             math.sincos(state.Yaw, out var s, out var c);
             return new float2(s, c) * (state.Speed * deltaTime);
         }
+
+        /// <summary>
+        /// The ground speed of a wheel <paramref name="side"/> metres right of the middle (left: below 0), metres per second.
+        /// In a right turn the right wheels are slower; on the spot they go backward.
+        /// </summary>
+        public static float WheelSpeed(float speed, float yawRate, float side) => speed - yawRate * side;
 
         /// <summary>The rotation of a hull with this heading on ground with this normal.</summary>
         public static quaternion Rotation(float yaw, float3 up)

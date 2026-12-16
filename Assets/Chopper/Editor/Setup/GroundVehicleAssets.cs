@@ -22,12 +22,16 @@ namespace Chopper.Editor.Setup
         private const float YawHeight = 2.36f;
         private const float YawZ = -1f;
         private const float PitchHeight = 1.3f;
+        private const float WheelX = 1.25f;
+        private const float WheelRadius = 0.74f;
+        private static readonly float[] WheelsZ = { 2.65f, 1.05f, -1.2f, -2.8f };
+        private const string LightMaterialPath = KitAssets.KitsFolder + "/Kit02/Materials/Kit02_TeamLights.mat";
 
         /// <summary>Builds the prefab. An existing one is kept, so values tuned by hand stay: delete it to build it again.</summary>
         public static GameObject EnsurePrefab()
         {
             var existing = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
-            if (existing != null) return existing;
+            if (existing != null) return EnsureMovingParts(existing);
 
             var hull = AssetDatabase.LoadAssetAtPath<GameObject>($"{Models}/Prop_AA_Hull.fbx");
             var headPart = AssetDatabase.LoadAssetAtPath<GameObject>($"{Models}/Prop_Turret_Head.fbx");
@@ -86,7 +90,7 @@ namespace Chopper.Editor.Setup
                 ghost.ApplyModifiedPropertiesWithoutUndo();
 
                 System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(PrefabPath));
-                return PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+                return EnsureMovingParts(PrefabUtility.SaveAsPrefabAsset(root, PrefabPath));
             }
             finally
             {
@@ -120,6 +124,63 @@ namespace Chopper.Editor.Setup
         }
 
         private static byte TeamOf(TurretAuthoring turret) => (byte)new SerializedObject(turret).FindProperty("team").intValue;
+
+        /// <summary>Adds the wheels and team lights to a prefab without them; its tuned values stay.</summary>
+        private static GameObject EnsureMovingParts(GameObject prefab)
+        {
+            if (prefab.transform.Find("Wheels") != null) return prefab;
+            var wheelPart = AssetDatabase.LoadAssetAtPath<GameObject>($"{Models}/Prop_AA_Wheel.fbx");
+            var lightPart = AssetDatabase.LoadAssetAtPath<GameObject>($"{Models}/Prop_AA_Lights.fbx");
+            if (wheelPart == null || lightPart == null)
+            {
+                Debug.LogWarning($"Setup: AA truck wheels or lights missing in {Models}. Run Tools/PartForge/ground_vehicle.py with --export 1.");
+                return prefab;
+            }
+            var root = PrefabUtility.LoadPrefabContents(PrefabPath);
+            try
+            {
+                var group = Pivot("Wheels", root.transform, Vector3.zero);
+                var authoring = new SerializedObject(root.GetComponent<GroundVehicleAuthoring>());
+                var wheels = authoring.FindProperty("wheels");
+                wheels.arraySize = WheelsZ.Length * 2;
+                for (var i = 0; i < wheels.arraySize; i++)
+                {
+                    var side = i % 2 == 0 ? 1f : -1f;
+                    var pivot = Pivot($"Wheel{i}", group, new Vector3(side * WheelX, WheelRadius, WheelsZ[i / 2]));
+                    Model(wheelPart, pivot);
+                    // The outer face looks outward on both sides.
+                    if (side < 0f) pivot.GetChild(0).localRotation = Quaternion.Euler(0f, 180f, 0f) * pivot.GetChild(0).localRotation;
+                    wheels.GetArrayElementAtIndex(i).objectReferenceValue = pivot;
+                }
+                authoring.FindProperty("wheelRadius").floatValue = WheelRadius;
+
+                Model(lightPart, root.transform);
+                var lights = root.transform.Find(lightPart.name).GetComponentInChildren<Renderer>();
+                lights.sharedMaterial = LightMaterial();
+                lights.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                authoring.FindProperty("teamLights").objectReferenceValue = lights;
+                authoring.ApplyModifiedPropertiesWithoutUndo();
+                return PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        /// <summary>Black with a glow; the game sets the glow's colour for friend or enemy.</summary>
+        private static Material LightMaterial()
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(LightMaterialPath);
+            if (material != null) return material;
+            material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            material.SetColor("_BaseColor", new Color(0.02f, 0.02f, 0.02f));
+            material.EnableKeyword("_EMISSION");
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            material.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.2f) * 2f);
+            AssetDatabase.CreateAsset(material, LightMaterialPath);
+            return material;
+        }
 
         private static Transform Pivot(string name, Transform parent, Vector3 position)
         {
