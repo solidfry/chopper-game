@@ -23,7 +23,9 @@ namespace Chopper.Simulation.Session
         private const double HitchSeconds = 0.05;
 
         private readonly Stopwatch _clock = new Stopwatch();
+#if !ENABLE_IL2CPP
         private Process _process;
+#endif
         private double _windowStart;
         private TimeSpan _cpuAtStart;
         private int _ticks;
@@ -48,7 +50,9 @@ namespace Chopper.Simulation.Session
 
         protected override void OnStartRunning()
         {
+#if !ENABLE_IL2CPP
             _process ??= Process.GetCurrentProcess();
+#endif
             _tickStart ??= World.GetExistingSystemManaged<LoadLogTickStartSystem>();
             _clock.Restart();
             StartWindow();
@@ -85,8 +89,10 @@ namespace Chopper.Simulation.Session
             var span = now - _windowStart;
             if (span < IntervalSeconds) return;
 
+#if !ENABLE_IL2CPP
             _process.Refresh();
-            var cpu = (_process.TotalProcessorTime - _cpuAtStart).TotalSeconds / span * 100.0;
+#endif
+            var cpu = (ProcessorTime() - _cpuAtStart).TotalSeconds / span * 100.0;
             var simMean = _ticks > 0 ? _simSum / _ticks : 0.0;
             var tickRate = SystemAPI.TryGetSingleton<ClientServerTickRate>(out var rates) && rates.SimulationTickRate > 0 ? rates.SimulationTickRate : 60;
             var budget = simMean * tickRate * 100.0;
@@ -109,17 +115,30 @@ namespace Chopper.Simulation.Session
             StartWindow();
         }
 
-        /// <summary>The working set; Unity's reserved memory where the runtime gives 0 (Mono on Windows).</summary>
+        /// <summary>The working set; Unity's reserved memory where the runtime gives none (Mono on Windows, IL2CPP).</summary>
         private long Memory()
         {
+#if !ENABLE_IL2CPP
             var workingSet = _process.WorkingSet64;
-            return workingSet > 0 ? workingSet : UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong();
+            if (workingSet > 0) return workingSet;
+#endif
+            return UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong();
+        }
+
+        /// <summary>Zero in an IL2CPP client: it cannot read process times (the line then says CPU 0 %).</summary>
+        private TimeSpan ProcessorTime()
+        {
+#if ENABLE_IL2CPP
+            return TimeSpan.Zero;
+#else
+            return _process.TotalProcessorTime;
+#endif
         }
 
         private void StartWindow()
         {
             _windowStart = _clock.Elapsed.TotalSeconds;
-            _cpuAtStart = _process.TotalProcessorTime;
+            _cpuAtStart = ProcessorTime();
             _ticks = 0;
             _frames = 0;
             _worstFrame = 0;
