@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><!-- Graphics for the itch.io page. render.ps1 opens #name for each one. -->
+<style>
+@font-face{font-family:K;src:url(../../Assets/Fonts/Karnivore/KARNIVOB.ttf)}
+@font-face{font-family:KL;src:url(../../Assets/Fonts/Karnivore/KARNIVOL.ttf)}
+@font-face{font-family:M;src:url(../../Assets/Fonts/KodeMono/KodeMono-Medium.ttf)}
+:root{--g:#00FF94;--d:#081B0A;--c:#00F0FF;--y:#FFDF6B;--r:#FF4246;--p:#FF4289}
+*{box-sizing:border-box;margin:0}body{overflow:hidden;font-family:M;color:#e2f0ec}
+.v{display:none;position:relative;overflow:hidden}
+.logo{position:absolute;aspect-ratio:916/468}.logo img{position:absolute;inset:0;width:100%;height:100%}
+.grid{background-color:#06140b;background-image:radial-gradient(#0d3a22 1.6px,transparent 1.8px);background-size:24px 24px}
+.strip{height:66px;display:inline-flex;align-items:center;background:var(--g);color:#04140a;font:44px K;padding:4px 18px 0}
+.t{font:34px KL;color:var(--g);letter-spacing:3px}
+.key{position:absolute;height:120px;border:2px solid #1d6b45;border-bottom-width:8px;border-radius:8px;background:#0a2114;padding:10px 12px;color:#3c8a63;font:34px M}
+.key.on{border-color:var(--h);color:#fff;background:#0b2a19}.key b{display:block;font:500 22px/24px M;color:var(--h);margin-top:6px;white-space:pre-line}
+.tag{position:absolute;background:var(--h);color:#04140a;font:500 27px/38px M;padding:0 12px;white-space:nowrap}
+svg{position:absolute;inset:0}
+</style>
+<div class="v" id="cover" style="width:1260px;height:1000px"><img src="../../Builds/ItchPage/screenshots/01_lance_nose.jpg" style="position:absolute;height:860px;left:-104px;top:-150px;filter:brightness(1.12) saturate(1.08)"><div style="position:absolute;inset:0;background:linear-gradient(#04060a00 46%,#050409 68%)"></div><div class="logo" style="width:720px;left:270px;top:615px"></div></div>
+<div class="v" id="banner" style="width:1920px;height:820px"><img src="../../Builds/ItchPage/screenshots/02_lance_guns.jpg" style="position:absolute;width:2100px;left:330px;top:-200px;filter:brightness(1.15)"><div style="position:absolute;inset:0;background:linear-gradient(90deg,#050409 18%,#05040900 60%)"></div><div class="logo" style="width:900px;left:50px;top:150px"></div><div style="position:absolute;left:100px;top:655px;font:38px KL;color:var(--y);letter-spacing:2px">NEON CITY. ATTACK CHOPPERS. ONE NUKE.</div></div>
+<div class="v grid" id="background" style="width:2560px;height:1440px"><div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,#0b3a2266,#040d08 75%)"></div></div>
+<div id="strips"></div>
+<div class="v grid" id="keyboard" style="width:1920px;height:980px"></div>
+<div class="v grid" id="gamepad" style="width:1920px;height:1060px"></div>
+<script>
+const $=q=>document.querySelector(q),C={f:'#00FF94',w:'#FF4289',s:'#00F0FF',v:'#FFDF6B'};
+document.querySelectorAll('.logo').forEach(l=>l.innerHTML=['WingLeft','WingRight','Nitro','Airwing'].map(n=>`<img src="../../Assets/Chopper/UI/Home/Logo/${n}.png">`).join(''));
+$('#strips').innerHTML=Object.entries({briefing:'MISSION BRIEFING',modes:'GAME MODES',build:'BUILD YOUR CHOPPER',playtest:'JOIN THE PLAYTEST',controls:'CONTROLS',feedback:'REPORT BACK'}).map(([k,t])=>`<div class="v" id="strip_${k}" style="width:1758px;height:66px"><span class="strip">${t}</span></div>`).join('');
+const legend=`<div style="position:absolute;right:60px;top:52px;font:26px M">${[['f','Flight'],['w','Weapons'],['s','Systems'],['v','View']].map(([k,n])=>`<span style="margin-left:34px;color:${C[k]}">&#9632; ${n}</span>`).join('')}</div>`;
+let k=`<div class="t" style="position:absolute;left:60px;top:46px">KEYBOARD AND MOUSE</div>${legend}`;
+const key=(x,y,w,n,a,c)=>k+=`<div class="key ${a?'on':''}" style="left:${x}px;top:${y}px;width:${w}px;${c?`--h:${C[c]}`:''}">${n}${a?`<b>${a}</b>`:''}</div>`;
+key(60,140,190,'TAB','Scoreboard','s');key(262,140,140,'Q','Primary','w');key(414,140,140,'W','Thrust\nup','f');key(566,140,140,'E','Flares','w');key(718,140,140,'R','Repair\n(hold)','s');
+key(290,272,140,'A','Turn\nleft','f');key(442,272,140,'S','Thrust\ndown','f');key(594,272,140,'D','Turn\nright','f');key(746,272,140,'F','Pilot\nability','s');
+key(60,404,250,'SHIFT','Boost','f');key(322,404,140,'Z','Zoom','w');key(474,404,140,'X','Next\npylon','w');key(626,404,140,'C','Camera','v');key(778,404,140,'V','Vision\nmode','s');
+key(60,536,190,'CTRL','Dive','f');key(262,536,190,'ALT','Look round\n+ mouse','v');key(464,536,454,'SPACE','Flares','w');
+key(252,750,190,'\u2191','Nose down','f');key(50,750,190,'\u2190','Roll left','f');key(454,750,190,'\u2193','Nose up','f');key(656,750,190,'\u2192','Roll right','f');
+k+=`<div style="position:absolute;left:60px;top:900px;font:26px M;color:#9cc9b3">Esc opens the menu. Most keys can be changed in Options.</div>
+<svg width="1920" height="980" fill="#0a2114" stroke="#00FF94" stroke-width="4"><rect x="1290" y="220" width="300" height="500" rx="140"/><path d="M1290 420V360a140 140 0 0 1 135-140V420Z" fill="#3b1023" stroke="#FF4289"/><path d="M1590 420V360a140 140 0 0 0-135-140V420Z" fill="#3b1023" stroke="#FF4289"/><rect x="1418" y="280" width="44" height="100" rx="22" stroke="#FF4289"/><g stroke="#FF4289" stroke-width="3" stroke-dasharray="5 7" fill="none"><path d="M1340 300H1170"/><path d="M1540 300H1700"/><path d="M1440 280V170"/></g><path d="M1440 600V790" stroke-dasharray="5 7" stroke-width="3"/></svg>
+<div class="tag" style="--h:${C.w};right:750px;top:281px">Primary</div><div class="tag" style="--h:${C.w};left:1680px;top:281px">Secondary</div><div class="tag" style="--h:${C.w};left:1225px;top:132px">Wheel: next pylon. Click: zoom</div><div class="tag" style="--h:${C.f};left:1285px;top:790px">Move: pitch and roll</div>`;
+$('#keyboard').innerHTML=k;
+const T=[[60,250,'w','LT / RT','Flares',640,215],[60,340,'w','LB','Secondary weapon',650,262],[60,470,'f','Left stick','Thrust, turn',690,460],[60,610,'s','D-pad up','Pilot ability',800,585],[60,700,'s','D-pad left','Vision mode',755,630],[60,790,'w','D-pad right','Next pylon',845,630],[60,880,'w','D-pad down','Zoom',800,675],
+[1470,250,'w','RB','Primary weapon',1270,262],[1470,340,'v','Y','Camera',1230,390],[1470,430,'f','B','Boost',1300,460],[1470,520,'s','X','Repair (hold)',1160,460],[1470,700,'f','Right stick','Pitch, roll',1120,630],[640,950,'s','View','Scoreboard',900,460],[1080,950,'s','Menu','Game menu',1020,460]];
+let g=`<div class="t" style="position:absolute;left:60px;top:46px">GAMEPAD</div>${legend}<svg width="1920" height="1060" fill="#0a2114" stroke="#00FF94" stroke-width="4"><path d="M600 290q15-85 120-70l60 20-10 40ZM1320 290q-15-85-120-70l-60 20 10 40Z"/><path d="M700 290Q960 250 1220 290Q1350 300 1390 480Q1450 740 1420 850Q1390 910 1320 860L1200 740H720L600 860Q530 910 500 850Q470 740 530 480Q570 300 700 290Z"/><g fill="#06140b"><circle cx="690" cy="460" r="66"/><circle cx="690" cy="460" r="40"/><circle cx="1120" cy="630" r="66"/><circle cx="1120" cy="630" r="40"/><path d="M780 565h40v45h45v40h-45v45h-40v-45h-45v-40h45Z"/><circle cx="900" cy="460" r="18"/><circle cx="1020" cy="460" r="18"/></g><g stroke="none"><circle cx="1230" cy="390" r="32" fill="#FFDF6B"/><circle cx="1300" cy="460" r="32" fill="#FF4246"/><circle cx="1160" cy="460" r="32" fill="#00A2FF"/><circle cx="1230" cy="530" r="32" fill="#00FF94"/></g><g fill="none" stroke-width="3" stroke-dasharray="5 7">${T.map(([x,y,c,,,a,b])=>y>900?`<path stroke="${C[c]}" d="M${a} ${b+18}V${y}"/>`:`<path stroke="${C[c]}" d="M${x<900?440:x} ${y+19}H${x<900?480:x-20}L${a} ${b}"/>`).join('')}</g></svg>`;
+g+=T.map(([x,y,c,n,a])=>`<div style="position:absolute;left:${x}px;top:${y}px;display:flex;${x<900&&y<900?'width:380px;justify-content:flex-end;':''}"><span class="tag" style="position:static;--h:${C[c]}">${n}</span></div><div style="position:absolute;left:${x}px;top:${y+40}px;font:25px M;${x<900&&y<900?'width:380px;text-align:right':''}">${a}</div>`).join('');
+$('#gamepad').innerHTML=g;
+$('#'+location.hash.slice(1)).style.display='block';
+</script>
