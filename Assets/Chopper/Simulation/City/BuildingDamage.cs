@@ -36,6 +36,9 @@ namespace Chopper.Simulation.City
     /// <summary>Pure rules of weapon damage to buildings (Docs/BuildingDestructionDesign.md, section 6). Tests.</summary>
     public static class BuildingHits
     {
+        /// <summary>The weapon's name of a kill by a falling building (kill feed, match log).</summary>
+        public const string FallWeapon = "Falling Building";
+
         private const float LowTop = 12f;
         private const float HighTop = 40f;
 

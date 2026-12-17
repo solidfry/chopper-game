@@ -32,6 +32,8 @@ namespace Chopper.Presentation.Hud
         Crash,
         /// <summary>Left the arena.</summary>
         Bounds,
+        /// <summary>A building that a pilot brought down.</summary>
+        Building,
     }
 
     /// <summary>
@@ -670,7 +672,7 @@ namespace Chopper.Presentation.Hud
             var killerSide = byNonPlayer ? NonPlayerSide(nonPlayerTeam) : crashed ? KillFeedSide.Other : SideOf(killerNetworkId);
             var own = victimSide == KillFeedSide.You || killerSide == KillFeedSide.You;
             _killFeed.Add(new KillFeedEntry(_killFeedNextId++, killer, killerSide, how, howIsWeapon,
-                victim, victimSide, own ? KillFeedOwnEntrySeconds : KillFeedEntrySeconds, IconOf(crashed, kind)));
+                victim, victimSide, own ? KillFeedOwnEntrySeconds : KillFeedEntrySeconds, weapon == Simulation.City.BuildingHits.FallWeapon ? KillFeedIcon.Building : IconOf(crashed, kind)));
             if (_killFeed.Count > MaxKillFeedEntries)
                 _killFeed.RemoveAt(0);
             RefreshKillFeed();

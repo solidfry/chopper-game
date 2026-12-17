@@ -2,9 +2,10 @@
 
 2–4 people, Windows client builds, Edgegap server, city map. Fill in one sheet per session.
 
-Planned for 2027 (owner, 16 Dec 2026). Ready now (17 Dec): server `0.1.19` (Edgegap version `0.1.3`) and client zip
-`Builds/AirwingNitro_Windows_116e2a7c.zip`. If the network code changes before the playtest, build and release both
-again from one commit. Itch.io page (`elliotbirch.itch.io/airwing-nitro`): `Tools/ItchPage` makes the pictures (`render.ps1`)
+Planned for 2027 (owner, 16 Dec 2026). Ready now (17 Dec): server `0.1.19` (Edgegap version `0.1.3`) and the protected client
+(IL2CPP, setup window "playtest" build) `Builds/AirwingNitro_Playtest_c6d62191.zip`. It is on the password-protected page
+`elliotbirch.itch.io/airwing-nitro-playtest` (butler channel `windows`). Give testers only this build. If the network code changes before the playtest, build and release both
+again from one commit. Public itch.io page, no download (`elliotbirch.itch.io/airwing-nitro`): `Tools/ItchPage` makes the pictures (`render.ps1`)
 and the text and preview (`build_page.py`) in `Builds/ItchPage`. The zip is over itch.io's 1 GB browser limit: upload it with butler.
 
 ## Before

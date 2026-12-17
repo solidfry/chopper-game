@@ -316,7 +316,7 @@ namespace Chopper.Simulation.City
                         Normal = math.up(),
                         Push = math.down() * FallPush,
                         Kind = DamageKind.Explosion,
-                        Weapon = "Falling Building",
+                        Weapon = BuildingHits.FallWeapon,
                     });
                 }
             }

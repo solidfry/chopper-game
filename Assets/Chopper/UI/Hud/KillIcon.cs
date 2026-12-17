@@ -67,6 +67,12 @@ namespace Chopper.UI.Hud
                     Shape(painter, offset, scale, 10f, 0f, 14f, 0f, 14f, 6f, 18.5f, 6f, 12f, 12f, 5.5f, 6f, 10f, 6f);
                     Shape(painter, offset, scale, 3f, 13.5f, 21f, 13.5f, 21f, 15.5f, 3f, 15.5f);
                     break;
+                case KillFeedIcon.Building:
+                    // A block that leans over, the ground, and a piece that fell off.
+                    Shape(painter, offset, scale, 5f, 12.5f, 9f, 0.5f, 16.5f, 3f, 13f, 12.5f);
+                    Shape(painter, offset, scale, 1f, 14f, 23f, 14f, 23f, 15.6f, 1f, 15.6f);
+                    Shape(painter, offset, scale, 16.5f, 12.5f, 18f, 8.5f, 21.5f, 9.5f, 21f, 12.5f);
+                    break;
                 case KillFeedIcon.Bounds:
                     // Out through the edge of the arena.
                     Shape(painter, offset, scale, 2f, 0f, 4.2f, 0f, 4.2f, 4f, 2f, 4f);

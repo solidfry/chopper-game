@@ -48,6 +48,17 @@ namespace Chopper.Tests
         }
 
         [Test]
+        public void KillFeed_AFallingBuildingHasItsOwnPicture()
+        {
+            var model = new MatchHudModel();
+            model.SetLocalPlayer(1);
+            model.AddKill(1, 2, Chopper.Simulation.City.BuildingHits.FallWeapon, DamageKind.Explosion);
+            Assert.That(model.KillFeed[0].Icon, Is.EqualTo(KillFeedIcon.Building));
+            Assert.That(model.KillFeed[0].How, Is.EqualTo("FALLING BUILDING"));
+            Assert.That(model.KillFeed[0].KillerSide, Is.EqualTo(KillFeedSide.You));
+        }
+
+        [Test]
         public void KillFeed_RowsCarryTheWeaponOrTheWayDown()
         {
             var model = new MatchHudModel();
