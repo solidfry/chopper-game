@@ -68,6 +68,7 @@ namespace Chopper.Editor.Setup
             root.Add(new Button(() => Do(TextureBudget.EnsureAll)) { text = "Texture budget (build size)" });
             root.Add(new Button(ServerBuild.BuildLinux) { text = "Build Linux server (Edgegap)" });
             root.Add(new Button(ClientBuild.BuildWindows) { text = "Build Windows client (test)" });
+            root.Add(new Button(ClientBuild.BuildWindowsPlaytest) { text = "Build Windows client (playtest)" });
 
             root.Add(new Label("Problems") { style = { unityFontStyleAndWeight = FontStyle.Bold, marginTop = 10 } });
             root.Add(new Button(Validate) { text = "Validate" });

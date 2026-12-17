@@ -131,6 +131,10 @@ namespace Chopper.Presentation.Flow
 
         private static async void WarmUpCode()
         {
+#if ENABLE_IL2CPP
+            // Compiled to machine code already: nothing to warm up, and there is no IL to read.
+            await System.Threading.Tasks.Task.CompletedTask;
+#else
             var watch = System.Diagnostics.Stopwatch.StartNew();
             try
             {
@@ -144,6 +148,7 @@ namespace Chopper.Presentation.Flow
             {
                 Debug.LogException(exception);
             }
+#endif
         }
 
         /// <summary>Persistent object: the overlay's panel and the music live under it.</summary>

@@ -13,7 +13,14 @@ namespace Chopper.Services
         public const string Development = "development";
         public const string Production = "production";
 
-        /// <summary>Development in the editor and in development builds (<see cref="Debug.isDebugBuild"/>).</summary>
+        /// <summary>
+        /// Development in the editor and in development builds (<see cref="Debug.isDebugBuild"/>), and in the playtest
+        /// client (<c>CHOPPER_PLAYTEST</c>, set by its build): a release build, while only development is set up.
+        /// </summary>
+#if CHOPPER_PLAYTEST
+        public static string Current => Development;
+#else
         public static string Current => Debug.isDebugBuild ? Development : Production;
+#endif
     }
 }
