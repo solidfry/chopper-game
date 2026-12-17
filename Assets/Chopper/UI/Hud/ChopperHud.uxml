@@ -62,27 +62,55 @@
       <!-- Spectators: who is in view, and the keys (SpectatorView). Hidden for players -->
       <ui:VisualElement name="spectator" class="hud-spectator chopper-safe-frame" picking-mode="Ignore">
         <ui:VisualElement class="hud-spectator__card" picking-mode="Ignore">
-          <ui:Label name="spectator-team" text="" class="hud-spectator__team" />
+          <ui:Label name="spectator-team" text="" class="hud-spectator__team chopper-body" />
           <ui:Label name="spectator-name" text="" class="hud-spectator__name chopper-title" />
           <ui:VisualElement class="hud-spectator__hull" picking-mode="Ignore">
             <Chopper.UI.Cockpit.SegmentBar name="spectator-health-bar" class="hud-spectator__bar" segments="10" gap="3" />
-            <ui:Label name="spectator-health" text="0" class="hud-spectator__health" />
+            <ui:Label name="spectator-health" text="0" class="hud-spectator__health chopper-body" />
           </ui:VisualElement>
-          <ui:Label name="spectator-nuke" text="HAS THE NUKE" class="hud-spectator__nuke hud-spectator__nuke--hidden" />
+          <ui:Label name="spectator-nuke" text="Has the nuke" class="hud-spectator__nuke chopper-body hud-spectator__nuke--hidden" />
         </ui:VisualElement>
+        <!-- Keys: caps or button pictures, with the body font beside them -->
         <ui:VisualElement class="hud-spectator__keys" picking-mode="Ignore">
-          <ui:Label text="SPECTATING" class="hud-spectator__hint hud-spectator__hint--title" />
-          <ui:Label text="{WatchView}" class="hud-spectator__hint hud-spectator__hint--key input-prompt" />
-          <ui:Label name="spectator-view" text="FOLLOW" class="hud-spectator__hint hud-spectator__hint--value" />
-          <ui:Label text="{WatchLook} = LOOK" class="hud-spectator__hint input-prompt" />
-          <ui:Label text="{WatchPrev} / {WatchNext} = OTHER PILOT" class="hud-spectator__hint input-prompt" />
-          <ui:Label text="{WatchCircle} = CIRCLE" class="hud-spectator__hint input-prompt hud-spectator__hint--watch hud-spectator__hint--circle" />
-          <ui:Label text="{WatchTrucks} = TRUCKS ONLY" class="hud-spectator__hint input-prompt hud-spectator__hint--watch" />
-          <ui:Label text="{WatchAuto}" class="hud-spectator__hint hud-spectator__hint--key hud-spectator__hint--watch input-prompt" />
-          <ui:Label name="spectator-auto" text="AUTO: ON" class="hud-spectator__hint hud-spectator__hint--value hud-spectator__hint--watch" />
-          <ui:Label text="{WatchMove} = FLY" class="hud-spectator__hint input-prompt hud-spectator__hint--fly" />
-          <ui:Label text="{WatchDown} / {WatchUp} = DOWN / UP" class="hud-spectator__hint input-prompt hud-spectator__hint--fly" />
-          <ui:Label text="{WatchFast} = FAST" class="hud-spectator__hint input-prompt hud-spectator__hint--fly" />
+          <ui:Label text="Spectating" class="hud-spectator__text hud-spectator__text--title chopper-body" picking-mode="Ignore" />
+          <ui:VisualElement class="hud-spectator__hint" picking-mode="Ignore">
+            <ui:Label text="{WatchView}" class="hud-spectator__cap key-cap input-prompt" picking-mode="Ignore" />
+            <ui:Label name="spectator-view" text="View: follow" class="hud-spectator__text chopper-body hud-spectator__text--value" picking-mode="Ignore" />
+          </ui:VisualElement>
+          <ui:VisualElement class="hud-spectator__hint" picking-mode="Ignore">
+            <ui:Label text="{WatchLook}" class="hud-spectator__cap key-cap input-prompt" picking-mode="Ignore" />
+            <ui:Label text="Look" class="hud-spectator__text chopper-body" picking-mode="Ignore" />
+          </ui:VisualElement>
+          <ui:VisualElement class="hud-spectator__hint" picking-mode="Ignore">
+            <ui:Label text="{WatchPrev}" class="hud-spectator__cap key-cap input-prompt" picking-mode="Ignore" />
+            <ui:Label text="{WatchNext}" class="hud-spectator__cap key-cap input-prompt" picking-mode="Ignore" />
+            <ui:Label text="Other pilot" class="hud-spectator__text chopper-body" picking-mode="Ignore" />
+          </ui:VisualElement>
+          <ui:VisualElement class="hud-spectator__hint hud-spectator__hint--watch hud-spectator__hint--circle" picking-mode="Ignore">
+            <ui:Label text="{WatchCircle}" class="hud-spectator__cap key-cap input-prompt" picking-mode="Ignore" />
+            <ui:Label text="Circle" class="hud-spectator__text chopper-body" picking-mode="Ignore" />
+          </ui:VisualElement>
+          <ui:VisualElement class="hud-spectator__hint hud-spectator__hint--watch" picking-mode="Ignore">
+            <ui:Label text="{WatchTrucks}" class="hud-spectator__cap key-cap input-prompt" picking-mode="Ignore" />
+            <ui:Label text="Trucks only" class="hud-spectator__text chopper-body" picking-mode="Ignore" />
+          </ui:VisualElement>
+          <ui:VisualElement class="hud-spectator__hint hud-spectator__hint--watch" picking-mode="Ignore">
+            <ui:Label text="{WatchAuto}" class="hud-spectator__cap key-cap input-prompt" picking-mode="Ignore" />
+            <ui:Label name="spectator-auto" text="Auto: on" class="hud-spectator__text chopper-body hud-spectator__text--value" picking-mode="Ignore" />
+          </ui:VisualElement>
+          <ui:VisualElement class="hud-spectator__hint hud-spectator__hint--fly" picking-mode="Ignore">
+            <ui:Label text="{WatchMove}" class="hud-spectator__cap key-cap input-prompt" picking-mode="Ignore" />
+            <ui:Label text="Fly" class="hud-spectator__text chopper-body" picking-mode="Ignore" />
+          </ui:VisualElement>
+          <ui:VisualElement class="hud-spectator__hint hud-spectator__hint--fly" picking-mode="Ignore">
+            <ui:Label text="{WatchDown}" class="hud-spectator__cap key-cap input-prompt" picking-mode="Ignore" />
+            <ui:Label text="{WatchUp}" class="hud-spectator__cap key-cap input-prompt" picking-mode="Ignore" />
+            <ui:Label text="Down / up" class="hud-spectator__text chopper-body" picking-mode="Ignore" />
+          </ui:VisualElement>
+          <ui:VisualElement class="hud-spectator__hint hud-spectator__hint--fly" picking-mode="Ignore">
+            <ui:Label text="{WatchFast}" class="hud-spectator__cap key-cap input-prompt" picking-mode="Ignore" />
+            <ui:Label text="Fast" class="hud-spectator__text chopper-body" picking-mode="Ignore" />
+          </ui:VisualElement>
         </ui:VisualElement>
       </ui:VisualElement>
       <!-- The banner comes after the scoreboard, so it shows over its backdrop on the results -->

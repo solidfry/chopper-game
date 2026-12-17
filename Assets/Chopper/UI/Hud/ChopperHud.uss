@@ -2088,8 +2088,8 @@
 }
 
 .hud-spectator__team {
-  font-size: 14px;
-  letter-spacing: 3px;
+  font-size: 16px;
+  letter-spacing: 2px;
   color: var(--spectator-colour);
 }
 
@@ -2120,8 +2120,7 @@
 /* Keeps its place when hidden, so the card does not move. */
 .hud-spectator__nuke {
   margin-top: 4px;
-  font-size: 16px;
-  letter-spacing: 2px;
+  font-size: 18px;
   color: var(--chopper-yellow);
 }
 
@@ -2129,27 +2128,40 @@
 
 .hud-spectator__keys {
   flex-direction: row;
+  align-items: center;
   justify-content: center;
   margin-top: 8px;
-  padding: 2px 8px;
-  background-color: rgba(4, 12, 6, 0.6);
+  padding: 6px 14px;
+  background-color: var(--chopper-terminal);
 }
 
+/* One hint: its keys, then what they do. */
 .hud-spectator__hint {
-  margin: 0 10px;
-  font-size: 14px;
-  color: var(--chopper-green);
+  flex-direction: row;
+  align-items: center;
+  margin-left: 22px;
 }
 
-.hud-spectator__hint--title { color: var(--chopper-yellow); }
+.hud-spectator__cap {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 7px;
+  margin-right: 4px;
+  font-size: 17px;
+}
+.hud-spectator__cap.input-prompt--icon { font-size: 28px; }
 
-/* A key and its changing value: the value has a fixed width, so the row does not move. */
-.hud-spectator__hint--key { margin-right: 0; }
-.hud-spectator__hint--value {
-  width: 76px;
-  margin-left: 6px;
+.hud-spectator__text {
+  margin: 0 0 0 4px;
+  padding: 0;
+  font-size: 18px;
   color: var(--chopper-text);
+  white-space: nowrap;
 }
+.hud-spectator__text--title { color: var(--chopper-yellow); }
+/* The value changes: a fixed width, so the row does not move. */
+.hud-spectator__text--value { width: 142px; }
+#spectator-auto { width: 100px; }
 
 /* Free camera: nobody in view, and other keys. */
 .hud-spectator__hint--fly { display: none; }

@@ -62,12 +62,12 @@ namespace Chopper.UI.Hud
             _nuke.EnableInClassList(NukeHiddenClass, !_model.CarriesNuke);
             _bar.EnableInClassList(FreeClass, _model.View == ObserverView.Free);
             _bar.EnableInClassList(CockpitClass, _model.View == ObserverView.Cockpit);
-            _auto.text = _model.Auto ? "AUTO: ON" : "AUTO: OFF";
+            _auto.text = _model.Auto ? "Auto: on" : "Auto: off";
             _view.text = _model.View switch
             {
-                ObserverView.Cockpit => "COCKPIT",
-                ObserverView.Free => "FREE",
-                _ => "FOLLOW",
+                ObserverView.Cockpit => "View: cockpit",
+                ObserverView.Free => "View: free",
+                _ => "View: follow",
             };
         }
     }
