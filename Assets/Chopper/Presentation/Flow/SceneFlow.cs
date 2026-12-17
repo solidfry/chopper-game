@@ -124,7 +124,25 @@ namespace Chopper.Presentation.Flow
                 // The first scene: start covered and clear in once it is ready.
                 Model.Cover = 1f;
                 _warmUp = Simulation.Session.LocalSession.WarmUpInSteps();
+                WarmUpCode();
                 Enter(Phase.Waiting);
+            }
+        }
+
+        private static async void WarmUpCode()
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                var count = await CodeWarmUp.Start(Application.exitCancellationToken);
+                if (Simulation.Session.ServerArgs.Flag("-loadLog")) Debug.Log($"[WarmUp] {count} system methods compiled in {watch.Elapsed.TotalSeconds:0.0} s, off the main thread.");
+            }
+            catch (System.OperationCanceledException)
+            {
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception);
             }
         }
 
