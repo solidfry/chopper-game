@@ -166,3 +166,4 @@ Rules:
 | Tests | `Tests/EditMode/*` (HUD models, HUD look, markers, cluster, health, loadout rules, loadout code, guidance, audio, hangar model, wireframe, saved choice, damage model, weapon limits, spawn scoring, bot fill) |
 | Audio tool | `Editor/AudioEffects/*` (`CyberpunkAudioProcessorWindow`, `AudioEffectProcessor`, `AudioEffectChain`, `EditorAudioPreview`, `EditorTransportIcons`); window **Tools > Audio > Cyberpunk Audio Processor**; docs `Docs/AudioProcessorTool.md` |
 | Sound libraries | `E:\Sounds` (32 GB, not in the repo): `Docs/Sounds/ESoundsManifest.md` (all packs, fit notes), `Docs/Sounds/ESoundsFiles.csv` (every file, length, format), `Docs/KhronSoundsManifest.md` (Khron detail). |
+| Music made for the game | `Docs/MusicTracks.md`: songs made and to make, status, how to add one. |

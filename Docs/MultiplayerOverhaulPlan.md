@@ -2,7 +2,7 @@
 
 ## Context
 
-**Last worked on: 10 Dec 2023** (commit `a91a30fb`). Unity 2022.3.14f1, Netcode for GameObjects (NGO) 1.7, UGS Matchmaker + Multiplay. Last work: "build 21", music/SFX, main-menu items, score stop at match end. Only Free For All exists. Team/lobby code is commented out (`Networking/LobbyManager.cs`). `Enums/Chassis.cs` (Light/Medium/Heavy) and `PlayerData` SO (level, XP, K/D) are placeholders with no logic.
+**Last worked on: 10 Dec 2023** (commit `a91a30fb`). Unity 2022.3.14f1, Netcode for GameObjects (NGO) 1.7, UGS Matchmaker + Multiplay. Last work: "build 21", music/SFX, main-menu items, score stop at match end. Only Free For All existed then. (Now, on `v2`: Free For All, Team Deathmatch and Capture the Nuke are live; see `Assets/Chopper/Data/Modes/GameModeCatalog.asset`.) Team/lobby code was commented out (`Networking/LobbyManager.cs`). `Enums/Chassis.cs` (Light/Medium/Heavy) and `PlayerData` SO (level, XP, K/D) were placeholders with no logic.
 
 **Why change:** the current netcode is slow, easy to cheat, and its server host is gone.
 
