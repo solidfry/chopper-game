@@ -50,6 +50,9 @@ namespace Chopper.Presentation.Camera
         /// <summary>Only ground vehicles, while there is one.</summary>
         public bool VehiclesOnly { get; set; }
 
+        /// <summary>The viewer looks about: no change by itself for a while (<see cref="MinShotSeconds"/>).</summary>
+        public void Hold() => _shotTime = 0f;
+
         /// <summary>The subject for this frame. <paramref name="step"/>: +1 next, -1 previous, 0 stay. False with nothing
         /// to watch. <paramref name="cut"/>: the subject changed.</summary>
         public bool Pick(List<ObserverSubject> subjects, int step, float deltaTime, out ObserverSubject subject, out bool cut)

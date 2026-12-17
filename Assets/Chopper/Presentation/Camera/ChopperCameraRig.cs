@@ -137,6 +137,7 @@ namespace Chopper.Presentation.Camera
         {
             get
             {
+                if (_watch != WatchKind.None) return _watch == WatchKind.Inside;
                 var hides = Hides(_view);
                 if (_previousView < 0 || _blend >= 1f || hides == Hides(_previousView)) return hides;
                 return Mathf.SmoothStep(0f, 1f, _blend) >= (hides ? HideSwapIn : HideSwapOut) ? hides : !hides;
@@ -146,6 +147,16 @@ namespace Chopper.Presentation.Camera
         /// <summary>Blend points (0..1, camera travel) where the own hull hides going into a cockpit and shows going out.</summary>
         private const float HideSwapIn = 0.9f;
         private const float HideSwapOut = 0.1f;
+
+        /// <summary>Something other than your own views drives the camera: a spectator, or the nuke's blast.</summary>
+        private enum WatchKind : byte
+        {
+            None,
+            Outside,
+            Inside,
+        }
+
+        private WatchKind _watch;
 
         private bool Hides(int index)
         {
@@ -294,6 +305,7 @@ namespace Chopper.Presentation.Camera
             UpdateHeadLook(deltaTime);
             _eye = target.HasEye ? target.Eye : null;
             EndKillCam();
+            _watch = WatchKind.None;
             var targetPosition = target.Position;
             var targetRotation = target.Rotation;
             UpdateSpeed(target, deltaTime, settingsAsset);
@@ -353,6 +365,7 @@ namespace Chopper.Presentation.Camera
         public void FollowWreck(Vector3 position, Vector3 velocity, float deltaTime)
         {
             if (_camera == null) return;
+            _watch = WatchKind.None;
             if (!_killCamActive)
             {
                 // Start from the current view's heading, so the cut is not a jump.
@@ -382,12 +395,50 @@ namespace Chopper.Presentation.Camera
         public void Watch(Vector3 target, Vector3 eye, bool cut, float deltaTime, float shake = 0f)
         {
             if (_camera == null) return;
-            EndKillCam();
+            BeginWatch(WatchKind.Outside);
             var at = cut ? eye : Vector3.Lerp(transform.position, eye, 1f - Mathf.Exp(-6f * deltaTime));
             var look = Quaternion.LookRotation((target - at).normalized + Vector3.up * 1e-4f, Vector3.up);
             var rotation = cut ? look : Quaternion.Slerp(transform.rotation, look, 1f - Mathf.Exp(-12f * deltaTime));
             _camera.fieldOfView = WatchFieldOfView;
             transform.SetPositionAndRotation(at, rotation * Shake(deltaTime, Settings, shake));
+        }
+
+        /// <summary>A spectator's own camera: it goes exactly where it is told.</summary>
+        public void WatchFrom(Vector3 eye, Quaternion rotation)
+        {
+            if (_camera == null) return;
+            BeginWatch(WatchKind.Outside);
+            _camera.fieldOfView = WatchFieldOfView;
+            transform.SetPositionAndRotation(eye, rotation);
+        }
+
+        /// <summary>A spectator in a pilot's seat, with the lens of the cockpit view. False when there is no such view.</summary>
+        public bool WatchCockpit(in CameraTarget target, Quaternion head)
+        {
+            var view = FirstView(CameraViewKind.Mounted);
+            if (_camera == null || view == null) return false;
+            BeginWatch(WatchKind.Inside);
+            var pose = EvaluateMounted(view, target.Position, target.Rotation, head, target.HasEye && !view.FixedEye ? target.Eye : null);
+            _camera.fieldOfView = view.FieldOfView;
+            _camera.nearClipPlane = view.NearClip;
+            transform.SetPositionAndRotation(pose.Position, pose.Rotation);
+            return true;
+        }
+
+        private void BeginWatch(WatchKind kind)
+        {
+            EndKillCam();
+            _watch = kind;
+            // From outside: not the cockpit's near plane, which makes far surfaces flicker.
+            var chase = kind == WatchKind.Outside ? FirstView(CameraViewKind.Chase) : null;
+            if (chase != null) _camera.nearClipPlane = chase.NearClip;
+        }
+
+        private CameraView FirstView(CameraViewKind kind)
+        {
+            foreach (var view in Settings.Views)
+                if (view != null && view.Kind == kind) return view;
+            return null;
         }
 
         /// <summary>The chase cam takes over again (a new chopper).</summary>
@@ -576,7 +627,7 @@ namespace Chopper.Presentation.Camera
         {
             var keyboard = Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame;
             var gamepad = Gamepad.current != null && Gamepad.current.buttonNorth.wasPressedThisFrame;
-            if ((keyboard || gamepad) && !_menuOpen) NextView();
+            if ((keyboard || gamepad) && !_menuOpen && _watch == WatchKind.None) NextView();
         }
 
         private void Awake()

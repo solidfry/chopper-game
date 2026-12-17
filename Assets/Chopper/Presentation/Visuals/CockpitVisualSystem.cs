@@ -59,18 +59,18 @@ namespace Chopper.Presentation.Visuals
             var local = Entity.Null;
             var position = Vector3.zero;
             var rotation = Quaternion.identity;
-            foreach (var (loadout, pose, entity) in SystemAPI.Query<RefRO<ChopperLoadout>, RefRO<LocalToWorld>>()
-                         .WithAll<GhostOwnerIsLocal>().WithEntityAccess())
+            var seat = context.CockpitChopper;
+            if (SystemAPI.Exists(seat) && SystemAPI.HasComponent<ChopperLoadout>(seat) && SystemAPI.HasComponent<LocalToWorld>(seat))
             {
-                if (_chassis.TryGet(catalog, loadout.ValueRO.ChassisId, out var chassis))
+                if (_chassis.TryGet(catalog, SystemAPI.GetComponent<ChopperLoadout>(seat).ChassisId, out var chassis))
                 {
                     wanted = chassis.Cockpit;
                     definition = chassis;
                 }
-                local = entity;
-                position = pose.ValueRO.Position;
-                rotation = pose.ValueRO.Rotation;
-                break;
+                local = seat;
+                var pose = SystemAPI.GetComponent<LocalToWorld>(seat);
+                position = pose.Position;
+                rotation = pose.Rotation;
             }
 
             var cockpitView = context.CameraRig != null && context.CameraRig.HidesOwnChopper;
@@ -99,10 +99,12 @@ namespace Chopper.Presentation.Visuals
             if (!cockpitView) return;
             _instance.transform.SetPositionAndRotation(position, rotation);
             var hud = context.Hud;
+            // A spectator's own HUD has no chopper: the lights follow the pilot in view.
+            var watched = context.Observing;
             _lights?.Tick(SystemAPI.Time.DeltaTime, new CockpitLightState
             {
-                Health = hud.HealthFraction,
-                HealthLow = hud.HealthLow,
+                Health = watched ? context.Spectator.HealthShare : hud.HealthFraction,
+                HealthLow = watched ? context.Spectator.HealthShare < Hud.ChopperHudModel.LowHealthFraction : hud.HealthLow,
                 Locking = hud.ThreatLocking,
                 Locked = hud.ThreatLocked || hud.MissileInbound,
                 Urgency = hud.MissileUrgency,

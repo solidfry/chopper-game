@@ -2142,3 +2142,21 @@
 }
 
 .hud-spectator__hint--title { color: var(--chopper-yellow); }
+
+/* A key and its changing value: the value has a fixed width, so the row does not move. */
+.hud-spectator__hint--key { margin-right: 0; }
+.hud-spectator__hint--value {
+  width: 76px;
+  margin-left: 6px;
+  color: var(--chopper-text);
+}
+
+/* Free camera: nobody in view, and other keys. */
+.hud-spectator__hint--fly { display: none; }
+.hud-spectator--free .hud-spectator__hint--fly { display: flex; }
+.hud-spectator--free .hud-spectator__hint--watch { display: none; }
+.hud-spectator--free .hud-spectator__hull,
+.hud-spectator--free .hud-spectator__nuke,
+.hud-spectator--free .hud-spectator__team { display: none; }
+/* No angle of its own to follow or circle with from the seat. */
+.hud-spectator--cockpit .hud-spectator__hint--circle { display: none; }

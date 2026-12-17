@@ -337,7 +337,7 @@ namespace Chopper.UI.Hud
             Bind(match.Q<Label>("xp-total"), "text", nameof(MatchHudModel.XpTotalText));
             Bind(match.Q<Label>("xp-lines"), "text", nameof(MatchHudModel.XpLinesText));
             _scoreboard = new ScoreboardView(match, _match);
-            _spectator = new SpectatorView(root, bridge.Context.Spectator);
+            _spectator = new SpectatorView(root, bridge.Context.Spectator, bridge.Context.Prompts);
 
             // The same lists as the options menu's HUD preview.
             HudGroups.Collect(root, _opacityGroups);

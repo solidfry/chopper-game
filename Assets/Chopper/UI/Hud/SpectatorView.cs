@@ -1,3 +1,4 @@
+using Chopper.Presentation.Camera;
 using Chopper.Presentation.Hud;
 using Chopper.UI.Cockpit;
 using UnityEngine.UIElements;
@@ -5,7 +6,7 @@ using UnityEngine.UIElements;
 namespace Chopper.UI.Hud
 {
     /// <summary>
-    /// The spectator bar (<see cref="SpectatorHudModel"/>): who is in view, their team and health, and the keys. While it
+    /// The spectator bar (<see cref="SpectatorHudModel"/>): who is in view, their team and health, and the keys of the view. While it
     /// shows, the parts of the match layer that are about you (kills and deaths) hide: class <c>hud--spectating</c> on the
     /// HUD's root.
     /// </summary>
@@ -13,17 +14,20 @@ namespace Chopper.UI.Hud
     {
         private const string SpectatingClass = "hud--spectating";
         private const string TeamClassPrefix = "hud-spectator--team";
+        private const string FreeClass = "hud-spectator--free";
+        private const string CockpitClass = "hud-spectator--cockpit";
         private const string NukeHiddenClass = "hud-spectator__nuke--hidden";
         private const int TeamColours = 2;
 
         private readonly SpectatorHudModel _model;
         private readonly VisualElement _root;
         private readonly VisualElement _bar;
-        private readonly Label _team, _name, _health, _auto;
+        private readonly Label _team, _name, _health, _auto, _view;
         private readonly VisualElement _nuke;
         private readonly SegmentBar _healthBar;
+        private readonly InputPromptLabels _prompts;
 
-        public SpectatorView(VisualElement root, SpectatorHudModel model)
+        public SpectatorView(VisualElement root, SpectatorHudModel model, InputPrompts prompts)
         {
             _root = root;
             _model = model;
@@ -32,13 +36,19 @@ namespace Chopper.UI.Hud
             _name = root.Q<Label>("spectator-name");
             _health = root.Q<Label>("spectator-health");
             _auto = root.Q<Label>("spectator-auto");
+            _view = root.Q<Label>("spectator-view");
             _nuke = root.Q("spectator-nuke");
+            _prompts = new InputPromptLabels(_bar, prompts);
             _healthBar = root.Q<SegmentBar>("spectator-health-bar");
             _model.Changed += Refresh;
             Refresh();
         }
 
-        public void Dispose() => _model.Changed -= Refresh;
+        public void Dispose()
+        {
+            _model.Changed -= Refresh;
+            _prompts.Dispose();
+        }
 
         private void Refresh()
         {
@@ -50,7 +60,15 @@ namespace Chopper.UI.Hud
             _health.text = _model.Health.ToString();
             _healthBar.value = _model.HealthShare;
             _nuke.EnableInClassList(NukeHiddenClass, !_model.CarriesNuke);
-            _auto.text = _model.Auto ? "AUTO CAMERA: ON" : "AUTO CAMERA: OFF";
+            _bar.EnableInClassList(FreeClass, _model.View == ObserverView.Free);
+            _bar.EnableInClassList(CockpitClass, _model.View == ObserverView.Cockpit);
+            _auto.text = _model.Auto ? "AUTO: ON" : "AUTO: OFF";
+            _view.text = _model.View switch
+            {
+                ObserverView.Cockpit => "COCKPIT",
+                ObserverView.Free => "FREE",
+                _ => "FOLLOW",
+            };
         }
     }
 }

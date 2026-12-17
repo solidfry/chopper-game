@@ -72,11 +72,17 @@
         </ui:VisualElement>
         <ui:VisualElement class="hud-spectator__keys" picking-mode="Ignore">
           <ui:Label text="SPECTATING" class="hud-spectator__hint hud-spectator__hint--title" />
-          <ui:Label text="[LEFT / RIGHT] OTHER PILOT" class="hud-spectator__hint" />
-          <ui:Label text="[F] FOLLOW / CIRCLE" class="hud-spectator__hint" />
-          <ui:Label text="[V] TRUCKS ONLY" class="hud-spectator__hint" />
-          <ui:Label name="spectator-auto" text="AUTO CAMERA: ON" class="hud-spectator__hint" />
-          <ui:Label text="[SPACE] SWITCH" class="hud-spectator__hint" />
+          <ui:Label text="{WatchView}" class="hud-spectator__hint hud-spectator__hint--key input-prompt" />
+          <ui:Label name="spectator-view" text="FOLLOW" class="hud-spectator__hint hud-spectator__hint--value" />
+          <ui:Label text="{WatchLook} = LOOK" class="hud-spectator__hint input-prompt" />
+          <ui:Label text="{WatchPrev} / {WatchNext} = OTHER PILOT" class="hud-spectator__hint input-prompt" />
+          <ui:Label text="{WatchCircle} = CIRCLE" class="hud-spectator__hint input-prompt hud-spectator__hint--watch hud-spectator__hint--circle" />
+          <ui:Label text="{WatchTrucks} = TRUCKS ONLY" class="hud-spectator__hint input-prompt hud-spectator__hint--watch" />
+          <ui:Label text="{WatchAuto}" class="hud-spectator__hint hud-spectator__hint--key hud-spectator__hint--watch input-prompt" />
+          <ui:Label name="spectator-auto" text="AUTO: ON" class="hud-spectator__hint hud-spectator__hint--value hud-spectator__hint--watch" />
+          <ui:Label text="{WatchMove} = FLY" class="hud-spectator__hint input-prompt hud-spectator__hint--fly" />
+          <ui:Label text="{WatchDown} / {WatchUp} = DOWN / UP" class="hud-spectator__hint input-prompt hud-spectator__hint--fly" />
+          <ui:Label text="{WatchFast} = FAST" class="hud-spectator__hint input-prompt hud-spectator__hint--fly" />
         </ui:VisualElement>
       </ui:VisualElement>
       <!-- The banner comes after the scoreboard, so it shows over its backdrop on the results -->

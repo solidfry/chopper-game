@@ -66,7 +66,7 @@ namespace Chopper.Presentation.Effects
                 foreach (var point in exhaust)
                     _exhausts.Add(((Vector3)math.transform(pose.ValueRO.Value, point.LocalPosition),
                         (Vector3)math.rotate(pose.ValueRO.Value, point.LocalDirection), point.Size));
-                var own = cockpitView && SystemAPI.HasComponent<GhostOwnerIsLocal>(entity) && SystemAPI.IsComponentEnabled<GhostOwnerIsLocal>(entity);
+                var own = cockpitView && entity == context.CockpitChopper;
                 _flames.Update(settings, entity, flight.ValueRO.Boosting, _exhausts, own ? settings.BoostFlameCockpitScale : 1f, deltaTime);
             }
             _flames.End(settings);

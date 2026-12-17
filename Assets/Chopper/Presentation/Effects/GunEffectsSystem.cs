@@ -101,7 +101,7 @@ namespace Chopper.Presentation.Effects
             {
                 // Own gun from the cockpit: no muzzle flash (the pilot sits right above it), bullets start ahead.
                 var own = SystemAPI.HasComponent<GhostOwnerIsLocal>(entity) && SystemAPI.IsComponentEnabled<GhostOwnerIsLocal>(entity);
-                var fromCockpit = cockpitView && own;
+                var fromCockpit = cockpitView && entity == context.CockpitChopper;
                 var velocity = Ballistics.IsInstant(config.ValueRO.BulletSpeed)
                     ? float3.zero
                     : ObservedVelocity.Of(entity, SystemAPI.GetComponentLookup<ObservedVelocity>(true), SystemAPI.GetComponentLookup<PhysicsVelocity>(true));

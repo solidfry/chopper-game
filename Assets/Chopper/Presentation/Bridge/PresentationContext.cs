@@ -321,6 +321,12 @@ namespace Chopper.Presentation.Bridge
         /// <summary>This client watches the match and has something in view (<see cref="Camera.ObserverCameraSystem"/>).</summary>
         public bool Observing { get; set; }
 
+        /// <summary>
+        /// The chopper whose cockpit the camera can be in: your own, or the one a spectator sits in (else Null). Its hull
+        /// hides while <see cref="ChopperCameraRig.HidesOwnChopper"/>.
+        /// </summary>
+        public Unity.Entities.Entity CockpitChopper { get; set; }
+
         /// <summary>The camera shows the nuke going off (<see cref="Camera.NukeCameraSystem"/>); no other camera moves it.</summary>
         public bool BlastShot { get; set; }
 

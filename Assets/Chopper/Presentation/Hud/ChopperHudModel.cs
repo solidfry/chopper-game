@@ -35,7 +35,7 @@ namespace Chopper.Presentation.Hud
     public sealed class ChopperHudModel : INotifyBindablePropertyChanged
     {
         private const float MetresPerSecondToKilometresPerHour = 3.6f;
-        private const float LowHealthFraction = 0.3f;
+        public const float LowHealthFraction = 0.3f;
         /// <summary>Angles in 0.05 degree steps: smooth turns, still no update while the chopper is still.</summary>
         private const float AttitudeSteps = 20f;
         /// <summary>Screen points in 1/10000 of the screen (0.2 px at 2000 px): smooth movement of the reticle and the lock box.</summary>

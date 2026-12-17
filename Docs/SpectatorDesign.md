@@ -2,7 +2,7 @@
 
 Owner, 16 Dec 2026: show matches on the home screen that people can watch. It also helps with tests.
 
-**Status:** steps 1 and 2 done (16 Dec, test window only). Step 3: written, 648 tests pass, the panel was looked at with sample data; not deployed, no live test. Step 4 not started.
+**Status:** steps 1 to 3 released (server 0.1.17). Step 5 built 17 Dec 2026 (client only, works with server 0.1.19), not released. Step 4 not started.
 
 ## How it works
 
@@ -26,7 +26,7 @@ A bot match needs at least one player connection: bots fill only for players.
 | 1. Test window | Done. Local server, City04: 60 ticks/s, 0 exceptions | - |
 | 2. Good to watch | Done. Bar with team, name, health, "has the nuke" and keys; follow view; the camera goes to the nuke carrier, then hits, then shots (5 s minimum, 12 s maximum); it climbs over walls. City04, 4 min: 60 ticks/s, 0 exceptions. Left: bigger score, dark choppers at night | - |
 | 3. Live list on the home screen | "LIVE NOW" panel: map, mode, score, time, players, WATCH button. Each server writes its state to the cloud every 15 s; a Cloud Code function gives the list (and only then the address) | Cloud Code deploy, new server release |
-| 5. More views (owner, 16 Dec) | Free camera, cockpit view of the pilot in view, free rotation round the subject with the mouse or stick | Step 2 |
+| 5. More views (owner, 16 Dec). **Built 17 Dec** | Free camera, cockpit view of the pilot in view, free rotation round the subject with the mouse or stick | Step 2 |
 | 4. Live picture behind the home menu | The home screen's background shows a real match when there is one, else the present flyover | Steps 2 and 3 |
 
 ## Decisions (owner, 16 Dec 2026)
@@ -49,3 +49,11 @@ A bot match needs at least one player connection: bots fill only for players.
 - Home screen: `LiveMatchService.cs`, `LiveMatchesModel.cs`, `LivePanel.cs`. It asks every 15 s while the main page shows, 3 rows at
   most, hidden when empty. WATCH joins with `LocalSession.Join(observe: true)`.
 - Left: deploy the module, release server and client together, test with a real match (also WATCH on a match that just ended).
+
+## Views (step 5)
+
+- `ObserverView`: follow, cockpit, free. The camera key (C, pad north) goes through them. Keys and pad buttons: `InputPrompts` ("Watch..."), read in `ObserverCameraSystem.ReadInput`.
+- **Look round:** the mouse or right stick turns the view in all three; the wheel sets the distance. Follow: the viewer's angle stays until F. While the viewer looks about, the automatic camera does not cut for 5 s.
+- **Cockpit:** the camera sits at the pilot's eye, with the cockpit model of their chassis and their hull hidden. `PresentationContext.CockpitChopper` says which chopper that is: your own, or the watched one. The instrument screens are dark: the server's HUD data is only for your own chopper. A ground vehicle has no seat: the view follows it.
+- **Free:** W A S D, Q / E down and up, shift = 3 times faster, wheel = speed (5 to 250 m/s). Walls and the ground stop it; it stays within 250 m of the combat area. Left / right goes to another pilot.
+- The rig knows that it only watches (`ChopperCameraRig.WatchKind`). Before, a spectator with the cockpit as saved view heard the match muffled, as from inside.

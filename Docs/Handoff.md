@@ -31,7 +31,7 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 - **Rebuild server and client together** after a change to a ghost field, an RPC or the input. Build both from one commit.
 - Release: `Tools/Edgegap/release.ps1 -Version <new> -InPlace 0.1.3`. The plan allows 2 app versions and 1 running server.
 - Local match: `Tools/MpTest/local-match.ps1`. Add `-Hidden` when Unity or ComfyUI is open: the test stops when less than 2 GB of memory is free, and the script still exits with code 0. Logs: `Tools/Edgegap/fetch-logs.ps1`, then `Tools/MatchLogs/summarize.py`.
-- **Spectators** (`Docs/SpectatorDesign.md`): steps 1 and 2 done: a test window watches a match, with its own HUD and a camera that goes to the action (`local-match.ps1 -Spectate all`). Released with 0.1.17. A later change needs server and client together. Next: the live list on the home screen.
+- **Spectators** (`Docs/SpectatorDesign.md`): live list, action camera released; free camera, cockpit view and free rotation built 17 Dec (client only, server 0.1.19 is enough), not released. Test: `local-match.ps1 -Spectate all`. Next: a live match behind the home menu (step 4).
 - **`-autoMatch` starts once, 2 s after the home screen opens** (`HomeView.OpenHangar`): when the PC still loads then, the test window stays on the home screen (seen 16 Dec, 1 of 2 windows). Test windows only. Fix: try again until the hangar opens. `-join` windows do not save XP: give them `-account ID`.
 - Flak Turret damage 2 (was 4), full bot match on City01: 5 of 47 deaths (before: 16 of 48). One match, so keep watching it.
 
@@ -64,7 +64,7 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 - **Hangar:** show it while matchmaking searches. Repair Drone has no model (Validate lists it).
 - **HUD:** more weapon markers; tune the look in play.
 - **Sound:** sounds inside effect-pack prefabs (e.g. `explosion_fire`) have full echo and no air dulling. Move them to cues.
-- **Performance:** 82 ms as a match opens. City fight on a slower PC is not measured.
+- **Performance:** the stop as a match opens is fixed (17 Dec, client only): 75-92 ms before, 32-37 ms now, 3 runs on one PC. It was code compiled at its first use, when the first chopper comes after the lobby; `CodeWarmUp` compiles it at boot on a background thread. About 25 ms of it is Unity's own ghost spawn. City fight on a slower PC is not measured.
 - **Kit02:** `Prop_AA_Hull` uses the palette material until the next full kit export.
 - **Skins:** no skin sheet for the new chassis lines; check camo on the white Arcus hulls.
 

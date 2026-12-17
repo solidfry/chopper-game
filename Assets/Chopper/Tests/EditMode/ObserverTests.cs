@@ -3,6 +3,7 @@ using Chopper.Presentation.Camera;
 using Chopper.Simulation.Session;
 using NUnit.Framework;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Chopper.Tests
 {
@@ -94,6 +95,51 @@ namespace Chopper.Tests
             model.Clear();
             model.Clear();
             Assert.That((count, model.Active), Is.EqualTo((2, false)));
+        }
+
+        [Test]
+        public void Orbit_StartsAfterABump_FromTheEyeWhereItIs_AndCanBeReleased()
+        {
+            var orbit = new ObserverOrbit();
+            orbit.Turn(new float2(1f, 0f), new float3(0f, 10f, -10f), 0.016f);
+            Assert.That(orbit.Held, Is.False);
+            orbit.Turn(new float2(5f, 0f), new float3(0f, 10f, -10f), 0.016f);
+            Assert.That(orbit.Held, Is.True);
+            Assert.That(math.cos(math.radians(orbit.Yaw - 185f)), Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(orbit.Pitch, Is.EqualTo(45f).Within(0.01f));
+            orbit.Turn(new float2(0f, -500f), default, 0.016f);
+            Assert.That(orbit.Pitch, Is.EqualTo(ObserverOrbit.MaxPitch));
+            orbit.Zoom(-100f);
+            Assert.That(math.length(orbit.Offset(10f * orbit.Scale)), Is.EqualTo(10f * ObserverOrbit.MaxZoom).Within(0.01f));
+            orbit.Release();
+            Assert.That((orbit.Held, orbit.Scale), Is.EqualTo((false, ObserverOrbit.MaxZoom)));
+        }
+
+        [Test]
+        public void FreeCamera_StartsWithTheView_AndFliesWhereItLooks()
+        {
+            var free = new ObserverFreeCamera();
+            var forward = math.normalize(new float3(1f, -0.5f, 0f));
+            free.Start(new float3(1f, 2f, 3f), forward);
+            Assert.That(math.distance(math.forward(free.Rotation), forward), Is.LessThan(0.001f));
+            var way = float3.zero;
+            for (var i = 0; i < 200; i++) way = free.Step(default, new float3(0f, 0f, 1f), false, 0.02f);
+            Assert.That(math.distance(way, forward * ObserverFreeCamera.StartSpeed * 0.02f), Is.LessThan(0.01f));
+            for (var i = 0; i < 200; i++) way = free.Step(default, default, false, 0.02f);
+            Assert.That(math.length(way), Is.LessThan(0.001f));
+            free.ChangeSpeed(100f);
+            Assert.That(free.Speed, Is.EqualTo(ObserverFreeCamera.MaxSpeed));
+        }
+
+        [Test]
+        public void Director_Hold_PutsOffTheNextCut()
+        {
+            var director = new ObserverDirector();
+            director.Pick(Scene(), 0, 0f, out _, out _);
+            director.Pick(Scene(), 0, ObserverDirector.ShotSeconds - 1f, out _, out _);
+            director.Hold();
+            director.Pick(Scene(), 0, 2f, out _, out var cut);
+            Assert.That(cut, Is.False);
         }
 
         [Test]

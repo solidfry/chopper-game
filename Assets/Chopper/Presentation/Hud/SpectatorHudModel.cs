@@ -1,4 +1,5 @@
 using System;
+using Chopper.Presentation.Camera;
 
 namespace Chopper.Presentation.Hud
 {
@@ -20,13 +21,14 @@ namespace Chopper.Presentation.Hud
         public bool CarriesNuke { get; private set; }
         /// <summary>The camera goes to the action by itself.</summary>
         public bool Auto { get; private set; }
+        public ObserverView View { get; private set; }
 
-        public void Show(string name, byte team, float health, float maxHealth, bool carriesNuke, bool auto)
+        public void Show(string name, byte team, float health, float maxHealth, bool carriesNuke, bool auto, ObserverView view = ObserverView.Follow)
         {
             name ??= "";
             var points = (int)MathF.Ceiling(MathF.Max(0f, health));
             var share = maxHealth > 0f ? Math.Clamp(points / maxHealth, 0f, 1f) : 0f;
-            if (Active && Name == name && Team == team && Health == points && HealthShare == share && CarriesNuke == carriesNuke && Auto == auto) return;
+            if (Active && Name == name && Team == team && Health == points && HealthShare == share && CarriesNuke == carriesNuke && Auto == auto && View == view) return;
             Active = true;
             Name = name;
             if (Team != team || TeamText.Length == 0) TeamText = team == 0 ? "" : MatchHudModel.TeamName(team);
@@ -35,8 +37,12 @@ namespace Chopper.Presentation.Hud
             HealthShare = share;
             CarriesNuke = carriesNuke;
             Auto = auto;
+            View = view;
             Changed?.Invoke();
         }
+
+        /// <summary>The viewer flies the camera: nobody in view.</summary>
+        public void ShowFree() => Show("FREE CAMERA", 0, 0f, 0f, false, false, ObserverView.Free);
 
         public void Clear()
         {

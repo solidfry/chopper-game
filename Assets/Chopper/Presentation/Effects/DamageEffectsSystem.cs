@@ -105,8 +105,7 @@ namespace Chopper.Presentation.Effects
                 if (!health.ValueRO.IsDead && RepairDrone.IsBeingHealed(entity, repairs, drones))
                 {
                     EmitRepair(settings, entity, pose.ValueRO, deltaTime, cockpit, eye);
-                    var ownChopper = cockpit && SystemAPI.HasComponent<GhostOwnerIsLocal>(entity) &&
-                              SystemAPI.IsComponentEnabled<GhostOwnerIsLocal>(entity);
+                    var ownChopper = cockpit && entity == _context.CockpitChopper;
                     EmitHealMotes(settings, entity, (Matrix4x4)pose.ValueRO.Value, deltaTime, ownChopper, eye);
                 }
                 if (!health.ValueRO.IsDead && SystemAPI.HasComponent<AbilityState>(entity) && SystemAPI.HasComponent<AbilityConfig>(entity))
@@ -137,7 +136,7 @@ namespace Chopper.Presentation.Effects
                 if (falling) _debris?.Track(EntityManager, entity, (float)SystemAPI.Time.ElapsedTime);
                 if (smoke <= 0f || (health.ValueRO.IsDead && !falling)) continue;
 
-                var own = cockpit && SystemAPI.HasComponent<GhostOwnerIsLocal>(entity) && SystemAPI.IsComponentEnabled<GhostOwnerIsLocal>(entity);
+                var own = cockpit && entity == _context.CockpitChopper;
                 // Smoke and fire pour from the engines (owner, 20 Nov) and from the hit points; the hull centre only
                 // when the chopper has no exhaust points and there are no hits.
                 _emitPoints.Clear();
@@ -226,7 +225,7 @@ namespace Chopper.Presentation.Effects
                 // The cue's cooldown and voice limit keep a hit that the tracer also showed from doubling up.
                 if (hit.Kind == DamageKind.Bullet && _context.Sounds != null)
                     _context.Audio.Play(_context.Sounds.SurfaceHit(SurfaceKind.Metal), point);
-                var own = cockpit && SystemAPI.HasComponent<GhostOwnerIsLocal>(entity) && SystemAPI.IsComponentEnabled<GhostOwnerIsLocal>(entity);
+                var own = cockpit && entity == _context.CockpitChopper;
                 if (own && (point - eye).sqrMagnitude < CockpitClearance * CockpitClearance) continue;
                 EmitSparks(settings, point, normal, DamageLook.Sparks(hit.Amount, hit.Kind, settings.SparksPerDamage, settings.SparkCount));
             }
@@ -250,7 +249,7 @@ namespace Chopper.Presentation.Effects
             _repairCarry[entity] = carry - count;
             if (count <= 0) return;
 
-            var own = cockpit && SystemAPI.HasComponent<GhostOwnerIsLocal>(entity) && SystemAPI.IsComponentEnabled<GhostOwnerIsLocal>(entity);
+            var own = cockpit && entity == _context.CockpitChopper;
             var matrix = (Matrix4x4)pose.Value;
             var points = _damaged.TryGetValue(entity, out var state) && state.Points.Count > 0 ? state.Points : null;
             var emit = new ParticleSystem.EmitParams { applyShapeToPosition = false, startColor = settings.RepairSparkColour };
@@ -319,7 +318,7 @@ namespace Chopper.Presentation.Effects
             _statusCarry[entity] = carry - count;
             if (count <= 0) return;
 
-            var own = cockpit && SystemAPI.HasComponent<GhostOwnerIsLocal>(entity) && SystemAPI.IsComponentEnabled<GhostOwnerIsLocal>(entity);
+            var own = cockpit && entity == _context.CockpitChopper;
             var matrix = (Matrix4x4)pose.Value;
             var points = _damaged.TryGetValue(entity, out var state) && state.Points.Count > 0 ? state.Points : null;
             var corroding = look.Has(StatusLook.Corroding);
@@ -386,7 +385,7 @@ namespace Chopper.Presentation.Effects
             _abilityLooks[entity] = look;
             if (count <= 0) return;
 
-            var own = cockpit && SystemAPI.HasComponent<GhostOwnerIsLocal>(entity) && SystemAPI.IsComponentEnabled<GhostOwnerIsLocal>(entity);
+            var own = cockpit && entity == _context.CockpitChopper;
             var emit = new ParticleSystem.EmitParams { applyShapeToPosition = false };
             for (var i = 0; i < count; i++)
             {

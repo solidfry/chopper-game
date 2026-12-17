@@ -58,6 +58,18 @@ namespace Chopper.Presentation.Hud
             "Menu" => MenuKey("ESC", "<Gamepad>/start"),
             "Prev" => MenuKey("Q", "<Gamepad>/leftShoulder"),
             "Next" => MenuKey("E", "<Gamepad>/rightShoulder"),
+            // Spectators (Camera.ObserverCameraSystem reads these keys).
+            "WatchPrev" => MenuKey("LEFT", "<Gamepad>/dpad/left"),
+            "WatchNext" => MenuKey("RIGHT", "<Gamepad>/dpad/right"),
+            "WatchView" => MenuKey("C", "<Gamepad>/buttonNorth"),
+            "WatchCircle" => MenuKey("F", "<Gamepad>/buttonWest"),
+            "WatchTrucks" => MenuKey("V", "<Gamepad>/dpad/up"),
+            "WatchAuto" => MenuKey("SPACE", "<Gamepad>/buttonSouth"),
+            "WatchLook" => MenuKey("MOUSE", "<Gamepad>/rightStick"),
+            "WatchMove" => MenuKey("W A S D", "<Gamepad>/leftStick"),
+            "WatchDown" => MenuKey("Q", "<Gamepad>/leftTrigger"),
+            "WatchUp" => MenuKey("E", "<Gamepad>/rightTrigger"),
+            "WatchFast" => MenuKey("SHIFT", "<Gamepad>/leftShoulder"),
             _ => name,
         };
 
@@ -66,7 +78,8 @@ namespace Chopper.Presentation.Hud
         {
             if (string.IsNullOrEmpty(template)) return template;
             var text = template;
-            foreach (var name in new[] { "Repair", "Ability", "Zoom", "Vision", "Flares", "Pylon", "Back", "Menu", "Submit", "Prev", "Next" })
+            foreach (var name in new[] { "Repair", "Ability", "Zoom", "Vision", "Flares", "Pylon", "Back", "Menu", "Submit", "Prev", "Next",
+                         "WatchPrev", "WatchNext", "WatchView", "WatchCircle", "WatchTrucks", "WatchAuto", "WatchLook", "WatchMove", "WatchDown", "WatchUp", "WatchFast" })
             {
                 var key = Key(name);
                 // A picture needs no "=" after it.
