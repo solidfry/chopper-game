@@ -34,6 +34,9 @@ namespace Chopper.Tests
                 Assert.That(repair.Pad, Is.Not.EqualTo("-"));
                 var thrust = rows.Single(r => r.Label == "THRUST UP / DOWN");
                 Assert.That(thrust.Pad, Does.StartWith(KeyIcons.ForPad("<Gamepad>/leftStick", PadFamily.Xbox)));
+                Assert.That(thrust.Keyboard, Is.EqualTo("W / S"), "The same order as the label: up, then down.");
+                Assert.That(thrust.Pad, Does.EndWith("UP/DOWN"));
+                Assert.That(rows.Single(r => r.Label.StartsWith("AIM")).Keyboard, Is.Not.EqualTo("-"));
                 Assert.That(rows.Single(r => r.Label == "PRIMARY WEAPON").Keyboard, Does.Contain(KeyIcons.ForMouse("<Mouse>/leftButton")));
                 Assert.That(rows.Single(r => r.Label == "DIVE").Pad, Is.EqualTo("-"));
             }

@@ -164,11 +164,14 @@ namespace Chopper.Presentation.Hud
             void Row(string group, string label, InputAction action) =>
                 into.Add(new ControlRow(group, label, Binding(action, PromptDevice.KeyboardMouse), Binding(action, PromptDevice.Gamepad)));
 
-            Row("FLIGHT", "THRUST UP / DOWN", f.Thrust);
+            void UpFirst(string group, string label, InputAction action) =>
+                into.Add(new ControlRow(group, label, Binding(action, PromptDevice.KeyboardMouse, true), Binding(action, PromptDevice.Gamepad, true)));
+
+            UpFirst("FLIGHT", "THRUST UP / DOWN", f.Thrust);
             Row("FLIGHT", "TURN (YAW)", f.Yaw);
             Row("FLIGHT", "PITCH", f.Pitch);
             Row("FLIGHT", "ROLL", f.Roll);
-            into.Add(new ControlRow("FLIGHT", "AIM (TURN AND PITCH)", Binding(f.MouseLook, PromptDevice.KeyboardMouse), ""));
+            into.Add(new ControlRow("FLIGHT", "AIM (PITCH, ROLL OR TURN)", KeyIcons.ForMouse("<Mouse>/delta"), ""));
             Row("FLIGHT", "BOOST", f.Dash);
             Row("FLIGHT", "DIVE", f.Dive);
             Row("WEAPONS", "PRIMARY WEAPON", f.Fire1);
@@ -188,8 +191,9 @@ namespace Chopper.Presentation.Hud
             into.Add(new ControlRow("MENUS", "PREVIOUS / NEXT", "Q / E", PadKey("<Gamepad>/leftShoulder") + " / " + PadKey("<Gamepad>/rightShoulder")));
         }
 
-        /// <summary>All of an action's keys on one device, e.g. "LMB / Q" or "LEFT STICK UP/DOWN"; "" with none.</summary>
-        public string Binding(InputAction action, PromptDevice device)
+        /// <summary>All of an action's keys on one device, e.g. "LMB / Q" or "LEFT STICK UP/DOWN"; "" with none.
+        /// <paramref name="positiveFirst"/>: a pair shows its positive key first, for a label such as "UP / DOWN".</summary>
+        public string Binding(InputAction action, PromptDevice device, bool positiveFirst = false)
         {
             if (action == null) return "";
             var mask = InputBinding.MaskByGroup(device == PromptDevice.Gamepad ? GamepadGroup : KeyboardGroup);
@@ -201,6 +205,7 @@ namespace Chopper.Presentation.Hud
                 if (binding.isComposite)
                 {
                     var names = new List<string>();
+                    var positiveAt = -1;
                     var directions = new List<string>();
                     string stick = null;
                     var oneStick = true;
@@ -208,6 +213,7 @@ namespace Chopper.Presentation.Hud
                     {
                         var part = bindings[j];
                         if (!mask.Matches(part)) continue;
+                        if (string.Equals(part.name, "positive", StringComparison.OrdinalIgnoreCase)) positiveAt = names.Count;
                         names.Add(KeyName(part, device));
                         var path = part.effectivePath ?? "";
                         var slash = path.LastIndexOf('/');
@@ -221,6 +227,11 @@ namespace Chopper.Presentation.Hud
                         else oneStick = false;
                     }
                     if (names.Count == 0) continue;
+                    if (positiveFirst && positiveAt == 1 && names.Count == 2)
+                    {
+                        names.Reverse();
+                        directions.Reverse();
+                    }
                     parts.Add(stick != null && oneStick
                         ? PadKey(stick) + " " + string.Join("/", directions)
                         : string.Join(" / ", names));
