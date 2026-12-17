@@ -19,7 +19,7 @@ PAGE = [
  ("p", "16 choppers in 4 classes: Scout, Gunship, Assault and Lifter. Choose the guns, rockets, missiles, engine, rotor, armour and paint. Then choose one of 10 pilots, each with a special ability."),
  ("img", "screenshots/07_hangar.jpg"),
  ("img", "strip_playtest.png"),
- ("p", "**Next playtest: [DATE, TIME, TIME ZONE]**. Windows only. This is an early test build, so expect bugs."),
+ ("p", "**Early test build, Windows only.** Expect bugs. Playtest dates will be posted here."),
  ("ol", ["Download the zip file below. Use the newest one: older versions cannot join.",
          "Unzip the whole folder. Do not start the game from inside the zip.",
          "Run **AirwingNitro.exe**. If Windows shows a blue warning, select **More info**, then **Run anyway**. It shows because the game is not signed yet.",
