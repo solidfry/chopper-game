@@ -167,14 +167,18 @@ namespace Chopper.UI.Home
             _bootText = string.Join("\n", BootLines);
             _renderer = GetComponent<PanelRenderer>();
             _renderer.RegisterUIReloadCallback(OnUIReload);
-            if (_context.TestAutoStart) Invoke(nameof(OpenHangar), TestAutoStartDelay);
+            if (_context.TestAutoStart) InvokeRepeating(nameof(TestOpenHangar), TestAutoStartDelay, TestAutoStartDelay);
         }
 
         /// <summary>Seconds on the home screen before a test window (<c>-autoMatch</c>, <c>-join</c>) goes to the hangar.</summary>
         private const float TestAutoStartDelay = 2f;
 
+        /// <summary>Runs until this screen closes: a slow PC can still be in the last scene change, which refuses a new one.</summary>
+        private void TestOpenHangar() => _context.OpenHangar();
+
         private void OnDisable()
         {
+            CancelInvoke(nameof(TestOpenHangar));
             if (_model != null)
             {
                 _model.Changed -= Refresh;

@@ -32,7 +32,7 @@ Closed tickets: [HandoffArchive.md](HandoffArchive.md) (19 Nov to now), [Handoff
 - Release: `Tools/Edgegap/release.ps1 -Version <new> -InPlace 0.1.3`. The plan allows 2 app versions and 1 running server.
 - Local match: `Tools/MpTest/local-match.ps1`. Add `-Hidden` when Unity or ComfyUI is open: the test stops when less than 2 GB of memory is free, and the script still exits with code 0. Logs: `Tools/Edgegap/fetch-logs.ps1`, then `Tools/MatchLogs/summarize.py`.
 - **Spectators** (`Docs/SpectatorDesign.md`): live list, action camera released; free camera, cockpit view and free rotation built 17 Dec (client only, server 0.1.19 is enough), not released. Test: `local-match.ps1 -Spectate all`. Next: a live match behind the home menu (step 4).
-- **`-autoMatch` starts once, 2 s after the home screen opens** (`HomeView.OpenHangar`): when the PC still loads then, the test window stays on the home screen (seen 16 Dec, 1 of 2 windows). Test windows only. Fix: try again until the hangar opens. `-join` windows do not save XP: give them `-account ID`.
+- `-join` windows do not save XP: give them `-account ID`.
 - Flak Turret damage 2 (was 4), full bot match on City01: 5 of 47 deaths (before: 16 of 48). One match, so keep watching it.
 
 ## 3. What to do next

@@ -11,6 +11,8 @@ Old tickets live here, word for word. The current state is in [Handoff.md](Hando
 
 (Add new ones here, newest first.)
 
+**17 Dec 2026: test windows stayed on the home screen.** **`-autoMatch` starts once, 2 s after the home screen opens** (`HomeView.OpenHangar`): when the PC still loads then, the test window stays on the home screen (seen 16 Dec, 1 of 2 windows). Test windows only. Fix: try again until the hangar opens. Done: the home screen asks every 2 s until the hangar opens (a scene change that still runs refuses a new one). Checked in the editor with the scene change held busy for 8 s.
+
 **16 Dec 2026: AA truck look seen in a built client.** With the spectator window on City04: wheels, dust and red team lights show
 as in the editor. Server 60 ticks/s, 0 exceptions. Blue lights and the engine sound were not checked in the build.
 
