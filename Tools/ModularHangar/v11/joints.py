@@ -21,6 +21,7 @@ BLEND = .3       # metres over which a core or tail is blended onto the socket
 INSET = .005     # metres inside the joint plane where a section is taken
 # The socket of each class is the profile most of its cores end with.
 SOCKET = {'lifter': 'nightfreight'}
+CAP = {'lifter': 'cargo'}   # core whose sealed end ring is the tail socket
 FIXED = {}   # classes whose tails are stored in assembled coordinates
 
 
@@ -108,7 +109,7 @@ def audit(classes=('scout', 'gunship', 'assault', 'lifter')):
     return found
 
 
-def densify(streams, near, y0, outer, step=5/360*tau, passes=3):
+def densify(streams, near, y0, outer, step=5/360*tau, passes=3, skin=None, flat=False):
     """Split outer-skin edges near the joint until none spans more than `step`
     around the socket centre. A coarse end ring cannot take the socket shape:
     it has no vertex at the socket's corners. A marked edge is split at its
@@ -116,6 +117,8 @@ def densify(streams, near, y0, outer, step=5/360*tau, passes=3):
     2, 3 or 4 by how many of their edges are marked (no cascade)."""
     span = lambda a, b: abs((atan2(a[2], a[1]-y0)-atan2(b[2], b[1]-y0)+tau/2) % tau-tau/2)
     key = lambda a, b: (a, b) if a < b else (b, a)
+    grown = set()   # split points: outer by birth (outer() may test membership)
+    accept = lambda p: p in grown or outer(p)
     for _ in range(passes):
         marked = set()
         uses = {}
@@ -125,7 +128,9 @@ def densify(streams, near, y0, outer, step=5/360*tau, passes=3):
                 for i in range(3):
                     a, b = p[i], p[(i+1) % 3]
                     uses[key(a, b)] = uses.get(key(a, b), 0)+1
-                    if near(a) and near(b) and outer(a) and outer(b) and span(a, b) > step:
+                    if near(a) and near(b) and accept(a) and accept(b) and span(a, b) > step \
+                            and (not flat or abs(a[0]-b[0]) < .001) \
+                            and (skin is None or skin(tuple((x+y)/2 for x, y in zip(a, b)))):
                         marked.add(key(a, b))
         # An edge shared by more than two faces stays whole: splitting it
         # would multiply the non-manifold edges that baseline.py counts.
@@ -141,6 +146,7 @@ def densify(streams, near, y0, outer, step=5/360*tau, passes=3):
                 if k not in mids:
                     mids[k] = len(v)
                     v.append(tuple((a+b)/2 for a, b in zip(v[i], v[j])))
+                    grown.add(v[-1])
                     m = [a+b for a, b in zip(n[i], n[j])]
                     length = sum(x*x for x in m)**.5 or 1
                     n.append(tuple(x/length for x in m))
@@ -185,45 +191,187 @@ def ray(segs, y0, t):
     return best
 
 
+BAND = (40, 55)   # degrees from straight up: the top is left alone (rotor tower)
+LOFT = {'lifter': {'lifter': (2.6, 'core'), 'liftertail': (.26, 'tail')}}
+TOP = .068   # a tail root loft ends here on top: the rotor tower stands close behind
+
+
+def band(t):
+    """1 on the sides and the bottom, fading to 0 towards the top."""
+    a = abs(t)*360/tau
+    lo, hi = BAND
+    w = min(1., max(0., (a-lo)/(hi-lo)))
+    return w*w*(3-2*w)
+
+
+def relax(streams, zone, y0, radius=.95, rounds=40):
+    """Flip diagonals inside the zone towards the shorter one, measured on the
+    unrolled skin (x, angle*radius). Splitting a ring leaves fans: one vertex
+    of the next ring joined to many new points, which shade as a starburst.
+    Flipping turns them into an even strip between the two rings. Winding
+    and boundary edges are kept."""
+    from math import pi
+    out = []
+    for role, v, n, u, faces in streams:
+        # The skin is split per face group (hard edges, UV seams), so faces in
+        # the zone share positions, not indices. Weld them there; refit
+        # recomputes the zone's shading normals afterwards.
+        canon = {}
+        faces = [[canon.setdefault(v[i], i) for i in f] if all(zone(v[i]) for i in f) else list(f)
+                 for f in faces]
+        uv = lambda i: (v[i][0], atan2(v[i][2], v[i][1]-y0)*radius)
+        def length(i, j):
+            (xa, sa), (xb, sb) = uv(i), uv(j)
+            ds = (sb-sa+pi*radius) % (2*pi*radius)-pi*radius
+            return ((xb-xa)**2+ds*ds)**.5
+        def cross(o, a, b):
+            (xo, so), (xa, sa), (xb, sb) = uv(o), uv(a), uv(b)
+            w = lambda d: (d+pi*radius) % (2*pi*radius)-pi*radius
+            return (xa-xo)*w(sb-so)-w(sa-so)*(xb-xo)
+        for _ in range(rounds):
+            edges = {}
+            for k, f in enumerate(faces):
+                for i in range(3):
+                    edges.setdefault((f[i], f[(i+1) % 3]), []).append(k)
+            spans = {frozenset((v[f[i]], v[f[(i+1) % 3]])) for f in faces for i in range(3)}
+            flipped = 0
+            done = set()
+            for (a, b), ks in list(edges.items()):
+                if len(ks) != 1 or (b, a) not in edges or len(edges[(b, a)]) != 1:
+                    continue
+                k1, k2 = ks[0], edges[(b, a)][0]
+                if k1 in done or k2 in done:
+                    continue
+                f1, f2 = faces[k1], faces[k2]
+                if not all(zone(v[i]) for i in f1+f2):
+                    continue
+                c = next(i for i in f1 if i not in (a, b))
+                d = next(i for i in f2 if i not in (a, b))
+                if v[c] == v[d] or frozenset((v[c], v[d])) in spans:
+                    continue
+                if length(c, d) >= length(a, b)-1e-6:
+                    continue
+                # Both faces must face the same way in 3D, or this is a fold.
+                def normal(f):
+                    (ax, ay, az), (bx, by, bz), (cx, cy, cz) = (v[i] for i in f)
+                    ux, uy, uz, wx, wy, wz = bx-ax, by-ay, bz-az, cx-ax, cy-ay, cz-az
+                    m = (uy*wz-uz*wy, uz*wx-ux*wz, ux*wy-uy*wx)
+                    k = sum(q*q for q in m)**.5 or 1
+                    return [q/k for q in m]
+                if sum(p*q for p, q in zip(normal(f1), normal(f2))) < .5:
+                    continue
+                # Only a convex quad flips (both new triangles keep their winding).
+                if cross(a, d, c)*cross(a, b, c) <= 0 or cross(d, b, c)*cross(a, b, c) <= 0:
+                    continue
+                faces[k1], faces[k2] = [a, d, c], [d, b, c]
+                spans.add(frozenset((v[c], v[d])))
+                done.update((k1, k2))
+                flipped += 1
+            if not flipped:
+                break
+        out.append((role, v, n, u, [tuple(f) for f in faces]))
+    return out
+
+
 def fit(streams, key, slot, cls):
-    """(denser streams, vertex moves) that blend a core end or a tail root
-    onto the socket profile of the class. Each vertex moves out or in by the
-    exact difference between the socket and the part's own outline at its
-    angle, faded out over BLEND metres from the joint."""
-    socket = SOCKET[cls]
-    mount, parts = kit(cls)
-    base = ROOT.parent/'v10.4'/'kits'/cls/'parts'/(socket+'.glb')
-    tsegs = section(list(batches(base)), mount-INSET, True)
-    y0 = centre(tsegs)
-    target = profile(tsegs, y0)
-    tail = slot['id'] == 'tail'
-    plane = INSET if tail else mount-INSET
-    depth = (lambda p: p[0]) if tail else (lambda p: mount-p[0])
-    outer = lambda p: ((p[1]-y0)**2+p[2]**2)**.5 > .75*at(target, atan2(p[2], p[1]-y0))
-    streams = densify(streams, lambda p: depth(p) < BLEND, y0, outer)
-    osegs = section(streams, plane, True)
+    """(denser streams, vertex moves) that rebuild the hull between a part's
+    last own ring and the class socket as a straight loft, sides and bottom.
+
+    The Lifter core narrowed to a notch 0.2 m before the tail joint, then
+    widened to the joint; the Lifter tail widened at its root and narrowed
+    again 7 cm behind it. Seen from below that read as two kinks. Here every
+    outer hull vertex between ring x0 (kept) and the joint (set to the socket
+    outline) goes to the straight line between the two outlines at its
+    angle. Other pieces that sit on the moved skin move with it."""
+    x0, kind = LOFT[cls][key]
+    data = json.loads((ROOT/'kits'/cls/'manifest.json').read_text())
+    tail_x = next(s['mountGltf'][0] for s in data['slots'] if s['id'] == 'tail')
+    # The socket is the sealed end cap of the class's reference core: every
+    # tail root already lies on it (baseline.check_cargo), so take its ring.
+    cap = max(islands(list(batches(ROOT/'kits'/cls/'parts'/(CAP[cls]+'.glb')))), key=len)
+    end = max(x for x, _, _ in cap)
+    y0 = .247
+    ring = sorted(((h, z) for x, h, z in cap if abs(x-end) < 1e-6 and ((h-y0)**2+z*z)**.5 > .001),
+                  key=lambda p: atan2(p[1], p[0]-y0))
+    tsegs = list(zip(ring, ring[1:]+ring[:1]))
+    joint = 0. if kind == 'tail' else tail_x
+    lo, hi = min(x0, joint), max(x0, joint)
+    u_of = lambda x: (x-x0)/(joint-x0)
+    # A tail root already lies on the socket (baseline.check_cargo) and holds
+    # the hidden root cap: leave that plane alone and reshape what is behind.
+    if kind == 'tail':
+        inside = lambda p: 1e-6 < p[0] <= hi+.002
+    else:
+        inside = lambda p: lo-.002 <= p[0] <= hi+.002
+    hull = max(islands(streams), key=len)
+    rings = {}
+    def own(x):
+        k = round(x, 3)
+        if k not in rings:
+            rings[k] = section(streams, min(hi-1e-4, max(lo+1e-4, k)), True)
+        return rings[k]
+    angle = lambda p: atan2(p[2], p[1]-y0)
+    radius = lambda p: ((p[1]-y0)**2+p[2]**2)**.5
+    # Core: sides and bottom only (the top matches, and carries the tower).
+    # Tail: all round, but on top only the short collar behind the root.
+    weight = (lambda t: 1.) if kind == 'tail' else band
+    reach = lambda t: x0+(TOP-x0)*(1-band(t)) if kind == 'tail' else x0
+    zone = lambda p: inside(p) and (kind != 'tail' or p[0] <= reach(angle(p))+.002)
+    outer = lambda p: p in hull and zone(p) and weight(angle(p)) > 0 and radius(p) > ray(own(p[0]), y0, angle(p))-.01
+    # A chord of the skin has its midpoint on the skin; a diagonal across an
+    # end cap does not, and splitting it would put points inside the socket.
+    skin = lambda p: zone(p) and weight(angle(p)) > 0 and radius(p) > ray(own(p[0]), y0, angle(p))-.01
+    # 2 degree steps: the socket has sharp corners (one each side, 4 degrees
+    # above level) that a coarser ring cuts, leaving the ring point proud.
+    # Split ring edges only (constant x): a diagonal across the side would
+    # be split again and again and multiply the triangles.
+    streams = densify(streams, zone, y0, outer, step=2/360*tau, passes=6, skin=skin, flat=True)
+    streams = relax(streams, skin, y0)   # outer skin only: never join it to an inner lip
+    hull = max(islands(streams), key=len)
+    start = section(streams, x0+(1e-4 if joint > x0 else -1e-4), True)
+    top = section(streams, TOP-1e-4, True) if kind == 'tail' else start
+    def target(p):
+        t = angle(p)
+        x1 = reach(t)
+        u = min(1., max(0., (p[0]-x1)/(joint-x1)))
+        k = band(t) if kind == 'tail' else 1.
+        a, b = k*ray(start, y0, t)+(1-k)*ray(top, y0, t), ray(tsegs, y0, t)
+        return t, (1-u)*a+u*b if a > 0 and b > 0 else None
     moves = {}
-    cache = {}
     for _, v, _, _, _ in streams:
         for p in v:
-            d = depth(p)
-            if d >= BLEND or p in moves:
+            if p in moves or not outer(p):
                 continue
-            w = 1-max(0., d)/BLEND
-            w = w*w*(3-2*w)
-            dy, dz = p[1]-y0, p[2]
-            r = (dy*dy+dz*dz)**.5
-            if r < 1e-6:
+            t, r = target(p)
+            if r is None:
                 continue
-            t = atan2(dz, dy)
-            k = round(t, 4)
-            if k not in cache:
-                have = ray(osegs, y0, t)
-                cache[k] = ray(tsegs, y0, t)-have if have > 0 else 0.
-            if not outer(p):
-                continue
-            step = w*cache[k]
-            moves[p] = (0., dy/r*step, dz/r*step)
+            step = weight(t)*(r-radius(p))
+            k = radius(p)
+            # Kept even when zero: refit recomputes shading normals for every
+            # vertex in the reshaped zone, moved or not.
+            moves[p] = (0., (p[1]-y0)/k*step, p[2]/k*step)
+    # Pieces on the skin ride along with the skin under their centre.
+    for group in islands(streams):
+        if next(iter(group)) in hull:
+            continue
+        c = tuple(sum(q[i] for q in group)/len(group) for i in range(3))
+        if not inside(c) or band(angle(c)) == 0:
+            continue
+        # Same step as the mirror image, so a pair of fittings stays a pair.
+        steps = []
+        for side in (1, -1):
+            m = (c[0], c[1], side*abs(c[2]))
+            surface = ray(own(m[0]), y0, angle(m))
+            t, r = target(m)
+            if r is None or radius(m) < surface-.05:
+                break
+            steps.append(band(t)*(r-surface))
+        if len(steps) < 2:
+            continue
+        step = sum(steps)/2
+        k = radius(c)
+        for q in group:
+            moves[q] = (0., (c[1]-y0)/k*step, c[2]/k*step)
     return streams, moves
 
 

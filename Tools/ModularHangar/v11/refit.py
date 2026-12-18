@@ -125,7 +125,7 @@ RETILE = WINGS | {'cargo','cargocab','liftercab','lifterglass','lifter','liftert
 ARMOURED = {'scoutclosed','gunshipclosed','assaultclosed'}
 GLAZING = {'nightfreightcab','citadelcab','harrowcab','lockgatecab'}
 TAIL_HUBS = {'scouttail':.066,'gunshiptail':.083}
-SOCKETED = {}   # part -> class for joints.fit; off until the fit holds (see joints.py)
+SOCKETED = {}   # part -> class for joints.fit; off: the loft stretched textures and left spikes (see v12 README)
 # V10.4 gear and tails that only need the z-fight lift in rebuild().
 FLUSH = {'aegisgear','assaultgear','assaulttail','cargowings','citadelgear','citadeltail','duct',
          'fieldgear','halogear','harrowgear','harrowtail','intake','lockgategear','lockgatetail',
@@ -171,12 +171,13 @@ def crown(f,h):
             return (target-y-(z-y)*(f-a)/(b-a))*w*w*(3-2*w)
 
 
-def corner_normals(vertices, faces, directions):
+def corner_normals(vertices, faces, directions, force=()):
     """Per-corner shading normals. A vertex normal more than 60 degrees off its
     own face (smoothed across a hard corner in the source) shades the face as
     if it faced elsewhere: the V10.4 Lifter belly strip faced aft and looked
     light and streaked. Such corners take the area-weighted normal of the
-    faces at that vertex that lie within 30 degrees of the face."""
+    faces at that vertex that lie within 30 degrees of the face. Vertices in
+    `force` were reshaped (joints.fit), so their source normals are stale."""
     from mathutils import Vector
     weighted = [(Vector(vertices[b])-Vector(vertices[a])).cross(Vector(vertices[c])-Vector(vertices[a]))
                 for a,b,c in faces]
@@ -190,7 +191,7 @@ def corner_normals(vertices, faces, directions):
         n = unit[f]
         for i in face:
             d = directions[i]
-            if n is not None and d.dot(n) < .5:
+            if n is not None and (d.dot(n) < .5 or i in force):
                 d = sum((weighted[g] for g in around[i] if unit[g] is not None and unit[g].dot(n) > .866),
                         Vector()).normalized()
             corners.append(d)
@@ -403,8 +404,10 @@ def rebuild(base, part, slot, mats):
         index = {v:i for i,v in enumerate(sorted({v for face in faces for v in face}))}
         coords, normals, uv = ([stream[i] for i in index] for stream in (coords, normals, uv))
         faces = [tuple(index[i] for i in face) for face in faces]
-        vertices, directions = [], []
+        vertices, directions, reshaped = [], [], set()
         for (x,h,z),(nx,nh,nz) in zip(coords,normals):
+            if (x,h,z) in fitted:
+                reshaped.add(len(vertices))
             dx,dz = offsets.get((x,h,z),(0,0))
             mx,mh,mz = moves.get((x,h,z),(0,0,0))
             x+=dx+mx
@@ -431,7 +434,7 @@ def rebuild(base, part, slot, mats):
         mesh.materials.append(mats[role])
         if not project:
             mesh.uv_layers.new(name='Packed').data.foreach_set('uv',[v for tri in faces for i in tri for v in uv[i]])
-        mesh.normals_split_custom_set(corner_normals(vertices,faces,directions))
+        mesh.normals_split_custom_set(corner_normals(vertices,faces,directions,reshaped))
         mesh.update()
         obj = bpy.data.objects.new(mesh.name,mesh)
         obj['forge'] = batch in mapped and not project and not (

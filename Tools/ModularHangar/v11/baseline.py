@@ -39,7 +39,7 @@ def fingerprint(raw):
 # liftertail: joints.densify splits the root ring to take the socket shape;
 # the hidden root cap is two faces back to back, so each new cap edge counts
 # as shared by four faces. The outside stays closed.
-EDGE_ALLOWANCE={}   # e.g. 'liftertail':(0,16) when joints.fit splits its root ring
+EDGE_ALLOWANCE={}   # e.g. 'liftertail':(0,2) when joints.fit splits root ring edges
 
 
 def irregular_edges(raw):
