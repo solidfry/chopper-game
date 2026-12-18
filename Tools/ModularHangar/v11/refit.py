@@ -125,7 +125,12 @@ RETILE = WINGS | {'cargo','cargocab','liftercab','lifterglass','lifter','liftert
 ARMOURED = {'scoutclosed','gunshipclosed','assaultclosed'}
 GLAZING = {'nightfreightcab','citadelcab','harrowcab','lockgatecab'}
 TAIL_HUBS = {'scouttail':.066,'gunshiptail':.083}
-CHANGED = {'lifterwings'} | set(REMOVE) | set(LOWER) | WINGS | RETILE | GLAZING | set(TAIL_HUBS) | {
+# V10.4 gear and tails that only need the z-fight lift in rebuild().
+FLUSH = {'aegisgear','assaultgear','assaulttail','cargowings','citadelgear','citadeltail','duct',
+         'fieldgear','halogear','harrowgear','harrowtail','intake','lockgategear','lockgatetail',
+         'needlegear','needletail','nightfreightgear','nightfreighttail','reeds','thirdrail',
+         'trestle','turnstilegear','turnstiletail','wispgear','wisptail'}
+CHANGED = FLUSH | {'lifterwings'} | set(REMOVE) | set(LOWER) | WINGS | RETILE | GLAZING | set(TAIL_HUBS) | {
     'turnstile','nightfreight','lance','aegis','pusher','aegistail','halotail',
     'scout','scoutboost','nightfreightwings','gunship','assault','gunshipboost','assaultboost'}
 
@@ -336,6 +341,10 @@ def rebuild(base, part, slot, mats):
     doc = json.loads(raw[20:20+struct.unpack_from('<I',raw,12)[0]])
     mapped = {i for i,p in enumerate(doc['meshes'][0]['primitives'])
               if doc['materials'][p['material']].get('extras',{}).get('forge')}
+    # Fittings that lie flat on a larger face z-fight. Lift each one 1.5 mm
+    # proud of the face below it (fleet_checks.lift); the check then passes.
+    from fleet_checks import lift
+    moves = lift([(r,c,n,u,[t for t in f if c[t[0]] not in discard]) for r,c,n,u,f in streams])
     group = bpy.context.scene.collection
     root = bpy.data.objects.new(key,None)
     group.objects.link(root)
@@ -351,8 +360,10 @@ def rebuild(base, part, slot, mats):
         vertices, directions = [], []
         for (x,h,z),(nx,nh,nz) in zip(coords,normals):
             dx,dz = offsets.get((x,h,z),(0,0))
-            x+=dx
-            z+=dz
+            mx,mh,mz = moves.get((x,h,z),(0,0,0))
+            x+=dx+mx
+            h+=mh
+            z+=dz+mz
             if key=='citadelcab':
                 f = -x-slot['mountGltf'][0]
                 # Inverse transpose of the roof deformation for split normals.

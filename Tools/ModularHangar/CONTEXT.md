@@ -1,6 +1,6 @@
 # Modular chopper project handoff
 
-**Current work** · V13.4 glass and Vanta review is done ([notes](v12/README.md#v134-glass-and-vanta-review)). Next is V13.5, the final geometry audit. · [V12 MaterialWorks review and rebuild](v12/README.md) · [Viewer](v12/index.html) · [V11 visual feedback and geometry](v11/HANDOFF.md)
+**Current work** · V13.4 glass and Vanta review is done ([notes](v12/README.md#v134-glass-and-vanta-review)). V13.5, the final geometry audit, is in progress ([notes](v12/README.md#v135-geometry-audit-in-progress)): z-fighting fixed, mirror errors next. · [V12 MaterialWorks review and rebuild](v12/README.md) · [Viewer](v12/index.html) · [V11 visual feedback and geometry](v11/HANDOFF.md)
 
 The two-manufacturer baseline below describes the original prototype.
 

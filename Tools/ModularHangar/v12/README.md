@@ -2,6 +2,12 @@
 
 [Open Harrow](index.html?class=gunship#harrow) · [Gunship reference comparison](review.html) · [Factory fleet](fleet.jpg) · [Wear comparison](detail.jpg) · [Mixed builds](mixed.jpg) · [V11 handoff](../v11/HANDOFF.md)
 
+## V13.5 geometry audit (in progress)
+
+- **Z-fighting:** `lift()` in `../v11/fleet_checks.py` moves each smaller fitting 1.5 mm proud of the larger face below it. `refit.py` applies it to every rebuilt part. `FLUSH` in `refit.py` sends 25 V10.4 gear, tail and intake parts through the rebuild for this step only. Only the faces in the shared plane move, so outlines stay the same. The largest move is 3.3 mm (stacked fittings on the Wisp and Turnstile tails).
+- **Check:** the coplanar check now measures the real gap between two faces. Faces at a small angle count only the band that lies within 0.5 mm. Overlaps went from 171 to 9.
+- **Left for a fix by hand:** 9 overlaps. Two are folded faces inside one mesh (Lifter cockpit 555 mm², Assault cockpit 24 mm²). One is a pair of mirror twins at the Wisp cockpit centreline; `lift()` does not move twins, because that breaks the symmetry. The others are paint and trim inlays on the Lifter. The 117 mirror errors are next.
+
 ## V13.4 glass and Vanta review
 
 [Compare the Vanta changes](vanta.jpg) · [Lifter glass](lifter-glass-orbit.jpg) · [Glass sheets](glass-lifter.jpg)
