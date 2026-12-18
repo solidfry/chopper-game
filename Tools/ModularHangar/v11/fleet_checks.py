@@ -1,4 +1,5 @@
-"""Fleet-wide surface checks on the built V11 kit parts (plain Python).
+"""Fleet-wide surface checks on the built V11 kit parts and the V12 joined
+meshes (plain Python).
 
 1. Coplanar overlap: two triangles that face the same way, lie in the same
    plane and cover the same area flicker in the viewer (z-fighting).
@@ -19,6 +20,7 @@ from refit import batches, islands
 
 ROOT = Path(__file__).resolve().parent
 KNOWN = ROOT/'known_defects.json'
+JOINED = ROOT.parent/'v12'/'joined'   # V12 joined meshes (harrow.py)
 PLANE = .0005        # metres between planes that still z-fight
 PARALLEL = .9995     # cosine between normals that still z-fight
 AREA = 2e-5          # m² (20 mm²) of shared area before a pair counts
@@ -138,20 +140,33 @@ def mirror(streams, mount):
     return found
 
 
+def check(path, slot):
+    streams = list(batches(path))
+    found = coplanar(streams, slot['mountGltf'])
+    if slot['id'] in MIRRORED:
+        found.update(mirror(streams, slot['mountGltf']))
+    return found
+
+
 def run():
     results = {}
+    joined = json.loads(JOINED.joinpath('fit.json').read_text()) if JOINED.exists() else {}
     for manifest in sorted((ROOT/'kits').glob('*/manifest.json')):
         kit = json.loads(manifest.read_text())
         slots = {s['id']: s for s in kit['slots']}
         for part in kit['parts']:
             slot = slots[part['slot']]
-            path = manifest.parent/part['asset']
-            streams = list(batches(path))
-            found = coplanar(streams, slot['mountGltf'])
-            if part['slot'] in MIRRORED:
-                found.update(mirror(streams, slot['mountGltf']))
+            found = check(manifest.parent/part['asset'], slot)
             if found:
                 results[part['id']] = found
+            # V12 replaces some parts with a joined mesh (harrow.py): check it too.
+            if part['id'] in joined:
+                found = check(JOINED/(part['id']+'.glb'), slot)
+                if found:
+                    results['v12 '+part['id']] = found
+    missing = set(joined) - {p['id'] for m in (ROOT/'kits').glob('*/manifest.json')
+                             for p in json.loads(m.read_text())['parts']}
+    assert not missing, f'joined parts with no kit part: {missing}'
     return results
 
 
