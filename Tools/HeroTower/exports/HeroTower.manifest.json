@@ -1,0 +1,287 @@
+{
+  "name": "Meridian 9 Spire",
+  "kit": "HeroTower",
+  "generator": "Tools/HeroTower/generate.py",
+  "units": "metres",
+  "axes": "Unity space, +X right, +Y up, +Z front. Origin at plaza centre.",
+  "plot": [
+    104.0,
+    88.0
+  ],
+  "planScale": [
+    1.22,
+    1.2
+  ],
+  "horizontalDimensions": {
+    "plinth": [
+      68.32,
+      55.2
+    ],
+    "podium": [
+      56.12,
+      43.2
+    ],
+    "lowerShaft": [
+      43.92,
+      36.0
+    ],
+    "transferBelt": [
+      54.9,
+      45.6
+    ],
+    "upperShaft": [
+      36.6,
+      30.0
+    ],
+    "crownLantern": [
+      24.4,
+      20.4
+    ]
+  },
+  "height": 369.77740478515625,
+  "triangles": [
+    14056,
+    5236,
+    392
+  ],
+  "lod": {
+    "levels": 3,
+    "naming": "HeroTower_LOD0..HeroTower_LOD2",
+    "screenHeights": [
+      0.32,
+      0.075,
+      0.012
+    ],
+    "budget": [
+      24000,
+      6000,
+      500
+    ]
+  },
+  "palette": {
+    "material": "HeroTower_Kit",
+    "colour": "Textures/HeroTower_Colour.png",
+    "emission": "Textures/HeroTower_Emission.png",
+    "metalSmooth": "Textures/HeroTower_MetalSmooth.png"
+  },
+  "colliders": [
+    {
+      "centre": [
+        0.0,
+        11.8,
+        0.0
+      ],
+      "size": [
+        56.12,
+        23.6,
+        43.199999999999996
+      ],
+      "yaw": 0.0
+    },
+    {
+      "centre": [
+        0.0,
+        1.7,
+        0.0
+      ],
+      "size": [
+        68.32,
+        3.4,
+        55.199999999999996
+      ],
+      "yaw": 0.0
+    },
+    {
+      "centre": [
+        0.0,
+        17.1,
+        25.2
+      ],
+      "size": [
+        23.912000000000003,
+        1.25,
+        7.4399999999999995
+      ],
+      "yaw": 0.0
+    },
+    {
+      "centre": [
+        0.0,
+        25.5,
+        -10.08
+      ],
+      "size": [
+        18.3,
+        5.2,
+        12.48
+      ],
+      "yaw": 0.0
+    },
+    {
+      "centre": [
+        0.0,
+        70.0,
+        0.0
+      ],
+      "size": [
+        43.92,
+        92.0,
+        36.0
+      ],
+      "yaw": 0.0
+    },
+    {
+      "centre": [
+        0.0,
+        122.0,
+        0.0
+      ],
+      "size": [
+        54.9,
+        12.0,
+        45.6
+      ],
+      "yaw": 0.0
+    },
+    {
+      "centre": [
+        38.43,
+        129.0,
+        0.0
+      ],
+      "size": [
+        26.84,
+        1.0,
+        22.8
+      ],
+      "yaw": 0.0
+    },
+    {
+      "centre": [
+        0.0,
+        186.0,
+        0.0
+      ],
+      "size": [
+        36.6,
+        116.0,
+        30.0
+      ],
+      "yaw": 0.0
+    },
+    {
+      "centre": [
+        0.0,
+        245.0,
+        0.0
+      ],
+      "size": [
+        42.699999999999996,
+        10.0,
+        34.8
+      ],
+      "yaw": 0.0
+    },
+    {
+      "centre": [
+        0.0,
+        277.0,
+        0.0
+      ],
+      "size": [
+        24.4,
+        52.0,
+        20.4
+      ],
+      "yaw": 0.0
+    },
+    {
+      "centre": [
+        -14.03,
+        274.0,
+        -1.2
+      ],
+      "size": [
+        5.002,
+        48.0,
+        21.12
+      ],
+      "yaw": 0.0
+    },
+    {
+      "centre": [
+        -14.396,
+        323.0,
+        -2.16
+      ],
+      "size": [
+        3.904,
+        54.0,
+        17.28
+      ],
+      "yaw": 0.0
+    },
+    {
+      "centre": [
+        14.03,
+        273.0,
+        1.2
+      ],
+      "size": [
+        4.392,
+        46.0,
+        18.72
+      ],
+      "yaw": 0.0
+    },
+    {
+      "centre": [
+        13.542,
+        314.0,
+        1.7999999999999998
+      ],
+      "size": [
+        3.416,
+        36.0,
+        12.96
+      ],
+      "yaw": 0.0
+    },
+    {
+      "centre": [
+        1.4029999999999998,
+        335.5,
+        -1.62
+      ],
+      "size": [
+        5.368,
+        67.0,
+        5.28
+      ],
+      "yaw": 0.0
+    }
+  ],
+  "markers": [
+    {
+      "name": "MARKER_RoofPad_0",
+      "kind": "RoofPad",
+      "index": 0,
+      "position": [
+        38.43,
+        129.44,
+        0.0
+      ],
+      "radius": 9.96
+    }
+  ],
+  "renders": [
+    "hero_night.png",
+    "hero_day.png",
+    "street_night.png",
+    "human_scale_night.png",
+    "human_vs_tower.png",
+    "crown_night.png",
+    "rear_night.png",
+    "lods.png"
+  ]
+}
