@@ -328,3 +328,6 @@ def compare():
 
 if __name__=='__main__':
     compare()
+    # Coplanar overlap (z-fighting) and mirror checks over the whole fleet.
+    import fleet_checks
+    fleet_checks.main()

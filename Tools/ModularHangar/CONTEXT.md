@@ -6,7 +6,7 @@ The two-manufacturer baseline below describes the original prototype.
 
 ## Design intent
 
-Give players ownership of a helicopter they assemble piece by piece, inspired by the customization in Armored Core VI. A core contributes its shape, stats, ability and tradeoffs. Compatibility follows the chassis interface and slot across manufacturers. **Switching between compatible cores must preserve every other equipped part and the player's accent color.**
+Give players ownership of a helicopter they assemble piece by piece, inspired by the customization in Armored Core VI. A core contributes its shape, stats, ability and tradeoffs. Compatibility follows the chassis interface and slot across manufacturers. **Switching between compatible cores must preserve every other equipped part and the player's accent color.** **Every part must also take the cosmetic skins of the older game models** (owner, 18 Dec 2026). Check this in V13.6 with the Unity skin system.
 
 Keep this prototype isolated in `Tools/ModularHangar`. Leave PartForge, ConceptForge and the Unity game untouched during prototyping. The user liked the current low-fidelity Blender and Three.js prototype. Improve visual fidelity incrementally toward PartForge quality while retaining interchangeable parts. Unity conversion is a later phase.
 
