@@ -404,3 +404,147 @@ def shoulder(streams):
         result.append((role, v, n, uv, keep))
     assert used == {'shell', 'dark', 'joint'}
     return result
+
+
+# Twin Stack guard section (outboard, y) over the outer engine, from the gap
+# between the engines, over the top and down the side. Each point has its own
+# start and end along x, which gives the clipped outline. A face between two
+# neighbouring points is always flat.
+ENGINE = (1.073, .712)      # outer engine axis; bands reach .219 m
+GUARD = [((.930, .950), -.13, 1.215), ((1.110, .990), -.13, 1.215), ((1.300, .900), -.13, 1.215),
+         ((1.375, .730), -.05, 1.155), ((1.345, .585), .09, 1.015)]
+GUARD_THICK = .03
+GUARD_BEVEL = .012
+VENT = (2, .33, .83, .052, .020, .015)    # strip end point, x0, x1, half width, corner, depth
+FINS = 5
+STANDOFFS = (.12, .60)      # between the bands, clear of both
+
+
+def guard(streams):
+    """Armour over the Twin Stack's outer engine: one folded plate with a
+    recessed vent. It replaces the V10.4 cover, which had a twisted face, a
+    second box cutting through it, and cut across the tan intake ring. The rail
+    and pad that would sit inside the guard are removed."""
+    from refit import islands
+    hidden = set()
+    for g in islands(streams):
+        lo, hi = min(p[0] for p in g), max(p[0] for p in g)
+        if max(p[2] for p in g) < -.95 and ((len(g) == 24 and abs(lo-.331) < 2e-3 and abs(hi-1.117) < 2e-3)
+                                            or (len(g) == 8 and abs(lo+.101) < 2e-3)):
+            hidden |= g
+    assert len(hidden) == 32, len(hidden)
+    faces = defaultdict(list)
+
+    def face(role, points, out):
+        points = [Vector(p) for p in points]
+        n = sum(((points[i]-points[0]).cross(points[i+1]-points[0]) for i in range(1, len(points)-1)), Vector())
+        assert n.length > 1e-9, (role, points)
+        if n.dot(Vector(out)) < 0:
+            points.reverse()
+            n = -n
+        for i in range(1, len(points)-1):
+            faces[role].append(((points[0], points[i], points[i+1]), n.normalized()))
+
+    pts = [Vector(p) for p, _, _ in GUARD]
+    centre = Vector(ENGINE)
+    def normal(a, b):
+        n = Vector((-(b-a).y, (b-a).x)).normalized()
+        return n if n.dot((a+b)/2-centre) > 0 else -n
+    normals = [normal(a, b) for a, b in zip(pts, pts[1:])]
+    def offset(i, d):
+        """Section point i moved d toward the engine, square to both plates."""
+        a, b = normals[max(i-1, 0)], normals[min(i, len(normals)-1)]
+        return pts[i]-(a+b)*(d/(1+a.dot(b)))
+    last = len(pts)-1
+    first_dir, last_dir = (pts[1]-pts[0]).normalized(), (pts[last-1]-pts[last]).normalized()
+    outer = [pts[0]+first_dir*GUARD_BEVEL]+pts[1:last]+[pts[last]+last_dir*GUARD_BEVEL]
+    drop = [offset(i, GUARD_BEVEL) for i in range(last+1)]
+    inner = [offset(i, GUARD_THICK) for i in range(last+1)]
+    def at(p, x):
+        return (x, p.y, -p.x)
+    def out3(n):
+        return (0, n.y, -n.x)
+    begin, end = [g[1] for g in GUARD], [g[2] for g in GUARD]
+    b = GUARD_BEVEL
+
+    vent, x0, x1, half, corner, depth = VENT
+    for i in range(last):
+        n = normals[i]
+        ring = [at(outer[i], begin[i]+b), at(outer[i], end[i]-b), at(outer[i+1], end[i+1]-b), at(outer[i+1], begin[i+1]+b)]
+        if i != vent-1:
+            face('shell', ring, out3(n))
+        else:
+            # A clipped opening, its walls, a dark floor and upright fins that
+            # stop below the face. Nothing crosses the guard's skin.
+            mid, along = (outer[i]+outer[i+1])/2, (outer[i+1]-outer[i]).normalized()
+            def hole(h, c, d):
+                flat = [(x0+c, -h), (x1-c, -h), (x1, -h+c), (x1, h-c), (x1-c, h), (x0+c, h), (x0, h-c), (x0, -h+c)]
+                return [at(mid+along*w-n*d, x) for x, w in flat]
+            rim, lip = hole(half, corner, 0.), hole(half-.006, corner, .006)
+            floor = hole(half-.006, corner, depth)
+            pair = [(7, 0), (1, 2), (3, 4), (5, 6)]
+            for k, (p, q) in enumerate(pair):
+                face('shell', [ring[k], rim[p], rim[q]], out3(n))
+                r = pair[(k+1) % 4][0]
+                face('shell', [ring[k], rim[q], rim[r], ring[(k+1) % 4]], out3(n))
+            middle = Vector(at(mid, (x0+x1)/2))
+            for k in range(8):
+                m = (k+1) % 8
+                toward = middle-(Vector(rim[k])+Vector(rim[m]))/2
+                face('trim', [rim[k], rim[m], lip[m], lip[k]], Vector(out3(n))*.1+toward)
+                face('joint', [lip[k], lip[m], floor[m], floor[k]], toward)
+            face('dark', floor, out3(n))
+            for k in range(FINS):
+                x = x0+(x1-x0)*(k+1)/(FINS+1)
+                w, t = half-.012, .007
+                box = [[at(mid+along*s*w-n*d, x+e*t) for e, s in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+                       for d in (depth+.003, .004)]
+                face('metal', box[1], out3(n))
+                face('metal', box[0], [-q for q in out3(n)])
+                core = sum((Vector(p) for r in box for p in r), Vector())/8
+                for s in range(4):
+                    m = (s+1) % 4
+                    side = [box[0][s], box[0][m], box[1][m], box[1][s]]
+                    face('metal', side, sum((Vector(p) for p in side), Vector())/4-core)
+        face('dark', [at(inner[i], begin[i]), at(inner[i], end[i]), at(inner[i+1], end[i+1]), at(inner[i+1], begin[i+1])],
+             [-q for q in out3(n)])
+        for side, edge, sign in ((-1, begin, 1), (1, end, -1)):
+            face('trim', [at(outer[i], edge[i]+sign*b), at(outer[i+1], edge[i+1]+sign*b),
+                          at(drop[i+1], edge[i+1]), at(drop[i], edge[i])], Vector(out3(n))+Vector((side, 0, 0)))
+            face('joint', [at(drop[i], edge[i]), at(drop[i+1], edge[i+1]), at(inner[i+1], edge[i+1]), at(inner[i], edge[i])],
+                 (side, 0, 0))
+    for i, way in ((0, -first_dir), (last, -last_dir)):
+        n = normals[min(i, last-1)]
+        face('trim', [at(outer[i], begin[i]+b), at(outer[i], end[i]-b), at(drop[i], end[i]), at(drop[i], begin[i])],
+             Vector(out3(way))+Vector(out3(n)))
+        face('joint', [at(drop[i], begin[i]), at(drop[i], end[i]), at(inner[i], end[i]), at(inner[i], begin[i])], out3(way))
+
+    # Standoffs: from just inside the engine skin to just inside the plate.
+    for i in (0, last-1):
+        n = normals[i]
+        reach = (pts[i]-centre).dot(n)-GUARD_THICK+.008
+        u = Vector((-n.y, n.x))
+        foot = (pts[i]+pts[i+1])/2
+        slide = max(-.03, min(.03, (foot-centre).dot(u)))
+        for x in STANDOFFS:
+            box = [[at(centre+n*d+u*(slide+s*.025), x+e*.035) for e, s in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+                   for d in (.185, reach)]
+            core = sum((Vector(p) for r in box for p in r), Vector())/8
+            for side in (box[0], box[1], *([box[0][s], box[0][(s+1) % 4], box[1][(s+1) % 4], box[1][s]] for s in range(4))):
+                face('joint', side, sum((Vector(p) for p in side), Vector())/4-core)
+
+    result = []
+    for role, v, n, uv, tris in streams:
+        v, n, uv = list(v), list(n), list(uv)
+        tris = [t for t in tris if v[t[0]] not in hidden]
+        for tri, m in faces.pop(role, ()):
+            start = len(v)
+            for p in tri:
+                v.append(tuple(p)); n.append(tuple(m))
+                # Metric box mapping, as on the authored parts (1 unit = 1 m).
+                uv.append((p.z, p.y) if abs(m.x) > max(abs(m.y), abs(m.z)) else
+                          (p.x, p.z) if abs(m.y) > abs(m.z) else (p.x, p.y))
+            tris.append((start, start+1, start+2))
+        result.append((role, v, n, uv, tris))
+    assert not faces, list(faces)
+    return result
