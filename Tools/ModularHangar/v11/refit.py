@@ -71,11 +71,11 @@ def inspect(cls, *ids):
 # (metres, +forward). Both halves must match. No slicing through hull triangles.
 # A third value is the hit count for a kit fitting whose halves are offset.
 REMOVE = {
-    # V13.5: Twin Stack side cover. Its raised grille plate, five slats (one
-    # stood outside the vent), the tan tag and four loose bolts crowded one
-    # plate. The cover keeps its own vent cut-outs.
-    'twin': [(-.273,-.221),(-.403,-.351),(-.533,-.481),(-.663,-.611),(-.793,-.741),
-             (.02,.145),(.157,.203),(-.391,-.345),(-1.08,-1.034),(-1.466,-1.42)],
+    # V13.5: Twin Stack side cover, the box inside it whose corners came out
+    # through its face, and the slats, tag and bolts on it. The two engines
+    # and their pylon stay in view.
+    'twin': [(-1.381,.223),(-1.118,-.023),(-.273,-.221),(-.403,-.351),(-.533,-.481),(-.663,-.611),
+             (-.793,-.741),(.02,.145),(.157,.203),(-.391,-.345),(-1.08,-1.034),(-1.466,-1.42)],
     'needle': [(-.943,.288),(-.815,.132),(-.61,.064),(-.711,.46),(-.743,.099),
                (-.53,.214),(-.119,.127),
                # V13.4: skewed roof louvres beside the rotor pylon.
