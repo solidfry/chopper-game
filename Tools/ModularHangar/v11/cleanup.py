@@ -55,6 +55,11 @@ def redundant(key, size, box, roles):
         return ((a>=2.25 and hi>.06 and lo>=.06 and hi<.94)
                 or (size==8 and lo>.87 and a>2.95) or (size==8 and 2.4<a<2.7 and lo<-.3))
     if key=='liftercab':
+        # The straight dark seam strip 8 cm in front of the body joint
+        # (one side only) cuts in and out of the curved skin and shows as
+        # a long slanted sliver. The joint seam beside it already reads.
+        if size==24 and 1.6<a<1.7 and hi-lo>1.2:
+            return True
         return size==12 and 3.1<a<3.61 and -.05<lo<0
     if key=='halocab':
         return size==126 and roles=={'metal'}

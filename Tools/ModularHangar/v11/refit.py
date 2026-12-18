@@ -125,7 +125,6 @@ RETILE = WINGS | {'cargo','cargocab','liftercab','lifterglass','lifter','liftert
 ARMOURED = {'scoutclosed','gunshipclosed','assaultclosed'}
 GLAZING = {'nightfreightcab','citadelcab','harrowcab','lockgatecab'}
 TAIL_HUBS = {'scouttail':.066,'gunshiptail':.083}
-SOCKETED = {}   # part -> class for joints.fit; off: the loft stretched textures and left spikes (see v12 README)
 # V10.4 gear and tails that only need the z-fight lift in rebuild().
 FLUSH = {'aegisgear','assaultgear','assaulttail','cargowings','citadelgear','citadeltail','duct',
          'fieldgear','halogear','harrowgear','harrowtail','intake','lockgategear','lockgatetail',
@@ -171,13 +170,12 @@ def crown(f,h):
             return (target-y-(z-y)*(f-a)/(b-a))*w*w*(3-2*w)
 
 
-def corner_normals(vertices, faces, directions, force=()):
+def corner_normals(vertices, faces, directions):
     """Per-corner shading normals. A vertex normal more than 60 degrees off its
     own face (smoothed across a hard corner in the source) shades the face as
     if it faced elsewhere: the V10.4 Lifter belly strip faced aft and looked
     light and streaked. Such corners take the area-weighted normal of the
-    faces at that vertex that lie within 30 degrees of the face. Vertices in
-    `force` were reshaped (joints.fit), so their source normals are stale."""
+    faces at that vertex that lie within 30 degrees of the face."""
     from mathutils import Vector
     weighted = [(Vector(vertices[b])-Vector(vertices[a])).cross(Vector(vertices[c])-Vector(vertices[a]))
                 for a,b,c in faces]
@@ -191,7 +189,7 @@ def corner_normals(vertices, faces, directions, force=()):
         n = unit[f]
         for i in face:
             d = directions[i]
-            if n is not None and (d.dot(n) < .5 or i in force):
+            if n is not None and d.dot(n) < .5:
                 d = sum((weighted[g] for g in around[i] if unit[g] is not None and unit[g].dot(n) > .866),
                         Vector()).normalized()
             corners.append(d)
@@ -223,6 +221,15 @@ def rebuild(base, part, slot, mats):
         from cargo import afterbody,close_keel
         hull=max(islands(streams),key=len)
         streams=close_keel(afterbody(streams,hull),hull)
+    from joints import FRONT, ZONES, even_joint, rebuild_zone
+    if key in FRONT:
+        # Even out the Lifter cockpit-to-body joint ring (joints.py).
+        streams=even_joint(key,streams)
+    if key in ZONES:
+        # The Lifter body rear and tail root are built again between their
+        # last frame ring and the socket (joints.py), as afterbody() does
+        # for the Cargo core.
+        streams=rebuild_zone(key,streams)
     if key=='cargocab':
         from cargo import canopy
         streams = canopy(slot['mountGltf'])
@@ -375,23 +382,7 @@ def rebuild(base, part, slot, mats):
     # few mm, are put in line first on bodies and cockpits (symmetrize).
     from fleet_checks import settle, MIRRORED
     kept = [(r,c,n,u,[t for t in f if c[t[0]] not in discard]) for r,c,n,u,f in streams]
-    # The Lifter core end and tail root are blended onto the class socket, so
-    # that every core fits every tail (joints.py).
-    fitted = {}
-    if key in SOCKETED:
-        from joints import fit
-        # fit() also splits the coarse end ring, so the export uses its streams.
-        kept, fitted = fit(kept, key, slot, SOCKETED[key])
-        streams = kept
-    shift = lambda c: tuple(a+b for a,b in zip(c, fitted.get(c, (0,0,0))))
-    settled = settle([(r,[shift(c) for c in cs],n,u,f) for r,cs,n,u,f in kept],
-                     slot['mountGltf'], slot['id'] in MIRRORED)
-    moves = {}
-    for _,cs,_,_,_ in kept:
-        for c in cs:
-            m = tuple(a+b for a,b in zip(fitted.get(c,(0,0,0)), settled.get(shift(c),(0,0,0))))
-            if any(m):
-                moves[c] = m
+    moves = settle(kept, slot['mountGltf'], slot['id'] in MIRRORED)
     group = bpy.context.scene.collection
     root = bpy.data.objects.new(key,None)
     group.objects.link(root)
@@ -404,10 +395,8 @@ def rebuild(base, part, slot, mats):
         index = {v:i for i,v in enumerate(sorted({v for face in faces for v in face}))}
         coords, normals, uv = ([stream[i] for i in index] for stream in (coords, normals, uv))
         faces = [tuple(index[i] for i in face) for face in faces]
-        vertices, directions, reshaped = [], [], set()
+        vertices, directions = [], []
         for (x,h,z),(nx,nh,nz) in zip(coords,normals):
-            if (x,h,z) in fitted:
-                reshaped.add(len(vertices))
             dx,dz = offsets.get((x,h,z),(0,0))
             mx,mh,mz = moves.get((x,h,z),(0,0,0))
             x+=dx+mx
@@ -434,7 +423,7 @@ def rebuild(base, part, slot, mats):
         mesh.materials.append(mats[role])
         if not project:
             mesh.uv_layers.new(name='Packed').data.foreach_set('uv',[v for tri in faces for i in tri for v in uv[i]])
-        mesh.normals_split_custom_set(corner_normals(vertices,faces,directions,reshaped))
+        mesh.normals_split_custom_set(corner_normals(vertices,faces,directions))
         mesh.update()
         obj = bpy.data.objects.new(mesh.name,mesh)
         obj['forge'] = batch in mapped and not project and not (

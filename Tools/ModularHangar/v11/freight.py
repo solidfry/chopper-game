@@ -27,7 +27,9 @@ def close_ends(skin,cab):
     reorder={}
     for x in ends:
         rim={p:q for p,q in edges if on_plane(p,x) and on_plane(q,x) and (q,p) not in edges}
-        assert len(rim)==(29 if x>3 else 62)
+        # The rear rim is the socket ring that joints.rebuild_zone() builds;
+        # its point count follows the frame ring. The loop is checked below.
+        assert x>3 or len(rim)==62
         ring=[next(p for p in rim if p[1]>1 and abs(p[2])<.01)]
         while len(ring)<len(rim):
             ring.append(rim[ring[-1]])
