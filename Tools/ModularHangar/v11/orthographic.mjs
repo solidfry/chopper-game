@@ -145,7 +145,20 @@ try{
   await page.addScriptTag({content:code.outputFiles[0].text});
   const prefix=(v12?"../v12/":"")+(process.argv.includes("--before")?"before-":"");
   const decks=process.argv.includes("--decks");
-  if(process.argv.includes("--vanta")){
+  const shots=process.argv.filter(a=>a.startsWith("--shot="));
+  if(shots.length){
+    // --shot=name:class,core,x,h,z,width,azimuth,elevation[,view] for any
+    // one-off review view; writes <name>.jpg next to the other captures.
+    for(const shot of shots){
+      const [name,spec]=shot.slice(7).split(":");
+      const [cls,key,...rest]=spec.split(",");
+      const view=isNaN(+rest.at(-1))?rest.pop():"canopy";
+      const url=await page.evaluate(a=>window.capture(a),[cls,key,view,null,rest.map(Number)]);
+      assert.deepEqual(errors,[]);
+      writeFileSync(new URL(prefix+name+".jpg",import.meta.url),Buffer.from(url.split(",")[1],"base64"));
+      console.log(prefix+name+".jpg");
+    }
+  }else if(process.argv.includes("--vanta")){
     assert(v12);
     for(const [cls,key,x,h,z,w] of [["scout","needle",.48,.51,.8,2.14],["gunship","harrow",.85,.62,.8,3.05],
        ["assault","citadel",.54,.88,1.34,3.06],["lifter","cargo",.44,1.04,1.31,5.05]]){

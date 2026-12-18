@@ -206,26 +206,145 @@ def mirror(streams, mount):
     for size, lo, hi, c in groups:
         label = f"mirror {size} pts fore {lo[0]:.3f}..{hi[0]:.3f} up {lo[1]:.3f}..{hi[1]:.3f}"
         if lo[2] < -MIRROR and hi[2] > MIRROR:
-            error = max(abs(lo[2]+hi[2]), abs(c[2]))
+            error = abs(lo[2]+hi[2])   # outline only: centroids follow the tessellation
             if error > MIRROR and size < 2000:
                 found[label+" centre"] = round(error*1000, 1)
             continue
         if hi[2] <= MIRROR:
             continue   # report each pair once, from the +span side
+        # Outline only: a twin may be a copy rather than a mirror image (bolts,
+        # latches), and welding can change its vertex count.
         def miss(o):
             osize, olo, ohi, oc = o
             return max(abs(lo[0]-olo[0]), abs(hi[0]-ohi[0]), abs(lo[1]-olo[1]), abs(hi[1]-ohi[1]),
-                       abs(lo[2]+ohi[2]), abs(hi[2]+olo[2]), abs(c[0]-oc[0]), abs(c[1]-oc[1]),
-                       abs(c[2]+oc[2])) if osize == size else 9
+                       abs(lo[2]+ohi[2]), abs(hi[2]+olo[2]))
         best = min((miss(o) for o in groups), default=9)
         if best > MIRROR:
             found[label+" side"] = round(best*1000, 1) if best < 9 else None
     return found
 
 
+TWIN = .006    # metres: twins further apart than this are separate designs
+EDGE = .004    # metres a fitting may cross the centreline and still be snapped
+GAP = .0003    # metres a snapped fitting stays clear of the centreline
+
+
+def symmetrize(streams, mount):
+    """Vertex moves {position: move} for a one-piece body or cockpit.
+
+    A fitting that crosses the centreline by EDGE or less, and lies mostly on
+    one side, snaps to GAP short of the centreline. Two twins that differ by less
+    than TWIN each move half the way onto the mirror of the other."""
+    z0 = -mount[2]
+    groups = [list(g) for g in islands(streams)]
+    boxes = []
+    for g in groups:
+        lo = [min(p[i] for p in g) for i in range(3)]
+        hi = [max(p[i] for p in g) for i in range(3)]
+        boxes.append((len(g), lo, hi))
+    moves = {}
+    for g, (size, lo, hi) in zip(groups, boxes):
+        short, long_ = sorted((z0-lo[2], hi[2]-z0))
+        if 0 < short <= EDGE and long_ > 5*EDGE and size < 2000:
+            sign = 1 if hi[2]-z0 < z0-lo[2] else -1   # the short side
+            for p in g:
+                if 0 <= sign*(p[2]-z0) <= EDGE:
+                    # Stop 0.3 mm short: a shared plane would weld it to its twin.
+                    moves[p] = (0., 0., z0-sign*GAP-p[2])
+    used = set()
+    for i, (size, lo, hi) in enumerate(boxes):
+        if i in used or lo[2] < z0 + EDGE:
+            continue
+        c = [(lo[k]+hi[k])/2 for k in range(3)]
+        best, pick = TWIN, None
+        for j, (osize, olo, ohi) in enumerate(boxes):
+            if j == i or j in used or osize != size or ohi[2] > z0 - EDGE:
+                continue
+            oc = [(olo[k]+ohi[k])/2 for k in range(3)]
+            miss = max(abs(c[0]-oc[0]), abs(c[1]-oc[1]), abs(c[2]+oc[2]-2*z0),
+                       max(abs((hi[k]-lo[k])-(ohi[k]-olo[k])) for k in range(3)))
+            if miss < best:
+                best, pick = miss, (j, oc)
+        if pick and best > 1e-5:
+            j, oc = pick
+            used |= {i, j}
+            # Meet halfway: target centre for i is the mean of c and mirror(oc).
+            d = [(oc[0]-c[0])/2, (oc[1]-c[1])/2, ((2*z0-oc[2])-c[2])/2]
+            for p in groups[i]:
+                moves[p] = tuple(d)
+            for p in groups[j]:
+                moves[p] = (-d[0], -d[1], d[2])
+    return moves
+
+
+def welder(streams, tol=1.2e-5):
+    """Map each position to one representative of all positions within tol."""
+    cell = {}
+    rep = {}
+    for _, coords, _, _, _ in streams:
+        for c in coords:
+            if c in rep:
+                continue
+            k = tuple(int(x//1e-5) for x in c)
+            found = None
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for dz in (-1, 0, 1):
+                        for o in cell.get((k[0]+dx, k[1]+dy, k[2]+dz), ()):
+                            if max(abs(a-b) for a, b in zip(o, c)) <= tol:
+                                found = o
+                                break
+            rep[c] = found or c
+            if not found:
+                cell.setdefault(k, []).append(c)
+    return rep.__getitem__
+
+
+def settle(streams, mount, mirrored):
+    """symmetrize (bodies and cockpits only), then lift. {original: move}.
+
+    Generated geometry is in doubles: two points that differ by less than a
+    float32 step are separate here but one point in the GLB. The exporter rounds to
+    0.01 mm, so weld points within 0.012 mm first (welder), so that such points always move together."""
+    snap = welder(streams)
+    original = streams
+    streams = [(r, [snap(c) for c in coords], n, u, f) for r, coords, n, u, f in streams]
+    first = symmetrize(streams, mount) if mirrored else {}
+    shift = lambda c: tuple(a+b for a, b in zip(c, first.get(c, (0, 0, 0))))
+    moved = [(r, [shift(c) for c in coords], n, u, f) for r, coords, n, u, f in streams]
+    second = lift(moved)
+    total = {}
+    for _, coords, _, _, _ in original:
+        for c in coords:
+            q = snap(c)
+            t = tuple(x+y for x, y in zip(first.get(q, (0, 0, 0)), second.get(shift(q), (0, 0, 0))))
+            if any(t):
+                # Move to the representative's new place, so welded points
+                # land on one position and round alike in the exporter.
+                total[c] = tuple(a+b-d for a, b, d in zip(q, t, c))
+    return total
+
+
+def normals(streams):
+    """Area (mm²) of faces with a shading normal more than 60 degrees off the
+    face. Glass is left out: its panes use bent normals on purpose."""
+    area = 0.
+    for role, v, n, _, faces in streams:
+        if role == 'glass':
+            continue
+        for f in faces:
+            a, b, c = (v[i] for i in f)
+            m = cross(sub(b, a), sub(c, a))
+            length = dot(m, m)**.5
+            if length > 1e-12 and min(dot(m, n[i]) for i in f) < .5*length:
+                area += length/2
+    return {'normals off their faces': round(area*1e6)} if area > AREA else {}
+
+
 def check(path, slot):
     streams = list(batches(path))
     found = coplanar(streams, slot['mountGltf'])
+    found.update(normals(streams))
     if slot['id'] in MIRRORED:
         found.update(mirror(streams, slot['mountGltf']))
     return found

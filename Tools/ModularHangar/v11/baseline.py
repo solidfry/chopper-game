@@ -35,6 +35,13 @@ def fingerprint(raw):
     return hashlib.sha256(str(sorted(faces)).encode()).hexdigest()
 
 
+# Extra (open, multiply shared) edges allowed per part, with the reason.
+# liftertail: joints.densify splits the root ring to take the socket shape;
+# the hidden root cap is two faces back to back, so each new cap edge counts
+# as shared by four faces. The outside stays closed.
+EDGE_ALLOWANCE={}   # e.g. 'liftertail':(0,16) when joints.fit splits its root ring
+
+
 def irregular_edges(raw):
     # Compare shared positions across material, normal and UV splits.
     counts=Counter()
@@ -303,7 +310,8 @@ def compare():
                     source=sources[part.get('sourceId',part['id'])]
                     previous=irregular_edges(old(source))
                     current=irregular_edges((folder/path).read_bytes())
-                    assert all(a<=b for a,b in zip(current,previous)),(path,previous,current)
+                    allow=EDGE_ALLOWANCE.get(part['id'],(0,0))
+                    assert all(a<=b+c for a,b,c in zip(current,previous,allow)),(path,previous,current)
                     if part['id'] in PORT_COUNTS:
                         check_ports(folder/path)
                     if part['id'] in SERVICE_WINGS:
