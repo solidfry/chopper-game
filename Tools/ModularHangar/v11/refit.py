@@ -218,6 +218,9 @@ def rebuild(base, part, slot, mats):
         # Before the z-fight lift, while the mount panels are still islands.
         from switchyard import receiver
         streams = receiver(streams)
+    if key=='visor':
+        from switchyard import shoulder
+        streams = shoulder(streams)
     if key in WINGS:
         from corvid import wing
         streams = wing(key,list(islands(streams)))
@@ -383,6 +386,9 @@ def rebuild(base, part, slot, mats):
         streams = service(key,streams)
     if key in CABS:
         streams = dress(key,streams,slot['mountGltf'])
+    if key in ('visor','thirdrail'):
+        from switchyard import hard_edges
+        streams = hard_edges(streams)
     project = key in RETILE | REVISED | set(HATCHES) | CABS | ARMOURED or key=='cargorotor'
     # Only the Corvid tandem rotor retains Forge-mapped nacelles on revised rotors.
     raw = source.read_bytes()

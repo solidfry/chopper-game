@@ -6,6 +6,9 @@ its root cuff and inner skin up to the -1.34 station; from there the
 same section runs out, turns down through a 90 degree knuckle and becomes
 the end plate, so wing and plate read as one pressed part. The three
 vents move onto the new plate face. glTF metres: x aft, y up, -z outboard.
+
+Below it: the Third Rail wing mount (receiver, flange), its plate shading
+(hard_edges) and the rebuilt rear of the Mk III Visor cab (shoulder).
 """
 from collections import defaultdict
 from math import atan2, cos, pi, sin
@@ -243,3 +246,161 @@ def flange(streams):
         moved[x, y, z] = (x, y2, z+side*PLATE_SLOPE*(y2-y))
     return [(r, [moved.get(q, q) for q in v], n, uv, [t for t in f if v[t[0]] not in bolts])
             for r, v, n, uv, f in streams]
+
+
+CREASE = .978       # cos 12 degrees: a sharper turn than this is a hard edge
+
+
+def hard_edges(streams):
+    """Plate shading for the Third Rail hulls. Their sections already have six
+    flat sides, but V10.4 smoothed the normals across the 30 degree side chine
+    and the bevels, so the plates read as one soft shape. Each corner takes the
+    area-weighted normal of the painted faces at that point that lie within
+    CREASE of its own face. Positions do not change."""
+    from refit import islands
+    hull = max(islands(streams), key=len)
+    skin = ('shell', 'dark')
+    def weigh(v, t):
+        a, b, c = (Vector(v[i]) for i in t)
+        return (b-a).cross(c-a)
+    around = defaultdict(list)
+    for role, v, _, _, faces in streams:
+        if role in skin:
+            for t in faces:
+                w = weigh(v, t)
+                if v[t[0]] in hull and w.length > 1e-9:
+                    for i in t:
+                        around[v[i]].append((w, w.normalized()))
+    out = []
+    for role, v, n, uv, faces in streams:
+        if role not in skin:
+            out.append((role, v, n, uv, faces))
+            continue
+        v, n, uv = list(v), list(n), list(uv)
+        made, result = {}, []
+        for t in faces:
+            w = weigh(v, t)
+            if v[t[0]] not in hull or w.length <= 1e-9:
+                result.append(t)
+                continue
+            own, corners = w.normalized(), []
+            for i in t:
+                s = sum((m for m, d in around[v[i]] if d.dot(own) > CREASE), Vector()).normalized()
+                key = (i, tuple(round(q, 4) for q in s))
+                if key not in made:
+                    made[key] = len(v)
+                    v.append(v[i]); n.append(tuple(s)); uv.append(uv[i])
+                corners.append(made[key])
+            result.append(tuple(corners))
+        out.append((role, v, n, uv, result))
+    return out
+
+
+SHOULDER = -.63     # cab station where the plates turn toward the joint
+SEAM = -.022        # front edge of the joint band
+WATERLINE = -.33    # the lower paint starts here
+# Plate corners (y, z) on the shoulder ring and on the body joint ring: roof
+# edge, bevel, side chine, lower chine, keel bevel. The plates run straight
+# between them, so the side chine is one line down to the joint.
+CORNERS = [((.838, .507), (1.015, .219)), ((.822, .532), (.930, .363)),
+           ((.154, .772), (.003, .766)), ((-.234, .700), (-.212, .727)),
+           ((-.751, .604), (-.703, .428)),
+           ((-.793, .526), (-.738, .242))]
+
+
+def shoulder(streams):
+    """Mk III Visor: the last 0.63 m before the body was a soft S-shaped
+    blend, and the side chine faded out and began again lower down. Build it
+    again as flat plates. Both end rings keep their points, so the cab front
+    and the body socket fit as before."""
+    from refit import islands
+    hull = max(islands(streams), key=len)
+
+    def loop(x):
+        pts = [p for p in hull if abs(p[0]-x) < 1e-5]
+        return sorted(pts, key=lambda p: atan2(p[2], p[1]-.05))
+
+    def chains(points, which):
+        marks = [c[which] for c in CORNERS]
+        marks = [(y, -z) for y, z in marks]+[(y, z) for y, z in reversed(marks)]
+        at = [min(range(len(points)), key=lambda i: (points[i][1]-y)**2+(points[i][2]-z)**2)
+              for y, z in marks]
+        worst = max(((points[i][1]-y)**2+(points[i][2]-z)**2)**.5 for i, (y, z) in zip(at, marks))
+        assert worst < .004 and len(set(at)) == len(at), (which, worst)
+        out = []
+        for a, b in zip(at, at[1:]+at[:1]):
+            n = len(points)
+            step = 1 if (b-a) % n <= n//2 else -1
+            chain, i = [points[a]], a
+            while i != b:
+                i = (i+step) % n
+                chain.append(points[i])
+            out.append(chain)
+        assert sum(len(c)-1 for c in out) == len(points), (which, [len(c) for c in out])
+        return out
+
+    front, back = chains(loop(SHOULDER), 0), chains(loop(0.), 1)
+    made = []
+    def split(tri):
+        """Cut a triangle at the waterline. Shared edges get the same cut."""
+        side = [0 if abs(p[1]-WATERLINE) < 3e-3 else 1 if p[1] > WATERLINE else -1 for p in tri]
+        if 1 not in side or -1 not in side:
+            return [(tri, 1 in side)]
+        above, below = [], []
+        for i in range(3):
+            p, q, a, b = tri[i], tri[(i+1) % 3], side[i], side[(i+1) % 3]
+            if a >= 0: above.append(p)
+            if a <= 0: below.append(p)
+            if a*b < 0:
+                lo, hi = sorted((p, q))
+                m = tuple(Vector(lo).lerp(Vector(hi), (WATERLINE-lo[1])/(hi[1]-lo[1])))
+                above.append(m); below.append(m)
+        return [((poly[0], poly[i], poly[i+1]), up) for poly, up in ((above, True), (below, False))
+                for i in range(1, len(poly)-1)]
+
+    u = (SEAM-SHOULDER)/-SHOULDER
+    def cut(p, q):
+        return tuple(Vector(p).lerp(Vector(q), u))
+    def bulge(p, q):
+        mid = (Vector(p)+Vector(q))/2
+        return (mid.y-.05)**2+mid.z**2
+    for a, b in zip(front, back):
+        # A plate that twists gets one straight fold, corner to corner, on the
+        # diagonal that stands out. Each half is flat.
+        if bulge(a[-1], b[0]) > bulge(a[0], b[-1]):
+            a, b = a[::-1], b[::-1]
+        pivot, far = a[0], b[-1]
+        role = 'skin'
+        for p, q in zip(b, b[1:]):
+            c, d = cut(pivot, p), cut(pivot, q)
+            made += [(role, (pivot, c, d)), ('joint', (c, d, q)), ('joint', (c, q, p))]
+        for p, q in zip(a, a[1:]):
+            c, d = cut(p, far), cut(q, far)
+            made += [(role, (p, q, d)), (role, (p, d, c)), ('joint', (c, d, far))]
+
+    made = [('joint' if role == 'joint' else 'shell' if up else 'dark', t)
+            for role, tri in made for t, up in split(tri)]
+
+    result, used = [], set()
+    for role, v, n, uv, faces in streams:
+        v, n, uv = list(v), list(n), list(uv)
+        keep = [t for t in faces if v[t[0]] not in hull or
+                max(v[i][0] for i in t) <= SHOULDER+1e-5 or min(v[i][0] for i in t) >= -1e-5]
+        if role in ('shell', 'dark', 'joint') and role not in used:
+            used.add(role)
+            for r, tri in made:
+                if r != role:
+                    continue
+                a, b, c = map(Vector, tri)
+                w = (b-a).cross(c-a)
+                assert w.length > 1e-9, tri
+                mid = (a+b+c)/3
+                if w.dot(Vector((0, mid.y-.05, mid.z))) < 0:
+                    b, c, w = c, b, -w
+                first = len(v)
+                for p in (a, b, c):
+                    v.append(tuple(p)); n.append(tuple(w.normalized())); uv.append((0., 0.))
+                keep.append((first, first+1, first+2))
+        result.append((role, v, n, uv, keep))
+    assert used == {'shell', 'dark', 'joint'}
+    return result
