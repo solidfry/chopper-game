@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gunship material review</title>
+<style>
+  :root {
+    --bg: #1e293b;
+    --card: #273449;
+    --mint: #6ee7b7;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, "Segoe UI", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 1rem 3rem;
+  }
+  h1 {
+    color: var(--mint);
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    margin-bottom: 0.75rem;
+    text-align: center;
+  }
+  .toggle {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .toggle button {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--muted);
+    border-radius: 999px;
+    padding: 0.5rem 1.25rem;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .toggle button.active {
+    background: var(--mint);
+    color: #0f172a;
+    border-color: var(--mint);
+    font-weight: 600;
+  }
+  main {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  figure {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 0.75rem;
+  }
+  .frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #0f172a;
+  }
+  .frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  .frame img.visible { display: block; }
+  figcaption {
+    margin-top: 0.5rem;
+    color: var(--mint);
+    font-weight: 600;
+    text-align: center;
+  }
+  a.back {
+    margin-top: 2rem;
+    color: var(--mint);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--mint);
+  }
+  a.back:hover { color: #a7f3d0; }
+</style>
+</head>
+<body>
+<h1>Gunship material review</h1>
+
+<div class="toggle" role="group" aria-label="Camera angle">
+  <button id="btn-armour" class="active" type="button">Armour</button>
+  <button id="btn-mount" type="button">Wing mount</button>
+</div>
+
+<main>
+  <figure>
+    <div class="frame">
+      <img data-set="armour" data-src="kit02-armour.jpg" class="visible" alt="PartForge Kit02 armour">
+      <img data-set="mount" data-src="kit02-mount.jpg" alt="PartForge Kit02 wing mount">
+    </div>
+    <figcaption>PartForge Kit02</figcaption>
+  </figure>
+
+  <figure>
+    <div class="frame">
+      <img data-set="armour" data-src="v11-armour.jpg" class="visible" alt="V11 armour">
+      <img data-set="mount" data-src="v11-mount.jpg" alt="V11 wing mount">
+    </div>
+    <figcaption>V11</figcaption>
+  </figure>
+
+  <figure>
+    <div class="frame">
+      <img data-set="armour" data-src="v12-armour.jpg" class="visible" alt="V12 armour">
+      <img data-set="mount" data-src="v12-mount.jpg" alt="V12 wing mount">
+    </div>
+    <figcaption>V12</figcaption>
+  </figure>
+</main>
+
+<a class="back" href="index.html?class=gunship#gunship">&larr; Back to gunship</a>
+
+<script>
+(function () {
+  var btnArmour = document.getElementById('btn-armour');
+  var btnMount = document.getElementById('btn-mount');
+  var imgs = document.querySelectorAll('.frame img');
+
+  function show(set) {
+    imgs.forEach(function (img) {
+      var on = img.getAttribute('data-set') === set;
+      img.classList.toggle('visible', on);
+      if (on && !img.src) img.src = img.getAttribute('data-src');
+    });
+    btnArmour.classList.toggle('active', set === 'armour');
+    btnMount.classList.toggle('active', set === 'mount');
+    btnArmour.setAttribute('aria-pressed', String(set === 'armour'));
+    btnMount.setAttribute('aria-pressed', String(set === 'mount'));
+  }
+
+  btnArmour.addEventListener('click', function () { show('armour'); });
+  btnMount.addEventListener('click', function () { show('mount'); });
+  show('armour');
+})();
+</script>
+</body>
+</html>

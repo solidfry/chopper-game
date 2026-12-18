@@ -2,3 +2,25 @@ node_modules/
 *.blend*
 __pycache__/
 *.log
+
+# V11 and later: track the scripts, sources, small settings and the owner's
+# feedback images (v11/references). Everything below is rebuilt by the
+# README commands, or is a review capture or archive.
+/v1[1-9]*/**/*.glb
+/v1[1-9]*/**/*.bin
+/v1[1-9]*/**/*.zip
+/v1[1-9]*/**/*.jpg
+/v1[1-9]*/**/*.png
+!/v11/references/*.png
+/v1[1-9]*/hangar.js
+/v1[1-9]*/lifter.js
+/v11/kits/
+/v11/parts/
+/v11/rims/
+/v11/stencils/
+/v11/textures/
+/v12/joined/
+/v12/pilot/
+/v12/textures/
+/v12/interiors.json
+/v12/tiles.json

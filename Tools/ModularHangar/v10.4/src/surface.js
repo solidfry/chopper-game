@@ -3,7 +3,7 @@ import * as T from "three";
 // Paint the stencils in assembled coordinates. This keeps the markings on the
 // selected part in exploded view without a second mesh or extra wire edges.
 // Placement is [aft, height or span, width, height, minimum outboard distance].
-const marks={
+export const marks={
   nightfreight:[2.797,.412,.498,.145,.77],
   lifter:[1.712,.131,.397,.114,.87],
   cargo:[2.523,.173,.524,.158,.914],
@@ -58,7 +58,7 @@ const marks={
 export const stencilOn={value:1};
 
 const masks=new Map();
-function maskFor(record){
+export function maskFor(record){
   if(masks.has(record.id))return masks.get(record.id);
   const sheet=document.createElement("canvas");
   sheet.width=512;sheet.height=160;
@@ -108,8 +108,7 @@ function maskFor(record){
   return t;
 }
 
-export function applyMarks(shader,record){
-  const placement=marks[record.id];
+export function applyMarks(shader,record,placement=marks[record.id]){
   if(!placement)return;
   const [x,y,w,h,reach]=placement;
   const wing=record.slot==="wings";

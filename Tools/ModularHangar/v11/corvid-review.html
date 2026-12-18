@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modular Hangar · Model comparison</title>
+<style>
+  *{box-sizing:border-box}
+  :root{background:#071113;color:#eefbf7;font:16px system-ui,sans-serif;color-scheme:dark;accent-color:#64edbd}
+  body{max-width:1100px;margin:auto;padding:20px}
+  header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  header{border-bottom:1px solid #2c474c;padding-bottom:12px}
+  header strong{font:700 16px Consolas,monospace;color:#73f5ca;letter-spacing:.1em}
+  a{color:#8af3d2}
+  h1{font-size:clamp(20px,4vw,32px);margin:20px 0 14px}
+  nav div{display:flex;gap:4px;flex-wrap:wrap}
+  button{border:1px solid #355258;color:#bfd8d5;background:#112125;padding:9px 13px;cursor:pointer;font:inherit;font-size:14px;border-radius:3px}
+  [aria-pressed=true]{color:#071513;background:#77e6bf;border-color:#77e6bf}
+  figure{margin:14px 0;position:relative;aspect-ratio:1060/640;background:#17292c;overflow:hidden;--cut:35%}
+  img{position:absolute;inset:0;width:100%;height:100%}
+  #before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+  #divider{position:absolute;left:var(--cut);inset-block:0;width:2px;background:white;box-shadow:0 0 5px #000}
+  #divider:before{content:"↔";display:grid;place-items:center;background:#eefbf7;color:#15282c;border-radius:50%;font-size:22px;position:absolute;top:50%;transform:translate(-50%,-50%);width:38px;height:38px}
+  figure span{position:absolute;bottom:10px;background:#031011dd;color:white;letter-spacing:.12em;padding:6px 10px;font:14px Consolas,monospace}
+  figure span:first-of-type{left:10px}figure span:last-of-type{right:10px}
+  input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0;touch-action:pan-y}
+  figure:focus-within{outline:3px solid #77e6bf}
+  footer{color:#a7c1bf;font-size:14px}
+</style>
+<header><strong>HANGAR // V11</strong><a href="index.html?class=gunship#gunship" id="open">Open viewer ↗</a></header>
+<main>
+<h1>Wing and fuselage fit</h1>
+<nav aria-label="Compare renders">
+<div id="models"><button value="armour">Cockpits</button><button value="gunship">Gunship</button><button value="assault">Assault</button><button value="scout">Scout</button><button value="lifter">Lifter</button></div>
+<div id="views"><button value="root">Close-up</button><button value="rootprofile">Profile</button><button value="rootplan">Above</button><button value="rootbelow">Below</button></div>
+</nav>
+<figure>
+<img id="after" alt="Updated model">
+<img id="before" alt="Previous model">
+<div id="divider"></div>
+<span>BEFORE</span><span>AFTER</span>
+<input type="range" min="0" max="100" value="35" aria-label="Percentage showing the previous model">
+</figure>
+<footer>Drag the divider or use the arrow keys.<div><button data-pos="100">Before</button> <button data-pos="50">Split</button> <button data-pos="0">After</button></div></footer>
+</main>
+<script>
+  const range=document.querySelector('input'), figure=document.querySelector('figure');
+  const show=()=>figure.style.setProperty('--cut',range.value+'%');
+  range.oninput=show;
+  for(const b of document.querySelectorAll('[data-pos]')) b.onclick=()=>{range.value=b.dataset.pos;show()};
+  const state={models:'gunship',views:'root'};
+  const armourViews={scout:'Scout',gunship:'Gunship',assault:'Assault',lockgate:'Lockgate',citadel:'Citadel',cargo:'Cargo'};
+  const wingViews={root:'Close-up',rootprofile:'Profile',rootplan:'Above',rootbelow:'Below'};
+  const freightViews={freightnose:'Enclosed',freightglass:'Glass',freightside:'Windows',freightrail:'Roof'};
+  function update(){
+    const freight=state.models==='lifter';
+    const armour=state.models==='armour';
+    const views=armour?armourViews:freight?freightViews:wingViews;
+    if(!(state.views in views))state.views=Object.keys(views)[0];
+    document.querySelector('h1').textContent=armour?'Cockpits and rotor support':freight?'Cockpit and cabin':'Wing and fuselage fit';
+    figure.style.aspectRatio=armour?'864/490':freight?'1':'1060/640';
+    figure.style.maxWidth=freight?'min(100%, 72vh)':'';
+    figure.style.marginInline='auto';
+    const controls=document.querySelector('#views');
+    const entries=Object.entries(views);
+    while(controls.children.length>entries.length)controls.lastElementChild.remove();
+    entries.forEach(([key,label],i)=>{
+      const b=controls.children[i]||controls.appendChild(document.createElement('button'));
+      b.value=key;
+      b.textContent=label;
+    });
+    for(const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed',state[b.parentElement.id]===b.value);
+    const base=armour?state.views+'-deck.jpg':state.models+'-'+state.views+'.jpg';
+    document.querySelector('#before').src='before-'+base;
+    document.querySelector('#after').src=base;
+    const preset=armour?state.views:state.models;
+    const openClass=({lockgate:'assault',citadel:'assault',cargo:'lifter'})[preset]||preset;
+    document.querySelector('#open').href='index.html?class='+openClass+'#'+preset;
+  }
+  document.querySelector('nav').onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    state[b.parentElement.id]=b.value;
+    if(b.parentElement.id==='models'&&location.hash!=='#'+b.value)location.hash=b.value;
+    update();
+  };
+  function fromHash(){
+    const key=location.hash.slice(1);
+    state.models=Array.from(document.querySelectorAll('#models button')).some(b=>b.value===key)?key:'gunship';
+    if(state.models==='armour'&&!(state.views in armourViews))state.views='scout';
+    update();
+  }
+  window.addEventListener('hashchange',fromHash);
+  fromHash();
+</script>
+</html>

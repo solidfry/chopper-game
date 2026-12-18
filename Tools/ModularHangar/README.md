@@ -1,5 +1,9 @@
 # Rotorlab · Modular Hangar
 
+**Current version** · [Open V12](v12/index.html?class=gunship#gunship) · [Compare with Kit02](v12/review.html) · [Material review](v12/README.md) · [V11 visual handoff](v11/HANDOFF.md)
+
+## Original prototype
+
 Open **index.html** in a WebGL 2 browser. The bundle includes Three.js, the catalog and all geometry, so the viewer also runs offline. Save builds in the same browser and at the same URL to keep access to that browser's local storage.
 
 Choose a slot, then choose either manufacturer's part. Hover or focus an option to see projected stat changes. Try switching chassis after mixing parts. Drag to orbit, scroll to zoom, or use the view buttons. Exploded view separates the modules. Accent color applies across the whole build.

@@ -2,7 +2,8 @@
 import {chromium} from "playwright-core";
 import assert from "node:assert/strict";
 
-const browser=await chromium.launch({channel:"msedge",args:["--enable-unsafe-swiftshader","--use-angle=swiftshader"]});
+import {launchHangar} from "../gpu.mjs";
+const browser=await launchHangar(chromium);
 try{
  const p=await browser.newPage({viewport:{width:1520,height:860}});
  const errors=[];

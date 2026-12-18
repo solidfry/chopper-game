@@ -15,20 +15,22 @@ assert.equal(featureLines([a,b]).length,24);
 assert(Math.abs(featureLines([a,b])[2]-.01)<.000001);
 b.positions.splice(3,3,.5,.5,1);
 assert.equal(featureLines([a,b]).length,30);
+const v12=process.argv.includes("--v12");
+const v11=v12||process.argv.includes("--v11");
 const idsByClass={scout:[31,11,1,21],gunship:[32,12,2,22],assault:[33,13,3,23],lifter:[34,14,4,24]};
 function assertScoutWidths({parts}){
   const cores=parts.filter(p=>p.slot==="core");
   const cabs=parts.filter(p=>p.slot==="cab");
   const width=p=>p.boundsUnity.max[0]-p.boundsUnity.min[0];
   assert.equal(cores.length,4);
-  assert.equal(cabs.length,4);
+  assert.equal(cabs.length,v11?5:4);
   for(const core of cores)for(const cab of cabs){
     assert(width(core)>=width(cab)*1.05,core.id+" too narrow for "+cab.id);
   }
 }
 
 async function validateKit(id){
-const root="./kits/";
+const root=v11?"../v11/kits/":"./kits/";
 const catalog=JSON.parse(readFileSync(new URL(root+id+"/catalog.json",import.meta.url)));
 const manifest=JSON.parse(readFileSync(new URL(root+id+"/manifest.json",import.meta.url)));
 const {slots,stats,parts}=manifest;
@@ -255,8 +257,10 @@ if(id==="lifter" || id==="assault"){
     assert.deepEqual(part.parents,part.id==="lockgategear"?["cab","tail"]:["cab","core"]);
 }
 assert.equal(manifest.validation.wheelFits+(manifest.validation.skidFits??0),id==="gunship"?6:4);
-assert.equal(manifest.validation.contacts,id==="gunship"?176:id==="lifter"?136:128);
-assert.equal(count,id==="gunship"?331776:65536);
+const expectedContacts=id==="gunship"?176:id==="lifter"?136:128;
+const extraContacts=slots.flatMap(s=>s.parts.filter(p=>(p.parents??s.parents).includes("cab"))).length+4;
+assert.equal(manifest.validation.contacts,expectedContacts+(v11?extraContacts:0));
+assert.equal(count,(id==="gunship"?331776:65536)*(v11?1.25:1));
 const brands=["Arcus","Switchyard","Corvid","Vanta"];
 for(const slot of slots)assert.deepEqual([...new Set(slot.parts.map(p=>p.brand))],brands);
 for(const [i,preset] of manifest.presets.filter(p=>p.group==="Factory").entries()){
@@ -272,15 +276,16 @@ const kits={};
 for(const id in idsByClass)kits[id]=await validateKit(id);
 if(process.argv.includes('--geometry-only'))process.exit(0);
 const manifest=kits.gunship,catalog=manifest,{slots}=manifest;
-const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||"msedge",headless:true,
-  args:["--enable-unsafe-swiftshader","--use-angle=swiftshader"]});
+import {launchHangar} from "../gpu.mjs";
+const browser=await launchHangar(chromium);
 try {
   const page=await browser.newPage({viewport:{width:1440,height:900}});
   const errors=[];
   page.on("pageerror",e=>{console.error(e);errors.push(e.message)});
   page.on("console",m=>{if(m.type()==="error"){errors.push(m.text());console.error(m.text().slice(0,800))}});
   page.setDefaultTimeout(30000);
-  await page.goto(new URL("./index.html?class=gunship",import.meta.url).href);
+  const viewer=new URL(v12?"../v12/index.html":v11?"../v11/index.html":"./index.html",import.meta.url);
+  await page.goto(viewer.href+"?class=gunship");
   const snap=async key=>{
     await page.waitForTimeout(350);
     await page.screenshot({path:join(tmpdir(),"gunship-v94-"+key+".jpg"),quality:88});
@@ -305,7 +310,8 @@ try {
   assert.equal(await color(),"#ffb000");
   await page.selectOption("#terminal","green");
   const loadPreset=async i=>{
-    await page.selectOption('[aria-label="Build preset"]',String(i));
+    if(v12)await page.click('[data-preset="'+i+'"]');
+    else await page.selectOption('[aria-label="Build preset"]',String(i));
     assert.deepEqual(await page.locator(".slot strong").allTextContents(),
       slots.map(s=>s.parts.find(p=>p.id===manifest.presets[i].build[s.id]).name));
   };
@@ -373,6 +379,18 @@ try {
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     return el.toDataURL();
   });
+  if(v11){
+    const initial=await frame(), wear=await page.inputValue("[data-wear]");
+    const previews=new Set([initial]);
+    for(const name of ["Clean","Worn","As set"]){
+      await page.getByRole("group",{name:"Wear preview"}).getByRole("button",{name}).click();
+      const current=await frame();
+      assert.equal(await page.inputValue("[data-wear]"),wear);
+      if(name==="As set")assert.equal(current===initial,true,"Wear preview failed to restore");
+      previews.add(current);
+    }
+    assert.equal(previews.size,3);
+  }
   for(const [key,values] of [["pattern",["plain","pinstripe","shard","rally"]],["trim",["factory","utility","sport"]]]){
     const renders=new Set();
     for(const value of values){
@@ -464,9 +482,9 @@ try {
   await select(7,2);
   assert.equal((await list())[7],"Reed skids");
   await page.setViewportSize({width:320,height:720});
-  await page.goto(new URL("./index.html?class=gunship#swift",import.meta.url).href);
+  await page.goto(viewer.href+"?class=gunship#swift");
   await page.waitForFunction(()=>document.querySelector(".slot:last-child strong")?.textContent==="Reed skids" && document.querySelector("#title")?.textContent==="Lance");
-  await page.goto(new URL("./index.html?class=gunship#hauler",import.meta.url).href);
+  await page.goto(viewer.href+"?class=gunship#hauler");
   await page.waitForFunction(()=>document.querySelector(".slot:last-child strong")?.textContent==="Trestle skids");
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.setViewportSize({width:1440,height:900});
@@ -491,7 +509,8 @@ try {
       await page.goForward();
       await page.waitForSelector("#tab-scout[aria-selected=true]");
     }
-    await page.selectOption('[aria-label="Build preset"]',"1");
+    if(v12)await page.click('[data-preset="1"]');
+    else await page.selectOption('[aria-label="Build preset"]',"1");
     assert.deepEqual(await list(),kit.slots.map(s=>s.parts[1].name));
     for(const width of [320,901,1440]){
       await page.setViewportSize({width,height:844});
