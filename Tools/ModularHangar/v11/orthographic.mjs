@@ -27,6 +27,10 @@ for(const [x,y,z,tint,n] of [[-9,15,8,0xfff4e9,2.42],[2,3,-5,0xbaddff,2.35],[-4,
 }
 window.capture=async ([cls,part,view,cab,focus])=>{
   const {catalog,models,finish}=await load(cls);
+  // "core+part+part" shows the core's first preset with those parts swapped
+  // in, for mixed-build reviews.
+  const [core,...swaps]=part.split("+");
+  part=core;
   const group=new T.Group();
   scene.add(group);
   const topology=view==="mesh", clay=view==="clay";
@@ -34,6 +38,7 @@ window.capture=async ([cls,part,view,cab,focus])=>{
   const preset=catalog.presets.find(p=>p.build.core===part);
   const freight=view.startsWith("freight");
   const buildParts={...preset?.build};
+  for(const id of swaps)buildParts[catalog.parts.find(p=>p.id===id).slot]=id;
   if(view==="canopy"&&cab)buildParts.cab=cab;
   if(view==="mount")Object.assign(buildParts,{cab,rotor:"lifterrotor"});
   if(view==="freightglass")buildParts.cab="lifterglass";

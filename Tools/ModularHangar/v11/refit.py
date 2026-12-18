@@ -71,6 +71,11 @@ def inspect(cls, *ids):
 # (metres, +forward). Both halves must match. No slicing through hull triangles.
 # A third value is the hit count for a kit fitting whose halves are offset.
 REMOVE = {
+    # V13.5: Twin Stack side cover. Its raised grille plate, five slats (one
+    # stood outside the vent), the tan tag and four loose bolts crowded one
+    # plate. The cover keeps its own vent cut-outs.
+    'twin': [(-.273,-.221),(-.403,-.351),(-.533,-.481),(-.663,-.611),(-.793,-.741),
+             (.02,.145),(.157,.203),(-.391,-.345),(-1.08,-1.034),(-1.466,-1.42)],
     'needle': [(-.943,.288),(-.815,.132),(-.61,.064),(-.711,.46),(-.743,.099),
                (-.53,.214),(-.119,.127),
                # V13.4: skewed roof louvres beside the rotor pylon.
@@ -209,6 +214,10 @@ def rebuild(base, part, slot, mats):
     if key in WINGS and key!='scoutwings':
         source = HERE.parent/'v9.6/kits'/base.name/part['asset']
     streams = list(batches(source))
+    if key=='thirdrail':
+        # Before the z-fight lift, while the mount panels are still islands.
+        from switchyard import receiver
+        streams = receiver(streams)
     if key in WINGS:
         from corvid import wing
         streams = wing(key,list(islands(streams)))
@@ -366,6 +375,10 @@ def rebuild(base, part, slot, mats):
         streams=fair(streams,key,slot['mountGltf'])
     if key in REVISED:
         streams = refine(key,streams,slot['mountGltf'])
+    if key=='cleat':
+        # One hull: the wing tip bends down into the end plate.
+        from switchyard import cleat
+        streams = cleat(streams)
     if key in HATCHES:
         streams = service(key,streams)
     if key in CABS:
